@@ -170,6 +170,16 @@
   width: 100%;
 }
 
+/* sync-review-height-v1 (user 2026-11-30: „when I pick another direction the window changes size and jumps”): the
+   direction changes the steps list, so the dialog would grow / shrink on every pick. On desktop it takes the long-modal
+   height at once (viewport − 24 above and below, css/modal-scroll.css) and keeps it: header + footer stay put, only the
+   body scrolls (Material 3 / Atlassian: a dialog whose content changes in place keeps its size; no layout shift) */
+@media (min-width: 761px) {
+  .modal-overlay > .modal.e-permits-reg-modal--sync:has(> .modal-content) {
+    height: calc(100dvh - var(--spacing-24, 24px) * 2);
+  }
+}
+
 .e-permits-sync-review {
   display: flex;
   flex-direction: column;

@@ -536,7 +536,11 @@
     const ok = steps.length
       ? `<button class="btn btn-primary btn-rounded" type="button" data-sync-confirm><span>${esc(counter(steps.length))}</span></button>`
       : `<button class="btn btn-primary btn-rounded" type="button" aria-disabled="true" data-tooltip-reason="${esc(NO_STEPS)}" data-sync-confirm><span>${esc(counter(0))}</span></button>`;
+    /* sync-review-height-v1: a direction pick re-renders the body — keep the reader's scroll position */
+    const scroller = document.querySelector("#case-action-modal.is-active .modal-content");
+    const keepTop = scroller ? scroller.scrollTop : 0;
     G().openModal?.({ title: "Revizuirea sincronizării", body, footer: `<div class="modal-buttons"><button class="btn btn-neutral btn-rounded" type="button" data-case-close>Anulează</button>${ok}</div>`, kind: "sync" });
+    if (scroller) scroller.scrollTop = keepTop;
     if (focus) requestAnimationFrame(() => document.querySelector(D.fixed ? "#sync-reason" : "#case-action-modal [data-sync-mode]:checked")?.focus());
   }
   function confirmReview() {
