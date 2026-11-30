@@ -1750,7 +1750,7 @@
         setClassifierMessage(null);
         setFree("locality", false);
         setFree("street", false);
-        localitate?.disable("Selectează mai întâi Raionul/Municipiul");
+        localitate?.disable(raionValue ? "Selectează orașul sau comuna" : "Selectează mai întâi Raionul/Municipiul");
         setSectorOptions("", []);
         strada?.disable("Selectează orașul/comuna mai întâi");
         setPostalEnabled(false);
@@ -6243,15 +6243,6 @@
     }
     document.addEventListener("click", (event) => {
       if (!isFrontOfficeSupplementMode()) return;
-      /* the subgenre error leaves as soon as one is confirmed */
-      if (event.target.closest("[data-fo-subgen-confirm]")) {
-        const sel = event.target.closest("[data-fo-subgen-select]");
-        setTimeout(() => {
-          if (sel?.querySelector("[data-fo-subgen-value]")?.classList.contains("e-permits-fo-subgen-select__value--placeholder")) return;
-          sel.classList.remove("is-error");
-          sel.parentElement?.querySelector("[data-fo-subgen-error]")?.remove();
-        }, 0);
-      }
       /* S5 „Înapoi” → S4 */
       if (event.target.closest("[data-fo-step-panel='2'] [data-fo-prev='step-2']")) {
         event.stopImmediatePropagation();
@@ -6273,16 +6264,9 @@
           field.insertAdjacentHTML("beforeend", `<p class="message message--inline e-permits-fo-field__error" data-fo-supp-error role="alert"><svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-circle-error-filled"></use></svg><span>Câmpul este obligatoriu</span></p>`);
           first ||= control;
         });
-        /* US-26 AC-07: a selected CAEM code with no subgenre ticked blocks „Înainte”, one inline message per code */
-        panel.querySelectorAll("[data-fo-activity-card]").forEach((card) => {
-          const subgen = card.querySelector("[data-fo-subgen]");
-          const select = subgen?.querySelector("[data-fo-subgen-select]");
-          const code = card.querySelector(".e-permits-fo-caem__option.is-selected")?.dataset.code;
-          if (!select || subgen.hidden || !code || !select.querySelector("[data-fo-subgen-value]")?.classList.contains("e-permits-fo-subgen-select__value--placeholder")) return;
-          select.classList.add("is-error");
-          select.insertAdjacentHTML("afterend", `<p class="message message--inline e-permits-fo-field__error" data-fo-supp-error data-fo-subgen-error role="alert"><svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-circle-error-filled"></use></svg><span>Selectează cel puțin un subgen pentru ${escapeFrontOfficeHtml(code)}</span></p>`);
-          first ||= select.querySelector("[data-fo-subgen-button]");
-        });
+        /* US-26 AC-07: a CAEM code with no subgenre blocks „Înainte” (shared with the primary form, US-13) */
+        const subgenFirst = validateSubgenRequired(panel);
+        first ||= subgenFirst;
         const ppValid = validatePostprocessStep2();
         if (first || !ppValid) {
           event.stopImmediatePropagation();
@@ -7697,11 +7681,13 @@
         const invalid = root.foAddress?.validate();
         first ||= invalid;
       });
+      const subgenFirst = panel ? validateSubgenRequired(panel) : null;
+      first ||= subgenFirst;
       if (!first) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       first.scrollIntoView({ block: "center" });
-      first.querySelector(":is(.search-input, [data-fo-free-box]:not([hidden]), .e-permits-fo-select:not([hidden]), .e-permits-fo-input) :is(input, button)")?.focus({ preventScroll: true });
+      (first.matches("button") ? first : first.querySelector(":is(.search-input, [data-fo-free-box]:not([hidden]), .e-permits-fo-select:not([hidden]), .e-permits-fo-input) :is(input, button)"))?.focus({ preventScroll: true });
     }, true);
 
     /* post-process navigation, ahead of the primary handler: validate the
@@ -10346,6 +10332,58 @@
       });
     }
 
+    /* CAEM → subgenre: one required check for every form that has activity cards (US-13 primary, US-26 S5):
+       a selected code with no subgenre confirmed = the library inline error under the field, „Înainte” stays;
+       the error leaves when one is confirmed. Returns the first button to focus. A list that did not load
+       (demo ?subgen=eroare) is not the user's omission — it shows the CUATM message with „Reîncearcă” instead. */
+    function validateSubgenRequired(scope) {
+      let first = null;
+      scope.querySelectorAll("[data-fo-subgen-error]").forEach((el) => el.remove());
+      scope.querySelectorAll(".e-permits-fo-subgen-select.is-error").forEach((el) => el.classList.remove("is-error"));
+      scope.querySelectorAll("[data-fo-activity-card]").forEach((card) => {
+        const subgen = card.querySelector("[data-fo-subgen]");
+        const select = subgen?.querySelector("[data-fo-subgen-select]");
+        const code = card.querySelector(".e-permits-fo-caem__option.is-selected")?.dataset.code;
+        if (!select || subgen.hidden || !code || card.querySelector("[data-fo-subgen-unavailable]")) return;
+        if (!select.querySelector("[data-fo-subgen-value]")?.classList.contains("e-permits-fo-subgen-select__value--placeholder")) return;
+        select.classList.add("is-error");
+        select.insertAdjacentHTML("afterend", `<p class="message message--inline e-permits-fo-field__error" data-fo-subgen-error role="alert"><svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-circle-error-filled"></use></svg><span>Selectează cel puțin un subgen pentru ${escapeFrontOfficeHtml(code)}</span></p>`);
+        first ||= select.querySelector("[data-fo-subgen-button]");
+      });
+      return first;
+    }
+    document.addEventListener("click", (event) => {
+      const sel = event.target.closest("[data-fo-subgen-confirm]")?.closest("[data-fo-subgen-select]");
+      if (!sel) return;
+      setTimeout(() => {
+        if (sel.querySelector("[data-fo-subgen-value]")?.classList.contains("e-permits-fo-subgen-select__value--placeholder")) return;
+        sel.classList.remove("is-error");
+        sel.parentElement?.querySelector("[data-fo-subgen-error]")?.remove();
+      }, 0);
+    });
+    const SUBGEN_DEMO_ERROR = new URLSearchParams(window.location.search).get("subgen") === "eroare";
+    function setSubgenUnavailable(card, on) {
+      const select = card?.querySelector("[data-fo-subgen-select]");
+      const field = select?.closest(".e-permits-fo-field");
+      if (!select || !field) return;
+      field.querySelector("[data-fo-subgen-unavailable]")?.remove();
+      select.classList.toggle("is-disabled", on);
+      select.querySelector("[data-fo-subgen-button]").disabled = on;
+      if (!on) return;
+      field.insertAdjacentHTML("beforeend", `
+        <div class="e-permits-fo-cascade-address__status" data-fo-subgen-unavailable>
+          <p class="message message--inline e-permits-fo-field__error message--error" role="alert"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-circle-error-filled"></use></svg><span>Nu s-au putut încărca datele.</span></p>
+          <div class="e-permits-fo-cascade-address__actions">
+            <button class="btn btn-strict btn-sm" type="button" data-fo-subgen-retry><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-rotate-arrow"></use></svg><span>Reîncearcă</span></button>
+          </div>
+        </div>`);
+      field.querySelector("[data-fo-subgen-retry]").addEventListener("click", () => {
+        card.foSubgenLoaded = true;
+        setSubgenUnavailable(card, false);
+        select.querySelector("[data-fo-subgen-button]").focus();
+      });
+    }
+
     function renderSubgenOptions(card, subgenres = []) {
       const list = card?.querySelector("[data-fo-subgen-list]");
       const select = card?.querySelector("[data-fo-subgen-select]");
@@ -10360,6 +10398,7 @@
         select.foSubgenInitialized = false;
         initSubgenMultiSelect(select);
       }
+      if (SUBGEN_DEMO_ERROR && !card.foSubgenLoaded && subgenres.length) setSubgenUnavailable(card, true);
     }
 
     function initCaemCombobox(caemRoot) {
