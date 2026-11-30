@@ -25969,14 +25969,9 @@ body:has(.e-permits-fo-doc-modal-overlay:not([hidden])) #fo-certificate-modal {
   margin-top: 0;
 }
 
-/* stepper-band-gap-v1 (user 2026-11-30: „something wrong here, the line overlaps the band”): the current step's light-blue
-   band reaches 8 outside its 24 row, so the 16 connector into it ran 2 px into the band and the next connector started on
-   its edge. The lines now stop / start 4 px clear of the band, like the 8 / 6 clearance around the other circles. */
+/* stepper-band-gap-v2 (user 2026-11-30: „the blue line ends exactly where the blue container begins”): the current step's
+   light-blue band reaches 8 outside its 24 row, so the 16 connector into it ran 2 px into the band; it now stops on the
+   band's top edge (14). The connector after the band already starts on its bottom edge. */
 .e-permits-fo-stepper__item.is-active:not(:first-child) .e-permits-fo-stepper__connector {
-  height: var(--spacing-10, 10px);
-}
-
-.e-permits-fo-stepper__item.is-active + .e-permits-fo-stepper__item .e-permits-fo-stepper__connector {
-  height: var(--spacing-12, 12px);
-  margin-top: var(--spacing-4, 4px);
+  height: calc(var(--spacing-16, 16px) - var(--spacing-2, 2px));
 }
