@@ -452,3 +452,35 @@
 .e-permits-sync-panel .e-permits-sync-dir.is-blocked .e-permits-sync-dir__note {
   max-width: calc(var(--spacing-40, 40px) * 6);
 }
+
+/* sync-mode-cards-v1 (user 2026-11-30): „Sensuri” = 3 radio option cards in one row (the widget-type card, no glyph);
+   cards stretch to the tallest; 1 column under 720 */
+.e-permits-sync-modes {
+  display: grid;
+  gap: var(--spacing-12, 12px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.e-permits-sync-modes > .e-permits-sync-mode {
+  align-items: flex-start;
+}
+
+@media (max-width: 720px) {
+  .e-permits-sync-modes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* fixed direction (from the row button): the other cards are disabled; the chosen one keeps its brand ring and readable
+   text — it is the answer, not an unavailable option; disabled cards keep the white surface on hover */
+.e-permits-sync-mode.is-disabled:hover {
+  background: var(--color-background-base-default, #fff);
+}
+
+.e-permits-sync-mode.is-disabled.is-selected .e-permits-fo-delivery-option__title {
+  color: var(--color-text-base-default, #121212);
+}
+
+.e-permits-sync-mode.is-disabled.is-selected .e-permits-fo-delivery-option__description {
+  color: var(--color-text-base-tertiary, #757575);
+}

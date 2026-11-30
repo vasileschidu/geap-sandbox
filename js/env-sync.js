@@ -495,19 +495,28 @@
     const skippedHtml = skipped.length
       ? A().renderNotice?.("warning", `<strong>${esc(skipped.length === 1 ? "1 obiect omis" : `${plural(skipped.length, "obiect omis", "obiecte omise")}`)}.</strong> Nu intră în pași; omiterea se înregistrează în activitate.${skipped.map((s) => `<span class="e-permits-sync-skipped__item"><strong>${esc(objOf(s.object).name)}</strong> · ${esc(PAIRS[s.pair].label)} · ${esc(s.blocked)}</span>`).join("")}`, { className: "e-permits-sync-skipped-note" }) || ""
       : "";
-    const radios = MODES.map(([value, label, hint]) => `
-      <label class="radio radio--small${D.fixed ? " is-disabled" : ""}">
-        <input class="radio-input" type="radio" name="sync-mode" value="${value}"${D.mode === value ? " checked" : ""}${D.fixed ? " disabled" : ""} data-sync-mode>
-        <span class="radio-custom" aria-hidden="true"></span>
-        <span class="radio-texts"><span class="radio-label">${esc(label)}</span><span class="radio-description">${esc(hint)}</span></span>
-      </label>`).join("");
+    /* sync-mode-cards-v1 (user 2026-11-30: „in one row, as radio cards”): the three directions = the library radio option
+       cards of the widget-type gallery (`.e-permits-fo-delivery-option--radio.e-permits-wid-type`, no glyph tile), 3 in a row */
+    const radios = MODES.map(([value, label, hint]) => {
+      const on = D.mode === value;
+      return `
+      <label class="e-permits-fo-delivery-option e-permits-fo-delivery-option--radio e-permits-wid-type e-permits-sync-mode${on ? " is-selected" : ""}${D.fixed ? " is-disabled" : ""}">
+        <input class="e-permits-fo-delivery-option__input" type="radio" name="sync-mode" value="${value}"${on ? " checked" : ""}${D.fixed ? " disabled" : ""} aria-describedby="sync-mode-${value}-desc" data-sync-mode>
+        <span class="e-permits-fo-delivery-option__content">
+          <span class="e-permits-fo-delivery-option__copy">
+            <span class="e-permits-fo-delivery-option__title-row"><span class="e-permits-fo-delivery-option__title">${esc(label)}</span></span>
+            <span class="e-permits-fo-delivery-option__description" id="sync-mode-${value}-desc">${esc(hint)}</span>
+          </span>
+        </span>
+      </label>`;
+    }).join("");
     const n = (D.reason || "").length;
     const body = `
       <div class="e-permits-case-form e-permits-sync-review">
         <p class="e-permits-case-form__lead"><strong>${esc(scopeText)}.</strong> Versiunea mai mare se mută peste cea mai mică; mediul sursă rămâne neschimbat. Sincronizarea nu se anulează după confirmare.</p>
         <div class="e-permits-sync-review__modes">
           <span class="e-permits-sync-review__label" id="sync-mode-label">Sensuri</span>
-          <div class="radio-group" role="radiogroup" aria-labelledby="sync-mode-label">${radios}</div>
+          <div class="e-permits-sync-modes" role="radiogroup" aria-labelledby="sync-mode-label">${radios}</div>
           ${D.fixed ? `<p class="e-permits-fo-field__hint">Sensul este fixat de butonul de pe rând: ${esc(PAIRS[D.mode].label)}.</p>` : ""}
         </div>
         <div class="e-permits-sync-review__plan">

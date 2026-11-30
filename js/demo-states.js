@@ -6058,7 +6058,7 @@
     const all = async (h) => { await h.click(`${K} [data-sync-tool][data-sync-scope="all"]`); await h.find(MODAL); await h.wait(300); };
     const blur = async (h) => { document.activeElement?.blur?.(); await h.wait(150); };
     const step = (id, pair) => async (h) => { const b = await h.find(`${K} [data-sync-step="${id}"][data-sync-pair="${pair}"]`); b.scrollIntoView({ block: "center" }); await h.wait(150); await h.click(`${K} [data-sync-step="${id}"][data-sync-pair="${pair}"]`); await h.find(MODAL); await h.wait(300); };
-    const mode = (value) => async (h) => { await h.click(`#case-action-modal .radio:has([data-sync-mode][value="${value}"])`); await h.wait(250); };
+    const mode = (value) => async (h) => { await h.click(`#case-action-modal .e-permits-sync-mode:has([data-sync-mode][value="${value}"])`); await h.wait(250); };
     const reason = (text) => async (h) => { await h.fill("#sync-reason", text, { leave: false }); await h.wait(120); };
     const own = (id, text) => async (h) => { await h.fill(`[data-sync-own="${id}"]`, text, { leave: false }); await h.wait(120); };
     const confirm = async (h) => { await h.click("#case-action-modal [data-sync-confirm]"); await h.wait(500); };
