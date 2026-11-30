@@ -2423,3 +2423,20 @@ body:has(.form-builder-modal-overlay.is-active) :is(#case-action-modal, #pending
 .e-permits-builder__step-section {
   overflow: visible;
 }
+
+/* group-label-hierarchy-v1 (user 2026-11-30: „Produse alimentare depozitate” and „Câte un rând pentru fiecare produs” look
+   the same — nicer hierarchy): a grid / repeatable block is a GROUP of fields, so its label reads as a group heading
+   (16/24 medium, default colour — the BO stack group / sub-section weight) and the hint under it steps down to tertiary;
+   plain fields keep the 14/20 label */
+.e-permits-fo-grid > .e-permits-fo-grid__label,
+.e-permits-fo-repeat > .e-permits-fo-choice__legend:not(.u-visually-hidden) {
+  color: var(--color-text-base-default, #121212);
+  font-size: var(--font-size-fs-16, 16px);
+  font-weight: var(--font-weight-fw-medium, 500);
+  line-height: var(--line-height-lh-24, 24px);
+}
+
+.e-permits-fo-grid > .e-permits-fo-field__hint:not(.e-permits-fo-grid__limit),
+.e-permits-fo-repeat > .e-permits-fo-field__hint:not(.e-permits-fo-repeat__limit) {
+  color: var(--color-text-base-tertiary, #757575);
+}
