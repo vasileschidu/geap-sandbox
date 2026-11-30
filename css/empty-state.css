@@ -117,9 +117,14 @@ table:has(> tbody > .e-permits-empty-row:only-child) > thead {
   flex-direction: row;
   flex-wrap: wrap;
   gap: var(--spacing-8, 8px) var(--spacing-12, 12px);
+  padding: var(--spacing-12, 12px) var(--spacing-16, 16px);
+  text-align: left;
+}
+
+/* with an action inside (optional): 8 around a 40 button = 56 */
+.e-permits-empty--inline:has(> .e-permits-empty__actions) {
   min-height: var(--spacing-56, 56px);
   padding: var(--spacing-8, 8px) var(--spacing-8, 8px) var(--spacing-8, 8px) var(--spacing-16, 16px);
-  text-align: left;
 }
 
 .e-permits-empty__inline-icon {

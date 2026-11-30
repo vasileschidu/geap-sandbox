@@ -310,9 +310,9 @@
 
   function emptyHtml(def) {
     const text = def.texts.empty || `Niciun rând. Apasă „${def.texts.add || "Adaugă rând"}” pentru a începe.`;
-    /* empty-inline-v1: forms use the one-row empty state; the field's „Adaugă …” moves into it (the foot one hides) */
-    const add = def.rules.allowAdd === false ? "" : `<button class="e-permits-fo-add-activity" type="button" data-fo-grid-add>${icon("icon-plus-small")}<span>${esc(def.texts.add || "Adaugă rând")}</span></button>`;
-    const empty = window.GEAPEmptyState?.render({ text, icon: "dot-grid", inline: true, actionHtml: add }) || `<p>${esc(text)}</p>`;
+    /* empty-inline-v1 / v2 (user 2026-11-30): forms use the one-row empty state; „Adaugă …” stays in ONE place — under
+       the list, left-aligned — empty or not */
+    const empty = window.GEAPEmptyState?.render({ text, icon: "dot-grid", inline: true }) || `<p>${esc(text)}</p>`;
     return `<div class="e-permits-fo-grid__empty" data-fo-grid-empty>${empty}</div>`;
   }
   const skeletonRowsHtml = () => [1, 2].map(() => `
