@@ -10845,6 +10845,12 @@
     function initSubgenMultiSelect(root) {
       if (root.foSubgenInitialized) return;
       root.foSubgenInitialized = true;
+      /* subgen-rebind-v1 (2026-11-30): renderSubgenOptions re-inits the same select after a CAEM pick — the previous
+         listeners on the button / search / confirm are dropped first, or every click toggled the menu twice (open → closed) */
+      root.foSubgenAbort?.abort();
+      const abort = new AbortController();
+      root.foSubgenAbort = abort;
+      const { signal } = abort;
       const button = root.querySelector("[data-fo-subgen-button]");
       const value = root.querySelector("[data-fo-subgen-value]");
       const menu = root.querySelector("[data-fo-subgen-menu]");
@@ -11059,16 +11065,16 @@
 
       button.addEventListener("click", () => {
         setOpen(button.getAttribute("aria-expanded") !== "true");
-      });
+      }, { signal });
 
       button.addEventListener("keydown", (event) => {
         if (event.key === "ArrowUp" || event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           setOpen(true);
         }
-      });
+      }, { signal });
 
-      search.addEventListener("input", filterOptions);
+      search.addEventListener("input", filterOptions, { signal });
       search.addEventListener("keydown", (event) => {
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault();
@@ -11082,23 +11088,23 @@
           setOpen(false);
           button.focus();
         }
-      });
+      }, { signal });
 
       (allOpt ? [allOpt, ...options] : options).forEach((option) => {
         option.addEventListener("mouseenter", () => {
           const index = visibleOptions.indexOf(option);
           if (index >= 0) setActive(index);
-        });
+        }, { signal });
         option.addEventListener("mousedown", (event) => {
           event.preventDefault();
           toggleOption(option);
-        });
+        }, { signal });
       });
 
       confirm.addEventListener("click", () => {
         setOpen(false);
         button.focus();
-      });
+      }, { signal });
 
       root.foResetSubgen = () => {
         options.forEach((option) => {
