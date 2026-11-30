@@ -40,10 +40,14 @@
     }
     /* empty-inline-v1 (PO 2026-11-30: empty states in forms take too much space): ONE dashed row — 20 icon · title ·
        the action on the right (the field's own „Adaugă …”); the instruction line is dropped, the button says it */
+    /* empty-inline-v3 (user 2026-11-30: keep the icon circle + title + line, icon LEFT, text stacked right, less padding) */
     if (inline) return `
       <div class="e-permits-empty e-permits-empty--inline" role="status">
-        <svg class="icon e-permits-empty__inline-icon" aria-hidden="true"><use href="${SPRITE}#icon-${esc(icon)}"></use></svg>
-        <p class="e-permits-empty__title">${esc(heading)}</p>
+        <span class="e-permits-empty__icon" aria-hidden="true"><svg class="icon"><use href="${SPRITE}#icon-${esc(icon)}"></use></svg></span>
+        <span class="e-permits-empty__copy">
+          <span class="e-permits-empty__title">${esc(heading)}</span>
+          ${line ? `<span class="e-permits-empty__text">${esc(line)}</span>` : ""}
+        </span>
         ${actionHtml ? `<div class="e-permits-empty__actions">${actionHtml}</div>` : ""}
       </div>
     `;

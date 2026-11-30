@@ -108,35 +108,40 @@ table:has(> tbody > .e-permits-empty-row:only-child) > thead {
   padding-top: var(--spacing-16, 16px);
 }
 
-/* empty-inline-v1 (PO 2026-11-30: „empty states take too much space, especially in forms”): --inline = ONE row in the
-   same dashed box — 20 tertiary icon · title 14/20 medium · the field's „Adaugă …” on the right; 56 high with a 40
-   button (8 + 40 + 8). Linear / GitHub / Stripe empty fields. Wraps on narrow widths (button under the title). */
+/* empty-inline-v3 (PO 2026-11-30 „empty states take too much space, especially in forms”; user: keep the icon circle,
+   title and line — icon LEFT, text stacked on its right, smaller padding): --inline = one row in the same dashed box,
+   40 soft circle (20 icon) · title 14/20 medium over the tertiary line · optional action right; padding 12 16, gap 16 */
 .e-permits-empty--inline {
   align-items: center;
   border-radius: var(--border-radius-12, 12px);
   flex-direction: row;
-  flex-wrap: wrap;
-  gap: var(--spacing-8, 8px) var(--spacing-12, 12px);
+  gap: var(--spacing-16, 16px);
   padding: var(--spacing-12, 12px) var(--spacing-16, 16px);
   text-align: left;
 }
 
-/* with an action inside (optional): 8 around a 40 button = 56 */
-.e-permits-empty--inline:has(> .e-permits-empty__actions) {
-  min-height: var(--spacing-56, 56px);
-  padding: var(--spacing-8, 8px) var(--spacing-8, 8px) var(--spacing-8, 8px) var(--spacing-16, 16px);
+.e-permits-empty--inline .e-permits-empty__icon {
+  height: var(--spacing-40, 40px);
+  margin: 0;
+  width: var(--spacing-40, 40px);
 }
 
-.e-permits-empty__inline-icon {
-  color: var(--color-icon-base-tertiary, #8c8c8c);
-  flex: 0 0 auto;
+.e-permits-empty--inline .e-permits-empty__icon .icon {
   height: var(--spacing-20, 20px);
   width: var(--spacing-20, 20px);
 }
 
-.e-permits-empty--inline .e-permits-empty__title {
+.e-permits-empty__copy {
+  display: flex;
   flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--spacing-2, 2px);
   min-width: 0;
+}
+
+.e-permits-empty--inline .e-permits-empty__text {
+  margin: 0;
+  max-width: none;
 }
 
 .e-permits-empty--inline .e-permits-empty__actions {
