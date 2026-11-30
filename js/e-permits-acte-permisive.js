@@ -6243,6 +6243,15 @@
     }
     document.addEventListener("click", (event) => {
       if (!isFrontOfficeSupplementMode()) return;
+      /* the subgenre error leaves as soon as one is confirmed */
+      if (event.target.closest("[data-fo-subgen-confirm]")) {
+        const sel = event.target.closest("[data-fo-subgen-select]");
+        setTimeout(() => {
+          if (sel?.querySelector("[data-fo-subgen-value]")?.classList.contains("e-permits-fo-subgen-select__value--placeholder")) return;
+          sel.classList.remove("is-error");
+          sel.parentElement?.querySelector("[data-fo-subgen-error]")?.remove();
+        }, 0);
+      }
       /* S5 „Înapoi” → S4 */
       if (event.target.closest("[data-fo-step-panel='2'] [data-fo-prev='step-2']")) {
         event.stopImmediatePropagation();
@@ -6263,6 +6272,16 @@
           control.closest(".e-permits-fo-input, .e-permits-fo-textarea")?.classList.add("is-error");
           field.insertAdjacentHTML("beforeend", `<p class="message message--inline e-permits-fo-field__error" data-fo-supp-error role="alert"><svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-circle-error-filled"></use></svg><span>Câmpul este obligatoriu</span></p>`);
           first ||= control;
+        });
+        /* US-26 AC-07: a selected CAEM code with no subgenre ticked blocks „Înainte”, one inline message per code */
+        panel.querySelectorAll("[data-fo-activity-card]").forEach((card) => {
+          const subgen = card.querySelector("[data-fo-subgen]");
+          const select = subgen?.querySelector("[data-fo-subgen-select]");
+          const code = card.querySelector(".e-permits-fo-caem__option.is-selected")?.dataset.code;
+          if (!select || subgen.hidden || !code || !select.querySelector("[data-fo-subgen-value]")?.classList.contains("e-permits-fo-subgen-select__value--placeholder")) return;
+          select.classList.add("is-error");
+          select.insertAdjacentHTML("afterend", `<p class="message message--inline e-permits-fo-field__error" data-fo-supp-error data-fo-subgen-error role="alert"><svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-circle-error-filled"></use></svg><span>Selectează cel puțin un subgen pentru ${escapeFrontOfficeHtml(code)}</span></p>`);
+          first ||= select.querySelector("[data-fo-subgen-button]");
         });
         const ppValid = validatePostprocessStep2();
         if (first || !ppValid) {

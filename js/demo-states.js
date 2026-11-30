@@ -1870,6 +1870,12 @@
         "pps-04a": fo(async (h) => { await toS5(h); await h.fill("#fo-object-name", "", { leave: false }); await h.click("[data-fo-step-panel='2'] [data-fo-next='step-2']"); await h.wait(300); }),
         /* US-26 AC-04: Raion / Municipiu locked (scrolled to the address) */
         "pps-04b": fo(async (h) => { await toS5(h); await h.scroll("[data-fo-step-panel='2'] [data-fo-cascade-raion]"); }),
+        /* US-26 AC-03: the CUATM classifier does not answer (?cuatm=eroare) → message in Orașul/Comuna + „Reîncearcă” / „Introdu manual” */
+        "pps-04c": fo(async (h) => { await toS5(h); await h.scroll("[data-fo-step-panel='2'] [data-fo-classifier-message]"); }, { cuatm: "eroare" }),
+        /* US-26 AC-07: the only subgenre unticked → „Înainte” stops, „Selectează cel puțin un subgen pentru I 56.10” */
+        "pps-04d": fo(async (h) => { await toS5(h); await h.click("[data-fo-step-panel='2'] [data-fo-subgen-button]"); await h.wait(200); (await h.find("[data-fo-step-panel='2'] [data-fo-subgen-list] [aria-selected='true']")).dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true })); await h.click("[data-fo-step-panel='2'] [data-fo-subgen-confirm]"); await h.wait(200); await h.click("[data-fo-step-panel='2'] [data-fo-next='step-2']"); await h.wait(300); await h.scroll("[data-fo-subgen-error]"); }),
+        /* US-26 AC-06: the service's CAEM list open, the previous code selected (add / swap) */
+        "pps-04e": fo(async (h) => { await toS5(h); await h.click("[data-fo-step-panel='2'] .e-permits-fo-caem__button"); await h.wait(300); }),
         "pps-05": fo(toS6),
         /* US-20 AC-06: the requested document's file removed → „Înainte” → required */
         "pps-05a": fo(async (h) => { await toS6(h); await h.click("[data-fo-doc-field='pp-change-docs'] .e-permits-fo-doc-attached-item__remove"); await h.click("[data-fo-step-panel='3'] [data-fo-next='step-3']"); await h.wait(300); }),
