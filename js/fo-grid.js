@@ -150,7 +150,7 @@
   }
   function clearErrors(scope) {
     if (!scope) return;
-    scope.querySelectorAll("[data-fo-repeat-error]").forEach((node) => node.remove());
+    scope.querySelectorAll("[data-fo-repeat-error], [data-fo-subgen-error]").forEach((node) => node.remove());
     scope.querySelectorAll("[data-fo-repeat-hint]").forEach((node) => { node.hidden = false; delete node.dataset.foRepeatHint; });
     scope.querySelectorAll(".checkbox--error").forEach((node) => node.classList.remove("checkbox--error"));
     scope.querySelectorAll(".e-permits-fo-select.is-error, .e-permits-fo-subgen-select.is-error, .e-permits-fo-caem.is-error, .e-permits-fo-textarea.is-error").forEach((node) => node.classList.remove("is-error"));
@@ -1019,6 +1019,8 @@
       value: () => items().map((item) => Object.fromEntries(def.fields.filter((child) => child.type !== "info").map((child) => [child.key, valueOf(item, child)]))),
       validate,
       fill,
+      commit,
+      load,
       items,
       itemValue: (item) => Object.fromEntries(def.fields.filter((child) => child.type !== "info").map((child) => [child.key, valueOf(item, child)])),
       reset: () => { list.innerHTML = ""; addItem({ silent: true }); },
@@ -1240,6 +1242,10 @@
         if (child.type === "info") return;
         const el = childEl(item, child.key);
         if (!el || el.closest("[hidden]") || (el.hidden && !isSaved(item))) return;
+        /* repeat-caem-fo-v1: a list that did not load is not the user's omission (its own message + Reîncearcă) */
+        if (el.querySelector("[data-fo-subgen-unavailable]")) return;
+        /* the FO activities: the subgenre rule belongs to the FO's own check (def.validateItem) */
+        if (def.validateItem && child.type === "multiselect" && child.parent) return;
         let message = checkValue(child, valueOf(item, child));
         if (!message && child.key === rules.key) {
           const mine = valueOf(item, child);
@@ -1250,7 +1256,38 @@
         const target = markError(el.matches("[data-fo-subgen]") ? el.querySelector(".e-permits-fo-field") : el, child, message);
         first = first || target;
       });
+      const extra = def.validateItem ? def.validateItem(item) : null;
+      if (extra) { count += 1; first = first || extra; }
       return { count, first };
+    }
+    /* repeat-caem-fo-v1 · „Înainte” of a form: the item in edit is saved (or keeps its errors + the live message);
+       a blank extra item is dropped, as when adding */
+    function commit() {
+      let count = 0;
+      let first = null;
+      items().filter((item) => !isSaved(item)).forEach((item) => {
+        if (!item.snapshot && !summaryOf(item) && items().length > min) { item.remove(); return; }
+        if (saveItem(item, { focus: false })) return;
+        count += 1;
+        first = first || item.querySelector("[aria-invalid='true'], .is-error button") || item;
+      });
+      sync();
+      if (count) live(root, "Salvează sau anulează mai întâi elementul deschis.");
+      return { count, first };
+    }
+    /* prefilled items (a request as filed): each set of values restored and shown SAVED when it passes;
+       one that does not (or shows a message, e.g. a list that did not load) stays in edit, without errors */
+    function load(rows = []) {
+      list.innerHTML = "";
+      (rows.length ? rows : [{}]).forEach((values) => {
+        const item = addItem({ silent: true });
+        restore(item, values);
+        if (!summaryOf(item) || item.querySelector("[role='alert']")) return;
+        if (validateItem(item).count) { clearErrors(item); return; }
+        item.dataset.foRepeatSavedOnce = "";
+        setSaved(item, true);
+      });
+      sync();
     }
     function validate() {
       root.querySelectorAll(":scope > [data-fo-repeat-error]").forEach((node) => node.remove());
@@ -1414,6 +1451,9 @@
     count: (el) => controllerOf(el)?.count() || 0,
     value: (el) => controllerOf(el)?.value() || [],
     fill: (el) => controllerOf(el)?.fill(),
+    /* repeat-caem-fo-v1: a form's „Înainte” ({ count, first }) and prefilled saved items (block only) */
+    commit: (el) => el?.foRepeatCtl?.commit?.() || { count: 0, first: null },
+    load: (el, rows) => el?.foRepeatCtl?.load?.(rows),
     reset: (el) => controllerOf(el)?.reset(),
     formatValue,
     checkValue,

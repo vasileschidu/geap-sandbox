@@ -1872,10 +1872,10 @@
         "pps-04b": fo(async (h) => { await toS5(h); await h.scroll("[data-fo-step-panel='2'] [data-fo-cascade-raion]"); }),
         /* US-26 AC-03: the CUATM classifier does not answer (?cuatm=eroare) → message in Orașul/Comuna + „Reîncearcă” / „Introdu manual” */
         "pps-04c": fo(async (h) => { await toS5(h); await h.scroll("[data-fo-step-panel='2'] [data-fo-classifier-message]"); }, { cuatm: "eroare" }),
-        /* US-26 AC-07: the only subgenre unticked → „Înainte” stops, „Selectează cel puțin un subgen pentru I 56.10” */
-        "pps-04d": fo(async (h) => { await toS5(h); await h.click("[data-fo-step-panel='2'] [data-fo-subgen-button]"); await h.wait(200); (await h.find("[data-fo-step-panel='2'] [data-fo-subgen-list] [aria-selected='true']")).dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true })); await h.click("[data-fo-step-panel='2'] [data-fo-subgen-confirm]"); await h.wait(200); await h.click("[data-fo-step-panel='2'] [data-fo-next='step-2']"); await h.wait(300); await h.scroll("[data-fo-subgen-error]"); }),
-        /* US-26 AC-06: the service's CAEM list open, the previous code selected (add / swap) */
-        "pps-04e": fo(async (h) => { await toS5(h); await h.click("[data-fo-step-panel='2'] .e-permits-fo-caem__button"); await h.wait(300); }),
+        /* US-26 AC-07 (repeat-caem-fo-v1): the activity opened (Editează), its only subgenre unticked → „Salvează” keeps it in edit with „Selectează cel puțin un subgen pentru I 56.10” */
+        "pps-04d": fo(async (h) => { await toS5(h); const P = "[data-fo-step-panel='2']"; await h.click(`${P} [data-fo-repeat-act='edit']`); await h.wait(200); await h.click(`${P} [data-fo-subgen-button]`); await h.wait(200); (await h.find(`${P} [data-fo-subgen-list] [aria-selected='true']`)).dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true })); await h.click(`${P} [data-fo-subgen-confirm]`); await h.wait(200); await h.click(`${P} [data-fo-repeat-act='save']`); await h.wait(300); await h.scroll("[data-fo-subgen-error]"); }),
+        /* US-26 AC-06: the saved activity opened (Editează), the service's CAEM list open, the previous code selected (add / swap) */
+        "pps-04e": fo(async (h) => { await toS5(h); const P = "[data-fo-step-panel='2']"; await h.click(`${P} [data-fo-repeat-act='edit']`); await h.wait(200); await h.click(`${P} [data-fo-repeat-item].is-editing .e-permits-fo-caem__button`); await h.wait(300); }),
         /* US-26 AC-07 error: the subgenre list does not load (?subgen=eroare) → the CUATM message + „Reîncearcă” under Subgen; the earlier choice stays */
         "pps-04f": fo(async (h) => { await toS5(h); await h.scroll("[data-fo-step-panel='2'] [data-fo-subgen-unavailable]"); }, { subgen: "eroare" }),
         "pps-05": fo(toS6),
@@ -1966,7 +1966,7 @@
     })(),
     "fo-03": foReq(2),
     /* CAEM search with no match = the shared empty state inside the list (bare + compact) */
-    "fo-03e": foReq(2, {}, async (h) => { await h.click("#fo-caem-code"); await h.fill("[data-fo-caem-search]", "zzz", { leave: false }); document.querySelector("[data-fo-caem-menu]")?.scrollIntoView({ block: "center" }); await h.wait(200); }),
+    "fo-03e": foReq(2, {}, async (h) => { await h.click("[data-fo-step-panel='2'] [data-fo-caem-button]"); await h.fill("[data-fo-caem-search]", "zzz", { leave: false }); document.querySelector("[data-fo-caem-menu]")?.scrollIntoView({ block: "center" }); await h.wait(200); }),
     /* 2026-10-16 · dropdown audit: the phone country-code list and the CAEM subgenre menu open (dropdown surface) */
     /* (2026-10-20: the first [data-fo-phone-code-button] in the DOM is the hidden guest one — the list never opened;
        now the visible step-2 phone, fo-02p kept as id) */
@@ -1978,15 +1978,28 @@
     /* 2026-10-20 · a select opened low on the screen (where the MSupport greeting sat): launcher + bubble step aside */
     "fo-03w": foReq(2, {}, async (h) => { const b = [...document.querySelectorAll("[data-fo-step-panel='2'] .e-permits-fo-select__button")].find((x) => x.getBoundingClientRect().height > 0 && !x.disabled); b.scrollIntoView({ block: "end" }); window.scrollBy(0, 120); await h.wait(200); b.click(); await h.find("[data-fo-step-panel='2'] .e-permits-fo-select__list:not([hidden])"); }),
     "fo-03s": foReq(2, {}, async (h) => {
-      const code = await h.find("#fo-caem-code"); code.click(); code.dispatchEvent(new FocusEvent("focus")); await h.wait(300);
+      const code = await h.find("[data-fo-step-panel='2'] [data-fo-caem-button]"); code.click(); code.dispatchEvent(new FocusEvent("focus")); await h.wait(300);
       const opt = await h.find("[data-fo-caem-menu] [role=option]"); opt.dispatchEvent(new MouseEvent("mousedown", { bubbles: true })); opt.click(); await h.wait(300);
       await h.click("[data-fo-subgen-button]"); await h.wait(200);
     }),
-    /* US-13 / US-26 AC-07 in the primary form: a CAEM code picked, no subgenre → „Înainte” stops with the inline error (shared validateSubgenRequired) */
+    /* US-13 / US-26 AC-07 in the primary form: a CAEM code picked, no subgenre → „Salvează” keeps the activity in edit with the inline error (shared validateSubgenRequired) */
     "fo-03x": foReq(2, {}, async (h) => {
-      const code = await h.find("#fo-caem-code"); code.click(); code.dispatchEvent(new FocusEvent("focus")); await h.wait(300);
+      const code = await h.find("[data-fo-step-panel='2'] [data-fo-caem-button]"); code.click(); code.dispatchEvent(new FocusEvent("focus")); await h.wait(300);
       const opt = await h.find("[data-fo-caem-menu] [role=option]"); opt.dispatchEvent(new MouseEvent("mousedown", { bubbles: true })); opt.click(); await h.wait(300);
-      await h.click("[data-fo-step-panel='2'] [data-fo-next='step-2']"); await h.wait(300); await h.scroll("[data-fo-subgen-error]");
+      await h.click("[data-fo-step-panel='2'] [data-fo-repeat-act='save']"); await h.wait(300); await h.scroll("[data-fo-subgen-error]");
+    }),
+    /* repeat-caem-fo-v1: #1 saved (the line „I 56.10 · Restaurante · Restaurant clasic” + Editează / Elimină), #2 added in edit */
+    "fo-03y": foReq(2, {}, async (h) => {
+      const code = await h.find("[data-fo-step-panel='2'] [data-fo-caem-button]");
+      const block = code.closest("[data-fo-repeat]");
+      code.click(); await h.wait(300);
+      block.querySelector("[data-fo-caem-menu] [role=option]").dispatchEvent(new MouseEvent("mousedown", { bubbles: true })); await h.wait(300);
+      block.querySelector("[data-fo-subgen-list] [role=option]").dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+      block.querySelector("[data-fo-subgen-confirm]").click(); await h.wait(200);
+      block.querySelector("[data-fo-repeat-act='save']").click(); await h.wait(200);
+      block.querySelector("[data-fo-repeat-add]").click(); await h.wait(300);
+      document.activeElement?.blur?.();
+      block.scrollIntoView({ block: "center" });
     }),
     "fo-04": foReq(3),
     "fo-05": foReq(4),

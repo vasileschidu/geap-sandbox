@@ -2574,16 +2574,21 @@
           </div>`;
     }
 
-    function activityCardHtml(field) {
-      const options = field.caemOptions || [];
-      return `
-        <div class="e-permits-fo-activity-card" data-fo-activity-card>
-          <div class="e-permits-fo-activity-card__header">
-            <div class="e-permits-fo-activity-card__title"><span data-fo-activity-index>#1</span><strong>Activitate</strong></div>
-          </div>${caemFieldHtml({ options })}${subgenHtml()}
-        </div>
-        <button class="e-permits-fo-add-activity" type="button" data-fo-add-activity><svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-plus-small"></use></svg><span>Adaugă altă activitate</span></button>
-      `;
+    /* repeat-caem-fo-v1 (2026-11-30, user: „Salvează / Anulează, as in other places”): the FO activities = the
+       repeatable block with the CAEM preset (js/fo-grid.js, components.md › Repeatable block) — edit item with
+       Anulează / Salvează, saved line „I 56.10 · Restaurante · Pizzerie”; the subgenre rule stays the shared
+       validateSubgenRequired (def.validateItem) */
+    function activityRepeatDef(field) {
+      return {
+        id: field.id || "activity", type: "repeat", label: "Activitățile desfășurate", labelHidden: true, required: true, span: 12,
+        fields: [
+          { type: "combobox", key: "CodCaem", ref: "caem", label: "Codul CAEM", required: true, placeholder: "Selectează cod CAEM", options: field.caemOptions || [] },
+          { type: "multiselect", key: "SubgenActivitate", ref: "subgen", label: "Subgen de activitate", required: true, placeholder: "Alege subgen de activitate", parent: { key: "CodCaem" }, emptyText: "Niciun subgen disponibil pentru acest cod CAEM." },
+        ],
+        rules: { min: 1, defaultRows: 1, allowAdd: true, allowRemove: true, key: "CodCaem" },
+        texts: { add: "Adaugă altă activitate", title: "Activitate", note: "Codurile CAEM se prezintă în dependență de activitățile înregistrate în RSUD.", duplicate: "Ai înregistrat deja acest cod CAEM.", min: "Adaugă cel puțin o activitate." },
+        validateItem: (item) => validateSubgenRequired(item),
+      };
     }
 
     /* a searchable list (Listă derulantă with „Căutare”): the CAEM combobox on its own */
@@ -2975,7 +2980,7 @@
       if (field.type === "phone") return phoneFieldHtml(field);
       if (field.type === "email" || field.type === "text") return textFieldHtml(field);
       if (field.type === "contact-person") return contactPersonHtml(field);
-      if (field.type === "activity-list") return activityCardHtml(field);
+      if (field.type === "activity-list") return window.GEAPFoRepeat?.blockHtml(activityRepeatDef(field)) || "";
       if (field.type === "textarea") return textareaFieldHtml(field);
       if (field.type === "number" || field.type === "money") return numberFieldHtml(field);
       if (field.type === "date") return dateFieldHtml(field);
@@ -3834,7 +3839,6 @@
       root.querySelectorAll("[data-fo-subdivision]").forEach(initSubdivisionField);
       root.querySelectorAll("[data-fo-char-counter]").forEach(initCharCounter);
       window.GEAPFoRepeat?.bind(root);
-      syncActivityCards();
     }
 
     function updateFrontOfficeMobileProgress(step) {
@@ -6071,13 +6075,10 @@
       if (form.reason) pick(panel2?.querySelector("[data-fo-pp-select='pp-reason']"), form.reason);
       const name = panel2?.querySelector("#fo-object-name");
       if (name && form.objectName) { name.value = form.objectName; name.dispatchEvent(new Event("input", { bubbles: true })); }
-      if (form.subgen) {
-        const subgen = [...(panel2?.querySelectorAll(".e-permits-fo-subgen-select__option") || [])].find((o) => (o.dataset.value || o.textContent).trim() === form.subgen);
-        if (subgen && !subgen.classList.contains("is-selected")) {
-          subgen.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
-          subgen.closest("[data-fo-subgen-select]")?.querySelector(".e-permits-fo-subgen-select__confirm, [data-fo-subgen-confirm]")?.click();
-        }
-      }
+      /* repeat-caem-fo-v1: the activity as filed = a SAVED item (code + subgenre); with the subgenre list down it stays in edit */
+      const activities = panel2?.querySelector("[data-fo-repeat]:has([data-fo-caem])");
+      const code = activities?.querySelector(".e-permits-fo-caem__option.is-selected")?.dataset.code;
+      if (activities && code) window.GEAPFoRepeat?.load(activities, [{ CodCaem: code, SubgenActivitate: form.subgen ? [form.subgen] : [] }]);
       /* US-26 AC-04: Raion / Municipiu (and the country above it) cannot change — that would move the dossier to
          another subdivision; the address search (which fills them) is off */
       panel2?.querySelectorAll("[data-fo-cascade-address]").forEach((root, index) => {
@@ -6264,9 +6265,11 @@
           field.insertAdjacentHTML("beforeend", `<p class="message message--inline e-permits-fo-field__error" data-fo-supp-error role="alert"><svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-circle-error-filled"></use></svg><span>Câmpul este obligatoriu</span></p>`);
           first ||= control;
         });
+        /* repeat-caem-fo-v1: the activity in edit is saved first (or keeps its errors + the live message) */
+        const repeatFirst = commitFoRepeats(panel);
         /* US-26 AC-07: a CAEM code with no subgenre blocks „Înainte” (shared with the primary form, US-13) */
         const subgenFirst = validateSubgenRequired(panel);
-        first ||= subgenFirst;
+        first ||= repeatFirst || subgenFirst;
         const ppValid = validatePostprocessStep2();
         if (first || !ppValid) {
           event.stopImmediatePropagation();
@@ -7380,8 +7383,10 @@
         : { district: "Municipiul Chișinău", locality: "Chișinău", sector: "Centru", street: "str. Armenească", house: "17" };
       searchRoot?.foCascadeAddressFill?.(address);
       if (o?.caem) {
+        /* repeat-caem-fo-v1: the act's activity restored in the block (saved once it has its subgenre) */
         const option = [...panel.querySelectorAll(".e-permits-fo-caem__option")].find((opt) => (opt.dataset.code || "").includes(o.caem));
-        option?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+        const block = option?.closest("[data-fo-repeat]");
+        if (block) window.GEAPFoRepeat?.load(block, [{ CodCaem: option.dataset.code }]);
       }
       if (act.activityType) togglePostprocessHemp(panel, act.activityType);
     }
@@ -7681,8 +7686,9 @@
         const invalid = root.foAddress?.validate();
         first ||= invalid;
       });
+      const repeatFirst = panel ? commitFoRepeats(panel) : null;
       const subgenFirst = panel ? validateSubgenRequired(panel) : null;
-      first ||= subgenFirst;
+      first ||= repeatFirst || subgenFirst;
       if (!first) return;
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -9397,10 +9403,10 @@
         });
       }
 
-      document.querySelectorAll("[data-fo-activity-card]").forEach((card) => {
-        if (card.querySelector(".e-permits-fo-caem__option.is-selected")) return;
-        const firstOption = card.querySelector(".e-permits-fo-caem__option:not(.is-disabled)");
-        firstOption?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+      /* repeat-caem-fo-v1: the activities block gets two saved activities (the block's own test data) */
+      step2Panel?.querySelectorAll("[data-fo-repeat]:has([data-fo-caem])").forEach((block) => {
+        if (block.querySelector(".e-permits-fo-caem__option.is-selected")) window.GEAPFoRepeat?.commit(block);
+        else window.GEAPFoRepeat?.fill(block);
       });
 
       // Demo-fill doc fields in step 3 using new doc-field structure
@@ -9530,7 +9536,7 @@
       ]);
 
       // CAEM
-      const activityCards = Array.from(document.querySelectorAll("[data-fo-activity-card]"));
+      const activityCards = Array.from(document.querySelectorAll("[data-fo-step-panel='2'] [data-fo-repeat-item]"));
       const caemItems = activityCards
         .map((card, i) => {
           const sel = card.querySelector(".e-permits-fo-caem__option.is-selected");
@@ -10313,34 +10319,25 @@
       return normalizeComboboxText(value).replace(/\s+/g, "");
     }
 
-    function syncActivityCards() {
-      const cards = Array.from(document.querySelectorAll("[data-fo-activity-card]"));
-      const selectedCodes = cards
-        .map((card) => card.querySelector(".e-permits-fo-caem__option.is-selected")?.dataset.code)
-        .filter(Boolean);
-
-      cards.forEach((card, index) => {
-        card.querySelector("[data-fo-activity-index]").textContent = `#${index + 1}`;
-        card.querySelector("[data-fo-remove-activity]")?.toggleAttribute("hidden", index === 0);
-
-        const ownCode = card.querySelector(".e-permits-fo-caem__option.is-selected")?.dataset.code;
-        card.querySelectorAll(".e-permits-fo-caem__option").forEach((option) => {
-          const isDisabled = selectedCodes.includes(option.dataset.code) && option.dataset.code !== ownCode;
-          option.classList.toggle("is-disabled", isDisabled);
-          option.setAttribute("aria-disabled", String(isDisabled));
-        });
-      });
-    }
-
     /* CAEM → subgenre: one required check for every form that has activity cards (US-13 primary, US-26 S5):
        a selected code with no subgenre confirmed = the library inline error under the field, „Înainte” stays;
        the error leaves when one is confirmed. Returns the first button to focus. A list that did not load
        (demo ?subgen=eroare) is not the user's omission — it shows the CUATM message with „Reîncearcă” instead. */
+    /* repeat-caem-fo-v1: every repeatable block of a step on „Înainte” — the item in edit saved or kept with its errors */
+    function commitFoRepeats(scope) {
+      let first = null;
+      scope.querySelectorAll("[data-fo-repeat]").forEach((block) => {
+        const result = window.GEAPFoRepeat?.commit(block);
+        first = first || result?.first || null;
+      });
+      return first;
+    }
     function validateSubgenRequired(scope) {
       let first = null;
       scope.querySelectorAll("[data-fo-subgen-error]").forEach((el) => el.remove());
       scope.querySelectorAll(".e-permits-fo-subgen-select.is-error").forEach((el) => el.classList.remove("is-error"));
-      scope.querySelectorAll("[data-fo-activity-card]").forEach((card) => {
+      const cardSel = "[data-fo-activity-card], [data-fo-repeat-item].is-editing";
+      (scope.matches?.(cardSel) ? [scope] : scope.querySelectorAll(cardSel)).forEach((card) => {
         const subgen = card.querySelector("[data-fo-subgen]");
         const select = subgen?.querySelector("[data-fo-subgen-select]");
         const code = card.querySelector(".e-permits-fo-caem__option.is-selected")?.dataset.code;
@@ -10513,8 +10510,8 @@
         value.classList.remove("e-permits-fo-caem__value--placeholder");
         activeIndex = Math.max(0, visibleOptions.indexOf(option));
         setOpen(false);
-        const subgen = caemRoot.closest(".e-permits-fo-activity-card")?.querySelector("[data-fo-subgen]");
-        const card = caemRoot.closest(".e-permits-fo-activity-card");
+        const card = caemRoot.closest("[data-fo-repeat-item], .e-permits-fo-activity-card");
+        const subgen = card?.querySelector("[data-fo-subgen]");
         let subgenres = [];
         try {
           subgenres = JSON.parse(option.dataset.subgenres || "[]");
@@ -10529,7 +10526,6 @@
           subgen?.setAttribute("hidden", "");
           subgen?.querySelector("[data-fo-subgen-select]")?.foResetSubgen?.();
         }
-        syncActivityCards();
         button.focus();
         caemRoot.dispatchEvent(new Event("change", { bubbles: true }));
       }
@@ -11120,138 +11116,6 @@
     }
 
     document.querySelectorAll("[data-fo-subgen-select]").forEach(initSubgenMultiSelect);
-
-    function resetActivityCard(card, index) {
-      card.querySelector("[data-fo-activity-index]").textContent = `#${index}`;
-
-      const caem = card.querySelector("[data-fo-caem]");
-      const caemButton = card.querySelector("[data-fo-caem-button]");
-      const caemValue = card.querySelector("[data-fo-caem-value]");
-      const caemMenu = card.querySelector("[data-fo-caem-menu]");
-      const caemSearch = card.querySelector("[data-fo-caem-search]");
-      const caemList = card.querySelector("[data-fo-caem-list]");
-      const caemEmpty = card.querySelector("[data-fo-caem-empty]");
-      const caemId = `fo-caem-code-${index}`;
-      const caemMenuId = `fo-caem-code-menu-${index}`;
-      const caemListId = `fo-caem-code-list-${index}`;
-
-      caem?.classList.remove("is-open", "is-open-up");
-      if (caem) caem.foCaemInitialized = false;
-      if (caemButton) {
-        caemButton.id = caemId;
-        caemButton.setAttribute("aria-controls", caemMenuId);
-        caemButton.setAttribute("aria-expanded", "false");
-      }
-      if (caemValue) {
-        caemValue.textContent = "Selectează cod CAEM";
-        caemValue.classList.add("e-permits-fo-caem__value--placeholder");
-      }
-      if (caemMenu) {
-        caemMenu.id = caemMenuId;
-        caemMenu.hidden = true;
-      }
-      if (caemSearch) caemSearch.value = "";
-      if (caemList) {
-        caemList.id = caemListId;
-        caemList.setAttribute("aria-labelledby", caemId);
-      }
-      if (caemEmpty) caemEmpty.hidden = true;
-      card.querySelectorAll(".e-permits-fo-caem__option").forEach((option) => {
-        option.hidden = false;
-        option.classList.remove("is-selected", "is-active", "is-disabled");
-        option.setAttribute("aria-selected", "false");
-        const subgenBox = option.querySelector(".checkbox-input");
-        if (subgenBox) subgenBox.checked = false;
-        option.setAttribute("aria-disabled", "false");
-      });
-
-      const subgen = card.querySelector("[data-fo-subgen]");
-      const subgenSelect = card.querySelector("[data-fo-subgen-select]");
-      const subgenButton = card.querySelector("[data-fo-subgen-button]");
-      const subgenValue = card.querySelector("[data-fo-subgen-value]");
-      const subgenMenu = card.querySelector("[data-fo-subgen-menu]");
-      const subgenSearch = card.querySelector("[data-fo-subgen-search]");
-      const subgenList = card.querySelector("[data-fo-subgen-list]");
-      const subgenCount = card.querySelector("[data-fo-subgen-count]");
-      const subgenCountLabel = card.querySelector("[data-fo-subgen-count-label]");
-      const subgenChips = card.querySelector("[data-fo-subgen-chips]");
-      const subgenId = `fo-subgen-activity-${index}`;
-      const subgenMenuId = `fo-subgen-menu-${index}`;
-
-      if (subgen) subgen.hidden = true;
-      if (subgenSelect) {
-        subgenSelect.classList.remove("is-open");
-        subgenSelect.foSubgenInitialized = false;
-      }
-      if (subgenButton) {
-        subgenButton.id = subgenId;
-        subgenButton.setAttribute("aria-controls", subgenMenuId);
-        subgenButton.setAttribute("aria-expanded", "false");
-      }
-      if (subgenValue) {
-        subgenValue.textContent = "Alege subgen de activitate";
-        subgenValue.classList.add("e-permits-fo-subgen-select__value--placeholder");
-      }
-      if (subgenMenu) {
-        subgenMenu.id = subgenMenuId;
-        subgenMenu.hidden = true;
-      }
-      if (subgenSearch) subgenSearch.value = "";
-      if (subgenList) subgenList.setAttribute("aria-labelledby", subgenId);
-      if (subgenCount) subgenCount.textContent = "0";
-      if (subgenCountLabel) subgenCountLabel.textContent = "selectate";
-      if (subgenChips) {
-        subgenChips.innerHTML = "";
-        subgenChips.hidden = true;
-      }
-      card.querySelectorAll(".e-permits-fo-subgen-select__option").forEach((option) => {
-        option.hidden = false;
-        option.classList.remove("is-selected", "is-active");
-        option.setAttribute("aria-selected", "false");
-        const subgenBox = option.querySelector(".checkbox-input");
-        if (subgenBox) subgenBox.checked = false;
-      });
-    }
-
-    function addRemoveButton(card) {
-      const header = card.querySelector(".e-permits-fo-activity-card__header");
-      if (!header || header.querySelector("[data-fo-remove-activity]")) return;
-      const button = document.createElement("button");
-      button.className = "btn btn-text-destructive btn-sm btn-icon-only";
-      button.type = "button";
-      button.setAttribute("aria-label", "Șterge activitatea");
-      button.dataset.tooltipLabel = "Șterge";
-      button.dataset.foRemoveActivity = "";
-      button.innerHTML = `
-        <svg class="icon" width="20" height="20" aria-hidden="true">
-          <use href="assets/icons/sprite.svg#icon-delete"></use>
-        </svg>
-      `;
-      button.addEventListener("click", () => {
-        card.remove();
-        syncActivityCards();
-      });
-      header.appendChild(button);
-    }
-
-    document.addEventListener("click", (event) => {
-      const addActivityButton = event.target.closest("[data-fo-add-activity]");
-      if (!addActivityButton) return;
-      const activityList = addActivityButton.parentElement;
-      const firstActivityCard = activityList?.querySelector("[data-fo-activity-card]");
-      if (!firstActivityCard || !activityList) return;
-      const nextIndex = document.querySelectorAll("[data-fo-activity-card]").length + 1;
-      const card = firstActivityCard.cloneNode(true);
-      resetActivityCard(card, nextIndex);
-      addRemoveButton(card);
-      activityList.insertBefore(card, addActivityButton);
-      initCaemCombobox(card.querySelector("[data-fo-caem]"));
-      initSubgenMultiSelect(card.querySelector("[data-fo-subgen-select]"));
-      syncActivityCards();
-      card.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    });
-
-    syncActivityCards();
 
     function syncOtherDocCards() {
       document.querySelectorAll("[data-fo-other-doc-card]").forEach((card, i) => {
