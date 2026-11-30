@@ -508,6 +508,7 @@
             <span class="e-permits-fo-delivery-option__description" id="sync-mode-${value}-desc">${esc(hint)}</span>
           </span>
         </span>
+        <span class="radio radio--small e-permits-fo-delivery-option__radio" aria-hidden="true"><span class="radio-custom"></span></span>
       </label>`;
     }).join("");
     const n = (D.reason || "").length;
