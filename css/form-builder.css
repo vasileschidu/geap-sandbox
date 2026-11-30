@@ -184,6 +184,9 @@
   flex-direction: column;
   gap: var(--spacing-16, 16px);
   justify-content: flex-start;
+  /* row-edit-padding-v1 (user 2026-11-30: „bottom padding same as left / right”): the open item pads 20 on every side
+     (the stacked row's 12 top / bottom is for one-line rows; under a field grid it read cramped) */
+  padding: var(--spacing-20, 20px);
 }
 
 .e-permits-fo-grid__fields {
