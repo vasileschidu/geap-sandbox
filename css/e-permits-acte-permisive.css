@@ -25960,3 +25960,11 @@ body:has(.e-permits-fo-doc-modal-overlay:not([hidden])) #fo-certificate-modal {
     line-height: var(--line-height-lh-20, 20px);
   }
 }
+
+/* address-one-padding-v1 (user 2026-11-30: „too much space — one padding for the container, not several adding up”):
+   the address grid's 24 top margin separates it from the „Caută adresa” field above; when that field is hidden
+   (suplinire, manual entry) or absent, the section body's own 24 is the only space under the heading */
+.e-permits-fo-field[hidden] + :is(.e-permits-fo-cascade-address__grid, .e-permits-fo-address-details--smart),
+:is(.e-permits-fo-cascade-address__grid, .e-permits-fo-address-details--smart):first-child {
+  margin-top: 0;
+}

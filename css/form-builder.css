@@ -2440,3 +2440,8 @@ body:has(.form-builder-modal-overlay.is-active) :is(#case-action-modal, #pending
 .e-permits-fo-repeat > .e-permits-fo-field__hint:not(.e-permits-fo-repeat__limit) {
   color: var(--color-text-base-tertiary, #757575);
 }
+
+/* empty-inline-v1: while the grid is empty its „Adaugă …” lives in the empty row — the foot one steps aside */
+.e-permits-fo-grid:has(> .e-permits-fo-grid__list > .e-permits-fo-grid__empty) > .e-permits-fo-grid__foot > [data-fo-grid-add] {
+  display: none;
+}

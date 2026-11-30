@@ -30,7 +30,7 @@
 
   /* loading = the same box while data is on its way: a brand spinner in the icon circle
      (eKYC lists and dashboard, 2026-10-13) */
-  const render = ({ title = "", text = "", icon = "page-text", actionHtml = "", compact = false, bare = false, loading = false } = {}) => {
+  const render = ({ title = "", text = "", icon = "page-text", actionHtml = "", compact = false, bare = false, loading = false, inline = false } = {}) => {
     let heading = title;
     let line = text;
     if (!heading) {
@@ -38,6 +38,15 @@
       heading = (match ? match[1] : String(text)).replace(/\.$/, "");
       line = match ? match[2] : "";
     }
+    /* empty-inline-v1 (PO 2026-11-30: empty states in forms take too much space): ONE dashed row — 20 icon · title ·
+       the action on the right (the field's own „Adaugă …”); the instruction line is dropped, the button says it */
+    if (inline) return `
+      <div class="e-permits-empty e-permits-empty--inline" role="status">
+        <svg class="icon e-permits-empty__inline-icon" aria-hidden="true"><use href="${SPRITE}#icon-${esc(icon)}"></use></svg>
+        <p class="e-permits-empty__title">${esc(heading)}</p>
+        ${actionHtml ? `<div class="e-permits-empty__actions">${actionHtml}</div>` : ""}
+      </div>
+    `;
     return `
       <div class="e-permits-empty${compact ? " e-permits-empty--compact" : ""}${bare ? " e-permits-empty--bare" : ""}" role="status">
         <span class="e-permits-empty__icon" aria-hidden="true">${loading ? '<span class="spinner spinner--medium spinner--brand"></span>' : `<svg class="icon"><use href="${SPRITE}#icon-${esc(icon)}"></use></svg>`}</span>
