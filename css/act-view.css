@@ -263,7 +263,7 @@ button.rap-act-subtitle__name[aria-expanded="true"] .rap-act-subtitle__text {
    load that file (RAP) — same tokens */
 .e-permits-act-fields__record-head > .e-permits-fo-doc-card__index {
   align-items: center;
-  background: var(--color-background-base-tertiary, #f1f1f1);
+  background: var(--color-background-base-default, #ffffff);
   border-radius: var(--border-radius-4, 4px);
   box-sizing: border-box;
   color: var(--color-text-base-default, #121212);
