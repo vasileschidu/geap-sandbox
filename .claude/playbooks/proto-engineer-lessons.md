@@ -4607,3 +4607,4 @@ For any „research how other products do it” step, search Mobbin (mcp__mobbin
   `d.service`. (2) A select that drives a redrawn field: give the select its own static block and redraw only the dependent
   block (`[data-gh-block="service"]`), or the select loses focus. (3) A service only shows on the desk with a `data/ghiseu.json`
   desk entry — new demo authorities need desk entries (fees with their own IBAN), not just passports. Demo gh423-01…09.
+- 2026-12-01 US-423: a dossier number never encodes the owning authority (PO, US-221 global numbering rule): Ghișeu drafts for other authorities read „C-2026-…” like all others; the authority shows in its own field. Don't invent per-authority prefixes as stand-ins.

@@ -3779,13 +3779,11 @@
       audit("Anulare semnătură / cerere semnată", d, "Datele cererii au fost modificate după semnare");
     }
   }
-  /* US-423 AC-10: the number follows the chosen service's numbering rule — the user's own authority keeps „C-2026-…”,
-     another authority's service takes its prefix („MEC-2026-…”); one counter, so numbers never repeat */
-  function nextRequestNumber(d) {
+  /* US-423 AC-10 (PO, per US-221): the dossier number follows the numbering rule, which is global (Setări › Reguli de numerotare) —
+     every dossier reads „C-2026-…”, whichever authority owns the service (that shows in the Autoritate field); one counter */
+  function nextRequestNumber() {
     const max = S.drafts.reduce((m, x) => Math.max(m, Number(String(x.nr).match(/(\d+)$/)?.[1] || 0)), 4812);
-    const a = d && authorityOf(d);
-    const prefix = !a || a.id === userAuthority() ? "C" : a.code || "C";
-    return `${prefix}-2026-${String(max + 1).padStart(6, "0")}`;
+    return `C-2026-${String(max + 1).padStart(6, "0")}`;
   }
   /* US-239: first save creates the draft (nr + UID, statut Schiță, canal Ghișeu); every save keeps the step */
   function persist({ auto = false, silent = false } = {}) {
@@ -3799,7 +3797,7 @@
       audit(autoLabel, d, `Pasul „${stepLabel(d, STEPS[S.step].id)}”`, { step: S.step });
     } else if (!d.id) {
       d.authority = authorityOf(d)?.id || d.authority; /* AC-11: the dossier keeps the service authority */
-      d.nr = nextRequestNumber(d);
+      d.nr = nextRequestNumber();
       d.id = `${isOfc(d) ? "ofc" : "gh"}-${d.nr.slice(-4)}-${Date.now().toString(36).slice(-4)}`;
       d.uid = `uid-${d.id}`;
       d.createdAt = nowIso();
