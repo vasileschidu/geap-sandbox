@@ -9825,6 +9825,20 @@ solicită?” act rows are the Cabinet act row (title = location, line 2 = act t
 (`?acte=multe` demo = 15 acts). A dossier submitted in the window shows the success toast over «Dosare noi» when the
 window closes. Draft rows with only „Elimină schița” show one grey trash (Row actions rule 10). Inventory rows above.
 
+**Service authority (gh423-v1, 2026-12-01; Azure US-423 / 97968, an add-on to US-233) — no new component.** The small
+„Dosar nou” modal gets „Autoritatea serviciului” (library `fieldHtml` select, required, pre-filled with the user's
+authority, `#fo-gh-autoritate`) above „Denumirea serviciului”; the service combobox is the redrawable block
+`[data-gh-block="service"]` (`serviceBlockHtml`, only that block redraws, the select keeps its focus). Options =
+the user's authority first, then every authority with at least one filable service (`deskAuthorities()`); the service
+list = `deskServices(authority)` = that authority's „Publicat” services with a published passport and a desk entry in
+data/ghiseu.json (inactive / unpublished never appear). An authority change (AC-06) empties the service, clears the
+process / act choice (`clearChoice`), redraws the applicant block and speaks on `[data-gh-service-live]`. Everything
+after reads the chosen SERVICE (subdivisions, terms, fees, post-processes, acts) — never the desk authority.
+First save stores `d.authority` and numbers by the service's rule (own authority „C-2026-…”, another „MEC-2026-…”);
+the Notă de plată summary gets „Beneficiarul plății” (the service authority); a dossier filed for another authority is
+`handedOff` — gone from Dosare noi, its badge and search, the success toast / confirmation name the authority
+(AC-14/15; the other authority's BO is out of scope). AC-16 (audit log) is not a UI here — skipped. Demo gh423-01…09.
+
 **Plug-in, not product mode.** `js/ghiseu.js` (deferred, after the FO script) uses four shell hooks
 added for modules (all generic, reuse them for the next BO module):
 - `window.GEAPShellRegistries[kind]` — `build()` (db with `views`, `columns`, `runtimeRows`,

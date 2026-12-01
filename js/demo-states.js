@@ -7883,6 +7883,19 @@
       "gh-02": gh("#ghiseu/nou"),
       "gh-02a": gh("#ghiseu/nou", async (h) => { await h.click("#fo-gh-serviciu"); await h.fill("[data-fo-caem-search]", "zzz", { leave: false }); }),
       "gh-02b": gh("#ghiseu/nou", service("003000118")),
+      /* US-423 (Azure 97968): the service authority. gh423-01 default (user's authority pre-filled) · 02 the authority list
+         open · 03 MEC chosen + its services open · 04 search inside it · 05 the service cleared after an authority change
+         (live note) · 06 Dosare noi with the MEC / AMDM drafts · 07 the fee note of the MEC draft (beneficiary) ·
+         08 unfiltered service list of the user's authority · 09 filed for another authority (gone from Dosare noi) */
+      "gh423-01": gh("#ghiseu/nou"),
+      "gh423-02": gh("#ghiseu/nou", async (h) => { await h.click("#fo-gh-autoritate"); await h.wait(300); }),
+      "gh423-03": gh("#ghiseu/nou", async (h) => { await h.click("#fo-gh-autoritate"); await h.click("#fo-gh-autoritate-list .e-permits-fo-select__option", "Ministerul Economiei"); await h.wait(500); await h.click("#fo-gh-serviciu"); await h.wait(300); }),
+      "gh423-04": gh("#ghiseu/nou", async (h) => { await h.click("#fo-gh-autoritate"); await h.click("#fo-gh-autoritate-list .e-permits-fo-select__option", "Agenția Medicamentului și Dispozitivelor Medicale"); await h.wait(500); await h.click("#fo-gh-serviciu"); await h.fill("[data-fo-caem-search]", "import", { leave: false }); await h.wait(300); }),
+      "gh423-05": gh("#ghiseu/nou", seq(service("003000118"), async (h) => { await h.click("#fo-gh-autoritate"); await h.click("#fo-gh-autoritate-list .e-permits-fo-select__option", "Ministerul Economiei"); await h.wait(500); })),
+      "gh423-06": ghList(),
+      "gh423-07": gh("#ghiseu/gh-4796/plata"),
+      "gh423-09": gh("#ghiseu/gh-4796/plata", seq(async (h) => { await h.click("[data-gh-mpay]"); }, next, async (h) => { await h.click("[data-gh-submit]"); await h.wait(400); await h.click("[data-gh-close-sheet]"); await h.find("[data-registry-kind='ghiseu'] tr[data-workplace-row]"); await h.find(".toast"); await h.wait(300); })),
+      "gh423-08": gh("#ghiseu/nou", async (h) => { await h.click("#fo-gh-serviciu"); await h.wait(300); }),
       "gh-02c": gh("#ghiseu/nou", seq(service("003000118"), pf("2001002003004"))),
       "gh-02d": gh("#ghiseu/nou", seq(service("003000118"), pjAdmin)),
       "gh-02e": gh("#ghiseu/nou", seq(service("003000118"), pf("9999999999999"))),

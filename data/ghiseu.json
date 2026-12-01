@@ -158,6 +158,275 @@
         "bio-rep": { "name": "Reperfectarea autorizației produsului biocid", "amount": 7743, "account": "MD13TR000000022544556677" }
       },
       "reductions": []
+    },
+    "003000023": {
+      "olograf": true,
+      "certificat": false,
+      "form": "obiect",
+      "prefix": "NC",
+      "subdiviziuni": [
+        {
+          "name": "Direcția comerț interior · Chișinău",
+          "raioane": [
+            "Municipiul Chișinău"
+          ]
+        },
+        {
+          "name": "Oficiul teritorial Nord · Bălți",
+          "raioane": [
+            "Municipiul Bălți",
+            "Raionul Orhei"
+          ]
+        }
+      ],
+      "postprocese": {
+        "valabil": [
+          "Reperfectare"
+        ],
+        "suspendat": [],
+        "expirat": []
+      },
+      "contestabil": false,
+      "requestTypes": {
+        "Emitere primară": {
+          "terms": [
+            {
+              "id": "standard",
+              "label": "5 zile lucrătoare",
+              "fees": [
+                "notif"
+              ]
+            }
+          ]
+        },
+        "Reperfectare": {
+          "terms": [
+            {
+              "id": "standard",
+              "label": "3 zile lucrătoare",
+              "fees": [
+                "notif-rep"
+              ]
+            }
+          ]
+        }
+      },
+      "fees": {
+        "notif": {
+          "name": "Taxa pentru înregistrarea notificării",
+          "amount": 300,
+          "account": "MD24TR000000012345678901"
+        },
+        "notif-rep": {
+          "name": "Reperfectarea notificării",
+          "amount": 120,
+          "account": "MD24TR000000012345678901"
+        }
+      },
+      "reductions": []
+    },
+    "003000207": {
+      "olograf": true,
+      "certificat": false,
+      "form": "obiect",
+      "prefix": "AC",
+      "subdiviziuni": [
+        {
+          "name": "Direcția comerț interior · Chișinău",
+          "raioane": [
+            "Municipiul Chișinău"
+          ]
+        },
+        {
+          "name": "Oficiul teritorial Nord · Bălți",
+          "raioane": [
+            "Municipiul Bălți",
+            "Raionul Orhei"
+          ]
+        }
+      ],
+      "postprocese": {
+        "valabil": [],
+        "suspendat": [],
+        "expirat": []
+      },
+      "contestabil": false,
+      "requestTypes": {
+        "Emitere primară": {
+          "terms": [
+            {
+              "id": "standard",
+              "label": "10 zile lucrătoare",
+              "fees": [
+                "alcool"
+              ]
+            }
+          ]
+        }
+      },
+      "fees": {
+        "alcool": {
+          "name": "Taxa pentru autorizația de comerț cu produse alcoolice",
+          "amount": 3000,
+          "account": "MD24TR000000012345678901"
+        }
+      },
+      "reductions": []
+    },
+    "003000245": {
+      "olograf": true,
+      "certificat": false,
+      "form": "obiect",
+      "prefix": "LF",
+      "subdiviziuni": [
+        {
+          "name": "Direcția licențiere farmaceutică",
+          "raioane": []
+        }
+      ],
+      "postprocese": {
+        "valabil": [
+          "Reperfectare"
+        ],
+        "suspendat": [],
+        "expirat": []
+      },
+      "contestabil": false,
+      "requestTypes": {
+        "Emitere primară": {
+          "terms": [
+            {
+              "id": "standard",
+              "label": "20 de zile lucrătoare",
+              "fees": [
+                "lic"
+              ]
+            }
+          ]
+        },
+        "Reperfectare": {
+          "terms": [
+            {
+              "id": "standard",
+              "label": "5 zile lucrătoare",
+              "fees": [
+                "lic-rep"
+              ]
+            }
+          ]
+        }
+      },
+      "fees": {
+        "lic": {
+          "name": "Taxa pentru licența farmaceutică",
+          "amount": 4500,
+          "account": "MD77TR000000045678901234"
+        },
+        "lic-rep": {
+          "name": "Reperfectarea licenței",
+          "amount": 500,
+          "account": "MD77TR000000045678901234"
+        }
+      },
+      "reductions": []
+    },
+    "003000246": {
+      "olograf": true,
+      "certificat": false,
+      "form": "obiect",
+      "prefix": "IM",
+      "subdiviziuni": [
+        {
+          "name": "Direcția licențiere farmaceutică",
+          "raioane": []
+        },
+        {
+          "name": "Direcția controlul calității medicamentelor",
+          "raioane": []
+        }
+      ],
+      "postprocese": {
+        "valabil": [],
+        "suspendat": [],
+        "expirat": []
+      },
+      "contestabil": false,
+      "requestTypes": {
+        "Emitere primară": {
+          "terms": [
+            {
+              "id": "standard",
+              "label": "15 zile lucrătoare",
+              "fees": [
+                "imp"
+              ]
+            }
+          ]
+        }
+      },
+      "fees": {
+        "imp": {
+          "name": "Taxa pentru autorizația de import",
+          "amount": 3200,
+          "account": "MD77TR000000045678901234"
+        }
+      },
+      "reductions": []
+    },
+    "003578151": {
+      "olograf": true,
+      "certificat": false,
+      "form": "obiect",
+      "prefix": "CA",
+      "subdiviziuni": [
+        {
+          "name": "Secția analize fizico-chimice",
+          "raioane": []
+        }
+      ],
+      "postprocese": {
+        "valabil": [],
+        "suspendat": [],
+        "expirat": []
+      },
+      "contestabil": false,
+      "requestTypes": {
+        "Emitere primară": {
+          "terms": [
+            {
+              "id": "standard",
+              "label": "7 zile lucrătoare",
+              "fees": [
+                "analiza"
+              ]
+            }
+          ]
+        },
+        "Emitere duplicat": {
+          "terms": [
+            {
+              "id": "standard",
+              "label": "3 zile lucrătoare",
+              "fees": [
+                "analiza-dup"
+              ]
+            }
+          ]
+        }
+      },
+      "fees": {
+        "analiza": {
+          "name": "Taxa pentru analiza fizico-chimică",
+          "amount": 850,
+          "account": "MD55TR000000078901234567"
+        },
+        "analiza-dup": {
+          "name": "Eliberare duplicat",
+          "amount": 80,
+          "account": "MD55TR000000078901234567"
+        }
+      },
+      "reductions": []
     }
   },
   "mdelivery": { "name": "Livrare prin MDelivery", "amount": 50, "account": "MD52TR000000022500012345" },
@@ -171,6 +440,8 @@
     { "id": "gh-4799", "nr": "C-2026-004799", "service": "003000118", "requestType": "Emitere primară", "personType": "PF", "applicant": "2003007008009", "step": 2, "createdDays": -3, "createdTime": "16:30", "updatedHours": -70, "by": "Victor Grosu" },
     { "id": "gh-4688", "nr": "C-2026-004688", "service": "003000519", "requestType": "Emitere primară", "personType": "PJ", "company": "1014600099887", "applicant": "2002005006007", "step": 2, "createdDays": -86, "createdTime": "08:55", "updatedHours": -2000, "by": "self" },
     { "id": "gh-4650", "nr": "C-2026-004650", "service": "003000118", "requestType": "Emitere primară", "personType": "PF", "applicant": "2001002003004", "step": 3, "createdDays": -95, "createdTime": "12:00", "updatedHours": -2200, "by": "self" },
-    { "id": "gh-4805", "nr": "C-2026-004805", "service": "003000118", "requestType": "Emitere primară", "personType": "PJ", "company": "1012600000002", "applicant": "2002005006007", "step": 8, "submittedDays": -1, "submittedTime": "15:12", "createdDays": -1, "createdTime": "13:40", "updatedHours": -24, "by": "self" }
+    { "id": "gh-4805", "nr": "C-2026-004805", "service": "003000118", "requestType": "Emitere primară", "personType": "PJ", "company": "1012600000002", "applicant": "2002005006007", "step": 8, "submittedDays": -1, "submittedTime": "15:12", "createdDays": -1, "createdTime": "13:40", "updatedHours": -24, "by": "self" },
+    { "id": "gh-4796", "nr": "MEC-2026-004796", "service": "003000207", "requestType": "Emitere primară", "personType": "PJ", "company": "1012600000002", "applicant": "2002005006007", "step": 7, "payment": "Emisă", "paymentDueDays": 6, "createdDays": -1, "createdTime": "10:25", "updatedHours": -4, "by": "self" },
+    { "id": "gh-4797", "nr": "AMDM-2026-004797", "service": "003000246", "requestType": "Emitere primară", "personType": "PJ", "company": "1003600012345", "applicant": "2004001234567", "step": 3, "createdDays": -2, "createdTime": "12:10", "updatedHours": -30, "by": "self" }
   ]
 }

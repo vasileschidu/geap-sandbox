@@ -220,7 +220,7 @@
     const sub = (i) => (subs.length ? subs[(Number(code[10]) + i) % subs.length] : "Subdiviziunea teritorială");
     const tail = code.slice(-4);
     const biocid = desk.form === "biocid";
-    const prefix = biocid ? "BIO" : "ASF";
+    const prefix = desk.prefix || (biocid ? "BIO" : "ASF");
     const day = pad(1 + (Number(code.slice(-2)) % 28));
     const month = pad(1 + (Number(code[9]) % 12));
     const name1 = biocid ? `Dezinfectant „Demo ${tail}”` : `Cafeneaua „Demo ${tail}”`;
@@ -259,13 +259,26 @@
     const types = serviceOf(code)?.rssp?.applicantTypes || ["Persoană fizică", "Persoană juridică"];
     return types.map((t) => (/juridic/i.test(t) ? "PJ" : "PF"));
   };
-  /* the desk's services: the authority's, published, active in RSSP (US-233 AC-03/04) */
-  function deskServices() {
-    const assignment = A().currentAssignment?.();
+  /* the desk's services: the CHOSEN authority's (default = the user's own), published, active in RSSP
+     (US-233 AC-03/04, US-423 AC-02…05) — an inactive / unpublished service never appears */
+  const userAuthority = () => { const a = A().currentAssignment?.(); return `aut-${a?.authority || String(a?.id || "ansp").split("-")[0]}`; };
+  const isDeskService = (s) => s.status === "Publicat" && (s.rssp?.rsspStatus || "Publicat") === "Publicat" && Boolean(deskOf(s.code));
+  function deskServices(authority) {
     const all = A().servicesStore?.()?.services || [];
-    const authority = assignment?.roleId === "central-admin" ? null : "aut-ansp";
-    return all.filter((s) => (!authority || s.authorityId === authority) && s.status === "Publicat" && (s.rssp?.rsspStatus || "Publicat") === "Publicat" && deskOf(s.code));
+    const id = authority || userAuthority();
+    return all.filter((s) => s.authorityId === id && isDeskService(s));
   }
+  /* the „Autoritatea serviciului” options: the user's authority first, then every authority with at least one service the desk can file */
+  function deskAuthorities() {
+    const all = A().servicesStore?.()?.services || [];
+    const mine = userAuthority();
+    const ids = [...new Set([mine, ...all.filter(isDeskService).map((s) => s.authorityId)])];
+    const list = ids.map((id) => A().getAuthorityById?.(id)).filter(Boolean);
+    return [...list.filter((a) => a.id === mine), ...list.filter((a) => a.id !== mine).sort((a, b) => a.name.localeCompare(b.name, "ro"))];
+  }
+  const authorityOf = (d) => A().getAuthorityById?.(serviceOf(d.service)?.authorityId || d.authority || userAuthority());
+  /* AC-14/15: a dossier filed for another authority leaves this desk (its own BO takes it over) */
+  const isHandedOff = (d) => Boolean(d.handedOff);
 
   /* the electronic link between the person filing and the applicant (US-233 AC-15…22) */
   function basisOf(d) {
@@ -396,7 +409,7 @@
   function blankDraft() {
     return {
       id: "", nr: "", uid: "", tmp: `tmp-${Date.now().toString(36)}`, status: "Schiță", substatus: "Schiță", channel: "Ghișeu", step: 0, maxStep: 0,
-      service: "", requestType: "", process: "", act: null,
+      service: "", authority: "", requestType: "", process: "", act: null,
       personType: "PF", applicant: { idnp: "", nume: "", prenume: "", state: "" }, company: { idno: "", denumire: "", state: "" },
       rep: { on: false, idnp: "", nume: "", prenume: "", state: "" }, procura: false,
       contact: { phone: "", email: "", phoneSrc: "", emailSrc: "" },
@@ -410,7 +423,7 @@
   function seedDraft(seed) {
     const d = blankDraft();
     d.id = seed.id; d.nr = seed.nr; d.uid = `uid-${seed.id}`;
-    d.service = seed.service; d.requestType = seed.requestType; d.personType = seed.personType;
+    d.service = seed.service; d.authority = serviceOf(seed.service)?.authorityId || ""; d.requestType = seed.requestType; d.personType = seed.personType;
     d.process = seed.act ? "post" : seed.requestType ? "primar" : ""; d.act = seed.act || null; d.requestType = seed.requestType || "";
     d.by = seed.by === "self" ? userName() : seed.by;
     d.createdAt = dayAt(seed.createdDays, seed.createdTime);
@@ -555,7 +568,7 @@
   });
   function registryDb() {
     if (!S.data) { load().then(refreshRegistry); }
-    const rows = S.drafts.filter((d) => !d.removed && !isOfc(d) && !isSup(d)).map(regRow);
+    const rows = S.drafts.filter((d) => !d.removed && !isHandedOff(d) && !isOfc(d) && !isSup(d)).map(regRow);
     return {
       kind: "ghiseu",
       fieldCount: 9,
@@ -685,7 +698,7 @@
   };
   /* the menu badges: drafts in «Dosare noi» (US-68 AC-02) and the user's drafts in «Dosare inițiate din oficiu» (US-65 AC-09) */
   const updateBadge = () => {
-    const n = S.drafts.filter((d) => !d.removed && !isSubmitted(d) && !isOfc(d) && !isSup(d)).length;
+    const n = S.drafts.filter((d) => !d.removed && !isHandedOff(d) && !isSubmitted(d) && !isOfc(d) && !isSup(d)).length;
     document.querySelectorAll('[data-nav-item][data-nav-id="dosare-noi"] .e-permits-shell__nav-badge').forEach((b) => { b.textContent = String(n); });
     if (!S.data) return;
     const o = ofcDrafts().length;
@@ -1252,7 +1265,8 @@
       const nr = S.submittedNr;
       S.submittedNr = null;
       /* din oficiu (US-246 AC-07): distributed to the initiator at once */
-      const text = S.mode === OFC_KIND ? `Dosarul ${nr} a fost depus și distribuit către tine.` : `Dosarul ${nr} a fost depus și trimis la distribuire.`;
+      const to = S.submittedTo; S.submittedTo = "";
+      const text = S.mode === OFC_KIND ? `Dosarul ${nr} a fost depus și distribuit către tine.` : to ? `Dosarul ${nr} a fost depus și trimis la ${to}.` : `Dosarul ${nr} a fost depus și trimis la distribuire.`;
       setTimeout(() => U().showShellToast?.(text, "success"), 0);
     }
     if (S.closeToast) {
@@ -2272,8 +2286,10 @@
       </div>`;
   }
   /* the small „Dosar nou” modal (user 2026-10-15): one screen — service + applicant */
-  function stepInitiere(d) {
-    const services = deskServices();
+  /* US-423 AC-02: „Autoritatea serviciului” (library select, required, pre-filled with the user's authority) above the
+     service; the service block redraws with the chosen authority's list (AC-03…06) */
+  function serviceBlockHtml(d) {
+    const services = deskServices(d.authority);
     const svcField = R().fieldHtml({
       id: "gh-serviciu", type: "combobox", label: "Denumirea serviciului", required: true, span: 12,
       placeholder: "Alege serviciul", searchLabel: "Caută după denumire",
@@ -2281,9 +2297,18 @@
       options: services.map((s) => ({ code: s.code, label: s.title })),
       float: true
     });
+    return `<div data-gh-block="service" class="e-permits-gh__block">${svcField}${errSlot("serviciu")}</div>`;
+  }
+  function stepInitiere(d) {
+    if (!d.authority) d.authority = userAuthority();
+    const auths = deskAuthorities();
+    const authField = R().fieldHtml({
+      id: "gh-autoritate", type: "select", label: "Autoritatea serviciului", required: true, span: 12,
+      placeholder: "Alege autoritatea", value: auths.find((a) => a.id === d.authority)?.name || "", options: auths.map((a) => a.name)
+    });
     return `
       <section class="e-permits-fo-form__section" aria-label="Serviciul">
-        <div class="e-permits-fo-form__section-body" data-gh-service>${svcField}${errSlot("serviciu")}</div>
+        <div class="e-permits-fo-form__section-body" data-gh-service>${authField}${serviceBlockHtml(d)}<p class="u-visually-hidden" role="status" aria-live="polite" data-gh-service-live></p></div>
       </section>
       ${applicantBlockHtml(d)}`;
   }
@@ -2314,9 +2339,10 @@
     if (d.process) S.actCleared = true;
     d.process = ""; d.requestType = ""; d.act = null;
   }
-  function bindInitiere(panel) {
+  function bindInitiere(panel) { bindServiceCombo(panel.querySelector('[data-gh-block="service"]')); }
+  function bindServiceCombo(block) {
     const d = S.cur;
-    const root = panel.querySelector("[data-fo-caem]");
+    const root = block?.querySelector("[data-fo-caem]");
     if (root && d.service) {
       const opt = root.querySelector(`.e-permits-fo-caem__option[data-code="${d.service}"]`);
       const value = root.querySelector("[data-fo-caem-value]");
@@ -2338,8 +2364,22 @@
       requestAnimationFrame(() => S.page.querySelector('[data-gh-block="applicant"] [data-gh-code]:not([readonly])')?.focus());
     });
   }
-  const BLOCK_RENDER = { applicant: applicantBlockHtml, basis: basisHtml };
+  /* AC-06: another authority empties the service, voids the process / act choice made for it and reloads the list */
+  function onAuthorityChange(name) {
+    const d = S.cur;
+    const next = deskAuthorities().find((a) => a.name === name);
+    if (!next || next.id === d.authority) return;
+    const hadService = Boolean(d.service);
+    d.authority = next.id; d.service = "";
+    normalizeType(d); clearChoice(d); clearErr("serviciu");
+    redrawBlock("service"); redrawBlock("applicant");
+    const live = S.page.querySelector("[data-gh-service-live]");
+    const n = deskServices(next.id).length;
+    if (live) live.textContent = `Autoritatea ${next.name}: ${plural(n, "serviciu disponibil", "servicii disponibile")}.${hadService ? " Serviciul ales a fost șters." : ""}`;
+  }
+  const BLOCK_RENDER = { applicant: applicantBlockHtml, basis: basisHtml, service: serviceBlockHtml };
   const BLOCK_BIND = {
+    service: bindServiceCombo,
     basis: bindProcuraDoc,
     applicant(block) {
       if (!block) return;
@@ -3115,6 +3155,7 @@
       summary: { rows: [
         { label: "Numărul cererii", value: d.nr, copy: true },
         { label: "Serviciul", value: svc?.title || "" },
+        { label: "Beneficiarul plății", value: authorityOf(d)?.name || "" },
         { label: "Data emiterii", value: longDate(p.issued) },
         { label: "Termen de achitare", value: longDate(p.due) },
         p.paid ? { label: "Achitată", value: `${stamp(p.paid)} · ID tranzacție MPay ${p.txn}` } : null
@@ -3225,7 +3266,7 @@
             ${isDigDraft(d) ? detailRow("Tip solicitare", esc(DG()?.PROCESS || "")) : ""}
             ${isAppealDraft(d) && actById(d, d.act) ? detailRow("Dosar contestat", `${esc(appealDossierOf(actById(d, d.act)))} <span class="e-permits-dosar-profil__termen-meta">statutul nu se schimbă</span>`) : ""}
           </section>
-          ${U().renderNotice?.("info", "<strong>Dosarul a fost trimis la distribuire.</strong> Apare în „Dosare noi” › „Dosare nedistribuite”; evenimentul depunerii a fost publicat în MConnect Event Bus.") || ""}
+          ${U().renderNotice?.("info", `<strong>Dosarul a fost trimis la distribuire.</strong> ${d.handedOff ? `Aparține autorității ${esc(authorityOf(d)?.name || "")} și nu mai apare în „Dosare noi”; evenimentul depunerii a fost publicat în MConnect Event Bus.` : "Apare în „Dosare noi” › „Dosare nedistribuite”; evenimentul depunerii a fost publicat în MConnect Event Bus."}`) || ""}
         </div>
       </div>${footerHtml(d, { custom: `<button class="btn btn-neutral btn-rounded" type="button" data-gh-close-sheet>Înapoi la Dosare noi</button><button class="btn btn-primary btn-rounded" type="button" data-gh-new>${icon("plus-small", 20, "icon small")}<span>Dosar nou</span></button>` })}`;
   }
@@ -3246,6 +3287,7 @@
     if (isSup(d)) { supSubmit(d); return; }
     d.status = "În procesare"; d.substatus = "Spre distribuire";
     d.submittedAt = nowIso();
+    d.handedOff = authorityOf(d)?.id !== userAuthority();
     d.examDeadline = addDays(d.submittedAt, Number((termOf(d)?.label || "").match(/\d+/)?.[0] || 15) + 6);
     d.step = STEP_INDEX.confirmare; d.maxStep = d.step;
     d.certError = settingsOf(d.service).certificat && params.get("certerr") === "1";
@@ -3260,6 +3302,7 @@
     /* no toast here: the confirmation is shown in place (US-238 AC-04); the success toast comes when the window
        closes over «Dosare noi» (closeSheet, ghiseu-picker-toast-v1) */
     S.submittedNr = d.nr;
+    S.submittedTo = d.handedOff ? authorityOf(d)?.name || "" : "";
     render();
   }
 
@@ -3736,9 +3779,13 @@
       audit("Anulare semnătură / cerere semnată", d, "Datele cererii au fost modificate după semnare");
     }
   }
-  function nextRequestNumber() {
+  /* US-423 AC-10: the number follows the chosen service's numbering rule — the user's own authority keeps „C-2026-…”,
+     another authority's service takes its prefix („MEC-2026-…”); one counter, so numbers never repeat */
+  function nextRequestNumber(d) {
     const max = S.drafts.reduce((m, x) => Math.max(m, Number(String(x.nr).match(/(\d+)$/)?.[1] || 0)), 4812);
-    return `C-2026-${String(max + 1).padStart(6, "0")}`;
+    const a = d && authorityOf(d);
+    const prefix = !a || a.id === userAuthority() ? "C" : a.code || "C";
+    return `${prefix}-2026-${String(max + 1).padStart(6, "0")}`;
   }
   /* US-239: first save creates the draft (nr + UID, statut Schiță, canal Ghișeu); every save keeps the step */
   function persist({ auto = false, silent = false } = {}) {
@@ -3751,7 +3798,8 @@
     } else if (auto && d.id) {
       audit(autoLabel, d, `Pasul „${stepLabel(d, STEPS[S.step].id)}”`, { step: S.step });
     } else if (!d.id) {
-      d.nr = nextRequestNumber();
+      d.authority = authorityOf(d)?.id || d.authority; /* AC-11: the dossier keeps the service authority */
+      d.nr = nextRequestNumber(d);
       d.id = `${isOfc(d) ? "ofc" : "gh"}-${d.nr.slice(-4)}-${Date.now().toString(36).slice(-4)}`;
       d.uid = `uid-${d.id}`;
       d.createdAt = nowIso();
@@ -3906,6 +3954,7 @@
         S.ofcShown = OFC_MAX; ofcRefresh({ immediate: true });
         return;
       }
+      if (button.id === "fo-gh-autoritate") { S.dirty = true; onAuthorityChange(select.querySelector(".e-permits-fo-select__option.is-selected")?.dataset.value || ""); return; }
       S.dirty = true;
       if (button.getAttribute("aria-invalid") === "true") { select.classList.remove("is-error"); button.removeAttribute("aria-invalid"); select.closest(".e-permits-fo-field")?.querySelector("[data-gh-select-err]")?.remove(); }
       if (button.id === "fo-gh-subdiv") clearErr("subdiv");
