@@ -1964,6 +1964,61 @@
         "fo-05c": foReq(1, { mnotify: "gol" }, async (h) => { await contactOk(h); await next1(h); await toReview(h); }),
       };
     })(),
+    /* large-form-v1 (Azure Issue 97090 · service 118 „Certificat de operator de aerodrom/heliport”): the large form =
+       „Detalii solicitare” split into 4 pages, each a step of the FO stepper (Operator și contacte · Aerodrom · Pistă și
+       platforme · Agenți și condiții); grids = row cards in one stacked container; Verificare = one section per form
+       section (grids as records) + „Editează” to its page; BO = the same sections in Detalii solicitare.
+       Desktop + phone (375) come from every state. Pages: #request-step-2[-pN]. */
+    ...(() => {
+      const F118 = { serviceFlow: "118-full-flow" };
+      const pageHash = (page) => (page > 1 ? `#request-step-2-p${page}` : "#request-step-2");
+      const ready = "[data-fo-step-panel]:not([hidden]) h1";
+      const onPage = (page, run) => ({
+        page: PP_FO, flow: "full", params: F118, hash: pageHash(page), ready,
+        run: async (h) => { await clearToasts(h); await h.find(`[data-fo-page-panel='${page - 1}']:not([hidden]) h1`); await h.wait(200); if (run) await run(h); }
+      });
+      const fill = (...pages) => async (h) => { window.GEAPFormRender.largeFormFill(pages.map((p) => p - 1)); await h.wait(250); document.activeElement?.blur?.(); };
+      const next = async (h) => { (await h.find("[data-fo-step-panel='2'] [data-fo-next='step-2']")).click(); await h.wait(400); };
+      const grid = (id) => `[data-fo-grid='fo-${id}']`;
+      const review = (run) => ({
+        page: PP_FO, flow: "full", params: F118, hash: "#request-step-4", ready,
+        run: async (h) => { await clearToasts(h); await h.find("[data-fo-review-sections] .e-permits-act-fields"); await h.wait(300); if (run) await run(h); }
+      });
+      const bo = (run) => ({ flow: "back-office", as: SPEC, hash: "#dosar/D-2026-004587/solicitare", ready: ".e-permits-dosar-profil__section", run: async (h) => { await h.find(".e-permits-act-fields"); await h.wait(200); if (run) await run(h); } });
+      return {
+        /* page 1 · Operator și contacte: empty · filled (3 saved conducători) · „Înainte” with nothing filled */
+        "f118-01": onPage(1),
+        "f118-01a": onPage(1, fill(1)),
+        "f118-01e": onPage(1, next),
+        /* page 2 · Aerodrom: empty · filled · errors (OACI in a wrong format, required lists empty) */
+        "f118-02": onPage(2),
+        "f118-02a": onPage(2, fill(2)),
+        "f118-02e": onPage(2, async (h) => { await h.fill("#fo-aer-icao", "luk1", { leave: false }); await next(h); }),
+        /* page 3 · Pistă și platforme: empty · the 4 grids with saved lines · a runway row (14 columns) in edit ·
+           a new runway row in edit · „Salvează” on an empty runway row (per-field errors) */
+        "f118-03": onPage(3),
+        "f118-03a": onPage(3, fill(3)),
+        "f118-03b": onPage(3, async (h) => { await fill(3)(h); (await h.find(`${grid("aer-rwy")} [data-fo-grid-edit]`)).click(); await h.wait(300); await h.scroll(`${grid("aer-rwy")} .is-editing`); document.activeElement?.blur?.(); }),
+        "f118-03c": onPage(3, async (h) => { await h.click(`${grid("aer-rwy")} [data-fo-grid-add]`); await h.scroll(`${grid("aer-rwy")} .is-editing`); document.activeElement?.blur?.(); }),
+        "f118-03e": onPage(3, async (h) => { await h.click(`${grid("aer-rwy")} [data-fo-grid-add]`); await h.click(`${grid("aer-rwy")} [data-fo-grid-act='save']`); await h.scroll(`${grid("aer-rwy")} .is-editing`); }),
+        /* „Înainte” on page 3 with no runway row: the grid's minimum („Adaugă câte un rând …”) */
+        "f118-03f": onPage(3, next),
+        /* page 4 · Agenți și condiții: empty · filled · errors (Da / Nu pairs required) */
+        "f118-04": onPage(4),
+        "f118-04a": onPage(4, fill(4)),
+        "f118-04e": onPage(4, next),
+        /* „Înainte” on a filled last page → Acte necesare (step 6 of 10) */
+        "f118-05": onPage(4, async (h) => { await fill(1, 2, 3, 4)(h); await next(h); await h.find("[data-fo-step-panel='3']:not([hidden]) h1"); }),
+        /* Verificare și semnare: every form section summarised, grids as records, „Editează” per section; scrolled to the
+           runway; the pen of „Pistă (ambele direcții)” back on its page */
+        "f118-06": review(),
+        "f118-06a": review(async (h) => { await h.scroll("[data-fo-review-sections] .e-permits-fo-summary-section", "Pistă (ambele direcții)"); }),
+        "f118-06b": review(async (h) => { (await h.find("[data-fo-review-sections] [data-fo-edit-page='2']")).click(); await h.find("[data-fo-page-panel='2']:not([hidden]) h1"); await h.wait(300); }),
+        /* BO dossier › Detalii solicitare: the filed 118 request grouped by the same sections */
+        "f118-10": bo(),
+        "f118-10a": bo(async (h) => { await h.scroll(".e-permits-dosar-profil__section", "Pistă (ambele direcții)"); })
+      };
+    })(),
     "fo-03": foReq(2),
     /* CAEM search with no match = the shared empty state inside the list (bare + compact) */
     "fo-03e": foReq(2, {}, async (h) => { await h.click("[data-fo-step-panel='2'] [data-fo-caem-button]"); await h.fill("[data-fo-caem-search]", "zzz", { leave: false }); document.querySelector("[data-fo-caem-menu]")?.scrollIntoView({ block: "center" }); await h.wait(200); }),

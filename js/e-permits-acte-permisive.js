@@ -22,11 +22,18 @@
        entry, not another rung on four separate ladders */
     function frontOfficeStepFromHash(hash = window.location.hash) {
       if (hash === "#request") return 1;
-      const match = /^#request-step-([2-9])$/.exec(hash);
+      const match = /^#request-step-([2-9])(?:-p\d+)?$/.exec(hash);
       return match ? Number(match[1]) : 0;
     }
 
-    function frontOfficeStepHash(step) {
+    /* large-form-v1: the page of a large „Detalii solicitare” lives in the hash too (#request-step-2-p3 = page 3, 0-based 2) */
+    function frontOfficePageFromHash(hash = window.location.hash) {
+      const match = /^#request-step-2-p(\d+)$/.exec(hash);
+      return match ? Math.max(0, Number(match[1]) - 1) : 0;
+    }
+
+    function frontOfficeStepHash(step, page = 0) {
+      if (Number(step) === 2 && page > 0) return `#request-step-2-p${page + 1}`;
       return Number(step) === 1 ? "#request" : `#request-step-${Number(step)}`;
     }
 
@@ -78,6 +85,8 @@
     const frontOfficeInstanceSwitchModal = document.querySelector("[data-fo-instance-switch-modal]");
     const frontOfficeScriptSrc = document.querySelector("script[src*='e-permits-acte-permisive.js']")?.src || "";
     let frontOfficeSchema = null;
+    /* large-form-v1: the page shown in a large „Detalii solicitare” (0-based) */
+    let frontOfficeLfPage = 0;
     let frontOfficeSchemaLoadPromise = null;
     let frontOfficeSelectedSubject = null;
     let frontOfficeSubjectLoadTimer = null;
@@ -956,20 +965,26 @@
          in the DOM, and an unscoped lookup rendered into that one instead */
       const stepperList = frontOfficeRequestScreen?.querySelector(".e-permits-fo-stepper ol");
       if (!stepperList || !Array.isArray(schema?.steps) || !schema.steps.length) return;
-      stepperList.innerHTML = schema.steps.map((step, index) => {
+      /* large-form-v1: each page of a large „Detalii solicitare” is a step of its own (same item, data-fo-page);
+         the numbers shown run on, the internal step index stays (hashes, panels, checks) */
+      const items = schema.steps.flatMap((step) => (Array.isArray(step.pages) && step.pages.length
+        ? step.pages.map((page, pageIndex) => ({ step, page: pageIndex, label: page.label }))
+        : [{ step, page: null, label: step.label }]));
+      stepperList.innerHTML = items.map(({ step, page, label }, index) => {
         const active = index === 0;
         const available = Number(step.index) <= 5 && Boolean(document.querySelector(`[data-fo-step-panel="${Number(step.index)}"]`));
+        const number = index + 1;
         return `
-          <li class="e-permits-fo-stepper__item${active ? " is-active" : ""}" ${active ? 'aria-current="step"' : ""} data-fo-step="${escapeFrontOfficeHtml(step.index)}">
+          <li class="e-permits-fo-stepper__item${active ? " is-active" : ""}" ${active ? 'aria-current="step"' : ""} data-fo-step="${escapeFrontOfficeHtml(step.index)}"${page === null ? "" : ` data-fo-page="${page}"`}>
             <span class="e-permits-fo-stepper__connector" aria-hidden="true"></span>
-            <span class="e-permits-fo-stepper__row" ${available ? `role="button" tabindex="0" aria-label="Deschide pasul ${escapeFrontOfficeHtml(step.index)}: ${escapeFrontOfficeHtml(step.label)}"` : 'aria-disabled="true"'}>
+            <span class="e-permits-fo-stepper__row" ${available ? `role="button" tabindex="0" aria-label="Deschide pasul ${number}: ${escapeFrontOfficeHtml(label)}"` : 'aria-disabled="true"'}>
               <span class="e-permits-fo-stepper__number">
-                <span class="e-permits-fo-stepper__number-text">${escapeFrontOfficeHtml(step.index)}</span>
+                <span class="e-permits-fo-stepper__number-text">${number}</span>
                 <svg class="icon e-permits-fo-stepper__check" width="16" height="16" aria-hidden="true">
                   <use href="assets/icons/sprite.svg#icon-checkmark-small"></use>
                 </svg>
               </span>
-              <span class="e-permits-fo-stepper__label">${escapeFrontOfficeHtml(step.label)}</span>
+              <span class="e-permits-fo-stepper__label">${escapeFrontOfficeHtml(label)}</span>
             </span>
           </li>
         `;
@@ -3007,13 +3022,8 @@
       return "";
     }
 
-    function renderFrontOfficeStep2FromSchema(schema) {
-      const step = schema?.steps?.find((item) => Number(item.index) === 2);
-      const panel = document.querySelector("[data-fo-step-panel='2']");
-      if (!panel || !Array.isArray(step?.sections)) return;
-      panel.innerHTML = `
-        <header class="e-permits-fo-form__header"><h1 id="fo-request-step-2-title" tabindex="-1">${escapeFrontOfficeHtml(step.title || step.label || "Detalii serviciu")}</h1></header>
-        ${step.sections.map((section) => {
+    function stepSectionsHtml(sections) {
+      return (sections || []).map((section) => {
           const sectionClasses = [
             "e-permits-fo-form__section",
             !section.title ? "e-permits-fo-form__section--plain" : ""
@@ -3030,7 +3040,12 @@
               ${(section.fields || []).map(stepFieldHtml).join("")}
             </div>
           </section>
-        `;}).join("")}
+        `;}).join("");
+    }
+
+    /* the step-2 footer: „Salvează ca schiță” · (← the previous page of a large form) · „Înainte” */
+    function step2FooterHtml(backLabel = "") {
+      return `
         <footer class="e-permits-fo-form__footer e-permits-fo-form__footer--actions-only">
           <div class="e-permits-fo-form__actions e-permits-fo-form__actions--with-draft">
             <button class="btn btn-text-neutral e-permits-fo-draft-button" type="button" aria-label="Salvează ca schiță">
@@ -3040,10 +3055,38 @@
               <span>Salvează ca schiță</span>
             </button>
             <div class="e-permits-fo-form__actions-primary">
+              ${backLabel ? `<button class="btn btn-neutral btn-icon-only e-permits-fo-back-button" type="button" aria-label="Înapoi la ${escapeFrontOfficeHtml(backLabel)}" data-fo-prev="lf-page">
+                <svg class="icon" width="24" height="24" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-arrow-left"></use></svg>
+              </button>` : ""}
               <button class="btn btn-primary e-permits-fo-next" type="button" data-fo-next="step-2"><span>Înainte</span><svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-arrow-left"></use></svg></button>
             </div>
           </div>
-        </footer>
+        </footer>`;
+    }
+
+    /* large-form-v1 (Issue 97090): a „Detalii solicitare” with `pages` = a large form — every page is a step of the
+       stepper and a block of the same panel (only the current one shown, the others keep their values) */
+    function largeFormPages(schema = frontOfficeSchema) {
+      const step = schema?.steps?.find((item) => Number(item.index) === 2);
+      return Array.isArray(step?.pages) && step.pages.length ? step.pages : null;
+    }
+
+    function renderFrontOfficeStep2FromSchema(schema) {
+      const step = schema?.steps?.find((item) => Number(item.index) === 2);
+      const panel = document.querySelector("[data-fo-step-panel='2']");
+      const pages = largeFormPages(schema);
+      if (!panel || (!pages && !Array.isArray(step?.sections))) return;
+      panel.innerHTML = pages ? `
+        ${pages.map((page, index) => `
+          <div class="e-permits-fo-lf-page" data-fo-page-panel="${index}"${index ? " hidden" : ""}>
+            <header class="e-permits-fo-form__header"><h1 id="fo-request-step-2-title${index ? `-p${index + 1}` : ""}" tabindex="-1">${escapeFrontOfficeHtml(page.title || page.label)}</h1></header>
+            ${stepSectionsHtml(page.sections)}
+          </div>`).join("")}
+        ${step2FooterHtml()}
+      ` : `
+        <header class="e-permits-fo-form__header"><h1 id="fo-request-step-2-title" tabindex="-1">${escapeFrontOfficeHtml(step.title || step.label || "Detalii serviciu")}</h1></header>
+        ${stepSectionsHtml(step.sections)}
+        ${step2FooterHtml()}
       `;
       initFrontOfficeDynamicControls(panel);
       updateFrontOfficeRequestHeaders();
@@ -3846,7 +3889,7 @@
       /* only the steps of this flow (a post-process without a fee / a suplinire hide some): „Pasul 3 din 5” */
       const items = Array.from(frontOfficeStepperItems).filter((item) => !item.hidden);
       const total = Math.max(items.length || frontOfficeStepPanels.length || 1, 1);
-      const position = items.findIndex((item) => Number(item.dataset.foStep) === Number(step));
+      const position = items.findIndex((item) => Number(item.dataset.foStep) === Number(step) && (item.dataset.foPage == null || Number(item.dataset.foPage) === frontOfficeLfPage));
       const activeStep = position > -1 ? position + 1 : Math.max(1, Math.min(Number(step) || 1, total));
       const activeItem = items[activeStep - 1];
       const label = activeItem?.querySelector(".e-permits-fo-stepper__label")?.textContent.trim() || `Pasul ${activeStep}`;
@@ -4366,6 +4409,7 @@
       renderStepperFromSchema(schema);
       renderFrontOfficeStep2FromSchema(schema);
       renderFrontOfficeStep3FromSchema(schema);
+      syncLargeFormBackLabels();
       renderFrontOfficeStep5FromSchema(schema);
       renderFrontOfficeStep6FromSchema(schema);
       renderFrontOfficeStep7FromSchema(schema);
@@ -4394,7 +4438,15 @@
         }
         if (!data) throw lastError || new Error("Front-office schema unavailable");
         const flowId = frontOfficeFlowId();
-        const schema = (data.frontOfficeFlows || []).find((flow) => flow.id === flowId) || data.frontOfficeFlows?.[0];
+        const flows = data.frontOfficeFlows || [];
+        let schema = flows.find((flow) => flow.id === flowId) || flows[0];
+        /* large-form-v1: a service flow may extend another one — its own keys win, its steps replace the base steps
+           with the same index (e.g. 118 = the 09 flow with its own service, Detalii solicitare pages and documents) */
+        const base = schema?.extends && flows.find((flow) => flow.id === schema.extends);
+        if (base) {
+          const own = new Map((schema.steps || []).map((step) => [Number(step.index), step]));
+          schema = { ...base, ...schema, steps: (base.steps || []).map((step) => own.get(Number(step.index)) || step) };
+        }
         if (schema) applyFrontOfficeSchema(schema);
         return schema || null;
       } catch (error) {
@@ -4449,7 +4501,7 @@
         frontOfficeChoiceScreen?.querySelector(".e-permits-fo-auth__role-item")?.focus({ preventScroll: true });
       }
       if (screen === "request") {
-        frontOfficeRequestScreen?.querySelector("[data-fo-step-panel]:not([hidden]) h1")?.focus?.({ preventScroll: true });
+        frontOfficeRequestScreen?.querySelector("[data-fo-step-panel]:not([hidden]) h1:not([hidden] *)")?.focus?.({ preventScroll: true });
         scrollFrontOfficeStepToTop();
       }
       if (screen === "guest") {
@@ -4504,6 +4556,18 @@
     let frontOfficePaymentNoticeShown = false;
     /* a post-process (?pp=…) is known from the URL before its state is set on load */
     const frontOfficeFinishBlocked = (step) => Number(step) === 7 && !frontOfficePostprocess && !new URLSearchParams(location.search).get("pp") && !frontOfficePaid && !document.body.dataset.foSupplement;
+    /* large-form-v1: show one page of a large „Detalii solicitare” (the others stay in the DOM with their values);
+       the footer gets „←” to the previous page from page 2 on */
+    function applyLargeFormPage(page) {
+      const pages = largeFormPages();
+      const panel = document.querySelector("[data-fo-step-panel='2']");
+      if (!pages || !panel) return;
+      frontOfficeLfPage = Math.min(Math.max(0, Number(page) || 0), pages.length - 1);
+      panel.querySelectorAll("[data-fo-page-panel]").forEach((node) => { node.hidden = Number(node.dataset.foPagePanel) !== frontOfficeLfPage; });
+      const footer = panel.querySelector(":scope > .e-permits-fo-form__footer");
+      if (footer) footer.outerHTML = step2FooterHtml(frontOfficeLfPage > 0 ? pages[frontOfficeLfPage - 1].label : "");
+    }
+
     function setFrontOfficeStep(step, { focus = true, scroll = true } = {}) {
       if (frontOfficeFinishBlocked(step)) {
         step = 6;
@@ -4524,12 +4588,15 @@
 
       const activePanel = frontOfficeRequestScreen?.querySelector(`[data-fo-step-panel="${step}"]`);
       window.PageReveal?.showStep?.(activePanel);
+      /* large-form-v1: the page of a large form comes from the hash (#request-step-2-p3) */
+      if (Number(step) === 2 && largeFormPages()) applyLargeFormPage(frontOfficePageFromHash());
 
       frontOfficeStepperItems.forEach((item) => {
         const itemStep = Number(item.dataset.foStep);
-        const isActive = itemStep === step;
+        const itemPage = item.dataset.foPage == null ? null : Number(item.dataset.foPage);
+        const isActive = itemStep === step && (itemPage === null || itemPage === frontOfficeLfPage);
         item.classList.toggle("is-active", isActive);
-        item.classList.toggle("is-completed", itemStep < step);
+        item.classList.toggle("is-completed", itemStep < step || (itemStep === step && itemPage !== null && itemPage < frontOfficeLfPage));
         if (isActive) {
           item.classList.remove("is-step-activating");
           void item.offsetWidth;
@@ -4548,7 +4615,7 @@
       syncGuestWizardChrome();
 
       if (focus) {
-        frontOfficeRequestScreen?.querySelector("[data-fo-step-panel]:not([hidden]) h1")?.focus?.({ preventScroll: true });
+        frontOfficeRequestScreen?.querySelector("[data-fo-step-panel]:not([hidden]) h1:not([hidden] *)")?.focus?.({ preventScroll: true });
       }
       if (scroll) scrollFrontOfficeStepToTop();
     }
@@ -7602,7 +7669,8 @@
       const finishNumber = document.querySelector("[data-fo-step='7'] .e-permits-fo-stepper__number-text");
       const skip = active && !postprocessHasFee();
       if (paymentItem) paymentItem.hidden = skip;
-      if (finishNumber) finishNumber.textContent = skip ? "6" : "7";
+      /* the number = its place among the visible steps (6 / 7 for 09; large forms have more steps before it) */
+      if (finishNumber) finishNumber.textContent = String([...(finishNumber.closest("ol")?.querySelectorAll("[data-fo-step]") || [])].filter((item) => !item.hidden).indexOf(finishNumber.closest("[data-fo-step]")) + 1);
       const title = document.querySelector(".e-permits-fo-auth__service-title-row h1");
       applyFrontOfficeSupplementStepper();
       if (active && frontOfficePostprocess) {
@@ -7673,6 +7741,171 @@
       idnp.disabled = !consent.checked;
       idnp.closest(".e-permits-fo-input")?.classList.toggle("is-disabled", !consent.checked);
     });
+
+    /* ===== large-form-v1 (Azure Issue 97090): a large „Detalii solicitare” split into pages =====
+       Each page = a step of the FO stepper (renderStepperFromSchema) and a block of panel 2 (applyLargeFormPage).
+       „Înainte” checks the page (required, formats, grids: the open row saved, the minimum rows) and opens the
+       next page; on the last page the usual step-2 checks run and „Acte necesare” opens. „←” = the previous page,
+       „←” on „Acte necesare” = the last page, a Verificare „Editează” = the page of its section. */
+    const LF_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    function largeFormPagePanel(page = frontOfficeLfPage) {
+      return document.querySelector(`[data-fo-step-panel='2'] [data-fo-page-panel='${page}']`);
+    }
+    function largeFormFieldEl(scope, field) {
+      return scope?.querySelector(`#${CSS.escape(fieldId(field.id))}`) || null;
+    }
+    /* the answer of one field as typed (grid: its rows' values, the open row included) */
+    function largeFormRawValue(scope, field) {
+      const el = largeFormFieldEl(scope, field);
+      if (field.type === "grid") return el ? window.GEAPFoRepeat?.value(el) || [] : [];
+      if (field.type === "radio") return scope?.querySelector(`input[name="${CSS.escape(fieldId(field.id))}"]:checked`)?.value || "";
+      if (field.type === "select") {
+        const value = el?.querySelector("[data-fo-select-value]");
+        return value && !value.classList.contains("e-permits-fo-select__value--placeholder") ? value.textContent.trim() : "";
+      }
+      return (el?.value || "").trim();
+    }
+    /* a radio group's error: the FO inline message under the options (hint hidden meanwhile); "" clears */
+    function largeFormChoiceError(fieldset, message) {
+      if (!fieldset) return;
+      fieldset.querySelector(`:scope > [${GUEST_ERROR_ATTR}]`)?.remove();
+      fieldset.querySelectorAll(":scope > .e-permits-fo-field__hint").forEach((hint) => { hint.hidden = Boolean(message); });
+      fieldset.querySelectorAll("input[type='radio']").forEach((input) => { if (message) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid"); });
+      if (!message) return;
+      const name = fieldset.querySelector("input[type='radio']")?.name || "fo-choice";
+      const node = guestErrorNode(`${name}-error`);
+      node.innerHTML = guestErrorHtml(message);
+      fieldset.querySelector(":scope > .e-permits-fo-choice__group")?.insertAdjacentElement("afterend", node);
+    }
+    function largeFormFieldProblem(field, value) {
+      if (!value) return field.required ? (["select", "radio"].includes(field.type) ? "Alege o opțiune." : "Câmp obligatoriu") : "";
+      if (field.type === "email" && !LF_EMAIL.test(value)) return "Adresa email nu este validă.";
+      if (field.type === "phone" && !/^\d{8}$/.test(value.replace(/[\s-]/g, ""))) return "Introdu un număr valid: 8 cifre după +373.";
+      if (field.pattern && !new RegExp(field.pattern).test(value)) return field.patternMessage || "Valoarea nu are formatul cerut.";
+      return "";
+    }
+    /* the checks of one page; returns the first control with a problem (null = the page passes) */
+    function validateLargeFormPage(page = frontOfficeLfPage) {
+      const def = largeFormPages()?.[page];
+      const scope = largeFormPagePanel(page);
+      if (!def || !scope) return null;
+      let first = null;
+      (def.sections || []).forEach((section) => (section.fields || []).forEach((field) => {
+        const el = largeFormFieldEl(scope, field);
+        if (field.type === "grid") {
+          const result = el ? window.GEAPFoRepeat?.validate(el) : null;
+          if (result?.count) first ||= result.first || el;
+          return;
+        }
+        const message = largeFormFieldProblem(field, largeFormRawValue(scope, field));
+        if (field.type === "radio") {
+          const fieldset = scope.querySelector(`input[name="${CSS.escape(fieldId(field.id))}"]`)?.closest("fieldset");
+          largeFormChoiceError(fieldset, message);
+          if (message) first ||= fieldset?.querySelector("input[type='radio']");
+          return;
+        }
+        if (el) setGuestFieldError(el, message);
+        if (message) first ||= el;
+      }));
+      return first;
+    }
+    /* an edit clears its own field's error (grids clear theirs themselves) */
+    ["input", "change", "fo-select-change"].forEach((type) => document.addEventListener(type, (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target?.closest("[data-fo-step-panel='2'] [data-fo-page-panel]") || target.closest("[data-fo-grid]")) return;
+      const choice = target.closest(".e-permits-fo-choice");
+      if (choice) { if (choice.querySelector(`[${GUEST_ERROR_ATTR}]`)) largeFormChoiceError(choice, ""); return; }
+      const field = target.closest(".e-permits-fo-field");
+      const control = field?.querySelector("input[aria-invalid='true'], .e-permits-fo-select__button[aria-invalid='true']");
+      if (control) setGuestFieldError(control, "");
+    }));
+    function goLargeFormPage(page, { save = true } = {}) {
+      if (save) saveFrontOfficeDraft();
+      const hash = frontOfficeStepHash(2, page);
+      if (window.location.hash !== hash) history.replaceState(null, "", hash);
+      showFrontOfficeRequest({ step: 2 });
+    }
+    document.addEventListener("click", (event) => {
+      const pages = largeFormPages();
+      if (!pages || frontOfficePostprocess) return;
+      const next = event.target.closest("[data-fo-next='step-2']");
+      const back = event.target.closest("[data-fo-prev='lf-page'], [data-fo-prev='step-3']");
+      const edit = event.target.closest("[data-fo-edit-step='2'][data-fo-edit-page]");
+      if (next) {
+        if (next.disabled) return;
+        const first = validateLargeFormPage();
+        if (first) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          first.scrollIntoView?.({ block: "center" });
+          first.focus?.({ preventScroll: true });
+          return;
+        }
+        if (frontOfficeLfPage >= pages.length - 1) return; /* last page: the step-2 checks, then „Acte necesare” */
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        goLargeFormPage(frontOfficeLfPage + 1);
+        return;
+      }
+      if (back) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        goLargeFormPage(back.dataset.foPrev === "step-3" ? pages.length - 1 : Math.max(0, frontOfficeLfPage - 1), { save: false });
+        return;
+      }
+      if (edit) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        navigateToFrontOfficeStep(2, { page: Number(edit.dataset.foEditPage) || 0 });
+      }
+    }, true);
+
+    /* demo values (the flow's `largeFormDemo`): fills empty fields / empty grids of the given pages (all by default) */
+    function largeFormSetSelect(root, value) {
+      const valueEl = root?.querySelector("[data-fo-select-value]");
+      if (!valueEl) return;
+      root.querySelectorAll(".e-permits-fo-select__option").forEach((option) => {
+        const on = option.dataset.value === value;
+        option.classList.toggle("is-selected", on);
+        option.setAttribute("aria-selected", String(on));
+      });
+      valueEl.textContent = value;
+      valueEl.classList.remove("e-permits-fo-select__value--placeholder");
+    }
+    function largeFormFill(only = null) {
+      const pages = largeFormPages();
+      const values = frontOfficeSchema?.largeFormDemo?.values || {};
+      const panel = document.querySelector("[data-fo-step-panel='2']");
+      if (!pages || !panel) return;
+      pages.forEach((page, index) => {
+        if (only && !only.includes(index)) return;
+        (page.sections || []).forEach((section) => (section.fields || []).forEach((field) => {
+          const value = values[field.id];
+          if (value == null || largeFormRawValue(panel, field).length) return;
+          const el = largeFormFieldEl(panel, field);
+          if (field.type === "grid") {
+            if (!el || !Array.isArray(value)) return;
+            const holder = el.parentElement;
+            el.outerHTML = window.GEAPFoRepeat?.gridHtml({ ...field, value: value.map((row) => ({ values: row })) }) || el.outerHTML;
+            window.GEAPFoRepeat?.bind(holder);
+            return;
+          }
+          if (field.type === "radio") {
+            const input = panel.querySelector(`input[name="${CSS.escape(fieldId(field.id))}"][value="${CSS.escape(value)}"]`);
+            if (input) input.checked = true;
+            return;
+          }
+          if (field.type === "select") { largeFormSetSelect(el?.closest("[data-fo-select]"), value); return; }
+          if (el) { el.value = value; el.dispatchEvent(new Event("input", { bubbles: true })); }
+        }));
+      });
+    }
+    /* „←” on „Acte necesare” names the last page of a large form */
+    function syncLargeFormBackLabels() {
+      const pages = largeFormPages();
+      const back = document.querySelector("[data-fo-step-panel='3'] [data-fo-prev='step-3']");
+      if (pages && back) back.setAttribute("aria-label", `Înapoi la ${pages[pages.length - 1].label}`);
+    }
 
     /* address-modes-v1: „Înainte” on Detalii solicitare stops on an address with a required part (or a
        required „Cod cadastral”) left empty — messages under the fields, focus on the first one */
@@ -7813,7 +8046,7 @@
       setFrontOfficeScreen("request", { focus });
     }
 
-    function navigateToFrontOfficeStep(step, { focus = true } = {}) {
+    function navigateToFrontOfficeStep(step, { focus = true, page = 0 } = {}) {
       const targetStep = Number(step);
       const panel = document.querySelector(`[data-fo-step-panel="${targetStep}"]`);
       if (!panel || targetStep < 1) return false;
@@ -7828,7 +8061,7 @@
       if (currentStep !== targetStep && currentStep >= 2) saveFrontOfficeDraft();
       if (targetStep === 4) populateFrontOfficeStep4();
 
-      const hash = frontOfficeStepHash(targetStep);
+      const hash = frontOfficeStepHash(targetStep, page);
       if (window.location.hash !== hash) history.replaceState(null, "", hash);
       showFrontOfficeRequest({ focus, step: targetStep });
       return true;
@@ -7840,7 +8073,7 @@
       const item = row.closest("[data-fo-step]");
       if (!item) return;
       event.preventDefault();
-      navigateToFrontOfficeStep(item.dataset.foStep);
+      navigateToFrontOfficeStep(item.dataset.foStep, { page: Number(item.dataset.foPage) || 0 });
     });
 
     document.addEventListener("keydown", (event) => {
@@ -7850,7 +8083,7 @@
       const item = row.closest("[data-fo-step]");
       if (!item) return;
       event.preventDefault();
-      navigateToFrontOfficeStep(item.dataset.foStep);
+      navigateToFrontOfficeStep(item.dataset.foStep, { page: Number(item.dataset.foPage) || 0 });
     });
 
     frontOfficeSchemaLoadPromise = loadFrontOfficeSchema().then((schema) => {
@@ -8507,6 +8740,13 @@
       showFrontOfficeRequest({ step: 1 });
     });
 
+    /* the same row in the canonical BO details card (Ghișeu Verificare's summaryRow): one value per line */
+    function profileSummaryRow(label, values) {
+      const list = values.filter((value) => value !== "" && value != null);
+      const valueHtml = list.length > 1 ? `<span class="e-permits-passport__row-lines">${list.map((value) => `<span class="e-permits-passport__row-line">${value}</span>`).join("")}</span>` : list[0] ?? "—";
+      return `<div class="e-permits-dosar-profil__row"><span class="e-permits-dosar-profil__row-label" data-cell-tooltip>${escapeFrontOfficeHtml(label)}</span><span class="e-permits-dosar-profil__row-value">${valueHtml}</span></div>`;
+    }
+
     function summaryRow(label, values) {
       const valuesHtml = values.map((v) => `<span>${v}</span>`).join("");
       return `<div class="e-permits-fo-summary-row"><span class="e-permits-fo-summary-row__label">${escapeFrontOfficeHtml(label)}</span><div class="e-permits-fo-summary-row__value">${valuesHtml}</div></div>`;
@@ -8523,7 +8763,7 @@
             <h2 class="e-permits-fo-summary-section__heading">${escapeFrontOfficeHtml(title)}</h2>
             ${editHtml}
           </div>
-          <div class="${docs ? "e-permits-fo-summary-docs" : card === "profile" ? "e-permits-dosar-profil__card" : "e-permits-fo-summary-card"}">${bodyHtml}</div>
+          ${card === "none" ? bodyHtml : `<div class="${docs ? "e-permits-fo-summary-docs" : card === "profile" ? "e-permits-dosar-profil__card" : "e-permits-fo-summary-card"}">${bodyHtml}</div>`}
         </div>`;
     }
     /* the Finalizare hero (fo-08): check icon + h1 + lead, and the proof-of-filing document card (or its error with
@@ -8580,9 +8820,10 @@
         </div>`;
     }
 
-    function summaryEditButton(step, label) {
+    /* page = the page of a large form (large-form-v1) the pen opens */
+    function summaryEditButton(step, label, page = null) {
       return `
-        <button class="e-permits-fo-summary-section__edit" type="button" aria-label="${escapeFrontOfficeHtml(label)}" data-fo-edit-step="${escapeFrontOfficeHtml(step)}">
+        <button class="e-permits-fo-summary-section__edit" type="button" aria-label="${escapeFrontOfficeHtml(label)}" data-fo-edit-step="${escapeFrontOfficeHtml(step)}"${page === null ? "" : ` data-fo-edit-page="${Number(page)}"`}>
           <svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-edit"></use></svg>
         </button>
       `;
@@ -9373,6 +9614,15 @@
 
     function applyFrontOfficeStep4DemoFill() {
       const step2Panel = document.querySelector("[data-fo-step-panel='2']");
+      /* large-form-v1: the flow's own demo answers + its documents (the 09 parts below find nothing to fill) */
+      if (largeFormPages()) {
+        largeFormFill();
+        const docsPanel = document.querySelector("[data-fo-step-panel='3']");
+        Object.entries(frontOfficeSchema?.largeFormDemo?.docs || {}).forEach(([id, [name, size]]) => {
+          const files = docsPanel?.querySelector(`[data-fo-doc-field='${id}'] [data-fo-doc-field-files]`);
+          if (files && !files.querySelector(".e-permits-fo-file-item")) foDocAttachFileItem(files, name, size);
+        });
+      }
 
       const objectNameInput = step2Panel?.querySelector("#fo-object-name");
       if (objectNameInput && !objectNameInput.value.trim()) {
@@ -9447,6 +9697,9 @@
       const step2Panel = document.querySelector("[data-fo-step-panel='2']");
 
       // --- Applicant rows ---
+      /* large-form-v1: a large form's review = the canonical details card for every section (as the Ghișeu) */
+      const largePages = largeFormPages();
+      const rowOf = largePages ? profileSummaryRow : summaryRow;
       let applicantRows = "";
       if (subject) {
         const representative = subject.representative || (subject.type === "PJ" || subject.scenario === "notarial-proxy" ? user : null);
@@ -9456,20 +9709,20 @@
         const formattedNotificationPhone = notificationPhone.startsWith("+") ? notificationPhone : `+373${notificationPhone}`;
         const proxy = subject.scenario === "notarial-proxy";
 
-        applicantRows += summaryRow("Solicitant", proxy
+        applicantRows += rowOf("Solicitant", proxy
           ? [escapeFrontOfficeHtml(typed.proxyName || "—"), escapeFrontOfficeHtml(typed.proxyCode ? `IDNO ${typed.proxyCode}` : "")].filter(Boolean)
           : [
             escapeFrontOfficeHtml(subject.name),
             escapeFrontOfficeHtml(`${subject.idLabel} ${subject.idValue}`),
           ]);
         if (representative) {
-          applicantRows += summaryRow("Reprezentant", [
+          applicantRows += rowOf("Reprezentant", [
             escapeFrontOfficeHtml(representative.name),
             escapeFrontOfficeHtml(`${representative.idLabel} ${representative.idValue}`),
           ]);
         }
-        if (proxy) applicantRows += summaryRow("Temeiul reprezentării", ["Procură notarială", escapeFrontOfficeHtml(typed.procura || "—")]);
-        applicantRows += summaryRow("Date de contact pentru notificări", [
+        if (proxy) applicantRows += rowOf("Temeiul reprezentării", ["Procură notarială", escapeFrontOfficeHtml(typed.procura || "—")]);
+        applicantRows += rowOf("Date de contact pentru notificări", [
           escapeFrontOfficeHtml(formattedNotificationPhone),
           escapeFrontOfficeHtml(notificationContact.email || "a.cojocaru1993@gmail.com"),
         ]);
@@ -9574,7 +9827,22 @@
         docsHtml = window.GEAPEmptyState.render({ title: "Nu au fost adăugate documente", text: "Le poți încărca la pasul „Acte necesare”.", icon: "document", compact: true });
       }
 
-      container.innerHTML = `
+      if (largePages) {
+        /* one section per form section, grids as records (GEAPActView.fieldsHtml, as the BO shows them); the pen opens its page */
+        const lfGroups = window.GEAPLargeForm?.groups(largePages, (field) => largeFormRawValue(step2Panel, field)) || [];
+        const lfHtml = lfGroups.map((group) => foSummarySectionHtml({
+          title: group.title,
+          card: "none",
+          editHtml: summaryEditButton(2, `Editează: ${group.title}`, group.page),
+          bodyHtml: window.GEAPActView?.fieldsHtml([{ title: group.title, items: group.items }], { section: (title, card) => card })
+            || window.GEAPEmptyState.render({ title: "Secțiune necompletată", text: `O poți completa la pasul „${group.pageLabel}”.`, icon: "page-text", compact: true })
+        })).join("");
+        container.innerHTML = `
+          ${foSummarySectionHtml({ title: "Date solicitant", bodyHtml: applicantRows, card: "profile", extraClass: "e-permits-fo-summary-section--applicant" })}
+          ${lfHtml}
+          ${foSummarySectionHtml({ title: "Acte necesare", editHtml: summaryEditButton(3, "Editează actele necesare"), bodyHtml: docsHtml, docs: true })}
+        `;
+      } else container.innerHTML = `
         ${foSummarySectionHtml({ title: "Date solicitant", bodyHtml: applicantRows, extraClass: "e-permits-fo-summary-section--applicant" })}
         ${foSummarySectionHtml({ title: "Detalii serviciu", editHtml: summaryEditButton(2, "Editează detaliile serviciului"), bodyHtml: `${serviceRows}${caemHtml}` })}
         ${foSummarySectionHtml({ title: "Acte necesare", editHtml: summaryEditButton(3, "Editează actele necesare"), bodyHtml: docsHtml, docs: true })}
@@ -11422,6 +11690,8 @@
       attachFileItem: foDocAttachFileItem,
       attachMdocsItem: foDocAttachMdocsItem,
       schemaReady: () => Promise.resolve(frontOfficeSchemaLoadPromise),
+      /* large-form-v1: demo answers for the pages of a large form (indexes; all when omitted) */
+      largeFormFill: (pages) => largeFormFill(pages || null),
       setModalHidden: setMotionModalHidden,
       demoFlow
     };

@@ -1361,6 +1361,958 @@
           ]
         }
       }
+    },
+    {
+      "id": "118-full-flow",
+      "extends": "09-full-flow",
+      "service": {
+        "id": "acte-permisive-118",
+        "code": "118",
+        "slug": "certificat-operator-aerodrom",
+        "title": "118 Certificat de operator de aerodrom/heliport",
+        "shortTitle": "Certificat de operator de aerodrom/heliport",
+        "type": "Certificat",
+        "category": "Certificat",
+        "tag": "Certificat",
+        "term": "30 de zile lucrătoare",
+        "cost": "1 500 MDL"
+      },
+      "steps": [
+        {
+          "index": 2,
+          "id": "service-details",
+          "label": "Detalii solicitare",
+          "title": "Detalii solicitare",
+          "largeForm": true,
+          "pages": [
+            {
+              "id": "operator",
+              "label": "Operator și contacte",
+              "title": "Operator și contacte",
+              "sections": [
+                {
+                  "id": "aer-operator",
+                  "title": "Informații despre operatorul de aerodrom/aeroport",
+                  "fields": [
+                    {
+                      "id": "aer-op-name",
+                      "type": "text",
+                      "label": "Denumire comercială",
+                      "required": true,
+                      "span": 12,
+                      "placeholder": "Ex.: Î.S. „Aeroportul Internațional Chișinău”",
+                      "maxLength": 150
+                    }
+                  ]
+                },
+                {
+                  "id": "aer-contacts",
+                  "title": "Personalul de contact",
+                  "fields": [
+                    {
+                      "id": "aer-contact-name",
+                      "type": "text",
+                      "label": "Nume complet",
+                      "required": true,
+                      "span": 6,
+                      "autocomplete": "name"
+                    },
+                    {
+                      "id": "aer-contact-role",
+                      "type": "text",
+                      "label": "Poziția/Funcția",
+                      "required": true,
+                      "span": 6
+                    },
+                    {
+                      "id": "aer-contact-phone",
+                      "type": "phone",
+                      "label": "Telefon",
+                      "required": true,
+                      "span": 6,
+                      "placeholder": "22 000 000"
+                    },
+                    {
+                      "id": "aer-contact-email",
+                      "type": "email",
+                      "label": "Email",
+                      "required": true,
+                      "span": 6,
+                      "placeholder": "nume@exemplu.md",
+                      "autocomplete": "email"
+                    },
+                    {
+                      "id": "aer-managers",
+                      "type": "grid",
+                      "label": "Conducătorul responsabil și conducătorii nominalizați, acceptați de AAC",
+                      "span": 12,
+                      "required": true,
+                      "columns": [
+                        {
+                          "key": "pos",
+                          "label": "Poziție",
+                          "type": "text",
+                          "width": "l",
+                          "required": true,
+                          "placeholder": "Ex.: Conducător responsabil"
+                        },
+                        {
+                          "key": "last",
+                          "label": "Nume",
+                          "type": "text",
+                          "width": "s",
+                          "required": true
+                        },
+                        {
+                          "key": "first",
+                          "label": "Prenume",
+                          "type": "text",
+                          "width": "s",
+                          "required": true
+                        },
+                        {
+                          "key": "phone",
+                          "label": "Nr. telefon",
+                          "type": "text",
+                          "width": "l",
+                          "required": true,
+                          "placeholder": "Ex.: +373 22 525 100",
+                          "inputmode": "tel"
+                        },
+                        {
+                          "key": "email",
+                          "label": "Email",
+                          "type": "text",
+                          "width": "l",
+                          "required": true,
+                          "placeholder": "nume@exemplu.md"
+                        }
+                      ],
+                      "rules": {
+                        "min": 1
+                      },
+                      "texts": {
+                        "row": "Conducător",
+                        "add": "Adaugă conducător",
+                        "empty": "Adaugă cel puțin conducătorul responsabil."
+                      },
+                      "hint": "Câte un rând pentru fiecare conducător acceptat de Autoritatea Aeronautică Civilă."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "aerodrome",
+              "label": "Aerodrom",
+              "title": "Aerodrom",
+              "sections": [
+                {
+                  "id": "aer-aerodrome",
+                  "title": "Informații despre aerodrom",
+                  "fields": [
+                    {
+                      "id": "aer-name",
+                      "type": "text",
+                      "label": "Denumirea",
+                      "required": true,
+                      "span": 6
+                    },
+                    {
+                      "id": "aer-icao",
+                      "type": "text",
+                      "label": "Indicativul OACI",
+                      "required": true,
+                      "span": 6,
+                      "placeholder": "Ex.: LUKK",
+                      "maxLength": 4,
+                      "hint": "Patru litere, atribuite de OACI.",
+                      "pattern": "^[A-Z]{4}$",
+                      "patternMessage": "Introdu 4 litere mari, de exemplu LUKK."
+                    },
+                    {
+                      "id": "aer-ref-code",
+                      "type": "select",
+                      "label": "Codul de referință",
+                      "required": true,
+                      "span": 6,
+                      "options": [
+                        "4F",
+                        "4E",
+                        "4D",
+                        "4C",
+                        "3C",
+                        "3B",
+                        "2B",
+                        "1A"
+                      ]
+                    },
+                    {
+                      "id": "aer-rffs",
+                      "type": "select",
+                      "label": "Categorie RFFS",
+                      "required": true,
+                      "span": 6,
+                      "options": [
+                        "Categoria 1",
+                        "Categoria 2",
+                        "Categoria 3",
+                        "Categoria 4",
+                        "Categoria 5",
+                        "Categoria 6",
+                        "Categoria 7",
+                        "Categoria 8",
+                        "Categoria 9",
+                        "Categoria 10"
+                      ]
+                    },
+                    {
+                      "id": "aer-higher-code",
+                      "type": "text",
+                      "label": "Aeronava cu literă de cod superioară",
+                      "span": 6
+                    },
+                    {
+                      "id": "aer-critical",
+                      "type": "text",
+                      "label": "Aeronava critică",
+                      "span": 6
+                    },
+                    {
+                      "id": "aer-traffic",
+                      "type": "select",
+                      "label": "Densitate trafic",
+                      "span": 6,
+                      "options": [
+                        "Redusă",
+                        "Medie",
+                        "Ridicată"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "runway",
+              "label": "Pistă și platforme",
+              "title": "Pistă și platforme",
+              "sections": [
+                {
+                  "id": "aer-runway",
+                  "title": "Pistă (ambele direcții)",
+                  "fields": [
+                    {
+                      "id": "aer-rwy",
+                      "review": {
+                        "titleColumns": [
+                          {
+                            "col": 0,
+                            "prefix": "Pista "
+                          }
+                        ],
+                        "numbered": false
+                      },
+                      "type": "grid",
+                      "label": "Distanțe declarate",
+                      "span": 12,
+                      "required": true,
+                      "columns": [
+                        {
+                          "key": "rwy",
+                          "label": "Pistă",
+                          "type": "text",
+                          "width": "s",
+                          "required": true,
+                          "placeholder": "Ex.: 08"
+                        },
+                        {
+                          "key": "tora",
+                          "label": "TORA",
+                          "type": "number",
+                          "width": "s",
+                          "required": true,
+                          "unit": "m"
+                        },
+                        {
+                          "key": "toda",
+                          "label": "TODA",
+                          "type": "number",
+                          "width": "s",
+                          "required": true,
+                          "unit": "m"
+                        },
+                        {
+                          "key": "asda",
+                          "label": "ASDA",
+                          "type": "number",
+                          "width": "s",
+                          "required": true,
+                          "unit": "m"
+                        },
+                        {
+                          "key": "lda",
+                          "label": "LDA",
+                          "type": "number",
+                          "width": "s",
+                          "required": true,
+                          "unit": "m"
+                        },
+                        {
+                          "key": "pcn",
+                          "label": "PCN",
+                          "type": "text",
+                          "width": "s",
+                          "required": false,
+                          "placeholder": "Ex.: 59/F/A/X/T"
+                        },
+                        {
+                          "key": "cwy",
+                          "label": "CWY",
+                          "type": "number",
+                          "width": "s",
+                          "required": false,
+                          "unit": "m"
+                        },
+                        {
+                          "key": "swy",
+                          "label": "SWY",
+                          "type": "number",
+                          "width": "s",
+                          "required": false,
+                          "unit": "m"
+                        },
+                        {
+                          "key": "resa",
+                          "label": "RESA",
+                          "type": "text",
+                          "width": "m",
+                          "required": false,
+                          "placeholder": "Ex.: 240 × 150 m"
+                        },
+                        {
+                          "key": "strip",
+                          "label": "Banda PDA",
+                          "type": "text",
+                          "width": "m",
+                          "required": false,
+                          "placeholder": "Ex.: 3 710 × 300 m"
+                        },
+                        {
+                          "key": "lights",
+                          "label": "Balizaj de apropiere",
+                          "type": "select",
+                          "width": "m",
+                          "required": false,
+                          "options": [
+                            "CAT III",
+                            "CAT II",
+                            "CAT I",
+                            "Simplificat",
+                            "Fără"
+                          ]
+                        },
+                        {
+                          "key": "approach",
+                          "label": "Tipul de apropiere",
+                          "type": "select",
+                          "width": "m",
+                          "required": false,
+                          "options": [
+                            "ILS CAT III",
+                            "ILS CAT II",
+                            "ILS CAT I",
+                            "RNP",
+                            "VOR/DME",
+                            "Vizuală"
+                          ]
+                        },
+                        {
+                          "key": "rvr",
+                          "label": "RVR minim",
+                          "type": "number",
+                          "width": "m",
+                          "required": false,
+                          "unit": "m"
+                        },
+                        {
+                          "key": "turn",
+                          "label": "Platformă de întoarcere pistă",
+                          "type": "radio",
+                          "width": "m",
+                          "required": false,
+                          "radio": [
+                            {
+                              "value": "da",
+                              "label": "Da"
+                            },
+                            {
+                              "value": "nu",
+                              "label": "Nu"
+                            }
+                          ]
+                        }
+                      ],
+                      "rules": {
+                        "min": 1
+                      },
+                      "texts": {
+                        "row": "Pistă",
+                        "add": "Adaugă direcție de pistă",
+                        "empty": "Adaugă câte un rând pentru fiecare direcție a pistei."
+                      },
+                      "hint": "Câte un rând pentru fiecare direcție a pistei, în metri."
+                    },
+                    {
+                      "id": "aer-rwy-reduced",
+                      "review": {
+                        "titleColumns": [
+                          {
+                            "col": 0,
+                            "prefix": "Pista "
+                          }
+                        ],
+                        "numbered": false
+                      },
+                      "type": "grid",
+                      "label": "Distanțe declarate reduse",
+                      "span": 12,
+                      "required": false,
+                      "columns": [
+                        {
+                          "key": "rwy",
+                          "label": "Pistă",
+                          "type": "text",
+                          "width": "s",
+                          "required": true,
+                          "placeholder": "Ex.: 08 (de la intersecția B)"
+                        },
+                        {
+                          "key": "tora",
+                          "label": "TORA",
+                          "type": "number",
+                          "width": "s",
+                          "required": true,
+                          "unit": "m"
+                        },
+                        {
+                          "key": "toda",
+                          "label": "TODA",
+                          "type": "number",
+                          "width": "s",
+                          "required": true,
+                          "unit": "m"
+                        },
+                        {
+                          "key": "asda",
+                          "label": "ASDA",
+                          "type": "number",
+                          "width": "s",
+                          "required": true,
+                          "unit": "m"
+                        }
+                      ],
+                      "rules": {},
+                      "texts": {
+                        "row": "Pistă",
+                        "add": "Adaugă distanță redusă",
+                        "empty": "Nicio distanță redusă. Adaug-o doar dacă pista are intrări intermediare."
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "aer-apron",
+                  "title": "Detalii de platformă",
+                  "fields": [
+                    {
+                      "id": "aer-twy",
+                      "type": "grid",
+                      "label": "Căi de rulare",
+                      "span": 12,
+                      "required": false,
+                      "columns": [
+                        {
+                          "key": "width",
+                          "label": "Lățimea",
+                          "type": "number",
+                          "width": "s",
+                          "required": false,
+                          "unit": "m"
+                        },
+                        {
+                          "key": "pcn",
+                          "label": "PCN",
+                          "type": "text",
+                          "width": "s",
+                          "required": false,
+                          "placeholder": "Ex.: 59/F/A/X/T"
+                        },
+                        {
+                          "key": "shoulders",
+                          "label": "Acostamente",
+                          "type": "text",
+                          "width": "l",
+                          "required": false
+                        },
+                        {
+                          "key": "fillets",
+                          "label": "Supralărgiri",
+                          "type": "text",
+                          "width": "l",
+                          "required": false
+                        },
+                        {
+                          "key": "visual",
+                          "label": "Mijloace vizuale",
+                          "type": "text",
+                          "width": "l",
+                          "required": false
+                        }
+                      ],
+                      "rules": {},
+                      "texts": {
+                        "row": "Cale de rulare",
+                        "add": "Adaugă cale de rulare",
+                        "empty": "Nicio cale de rulare adăugată."
+                      }
+                    },
+                    {
+                      "id": "aer-aprons",
+                      "type": "grid",
+                      "label": "Platforme",
+                      "span": 12,
+                      "required": false,
+                      "columns": [
+                        {
+                          "key": "name",
+                          "label": "Denumirea",
+                          "type": "text",
+                          "width": "l",
+                          "required": true
+                        },
+                        {
+                          "key": "pcn",
+                          "label": "PCN",
+                          "type": "text",
+                          "width": "l",
+                          "required": false,
+                          "placeholder": "Ex.: 59/R/B/W/T"
+                        },
+                        {
+                          "key": "visual",
+                          "label": "Mijloace vizuale",
+                          "type": "text",
+                          "width": "l",
+                          "required": false
+                        },
+                        {
+                          "key": "provider",
+                          "label": "Furnizor servicii administrare",
+                          "type": "text",
+                          "width": "l",
+                          "required": false
+                        }
+                      ],
+                      "rules": {},
+                      "texts": {
+                        "row": "Platformă",
+                        "add": "Adaugă platformă",
+                        "empty": "Nicio platformă adăugată."
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "conditions",
+              "label": "Agenți și condiții",
+              "title": "Agenți și condiții",
+              "sections": [
+                {
+                  "id": "aer-agents-section",
+                  "title": "Agenți aeronautici",
+                  "fields": [
+                    {
+                      "id": "aer-agents",
+                      "type": "grid",
+                      "label": "Agenți și proceduri de colaborare",
+                      "span": 12,
+                      "required": false,
+                      "columns": [
+                        {
+                          "key": "agent",
+                          "label": "Agent",
+                          "type": "text",
+                          "width": "m",
+                          "required": true
+                        },
+                        {
+                          "key": "procedure",
+                          "label": "Procedura de colaborare",
+                          "type": "text",
+                          "width": "m",
+                          "required": false
+                        },
+                        {
+                          "key": "ref",
+                          "label": "Referință document",
+                          "type": "text",
+                          "width": "m",
+                          "required": false,
+                          "placeholder": "Ex.: Nr. 14/2025 din 3 martie 2025"
+                        }
+                      ],
+                      "rules": {},
+                      "texts": {
+                        "row": "Agent",
+                        "add": "Adaugă agent",
+                        "empty": "Niciun agent aeronautic adăugat."
+                      },
+                      "hint": "Furnizorii de servicii cu care colaborezi: trafic aerian, meteo, deservire la sol."
+                    }
+                  ]
+                },
+                {
+                  "id": "aer-conditions",
+                  "title": "Condiții de operare autorizate",
+                  "fields": [
+                    {
+                      "id": "aer-day",
+                      "type": "radio",
+                      "label": "Ziua",
+                      "required": true,
+                      "span": 6,
+                      "orientation": "horizontal",
+                      "options": [
+                        {
+                          "value": "da",
+                          "label": "Da"
+                        },
+                        {
+                          "value": "nu",
+                          "label": "Nu"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "aer-night",
+                      "type": "radio",
+                      "label": "Noaptea",
+                      "required": true,
+                      "span": 6,
+                      "orientation": "horizontal",
+                      "options": [
+                        {
+                          "value": "da",
+                          "label": "Da"
+                        },
+                        {
+                          "value": "nu",
+                          "label": "Nu"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "aer-public",
+                      "type": "radio",
+                      "label": "Public/Privat",
+                      "required": true,
+                      "span": 6,
+                      "orientation": "horizontal",
+                      "options": [
+                        {
+                          "value": "public",
+                          "label": "Public"
+                        },
+                        {
+                          "value": "privat",
+                          "label": "Privat"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "aer-lvo",
+                      "type": "radio",
+                      "label": "LVO",
+                      "required": true,
+                      "span": 6,
+                      "orientation": "horizontal",
+                      "options": [
+                        {
+                          "value": "da",
+                          "label": "Da"
+                        },
+                        {
+                          "value": "nu",
+                          "label": "Nu"
+                        }
+                      ],
+                      "hint": "Operațiuni pe vizibilitate redusă."
+                    },
+                    {
+                      "id": "aer-ifr",
+                      "type": "radio",
+                      "label": "IFR",
+                      "required": true,
+                      "span": 6,
+                      "orientation": "horizontal",
+                      "options": [
+                        {
+                          "value": "da",
+                          "label": "Da"
+                        },
+                        {
+                          "value": "nu",
+                          "label": "Nu"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "aer-vfr",
+                      "type": "radio",
+                      "label": "VFR",
+                      "required": true,
+                      "span": 6,
+                      "orientation": "horizontal",
+                      "options": [
+                        {
+                          "value": "da",
+                          "label": "Da"
+                        },
+                        {
+                          "value": "nu",
+                          "label": "Nu"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "aer-heli",
+                      "type": "radio",
+                      "label": "Operațiuni cu elicoptere",
+                      "required": true,
+                      "span": 6,
+                      "orientation": "horizontal",
+                      "options": [
+                        {
+                          "value": "da",
+                          "label": "Da"
+                        },
+                        {
+                          "value": "nu",
+                          "label": "Nu"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "id": "supporting-documents",
+          "label": "Acte necesare",
+          "title": "Acte necesare",
+          "documents": [
+            {
+              "id": "aer-manual",
+              "label": "Manualul aerodromului",
+              "description": "Versiunea în vigoare, aprobată de conducătorul responsabil.",
+              "required": true,
+              "inputType": "file-upload",
+              "accept": "PDF, DOCX, ZIP",
+              "maxSize": "60 MB"
+            },
+            {
+              "id": "aer-sms",
+              "label": "Manualul sistemului de management al siguranței",
+              "description": "Politica de siguranță, riscurile identificate și indicatorii de siguranță.",
+              "required": true,
+              "inputType": "file-upload",
+              "accept": "PDF, DOCX, ZIP",
+              "maxSize": "60 MB"
+            },
+            {
+              "id": "state-registry-extract",
+              "label": "Extras din Registrul de Stat al persoanelor juridice",
+              "description": "Confirmă înregistrarea operatorului. Se caută automat în MDocs după IDNO.",
+              "required": true,
+              "inputType": "mdocs-search",
+              "placeholder": "Caută și încarcă din MDocs",
+              "mdocsSuggestions": [
+                {
+                  "title": "Extras Registru de Stat - Î.S. „Aeroportul Internațional Chișinău”",
+                  "meta": "Emis 12.03.2026 · ASP",
+                  "recommended": true
+                }
+              ]
+            },
+            {
+              "id": "aer-emergency",
+              "label": "Planul de urgență al aerodromului",
+              "description": "Opțional la depunere — poate fi solicitat la examinare.",
+              "required": false,
+              "inputType": "file-upload",
+              "accept": "PDF, DOCX, ZIP",
+              "maxSize": "60 MB"
+            }
+          ]
+        }
+      ],
+      "largeFormDemo": {
+        "values": {
+          "aer-op-name": "Î.S. „Aeroportul Internațional Chișinău”",
+          "aer-contact-name": "Victor Munteanu",
+          "aer-contact-role": "Director adjunct pentru siguranța aerodromului",
+          "aer-contact-phone": "22525111",
+          "aer-contact-email": "v.munteanu@airport.md",
+          "aer-managers": [
+            {
+              "pos": "Conducător responsabil",
+              "last": "Ciobanu",
+              "first": "Andrei",
+              "phone": "+373 22 525 100",
+              "email": "a.ciobanu@airport.md"
+            },
+            {
+              "pos": "Conducător nominalizat — operațiuni de aerodrom",
+              "last": "Rusu",
+              "first": "Elena",
+              "phone": "+373 22 525 132",
+              "email": "e.rusu@airport.md"
+            },
+            {
+              "pos": "Conducător nominalizat — întreținerea aerodromului",
+              "last": "Lungu",
+              "first": "Mihai",
+              "phone": "+373 22 525 147",
+              "email": "m.lungu@airport.md"
+            }
+          ],
+          "aer-name": "Aeroportul Internațional Chișinău",
+          "aer-icao": "LUKK",
+          "aer-ref-code": "4E",
+          "aer-rffs": "Categoria 9",
+          "aer-higher-code": "Antonov An-124 Ruslan (cod F, ocazional)",
+          "aer-critical": "Airbus A330-200",
+          "aer-traffic": "Medie",
+          "aer-rwy": [
+            {
+              "rwy": "08",
+              "tora": "3590",
+              "toda": "3590",
+              "asda": "3590",
+              "lda": "3590",
+              "pcn": "59/F/A/X/T",
+              "cwy": "",
+              "swy": "",
+              "resa": "240 × 150 m",
+              "strip": "3 710 × 300 m",
+              "lights": "CAT II",
+              "approach": "ILS CAT II",
+              "rvr": "350",
+              "turn": "nu"
+            },
+            {
+              "rwy": "26",
+              "tora": "3590",
+              "toda": "3590",
+              "asda": "3590",
+              "lda": "3590",
+              "pcn": "59/F/A/X/T",
+              "cwy": "",
+              "swy": "",
+              "resa": "240 × 150 m",
+              "strip": "3 710 × 300 m",
+              "lights": "CAT I",
+              "approach": "ILS CAT I",
+              "rvr": "550",
+              "turn": "nu"
+            }
+          ],
+          "aer-rwy-reduced": [
+            {
+              "rwy": "08 (de la intersecția B)",
+              "tora": "2900",
+              "toda": "2900",
+              "asda": "2900"
+            },
+            {
+              "rwy": "26 (de la intersecția E)",
+              "tora": "3100",
+              "toda": "3100",
+              "asda": "3100"
+            }
+          ],
+          "aer-twy": [
+            {
+              "width": "23",
+              "pcn": "59/F/A/X/T",
+              "shoulders": "10,5 m de fiecare parte",
+              "fillets": "La intersecțiile A, B și E",
+              "visual": "Lumini de axă, marcaje, panouri de ghidare"
+            },
+            {
+              "width": "18",
+              "pcn": "43/F/B/X/T",
+              "shoulders": "7,5 m de fiecare parte",
+              "fillets": "La intersecția C",
+              "visual": "Marcaje, panouri de ghidare"
+            }
+          ],
+          "aer-aprons": [
+            {
+              "name": "Platforma 1 (pasageri)",
+              "pcn": "59/R/B/W/T",
+              "visual": "Andocare vizuală, iluminare de platformă",
+              "provider": "Î.S. „Aeroportul Internațional Chișinău”"
+            },
+            {
+              "name": "Platforma 2 (cargo)",
+              "pcn": "43/R/B/W/T",
+              "visual": "Iluminare de platformă, marcaje",
+              "provider": "„Avia Invest” S.R.L."
+            }
+          ],
+          "aer-agents": [
+            {
+              "agent": "Î.S. „MoldATSA”",
+              "procedure": "Servicii de trafic aerian la aerodrom",
+              "ref": "Nr. 14/2025 din 3 martie 2025"
+            },
+            {
+              "agent": "Serviciul Hidrometeorologic de Stat",
+              "procedure": "Informații meteorologice aeronautice",
+              "ref": "Nr. 7-M/2024 din 12 ianuarie 2024"
+            },
+            {
+              "agent": "„Air Moldova Handling” S.R.L.",
+              "procedure": "Deservire la sol",
+              "ref": "Nr. 211/2025 din 1 aprilie 2025"
+            }
+          ],
+          "aer-day": "da",
+          "aer-night": "da",
+          "aer-public": "public",
+          "aer-lvo": "da",
+          "aer-ifr": "da",
+          "aer-vfr": "da",
+          "aer-heli": "nu"
+        },
+        "docs": {
+          "aer-manual": [
+            "manualul-aerodromului-LUKK-2026.pdf",
+            "8.4 MB"
+          ],
+          "aer-sms": [
+            "manual-SMS-LUKK-2026.pdf",
+            "3.1 MB"
+          ]
+        }
+      }
     }
   ],
   "permits": [

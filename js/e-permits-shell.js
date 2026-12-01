@@ -3644,6 +3644,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ["Telefon", "+37322000000"],
         ["Email", escapeHtml(email)]
       ])}
+      ${/* large-form-v1: the request form's answers, one section per form section (grids = records) */ window.GEAPLargeForm?.boHtml?.(row) || ""}
       ${renderDosarInsotitoare(row, profile)}
       ${renderInfoCard("Livrarea", [
         ["Modalitate implicită", "Ridicare de la ghișeu"],
@@ -21290,6 +21291,8 @@ document.addEventListener("DOMContentLoaded", () => {
       window.GEAPDigitalizare?.decorate?.(dossierDb.runtimeRows);
       /* con-v1 (US-420): five generated dossiers become appeal dossiers linked to a dossier with a decision (js/contestatie.js) */
       window.GEAPContestatie?.decorate?.(dossierDb.runtimeRows, dossierDb);
+      /* large-form-v1 (Issue 97090): one generated dossier becomes the filed 118 request (js/large-form.js) */
+      window.GEAPLargeForm?.decorate?.(dossierDb.runtimeRows);
       /* US-295: the Supervisor's „Dosarele subdiviziunii” — the cases under examination of his
          subdivision, who holds them, a selection for the bulk „Redistribuie” (AC-03 / AC-17) */
       dossierDb.views.subdivision = {

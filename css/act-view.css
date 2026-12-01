@@ -270,27 +270,28 @@ button.rap-act-subtitle__name[aria-expanded="true"] .rap-act-subtitle__text {
   flex-direction: column;
 }
 
-/* the record's rows: the BO row as it is (same label width and gap as the plain fields), no dividers */
-.e-permits-act-fields__record-rows > .e-permits-dosar-profil__row {
+/* the record's rows: the BO row as it is (same label width and gap as the plain fields), no dividers — 0,4,0 so the BO page's
+   own row rules (`[data-demo-flow=back-office] .e-permits-dosar-profil__row`, 0,3,0, loaded later) do not bring dividers back (large-form-v1) */
+.e-permits-act-fields .e-permits-act-fields__record .e-permits-act-fields__record-rows > .e-permits-dosar-profil__row {
   align-items: flex-start;
   border-bottom: 0;
   min-height: 0;
   padding: var(--spacing-4, 4px) 0;
 }
 
-.e-permits-act-fields__record-rows > .e-permits-dosar-profil__row > .e-permits-dosar-profil__row-label {
+.e-permits-act-fields .e-permits-act-fields__record .e-permits-act-fields__record-rows > .e-permits-dosar-profil__row > .e-permits-dosar-profil__row-label {
   box-sizing: border-box;
   padding-left: var(--spacing-12, 12px);
   white-space: normal;
 }
 
-.e-permits-act-fields__record-rows > .e-permits-dosar-profil__row > .e-permits-dosar-profil__row-value {
+.e-permits-act-fields .e-permits-act-fields__record .e-permits-act-fields__record-rows > .e-permits-dosar-profil__row > .e-permits-dosar-profil__row-value {
   align-items: flex-start;
 }
 
 /* phones: the row stacks label over value, so the value takes the label's 12 indent and stays right of the rule */
 @media (max-width: 760px) {
-  .e-permits-act-fields__record-rows > .e-permits-dosar-profil__row > .e-permits-dosar-profil__row-value {
+  .e-permits-act-fields .e-permits-act-fields__record .e-permits-act-fields__record-rows > .e-permits-dosar-profil__row > .e-permits-dosar-profil__row-value {
     box-sizing: border-box;
     padding-left: var(--spacing-12, 12px);
   }

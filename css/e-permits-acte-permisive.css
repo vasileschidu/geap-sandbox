@@ -4055,6 +4055,15 @@
   display: none;
 }
 
+/* large-form-v1: a page of a large „Detalii solicitare” adds no box — its header and sections keep the panel's rhythm */
+.e-permits-fo-lf-page {
+  display: contents;
+}
+
+.e-permits-fo-lf-page[hidden] {
+  display: none;
+}
+
 .e-permits-fo-form__header {
   align-items: flex-start;
   display: flex;
