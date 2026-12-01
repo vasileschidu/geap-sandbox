@@ -1,0 +1,61 @@
+/* ==========================================================================
+   Details card — the label column hugs its longest label (details-label-fit-v1, 2026-12-01; user: „Î.S. „Aeroportul
+   Internațional Chișinău”” wrapped under a 256 label column next to „Nume complet” / „IDNO”).
+   components.md › „Details card — label / value rows”. Every `.e-permits-dosar-profil__card` with label / value rows,
+   on every page (BO profiles, Ghișeu + FO Verificare, Cabinet, RAP, act dialogs), desktop (≥ 761) only:
+   the card is a 2-track grid — labels = as wide as the longest label of THIS card, 120 … 256 (longer
+   labels ellipsize + tooltip, as before) · gap 24 · value = the rest. Every row (and the short records-v2 items inside
+   the card) is a subgrid of it, so all labels of one card share one column. Phones keep the stacked label-over-value
+   rows. Loaded after the page CSS; the doubled classes outweigh the scoped flex row rules (0,3,0).
+   ========================================================================== */
+@media (min-width: 761px) {
+  body .e-permits-dosar-profil__card.e-permits-dosar-profil__card:has(.e-permits-dosar-profil__row) {
+    align-content: start;
+    column-gap: var(--spacing-24, 24px);
+    display: grid;
+    /* labels: at least 120 (a lone short label never glues to its value), at most 256 (the label's max-width) */
+    grid-template-columns: minmax(calc(var(--spacing-40, 40px) * 3), auto) minmax(0, 1fr);
+  }
+
+  body .e-permits-dosar-profil__card.e-permits-dosar-profil__card:has(.e-permits-dosar-profil__row) > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  /* the rows — and the chain down to the rows of a short grid item — follow the card's two tracks */
+  body .e-permits-dosar-profil__card.e-permits-dosar-profil__card :is(
+    .e-permits-dosar-profil__row.e-permits-dosar-profil__row:not(.e-permits-act-fields__record.is-wide *),
+    .e-permits-act-fields__records,
+    .e-permits-act-fields__record-list,
+    .e-permits-act-fields__record:not(.is-wide),
+    .e-permits-act-fields__record:not(.is-wide) > .e-permits-act-fields__record-rows
+  ) {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  body .e-permits-dosar-profil__card.e-permits-dosar-profil__card :is(.e-permits-act-fields__records, .e-permits-act-fields__record-list, .e-permits-act-fields__record:not(.is-wide)) > :not(.e-permits-dosar-profil__row, .e-permits-act-fields__record-list, .e-permits-act-fields__record, .e-permits-act-fields__record-rows) {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  /* a long (is-wide) grid item keeps its own 2-column layout across the card's full width */
+  body .e-permits-dosar-profil__card.e-permits-dosar-profil__card .e-permits-act-fields__record-list > .e-permits-act-fields__record.is-wide {
+    grid-column: 1 / -1;
+  }
+
+  body .e-permits-dosar-profil__card.e-permits-dosar-profil__card :is(.e-permits-act-fields__record-list.is-collapsed > .e-permits-act-fields__record-more, .e-permits-dosar-profil__row.e-permits-dosar-profil__row[hidden]) {
+    display: none;
+  }
+
+  body .e-permits-dosar-profil__card.e-permits-dosar-profil__card .e-permits-dosar-profil__row.e-permits-dosar-profil__row > .e-permits-dosar-profil__row-label {
+    max-width: 256px;
+    min-width: 0;
+  }
+
+  /* inside a long item the pairs keep their own 2 × (label | value) layout (css/act-view.css) */
+  body .e-permits-dosar-profil__card.e-permits-dosar-profil__card .e-permits-act-fields__record.is-wide .e-permits-dosar-profil__row.e-permits-dosar-profil__row > .e-permits-dosar-profil__row-label {
+    max-width: none;
+  }
+}

@@ -16061,7 +16061,7 @@ a.e-permits-fo-lib-item__title:is(:hover, :focus) {
   padding: 0 0 var(--spacing-16, 16px);
 }
 
-:is(.e-permits-front-office-page[data-demo-flow="back-office"], .e-permits-fo-pp-request) .e-permits-dosar-profil__section-title {
+:is(.e-permits-front-office-page[data-demo-flow="back-office"], .e-permits-fo-pp-request, .e-permits-fo-summary-section) .e-permits-dosar-profil__section-title {
   align-items: center;
   box-sizing: border-box;
   color: var(--color-text-base-default, #121212);
@@ -16151,7 +16151,9 @@ a.e-permits-fo-lib-item__title:is(:hover, :focus) {
   padding-right: var(--spacing-12, 12px);
 }
 
-:is(.e-permits-front-office-page[data-demo-flow="back-office"], .e-permits-fo-pp-request) .e-permits-dosar-profil__card {
+/* large-form-v1 fix (user: „wrong container, no border, wrong radius”): an FO Verificare section with card "profile"
+   (large forms, as the Ghișeu) gets the canonical details card too — the bare base rule above is the old bordered r8 card */
+:is(.e-permits-front-office-page[data-demo-flow="back-office"], .e-permits-fo-pp-request, .e-permits-fo-summary-section) .e-permits-dosar-profil__card {
   /* same surface as the timeline, stack group heads and preview frame; one card radius 20 at every width (cards-radius-20-final) */
   background: var(--color-background-base-secondary, #f5f5f5);
   border: 0;
@@ -16164,7 +16166,7 @@ a.e-permits-fo-lib-item__title:is(:hover, :focus) {
   width: 100%;
 }
 
-:is(.e-permits-front-office-page[data-demo-flow="back-office"], .e-permits-fo-pp-request) .e-permits-dosar-profil__row {
+:is(.e-permits-front-office-page[data-demo-flow="back-office"], .e-permits-fo-pp-request, .e-permits-fo-summary-section) .e-permits-dosar-profil__row {
   align-items: center;
   border-bottom: var(--border-width-1, 1px) solid var(--color-border-base-default, #d9d9d9);
   box-sizing: border-box;
@@ -16174,18 +16176,18 @@ a.e-permits-fo-lib-item__title:is(:hover, :focus) {
   padding: var(--spacing-8, 8px) 0;
 }
 
-:is(.e-permits-front-office-page[data-demo-flow="back-office"], .e-permits-fo-pp-request) .e-permits-dosar-profil__row:last-child {
+:is(.e-permits-front-office-page[data-demo-flow="back-office"], .e-permits-fo-pp-request, .e-permits-fo-summary-section) .e-permits-dosar-profil__row:last-child {
   border-bottom: 0;
 }
 
-:is(.e-permits-front-office-page[data-demo-flow="back-office"], .e-permits-fo-pp-request) .e-permits-dosar-profil__row-label {
+:is(.e-permits-front-office-page[data-demo-flow="back-office"], .e-permits-fo-pp-request, .e-permits-fo-summary-section) .e-permits-dosar-profil__row-label {
   color: var(--color-text-base-secondary, #383838);
   flex: 0 0 256px;
   font: 400 14px/20px var(--font-family-primary-font, Onest), sans-serif;
   max-width: 340px;
 }
 
-:is(.e-permits-front-office-page[data-demo-flow="back-office"], .e-permits-fo-pp-request) .e-permits-dosar-profil__row-value {
+:is(.e-permits-front-office-page[data-demo-flow="back-office"], .e-permits-fo-pp-request, .e-permits-fo-summary-section) .e-permits-dosar-profil__row-value {
   align-items: center;
   color: var(--color-text-base-default, #121212);
   display: flex;
@@ -16456,13 +16458,13 @@ a.e-permits-fo-lib-item__title:is(:hover, :focus) {
 
   /* rtr-fo-v1: the FO request card (S4 suplinire, Retragerea cererii) stacks too — the desktop :is() rule kept the
      256 label basis in the column (a 256-tall label per row on phones) */
-  :is(.e-permits-front-office-page[data-demo-flow="back-office"], .e-permits-fo-pp-request) .e-permits-dosar-profil__row {
+  :is(.e-permits-front-office-page[data-demo-flow="back-office"], .e-permits-fo-pp-request, .e-permits-fo-summary-section) .e-permits-dosar-profil__row {
     align-items: flex-start;
     flex-direction: column;
     gap: var(--spacing-4, 4px);
   }
 
-  :is(.e-permits-front-office-page[data-demo-flow="back-office"], .e-permits-fo-pp-request) .e-permits-dosar-profil__row-label {
+  :is(.e-permits-front-office-page[data-demo-flow="back-office"], .e-permits-fo-pp-request, .e-permits-fo-summary-section) .e-permits-dosar-profil__row-label {
     flex-basis: auto;
     max-width: none;
   }

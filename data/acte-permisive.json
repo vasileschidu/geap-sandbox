@@ -1610,8 +1610,7 @@
                             "col": 0,
                             "prefix": "Pista "
                           }
-                        ],
-                        "numbered": false
+                        ]
                       },
                       "type": "grid",
                       "label": "Distanțe declarate",
@@ -1771,8 +1770,7 @@
                             "col": 0,
                             "prefix": "Pista "
                           }
-                        ],
-                        "numbered": false
+                        ]
                       },
                       "type": "grid",
                       "label": "Distanțe declarate reduse",

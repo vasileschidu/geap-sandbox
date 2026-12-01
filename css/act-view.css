@@ -220,12 +220,12 @@ button.rap-act-subtitle__name[aria-expanded="true"] .rap-act-subtitle__text {
   margin-left: calc(var(--spacing-10, 10px) * -1);
 }
 
-/* ---- a grid as records (records-v1): each grid row = a block on a thin left rule, sub-heading + key / value rows,
-   all inside the same grey card (no table, no nested card); the other fields stay flush-left ---- */
+/* ---- a grid as records (records-v2, 2026-12-01; replaces the records-v1 left bar): each grid row = an item header
+   (the FO grid's „#n” pill + its title, as the FO edit card) over its values as the card's label / value rows; items
+   divided by the card's row divider; > 6 values = 2 columns on desktop. All inside the section's one grey card. ---- */
 .e-permits-act-fields__record-list {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-16, 16px);
   list-style: none;
   margin: 0;
   min-width: 0;
@@ -239,62 +239,98 @@ button.rap-act-subtitle__name[aria-expanded="true"] .rap-act-subtitle__text {
 .e-permits-act-fields__record {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-4, 4px);
   margin: 0;
   min-width: 0;
-  position: relative;
+  padding: var(--spacing-4, 4px) 0;
 }
 
-/* the rule starts at the text edge of the plain fields; the title and the labels are indented by 12 INSIDE their own box (rule 2 + gap 10; the label keeps the page's width), so the values line up with the plain fields' values */
-.e-permits-act-fields__record::before {
-  background: var(--color-border-base-secondary, #b2b2b2);
-  border-radius: var(--border-radius-2, 2px);
-  bottom: var(--spacing-4, 4px);
-  content: "";
-  left: 0;
-  position: absolute;
-  top: 0;
-  width: var(--border-width-2, 2px);
+/* items are divided by the card's row divider (never under the last one: the records block ends the line) */
+.e-permits-act-fields__record + .e-permits-act-fields__record {
+  border-top: var(--border-width-1, 1px) solid var(--color-border-base-default, #d9d9d9);
+}
+
+/* the item header = the FO edit card's first line: „#n” pill + title, centred on a 40 row, gap 12 */
+.e-permits-act-fields__record-head {
+  align-items: center;
+  display: flex;
+  gap: var(--spacing-12, 12px);
+  margin: 0;
+  min-height: var(--spacing-40, 40px);
+  min-width: 0;
+}
+
+/* the pill = .e-permits-fo-doc-card__index (css/e-permits-acte-permisive.css); repeated here for pages that do not
+   load that file (RAP) — same tokens */
+.e-permits-act-fields__record-head > .e-permits-fo-doc-card__index {
+  align-items: center;
+  background: var(--color-background-base-tertiary, #f1f1f1);
+  border-radius: var(--border-radius-4, 4px);
+  box-sizing: border-box;
+  color: var(--color-text-base-default, #121212);
+  display: inline-flex;
+  flex: 0 0 auto;
+  font: var(--font-weight-fw-medium, 500) var(--font-size-fs-14, 14px) / var(--line-height-lh-20, 20px) var(--font-family-primary-font, Onest), sans-serif;
+  height: var(--spacing-24, 24px);
+  justify-content: center;
+  min-width: var(--spacing-32, 32px);
+  padding: 0 var(--spacing-8, 8px);
 }
 
 .e-permits-act-fields__record-title {
   color: var(--color-text-base-default, #121212);
-  font: var(--font-weight-fw-semibold, 600) var(--font-size-fs-14, 14px) / var(--line-height-lh-20, 20px) var(--font-family-primary-font, Onest), sans-serif;
-  margin: 0;
+  font: var(--font-weight-fw-medium, 500) var(--font-size-fs-16, 16px) / var(--line-height-lh-24, 24px) var(--font-family-primary-font, Onest), sans-serif;
+  min-width: 0;
   overflow-wrap: anywhere;
-  padding-left: var(--spacing-12, 12px);
 }
 
 .e-permits-act-fields__record-rows {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
-/* the record's rows: the BO row as it is (same label width and gap as the plain fields), no dividers — 0,4,0 so the BO page's
-   own row rules (`[data-demo-flow=back-office] .e-permits-dosar-profil__row`, 0,3,0, loaded later) do not bring dividers back (large-form-v1) */
+/* the item's rows: the card's label / value row, compact (no dividers inside an item) — 0,4,0 so the BO page's own
+   row rules (`[data-demo-flow=back-office] .e-permits-dosar-profil__row`, 0,3,0, loaded later) do not override it */
 .e-permits-act-fields .e-permits-act-fields__record .e-permits-act-fields__record-rows > .e-permits-dosar-profil__row {
   align-items: flex-start;
   border-bottom: 0;
   min-height: 0;
-  padding: var(--spacing-4, 4px) 0;
+  padding: var(--spacing-6, 6px) 0;
 }
 
 .e-permits-act-fields .e-permits-act-fields__record .e-permits-act-fields__record-rows > .e-permits-dosar-profil__row > .e-permits-dosar-profil__row-label {
-  box-sizing: border-box;
-  padding-left: var(--spacing-12, 12px);
   white-space: normal;
 }
 
-.e-permits-act-fields .e-permits-act-fields__record .e-permits-act-fields__record-rows > .e-permits-dosar-profil__row > .e-permits-dosar-profil__row-value {
-  align-items: flex-start;
+/* 8 under the item header (breathing space: nothing < 8 from its neighbour) */
+.e-permits-act-fields .e-permits-act-fields__record .e-permits-act-fields__record-rows > .e-permits-dosar-profil__row:first-child {
+  padding-top: var(--spacing-8, 8px);
 }
 
-/* phones: the row stacks label over value, so the value takes the label's 12 indent and stays right of the rule */
-@media (max-width: 760px) {
-  .e-permits-act-fields .e-permits-act-fields__record .e-permits-act-fields__record-rows > .e-permits-dosar-profil__row > .e-permits-dosar-profil__row-value {
-    box-sizing: border-box;
-    padding-left: var(--spacing-12, 12px);
+/* > 6 values: the pairs in 2 columns (form grid gap 24), each pair = label | value halves */
+@media (min-width: 761px) {
+  .e-permits-act-fields .e-permits-act-fields__record.is-wide > .e-permits-act-fields__record-rows {
+    column-gap: var(--spacing-24, 24px);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .e-permits-act-fields .e-permits-act-fields__record.is-wide .e-permits-act-fields__record-rows > .e-permits-dosar-profil__row {
+    display: grid;
+    gap: var(--spacing-16, 16px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .e-permits-act-fields .e-permits-act-fields__record.is-wide .e-permits-act-fields__record-rows > .e-permits-dosar-profil__row > .e-permits-dosar-profil__row-label {
+    flex: none;
+    max-width: none;
+  }
+}
+
+/* an empty optional grid: one row, value „Nu au fost adăugate” in tertiary */
+.e-permits-act-fields .e-permits-act-fields__records-empty.e-permits-dosar-profil__row > .e-permits-dosar-profil__row-value {
+  color: var(--color-text-base-tertiary, #757575);
+  font-weight: var(--font-weight-fw-regular, 400);
 }
 
 /* ---- a grid field ---- */

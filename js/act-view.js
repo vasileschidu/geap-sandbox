@@ -87,8 +87,9 @@
     }
     return { label: String(item.label ?? ""), value: item.value };
   };
+  /* records-v2 (2026-12-01): a grid stays even without rows — it reads „Nu au fost adăugate” (an empty optional grid) */
   const hasContent = (item) => (item.columns
-    ? item.rows.length > 0
+    ? true
     : Array.isArray(item.value) ? item.value.some(isFilled) : isFilled(item.value));
   const isGroup = (entry) => Boolean(entry) && !Array.isArray(entry) && typeof entry === "object"
     && !("label" in entry) && !Array.isArray(entry.columns)
@@ -148,32 +149,43 @@
       </div>`;
   };
 
-  /* a grid as RECORDS (records-v1, PO: „too many data types — rows, tables, grey containers”): no table — each grid row
-     = a bounded block inside the same grey card: sub-heading (the first column's value) + a thin left rule + the other
-     columns as key / value rows. Records collapse independently: > 3 in a run → first 3 + „Arată toate (N)”.
-     Optional (records-v2): titleColumns [col | { col, prefix }] = the title is those columns joined by „ · ” (e.g.
-     „Parcela 5 · O · parchet 1”), numberColumn = a column whose value replaces the automatic „1. ” number (source
-     numbering with gaps); both columns leave the key / value rows; numbered: false = no number (the title already names the record). Default: first column, automatic numbers.
-     The A4 form keeps its table (docGridRows). */
+  /* a grid as RECORDS (records-v2, 2026-12-01 — user: „the grey left bar reads like a quote”; research Stripe review,
+     GOV.UK summary cards, HubSpot review): each grid row = an item header — the FO grid's „#n” pill
+     (.e-permits-fo-doc-card__index, as the FO edit card) + its title (the first column's value, or titleColumns joined
+     „ · ”, e.g. „Pista 08”) — over its other values as the details card's label / value rows, all inside the section's
+     one grey card. Items are divided by the card's row divider (the last one none). More than 6 values → `is-wide`:
+     the pairs in 2 columns on desktop (gap 24), 1 on phones. numberColumn = its value in the pill (source numbering
+     with gaps); numbered: false = no pill. No rows = one row „<grid> · Nu au fost adăugate” (tertiary).
+     > 3 records → first 3 + „Arată toate (N)”. The A4 form keeps its table (docGridRows). */
+  const RECORD_WIDE = 6;
   const recordsFieldHtml = (item, extra) => {
+    if (!item.rows.length) {
+      return `
+      <div class="e-permits-dosar-profil__row e-permits-act-fields__records-empty${extra}">
+        <span class="e-permits-dosar-profil__row-label" data-cell-tooltip>${escapeHtml(item.label)}</span>
+        <span class="e-permits-dosar-profil__row-value">Nu au fost adăugate</span>
+      </div>`;
+    }
     const id = `act-fields-${++fieldsUid}`;
     const collapsible = item.rows.length > ACT_RECORDS_SHOWN;
     const titleParts = item.titleColumns && item.titleColumns.length ? item.titleColumns : [{ col: 0, prefix: "" }];
     const used = new Set(titleParts.map((part) => part.col));
     if (item.numberColumn !== null && item.numberColumn < item.columns.length) used.add(item.numberColumn);
     const records = item.rows.map((row, index) => {
-      const rows = item.columns
+      const entries = item.columns
         .map((column, col) => ({ label: column.label, value: row[col], col }))
-        .filter((entry) => !used.has(entry.col) && isFilled(entry.value))
-        .map((entry) => fieldRowHtml(entry, ""))
-        .join("");
+        .filter((entry) => !used.has(entry.col) && isFilled(entry.value));
+      const rows = entries.map((entry) => fieldRowHtml(entry, "")).join("");
       const title = titleParts.filter((part) => isFilled(row[part.col])).map((part) => `${part.prefix}${row[part.col]}`).join(" · ");
-      const number = item.numberColumn !== null && isFilled(row[item.numberColumn])
-        ? `${row[item.numberColumn]}. `
-        : item.numbered && item.rows.length > 1 ? `${index + 1}. ` : "";
+      const number = item.numberColumn !== null && isFilled(row[item.numberColumn]) ? String(row[item.numberColumn]) : String(index + 1);
+      const classes = [
+        "e-permits-act-fields__record",
+        entries.length > RECORD_WIDE ? "is-wide" : "",
+        collapsible && index >= ACT_RECORDS_SHOWN ? "e-permits-act-fields__record-more" : ""
+      ].filter(Boolean).join(" ");
       return `
-          <li class="e-permits-act-fields__record${collapsible && index >= ACT_RECORDS_SHOWN ? " e-permits-act-fields__record-more" : ""}">
-            <p class="e-permits-act-fields__record-title">${escapeHtml(number)}${title ? escapeHtml(title) : "—"}</p>
+          <li class="${classes}">
+            <p class="e-permits-act-fields__record-head">${item.numbered ? `<span class="e-permits-fo-doc-card__index">#${escapeHtml(number)}</span>` : ""}<span class="e-permits-act-fields__record-title">${title ? escapeHtml(title) : "—"}</span></p>
             ${rows ? `<div class="e-permits-act-fields__record-rows">${rows}</div>` : ""}
           </li>`;
     }).join("");
@@ -202,7 +214,7 @@
       const items = group.items.map((item, at) => {
         const extra = collapsible && at >= ACT_FIELDS_SHOWN ? " e-permits-act-fields__more" : "";
         if (!item.columns) return fieldRowHtml(item, extra);
-        return (item.display || grids) === "table" ? tableFieldHtml(item, extra) : recordsFieldHtml(item, extra);
+        return (item.display || grids) === "table" && item.rows.length ? tableFieldHtml(item, extra) : recordsFieldHtml(item, extra);
       }).join("");
       const body = `<div class="e-permits-dosar-profil__card e-permits-act-fields${collapsible ? " is-collapsed" : ""}" id="${id}" data-act-fields>${items}${collapsible ? toggleHtml(id, group.items.length, `Arată toate câmpurile (${group.items.length})`, "Arată mai puține câmpuri") : ""}</div>`;
       const title = group.title || (groups.length > 1 ? "Alte câmpuri ale actului" : untitled);
@@ -264,7 +276,7 @@
       const person = act.beneficiary.person;
       const row = ([label, value]) => `<tr><td>${escapeHtml(label)}</td><td>${escapeHtml(value)}</td></tr>`;
       const itemRow = (item) => (item.columns
-        ? docGridRows(item)
+        ? (item.rows.length ? docGridRows(item) : "")
         : `<tr><td>${escapeHtml(item.label)}</td><td>${Array.isArray(item.value) ? item.value.filter(isFilled).map(escapeHtml).join("<br>") : escapeHtml(item.value)}</td></tr>`);
       const rowsHtml = [
         ...normalizeFields(act.groups).map((group) => `${group.title ? `<tr class="e-permits-doc-page__group"><th colspan="2" scope="colgroup">${escapeHtml(group.title)}</th></tr>` : ""}${group.items.map(itemRow).join("")}`),

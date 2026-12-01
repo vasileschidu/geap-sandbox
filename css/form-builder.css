@@ -482,6 +482,32 @@
   }
 }
 
+/* row-n-align-v1 (2026-12-01, user: „the #n + row name jumps when a saved line opens”): saved line and open item put
+   the `#n` pill + name at the SAME place — same top padding (12) and the first line is a 40 row (the edit header's
+   button height) with the pill / name centred on it; the pill → name gap is 12 in both. Edit keeps 20 left / right /
+   bottom (row-edit-padding-v1). Grid rows and repeat items alike; the builder's stand-alone sample card is untouched. */
+.e-permits-stack__item:is(.e-permits-fo-grid__row, .e-permits-fo-repeat__item):is(.is-saved, .is-editing) {
+  padding-top: var(--spacing-12, 12px);
+}
+
+.e-permits-fo-grid__row.is-saved > .e-permits-fo-doc-card__index,
+.e-permits-fo-repeat__line > .e-permits-fo-doc-card__index {
+  align-self: flex-start;
+  margin-block: var(--spacing-8, 8px);
+}
+
+.e-permits-fo-grid__row.is-saved > .e-permits-fo-grid__summary,
+.e-permits-fo-repeat__line > .e-permits-fo-grid__summary {
+  align-self: flex-start;
+  margin-block: var(--spacing-10, 10px);
+}
+
+.e-permits-stack__item:is(.e-permits-fo-grid__row, .e-permits-fo-repeat__item).is-editing .e-permits-fo-doc-card__title {
+  align-items: center;
+  gap: var(--spacing-12, 12px);
+  min-height: var(--spacing-40, 40px);
+}
+
 .e-permits-fo-repeat__list:empty {
   display: none;
 }
