@@ -321,6 +321,11 @@ button.rap-act-subtitle__name[aria-expanded="true"] .rap-act-subtitle__text {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  /* the first pair of BOTH columns gets the 8 under the header, so TORA and TODA share one line */
+  .e-permits-act-fields .e-permits-act-fields__record.is-wide .e-permits-act-fields__record-rows > .e-permits-dosar-profil__row:nth-child(2) {
+    padding-top: var(--spacing-8, 8px);
+  }
+
   .e-permits-act-fields .e-permits-act-fields__record.is-wide .e-permits-act-fields__record-rows > .e-permits-dosar-profil__row > .e-permits-dosar-profil__row-label {
     flex: none;
     max-width: none;
