@@ -38,7 +38,7 @@ a{color:var(--accent)}
 .step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
 .step span{font-size:14px}
 .files{display:grid;gap:8px}
-.file{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.file{display:grid;gap:2px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .file .tag{grid-row:span 2;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
 .tag.must{background:var(--ok-soft);color:var(--ok)}
 .tag.nice{background:var(--accent-soft);color:var(--accent)}
@@ -58,64 +58,37 @@ footer{margin-top:48px;color:var(--muted);font-size:13px}
 <body>
 <main class="wrap">
   <h1>Figma → code with Claude Code, accurately</h1>
-  <p class="lead">The accuracy doesn't come from the Figma MCP alone. It comes from the rules around it: Claude must reuse your real components and tokens, treat the Figma output as a layout reference only, and check its own result before it calls a task done. This kit gives you those rules as files you drop into your repo.</p>
+  <p class="lead">The Figma MCP alone produces generic markup. Accuracy comes from three rules: reuse your real components, use tokens only, and treat Figma as a layout reference. This kit puts those rules into your repo.</p>
   <div class="cta">
-    <a class="btn primary" href="figma-to-code-kit.zip" download>Download the starter kit (.zip)</a>
-    <a class="btn" href="https://github.com/vasileschidu/geap-sandbox/tree/main/reviews/figma-to-code-kit/kit">Browse the files on GitHub</a>
-  </div>
-
-  <h2>Why the plain MCP output isn't enough</h2>
-  <div class="why">
-    <div class="card"><h3>It invents markup</h3><p><code>get_design_context</code> returns generic code with absolute positions and raw hex / px. Pasted as-is, every screen grows its own buttons and inputs.</p></div>
-    <div class="card"><h3>It doesn't know your library</h3><p>Without an inventory, Claude can't tell that the Figma frame is your existing Select. With one, it reuses the real component 1:1.</p></div>
-    <div class="card"><h3>Nothing checks it</h3><p>"Looks right" in a screenshot misses wrong spacing, missing hover and off-scale fonts. A measured QA step catches the last 10 %.</p></div>
+    <a class="btn primary" href="figma-to-code-kit.zip" download>Download the kit (.zip)</a>
   </div>
 
   <h2>How it works</h2>
   <div class="flow">
-    <div class="step"><b>1 · Read</b><span>MCP: design context, screenshot, variables</span></div>
-    <div class="step"><b>2 · Map</b><span>Every element → inventory component or "NEW"</span></div>
-    <div class="step"><b>3 · Build</b><span>Real components verbatim, tokens only</span></div>
-    <div class="step"><b>4 · Verify</b><span>Render 1440 + 375, compare with Figma</span></div>
-    <div class="step"><b>5 · QA + learn</b><span>Audit, fix, add the correction to the docs</span></div>
+    <div class="step"><b>1 · Read</b><span>MCP: design context + screenshot</span></div>
+    <div class="step"><b>2 · Map</b><span>Every element → your component</span></div>
+    <div class="step"><b>3 · Build</b><span>Real components, tokens only</span></div>
+    <div class="step"><b>4 · Verify</b><span>Compare with Figma at 1440 + 375</span></div>
   </div>
 
-  <h2>What to copy</h2>
+  <h2>What's in it</h2>
   <div class="files">
-    <div class="file"><span class="tag must">Must</span><strong><code>CLAUDE.md</code> (in the kit)</strong><p>The source-of-truth order and the "before writing any markup" rules. Generic, about 40 lines.</p></div>
-    <div class="file"><span class="tag must">Must</span><strong><code>.claude/skills/figma-to-code/SKILL.md</code> (in the kit)</strong><p>The 8-step Figma → code workflow Claude follows whenever it gets a Figma link.</p></div>
-    <div class="file"><span class="tag must">Must</span><strong><code>.claude/skills/components/components.md</code> (template in the kit)</strong><p>Your component inventory. This is the most important file and has to describe <em>your</em> code. Ask Claude to fill it by reading your component folder (prompt below).</p></div>
-    <div class="file"><span class="tag must">Must</span><strong><a href="https://github.com/vasileschidu/geap-sandbox/blob/main/.claude/skills/design-system.md"><code>design-system.md</code></a></strong><p>Our Foundations tokens (colour, spacing, radius, type). If you use the same Figma library, copy it as-is. Otherwise generate yours from your CSS variables.</p></div>
-    <div class="file"><span class="tag nice">Nice</span><strong><a href="https://github.com/vasileschidu/geap-sandbox/blob/main/.claude/agents/ui-qa-code.md"><code>ui-qa-code</code></a> + <a href="https://github.com/vasileschidu/geap-sandbox/blob/main/.claude/agents/component-auditor.md"><code>component-auditor</code></a> agents</strong><p>Our QA agents with their scripts in <a href="https://github.com/vasileschidu/geap-sandbox/tree/main/tools/ui-qa"><code>tools/ui-qa/</code></a> (headless Chrome: tokens, spacing scale, a real-mouse hover check, components only). Use them as a model. Paths and the demo-state runner need adapting to your app.</p></div>
-    <div class="file"><span class="tag nice">Nice</span><strong><a href="https://github.com/vasileschidu/geap-sandbox/blob/main/.claude/skills/usage-budget/SKILL.md"><code>usage-budget</code></a> skill</strong><p>Which model to use per job and how to brief agents so usage stays low.</p></div>
-    <div class="file"><span class="tag skip">Skip</span><strong>figma-designer, figma-quality-sweep, ui-qa-figma</strong><p>These cover the opposite direction (code → Figma).</p></div>
+    <div class="file"><strong><code>CLAUDE.md</code></strong><p>Source-of-truth order and the "reuse, don't invent" rules.</p></div>
+    <div class="file"><strong><code>figma-to-code</code> skill</strong><p>The step-by-step workflow Claude follows for every Figma link.</p></div>
+    <div class="file"><strong><code>components.md</code> template</strong><p>Your component inventory, the key file. Claude fills it from your code.</p></div>
+    <div class="file"><strong><a href="https://github.com/vasileschidu/geap-sandbox/blob/main/.claude/skills/design-system.md"><code>design-system.md</code></a></strong><p>Foundations tokens. Add it next to the skills.</p></div>
   </div>
 
-  <h2>Setup (15 minutes)</h2>
+  <h2>Setup</h2>
   <ol>
-    <li>Unzip the kit into the root of your repo (it adds <code>CLAUDE.md</code> and <code>.claude/skills/</code>).</li>
-    <li>Add <code>design-system.md</code> to <code>.claude/skills/</code>.</li>
-    <li>Connect the Figma MCP in Claude Code: <code>claude mcp add --transport http figma https://mcp.figma.com/mcp</code>, then <code>/mcp</code> to sign in.</li>
-    <li>Fill the inventory. In Claude Code, run:
-      <pre>Read our component folder (src/components/…) and fill
-.claude/skills/components/components.md: one inventory row per component
-with its exact import / classes, sizes, variants and the states it covers,
-then a short contract per component. Only what exists in code.</pre></li>
-    <li>Build from Figma:
-      <pre>Implement https://www.figma.com/design/…?node-id=12-34
-Follow the figma-to-code skill. Show me the element → component map first.</pre></li>
+    <li>Unzip into your repo root and add <code>design-system.md</code> to <code>.claude/skills/</code>.</li>
+    <li>Connect Figma: <code>claude mcp add --transport http figma https://mcp.figma.com/mcp</code>, then <code>/mcp</code>.</li>
+    <li>Fill the inventory: <pre>Read src/components and fill .claude/skills/components/components.md:
+one row per component with its exact classes, sizes and states.</pre></li>
+    <li>Build: <pre>Implement &lt;Figma link&gt;. Follow the figma-to-code skill,
+show me the element → component map first.</pre></li>
   </ol>
-
-  <h2>Habits that keep it accurate</h2>
-  <ul>
-    <li><strong>Every correction becomes a line in <code>components.md</code>.</strong> The docs get better each week, and Claude stops repeating mistakes.</li>
-    <li><strong>Ask for the map first</strong> on big screens. Catching a wrong component choice is cheaper there than in the code.</li>
-    <li><strong>Always compare at two widths</strong> (desktop + phone) against the Figma screenshot.</li>
-    <li><strong>Never let it guess</strong> a hover colour, padding or font size. A value with no token is a question for the designer.</li>
-    <li><strong>Sonnet for routine screens, Opus</strong> for a first-of-its-kind pattern or a big refactor.</li>
-  </ul>
-
-  <footer>Made from the GEAP 2.0 prototype setup · December 2026</footer>
+  <p class="lead">Tip: every correction you make becomes one line in <code>components.md</code>, so it doesn't happen twice.</p>
 </main>
 </body>
 </html>
