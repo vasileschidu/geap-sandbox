@@ -492,5 +492,16 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot, { once: true }); else boot();
 
   /* ---------------------------------------------------------------- for the demo states */
-  window.GEAPCodingRules = { rules, openRule, openObject, refreshList, nextNumber, templateError, perms: who };
+  /* US-221 / US-423: the dossier (cerere) number = the „Cerere” rule's „C{n}/{year}”; one counter (`current`), `seen` = the highest
+     number already issued elsewhere (Ghișeu drafts); next = max(current, seen) + 1, then the rule moves on */
+  const cerereNumber = (n, year = new Date().getFullYear()) => `C${n}/${year}`;
+  const cerereCounter = (nr) => Number(String(nr || "").match(/^C(\d+)\//)?.[1] || 0);
+  function takeCerere(seen = 0) {
+    const r = rules().find((x) => x.id === "cerere");
+    const n = Math.max(Number(r.current) || 0, seen) + 1;
+    r.current = n;
+    r.geap1 = cerereNumber(n + 1);
+    return cerereNumber(n);
+  }
+  window.GEAPCodingRules = { cerereNumber, cerereCounter, takeCerere, rules, openRule, openObject, refreshList, nextNumber, templateError, perms: who };
 })();

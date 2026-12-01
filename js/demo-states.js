@@ -7650,14 +7650,14 @@
       "ofc-08b": ofc("#oficiu/ofc-4736/verificare", submitDraft, { depunere: "eroare" }),
       "ofc-08c": ofc("#oficiu/ofc-4736/verificare", seq(submitDraft, async (h) => { await h.click(`${W} [data-gh-close-sheet]`); await h.find("[data-registry-kind='oficiu'] tr[data-workplace-row]"); await h.find(".toast"); await h.wait(300); })),
       /* AC-06: the dossier in „Dosarele mele” (origin „Din oficiu”) and its BO profile */
-      "ofc-08d": ofc("#oficiu/ofc-4736/verificare", seq(submitDraft, async (h) => { await h.click(`${W} [data-gh-close-sheet]`); await h.wait(500); document.querySelector('[data-nav-item][data-nav-id="my-cases"]')?.click(); await h.wait(600); await h.fill("[data-workplace-search]", "C-2026-004736"); await h.find("tr[data-workplace-row='C-2026-004736']"); await h.wait(300); })),
+      "ofc-08d": ofc("#oficiu/ofc-4736/verificare", seq(submitDraft, async (h) => { await h.click(`${W} [data-gh-close-sheet]`); await h.wait(500); document.querySelector('[data-nav-item][data-nav-id="my-cases"]')?.click(); await h.wait(600); await h.fill("[data-workplace-search]", "C201172/2026"); await h.find("tr[data-workplace-row='C201172/2026']"); await h.wait(300); })),
       "ofc-08e": ofc("#oficiu/ofc-4736/verificare", seq(submitDraft, async (h) => { await h.click(`${W} [data-ofc-open-dossier]`); await h.find(".e-permits-trajectory, .e-permits-dosar-profil__section"); await h.wait(600); })),
       /* one active post-process per act: after the submission its act is locked in the act search */
       "ofc-08f": ofc("#oficiu/ofc-4736/verificare", seq(submitDraft, async (h) => { await h.click(`${W} [data-gh-close-sheet]`); await h.find("[data-registry-kind='oficiu'] tr[data-workplace-row]"); await h.wait(400); }, nou, search("ASF-2025-03318"))),
       /* AC-03: the dossier not fully valid (Detalii serviciu empty) → „Confirmă depunerea” disabled */
       "ofc-08g": ofc("#oficiu/ofc-4741/identificare", stepRow("confirmare")),
       /* AC-06: the submitted dossier in „Dosarele mele” › „Toate” too */
-      "ofc-08h": ofc("#oficiu/ofc-4736/verificare", seq(submitDraft, async (h) => { await h.click(`${W} [data-gh-close-sheet]`); await h.wait(500); document.querySelector('[data-nav-item][data-nav-id="my-cases"]')?.click(); await h.wait(600); await h.click('[data-workplace-tab="toate"]'); await h.wait(400); await h.fill("[data-workplace-search]", "C-2026-004736"); await h.find("tr[data-workplace-row='C-2026-004736']"); await h.wait(300); })),
+      "ofc-08h": ofc("#oficiu/ofc-4736/verificare", seq(submitDraft, async (h) => { await h.click(`${W} [data-gh-close-sheet]`); await h.wait(500); document.querySelector('[data-nav-item][data-nav-id="my-cases"]')?.click(); await h.wait(600); await h.click('[data-workplace-tab="toate"]'); await h.wait(400); await h.fill("[data-workplace-search]", "C201172/2026"); await h.find("tr[data-workplace-row='C201172/2026']"); await h.wait(300); })),
 
       /* US-247 — a draft from the list opens at its last step (AC-05); „Salvează schița” (AC-04); the header ⋮ */
       "ofc-09": ofcList(async (h) => { await h.click("tr[data-workplace-row='ofc-4736']"); await at("verificare")(h); }),
@@ -7767,7 +7767,7 @@
     const ghPaper = async (h) => { await h.click("[data-gh-paper]"); await h.find("#dosar-detail-modal.is-active [data-dosar-doc-canvas]"); document.querySelector("#dosar-detail-modal [data-close]")?.click(); await h.wait(400); };
     const ghReady = async (h) => {
       await ghPaper(h);
-      await ghUpload("[data-gh-olograf]", "cerere-C-2026-004790-semnata.pdf")(h);
+      await ghUpload("[data-gh-olograf]", "cerere-C201226-2026-semnata.pdf")(h);
       await h.click("[data-gh-msign]"); await h.click("[data-gh-msign-ok]"); await h.wait(400);
     };
     return {
@@ -8083,7 +8083,7 @@
       "gh-11": ghList(seq(menu("tr[data-workplace-row='gh-4812']"), async (h) => { await h.click('[data-gh-remove="gh-4812"]'); })),
       "gh-11a": ghList(seq(menu("tr[data-workplace-row='gh-4771']"), async (h) => { await h.click('[data-gh-remove="gh-4771"]'); }, async (h) => { await h.click("[data-gh-remove-confirm]"); })),
       "gh-11b": ghList(seq(menu("tr[data-workplace-row='gh-4812']"), async (h) => { await h.click('[data-gh-remove="gh-4812"]'); }, async (h) => { await h.fill("#fo-gh-remove-reason", "Solicitantul a renunțat la cerere."); }, async (h) => { await h.click("[data-gh-remove-confirm]"); })),
-      /* row-menu-no-disabled-only-v1: the paid draft (C-2026-004765) has no ⋮ — its only item („Elimină schița”) is unavailable */
+      /* row-menu-no-disabled-only-v1: the paid draft (C201201/2026) has no ⋮ — its only item („Elimină schița”) is unavailable */
       "gh-11c": ghList(async (h) => { await h.find("tr[data-workplace-row='gh-4765']"); }),
       "gh-11d": ghList(menu("tr[data-workplace-row='gh-4702']")),
       "gh-12": gh("#ghiseu/gh-4650"),

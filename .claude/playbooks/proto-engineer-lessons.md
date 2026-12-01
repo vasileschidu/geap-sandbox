@@ -4608,3 +4608,4 @@ For any „research how other products do it” step, search Mobbin (mcp__mobbin
   block (`[data-gh-block="service"]`), or the select loses focus. (3) A service only shows on the desk with a `data/ghiseu.json`
   desk entry — new demo authorities need desk entries (fees with their own IBAN), not just passports. Demo gh423-01…09.
 - 2026-12-01 US-423: a dossier number never encodes the owning authority (PO, US-221 global numbering rule): Ghișeu drafts for other authorities read „C-2026-…” like all others; the authority shows in its own field. Don't invent per-authority prefixes as stand-ins.
+- 2026-12-01 US-423 (correction): „conform US-221” = the rule's own format (Cerere = C{n}/{year}, counter in coding-rules), not a stand-in; look at the rule's `geap1`/examples first. Helper `GEAPCodingRules.takeCerere(seen)`; never derive ids from `nr.slice(-4)`.

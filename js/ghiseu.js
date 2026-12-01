@@ -918,7 +918,7 @@
     if (upTo > STEP_INDEX.identificare && !d.contact.phone) d.contact = { ...d.contact, phone: "69000111", phoneSrc: "manual" };
     if (upTo > STEP_INDEX.detalii && !d.ofc?.decision?.nr) {
       d.ofc = d.ofc || blankOfc();
-      const tail = String(d.nr || "C-2026-004800").slice(-3);
+      const tail = String(reqCounter(d.nr) || 201236).slice(-3);
       d.ofc.decision = { mode: "form", nr: `DA-2026-0${tail}`, date: isoDay(-1), temei: "Decizie administrativă a autorității", content: OFC_DEMO_CONTENT[d.requestType] || "", file: null };
       d.ofc.fields = {
         until: d.requestType === "Prelungire" ? plusYears(act?.valabilPana, 5) : d.requestType === "Suspendare valabilitate" ? isoDay(30) : "",
@@ -3779,11 +3779,15 @@
       audit("Anulare semnătură / cerere semnată", d, "Datele cererii au fost modificate după semnare");
     }
   }
-  /* US-423 AC-10 (PO, per US-221): the dossier number follows the numbering rule, which is global (Setări › Reguli de numerotare) —
-     every dossier reads „C-2026-…”, whichever authority owns the service (that shows in the Autoritate field); one counter */
+  /* US-423 AC-10 (PO, per US-221): the dossier number = the „Cerere” numbering rule („C{n}/{year}”, Setări › Reguli de numerotare), the same
+     for every authority (the owner shows in the Autoritate field); one counter, seeded from the rule and the existing drafts */
+  const REQ_SEED = 201254;
+  const reqCounter = (nr) => Number(String(nr || "").match(/^C(\d+)\//)?.[1] || 0);
   function nextRequestNumber() {
-    const max = S.drafts.reduce((m, x) => Math.max(m, Number(String(x.nr).match(/(\d+)$/)?.[1] || 0)), 4812);
-    return `C-2026-${String(max + 1).padStart(6, "0")}`;
+    const seen = S.drafts.reduce((m, x) => Math.max(m, reqCounter(x.nr)), REQ_SEED);
+    const CR = window.GEAPCodingRules;
+    if (CR?.takeCerere) return CR.takeCerere(seen);
+    return `C${seen + 1}/${new Date().getFullYear()}`;
   }
   /* US-239: first save creates the draft (nr + UID, statut Schiță, canal Ghișeu); every save keeps the step */
   function persist({ auto = false, silent = false } = {}) {
@@ -3798,7 +3802,7 @@
     } else if (!d.id) {
       d.authority = authorityOf(d)?.id || d.authority; /* AC-11: the dossier keeps the service authority */
       d.nr = nextRequestNumber();
-      d.id = `${isOfc(d) ? "ofc" : "gh"}-${d.nr.slice(-4)}-${Date.now().toString(36).slice(-4)}`;
+      d.id = `${isOfc(d) ? "ofc" : "gh"}-${reqCounter(d.nr)}-${Date.now().toString(36).slice(-4)}`;
       d.uid = `uid-${d.id}`;
       d.createdAt = nowIso();
       d.by = userName();

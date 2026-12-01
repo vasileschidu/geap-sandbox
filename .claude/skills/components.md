@@ -1753,7 +1753,7 @@ Every checkbox that has a **title and a description** uses exactly the switch ro
   library copy. Used by: tariff „Specialistul completează
   variabilele…”, classifier value checklist.
 - **Figma:** local component set **„Checkbox · titlu + descriere”** (`10387:1247`, page
-  ↳ BO -> Servicii): variants `Checked=True|False`, props `Titlu`, `Descriere`,
+  ↳ Admin -> Servicii): variants `Checked=True|False`, props `Titlu`, `Descriere`,
   `Arată descrierea`; library `checkbox` (Size=Small = 20px) + texts Body/Small 500 and
   Body/Small tertiary, gap 12, centred. Never rebuild it from a bare box + text frames.
 
@@ -5750,14 +5750,14 @@ rebuild the arrow paths (script: recompute lanes from the groups, move columns, 
 vector network). Verify: no block overlap and no lane passing through a block.
 
 **Page header component (Main Navigation `9442:44686`)** — it had been deleted from the
-canvas (instances kept working but no edit reached them); restored on ↳ BO -> Servicii next
+canvas (instances kept working but no edit reached them); restored on ↳ Admin -> Servicii next
 to the local components. Props: `Modificări nepublicate`, `Programat` (shows „btn ·
 Programat”, Secondary + clock), `Buton Publică` (hide it when Programat). Per instance set
 Caption / Version texts. Scheduled-publication blocks: 01f1, 01f2, 01h1, 01j, 01j1–01j3
 (Modal instances with content components „Modal conținut / S01f1 …”).
 
 **Figma — previews and the Formulare ⋮ (2026-10-08):** local components in frame
-„Componente · Previzualizare” (`10484:39818`, page ↳ BO -> Servicii):
+„Componente · Previzualizare” (`10484:39818`, page ↳ Admin -> Servicii):
 - **„Panou previzualizare”** (`10488:205014`) — variants Tip=Document / Document îngust (A4
   scaled 512/794 for the 560px panel) / E-mail / Mobil; text props Titlu, Subtitlu. Built
   from the code capture (A4 = `.e-permits-dtpl__page`, notification card =
@@ -7828,7 +7828,7 @@ One rule for every profile (service, user, role, classifier, template):
 - **Delegări:** `renderPassportEmpty`. **Jurnal:** the timeline. **Permisiuni:** see below. **Roluri › profil › Date generale** uses the grey passport card too.
 - Demo links: `?state=usr-01` … `usr-05` (tabs), `usr-01a` (dirty GEAP data), `usr-02a`
   (add modal), `usr-02b` (add errors), `usr-02c` (row ⋮).
-- **Figma:** page „BO -> User Management”, section „Utilizatori · profil (din cod, 2026-10)”
+- **Figma:** page „Admin -> User Management”, section „Utilizatori · profil (din cod, 2026-10)”
   (`10077:11646`), built from the running code (capture → builder → TOKENIZE): columns A Date
   generale (U03–U03e), B Combinații (U04–U04e), C Permisiuni (U05–U05f), D Delegări · Jurnal
   (U06–U07); arrows from the clicked element; the old 1628 screens stay in the section marked
@@ -9175,7 +9175,7 @@ restriction (no profile reachable).
 - Locked act (2026-10-16, user: „full width, in a nice container”): `.e-permits-fo-intent-act.is-locked`, the
   trigger `disabled`, and `__pending` = the inline note **Mesaj · subtil warning**
   (`div.message.message--subtle.banner--warning.e-permits-fo-intent-act__pending` > `.banner__icon` `icon-time`
-  + `.banner__content > p.banner__text` „**Reperfectare în curs** · dosar C-2026-004733. Un alt postproces se
+  + `.banner__content > p.banner__text` „**Reperfectare în curs** · dosar C200169/2026. Un alt postproces se
   inițiază după finalizarea acestuia.”) — options `pendingTitle` (bold) + `pendingText`. Geometry = the Inline
   note (padding 12/16, radius 12, icon 20 in the tone colour, gap 12, text 14/20 default, bold 500), also on the
   FO page (the inline-note rule is scoped to `:is([data-demo-flow="back-office"], .e-permits-fo-intent-act)`).
@@ -10921,14 +10921,14 @@ the Figma variables returned so far.
 
 ## 7a. Figma — flow documentation pages (added 2026-10-02)
 
-Format used by the Tarife page (9618:13362) and the Dosare page (9696:526, file `aHgwVwiNCOSOqbMhMjjUOj`).
+Format used by the Tarife page (347:12) and the Dosare page (9696:526, file `aHgwVwiNCOSOqbMhMjjUOj`).
 Reuse it for any flow documented in Figma:
 
 - **One section per flow**, a `.header` cover + a "How to read" card at the top.
 - **Bands** (columns) left → right, x = 160 + k·2080, each with a band header
   (ID chip + title + one-line description) at y = 700.
 - **Blocks** stacked in a band from y = 1080, **240** apart, ordered by ID. A block is a
-  vertical auto-layout (clone `9622:1681`): **label row** (blue ID chip `01a` + screen name) →
+  vertical auto-layout (clone `364:158892`): **label row** (blue ID chip `01a` + screen name) →
   **the screen** (1920 wide, hug height — never cut; modals sit on a `Modal overlay` frame
   sized to the screen) → **NOTE DEV / PM** (tag + "ID · title" + 1–3 sentences: what
   changed, the rule, what it links to).
@@ -12212,7 +12212,7 @@ There is no formula on the tax — it lives on the tariff. Demo: `svc-04h1` (for
 `svc-04h2` (formula tariff − 50%), `svc-04h3` (fixed tariff − 50%). A conditional tax shows
 the result per scenario row instead (see „Taxe — tariff + application rule”).
 
-**Figma (GEAP 2.0, ↳ BO -> Servicii, 2026-10-08):** local components in frame „Componente ·
+**Figma (GEAP 2.0, ↳ Admin -> Servicii, 2026-10-08):** local components in frame „Componente ·
 Taxe pe scenarii” `10519:44882` — „Input · procent” `10519:44896` (State Gol / Completat /
 Focus / Eroare, prop Valoare) and „Calcul · scenariu” `10519:45068` (Calcul = Suma tarifului /
 Reducere / Reducere · eroare; props Linia 1, Linia 2, Notă, Sumă, Separator; = a
@@ -12234,7 +12234,7 @@ same in „Se citește”.
 ### Servicii list — advanced filter in Figma (2026-10-04)
 
 The services registry (Configurări servicii) uses the shared advanced filter (facets Statut ·
-Instituția · Sursă). Figma section **„Acte permisive Table -> Filter”** (`1157:30135`) now has
+Instituția · Sursă). Figma section **„Acte permisive Table -> Filter”** (`348:300745`) now has
 four auto-layout screens built from code (the old filter-modal mockup was removed):
 01 filters closed · 01a bar open („Alege valorile, apoi aplică filtrele.”) · 02 Statut checklist
 (popover in a `Dropdown wrap` under the chip: checkbox + status tag per value, Confirmă ·
@@ -12671,7 +12671,7 @@ tarif” 94772 (parents: Feature 93591 Taxe, Feature 94153 Clasificatorul de tar
   (no name / no amount) counted and skipped, `lastSync` on every touched tariff, an amount change →
   new version with Valabil de la = sync date, nothing removed. The general service sync still
   imports tariffs too (Galina Rosca's answer); the daily automatic run is shown as „automat zilnic”.
-- **Figma** (GEAP 2.0 `aHgwVwiNCOSOqbMhMjjUOj`):
+- **Figma** (GEAP 2.0 `aHgwVwiNCOSOqbMhMjjUOj`; the Servicii and Tarife pages now live in GEAP 2.0 · Admin `rFoBKCqtBb0idERLS2RHE8`):
   - Componente locale (10566:10080): **„Servicii · Taxe · Listă (US-199)”** set 10751:3355 —
     Conținut = Toate · Filtrare avansată · Filtru Activă · Fără rezultate · După sincronizare ·
     Biocide; **„Servicii · Tarife · Listă (US-203)”** set 10751:4039 — Toate · Filtrare avansată ·
@@ -12681,14 +12681,14 @@ tarif” 94772 (parents: Feature 93591 Taxe, Feature 94153 Clasificatorul de tar
     Neutral for the title count, `Stare goală · fără rezultate`; 1024 wide. The 2026-10-09 table
     sets were deleted. **„Tarife · Tabel registru”** (US-202) set 10732:167123 stays (the global
     registry is a table, as all registries).
-  - Servicii (442:17492), band 06: every Taxe și tarife screen (06, 06a–06s, 07, 07a) uses both
+  - Servicii (347:11), band 06: every Taxe și tarife screen (06, 06a–06s, 07, 07a) uses both
     lists in the 1024 column (the section heading instance is hidden — the title is in the list's
     first row). Blocks: 06a ⋮ menu (Actualizează lista · Exportă taxele, svc-04a), 06t popover
     Stare (svc-04t), 06t1 Activă applied (04t1), 06t2 search without match (04t2), 06u3 Tarife
     filtrare avansată (04u3), 06u1 ⋮ Sincronizează din RSSP + toast (04u1), 06u2 service tariff
     card (04u2). 06k = ⋮ open on „Taxă anuală” (Focus ring, Activează / Șterge red), 06m / 06n =
     hover on „Editează” / ⋮ of „Taxă de stat”. 06b / 06h* use the Biocide variants.
-  - Tarife (9618:13362): registry blocks 01–04 use the registry set; 01c = filter Stare = Schiță
+  - Tarife (347:12): registry blocks 01–04 use the registry set; 01c = filter Stare = Schiță
     applied (trf-01c); band **05 Tariff card** = 05 (history + used, trf-05), 05a (formula, not used,
     trf-05a), 05b (draft inactive, trf-05b) — read-only drawer, footer „Înapoi la tarife” · „Editează”.
 - **Demo states**: trf-01c (filter Stare = Schiță), trf-05 / 05a / 05b (card: history + used,
