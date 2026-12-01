@@ -633,7 +633,7 @@
         <span class="e-permits-fo-auth__avatar-inner">
           ${subjectCompositeAvatarHtml(subject, "e-permits-fo-auth__avatar-badge", { overlaySubject })}
           <span class="e-permits-fo-auth__avatar-copy">
-            <span class="e-permits-fo-auth__avatar-name">${escapeFrontOfficeHtml(subject?.name || "")}</span>
+            <span class="e-permits-fo-auth__avatar-name" data-cell-tooltip>${escapeFrontOfficeHtml(subject?.name || "")}</span>
             <span class="e-permits-fo-auth__avatar-meta">${escapeFrontOfficeHtml(metaText)}</span>
           </span>
           <svg class="icon e-permits-fo-auth__avatar-chevron" width="20" height="20" aria-hidden="true">
@@ -4445,7 +4445,8 @@
         const base = schema?.extends && flows.find((flow) => flow.id === schema.extends);
         if (base) {
           const own = new Map((schema.steps || []).map((step) => [Number(step.index), step]));
-          schema = { ...base, ...schema, steps: (base.steps || []).map((step) => own.get(Number(step.index)) || step) };
+          /* `subjectsAdd` = own identities listed before the base ones (118: the airport, its default subject) */
+          schema = { ...base, ...schema, steps: (base.steps || []).map((step) => own.get(Number(step.index)) || step), subjects: [...(schema.subjectsAdd || []), ...(schema.subjects || base.subjects || [])] };
         }
         if (schema) applyFrontOfficeSchema(schema);
         return schema || null;
@@ -9622,6 +9623,11 @@
           const files = docsPanel?.querySelector(`[data-fo-doc-field='${id}'] [data-fo-doc-field-files]`);
           if (files && !files.querySelector(".e-permits-fo-file-item")) foDocAttachFileItem(files, name, size);
         });
+        /* the MDocs extract of the flow's own applicant (the 09 fill below would add „Global Trader”) */
+        const extract = docsPanel?.querySelector("[data-fo-doc-field='state-registry-extract'] [data-fo-doc-field-files]");
+        if (extract && !frontOfficeGuest && !extract.querySelector(".e-permits-fo-mdocs__attachment") && frontOfficeSelectedSubject?.type === "PJ") {
+          foDocAttachMdocsItem(extract, { title: `Extras Registru de Stat - ${frontOfficeSelectedSubject.name}`, emis: "12.03.2026", authority: "ASP" });
+        }
       }
 
       const objectNameInput = step2Panel?.querySelector("#fo-object-name");

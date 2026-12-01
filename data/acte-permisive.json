@@ -1365,6 +1365,81 @@
     {
       "id": "118-full-flow",
       "extends": "09-full-flow",
+      "defaultSubjectId": "pj-aeroport-chisinau",
+      "authenticatedUser": {
+        "id": "user-victor",
+        "type": "PF",
+        "name": "Victor Munteanu",
+        "idLabel": "IDNP",
+        "idValue": "2003395242953",
+        "initials": "VM",
+        "avatarTone": "brand",
+        "contact": {
+          "phone": "22 525 111",
+          "email": "v.munteanu@airport.md",
+          "emails": [
+            "v.munteanu@airport.md",
+            "office@airport.md"
+          ]
+        }
+      },
+      "subjectsAdd": [
+        {
+          "id": "pj-aeroport-chisinau",
+          "type": "PJ",
+          "scenario": "self-pj",
+          "name": "Î.S. „Aeroportul Internațional Chișinău”",
+          "idLabel": "IDNO",
+          "idValue": "1044138158389",
+          "avatarTone": "brand",
+          "avatarIcon": "icon-business",
+          "roleLabel": "Persoană juridică",
+          "representative": {
+            "name": "Victor Munteanu",
+            "idLabel": "IDNP",
+            "idValue": "2003395242953"
+          },
+          "representationBasis": {
+            "title": "Administrator în RSUD",
+            "status": "Confirmat",
+            "icon": "icon-business",
+            "details": [
+              {
+                "label": "Administrator al",
+                "value": "Î.S. „Aeroportul Internațional Chișinău”"
+              },
+              {
+                "label": "Sursa",
+                "value": "RSUD prin MConnect"
+              }
+            ]
+          },
+          "selectable": true,
+          "requestData": {
+            "sectionTitle": "Date companie",
+            "fields": [
+              {
+                "label": "IDNO",
+                "value": "1044138158389",
+                "span": 4
+              },
+              {
+                "label": "Denumire",
+                "value": "Î.S. „Aeroportul Internațional Chișinău”",
+                "span": 8
+              }
+            ]
+          },
+          "contact": {
+            "phone": "22 525 111",
+            "email": "v.munteanu@airport.md",
+            "emails": [
+              "v.munteanu@airport.md",
+              "office@airport.md"
+            ]
+          }
+        }
+      ],
       "service": {
         "id": "acte-permisive-118",
         "code": "118",

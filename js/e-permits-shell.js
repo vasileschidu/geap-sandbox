@@ -3641,8 +3641,9 @@ document.addEventListener("DOMContentLoaded", () => {
       ]) : ""}
       ${renderInfoCard("Date de contact pentru notificări", [
         ["Nume complet", escapeHtml(row.numeSolicitant)],
-        ["Telefon", "+37322000000"],
-        ["Email", escapeHtml(email)]
+        /* a module may give the dossier its own contact (large-form-v1: the 118 airport request) */
+        ["Telefon", escapeHtml(row.contactTelefon || "+37322000000")],
+        ["Email", escapeHtml(row.contactEmail || email)]
       ])}
       ${/* large-form-v1: the request form's answers, one section per form section (grids = records) */ window.GEAPLargeForm?.boHtml?.(row) || ""}
       ${renderDosarInsotitoare(row, profile)}

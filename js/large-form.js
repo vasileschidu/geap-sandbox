@@ -90,12 +90,15 @@
     flow: "118-full-flow",
     serviciu: "Certificat de operator de aerodrom/heliport",
     numeSolicitant: "Victor Munteanu",
-    companie: "Î.S. „Aeroportul Internațional Chișinău”"
+    companie: "Î.S. „Aeroportul Internațional Chișinău”",
+    /* = the FO 118 applicant (data/acte-permisive.json `subjectsAdd` pj-aeroport-chisinau, representative Victor Munteanu) */
+    phone: "+37322525111",
+    email: "v.munteanu@airport.md"
   };
   function decorate(rows) {
     const row = (rows || []).find((item) => item.id === SEED.id);
     if (!row || row.largeForm) return;
-    Object.assign(row, { serviciu: SEED.serviciu, numeSolicitant: SEED.numeSolicitant, companie: SEED.companie, tipDosar: "Eliberare", largeForm: { flow: SEED.flow } });
+    Object.assign(row, { serviciu: SEED.serviciu, numeSolicitant: SEED.numeSolicitant, companie: SEED.companie, tipDosar: "Eliberare", largeForm: { flow: SEED.flow }, contactTelefon: SEED.phone, contactEmail: SEED.email });
     flow(SEED.flow);
   }
 
