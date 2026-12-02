@@ -507,24 +507,43 @@
   }
 }
 
-/* import modal: upload block → 24 → „Detalii tehnice” (the BO collapsible group row, closed) → 24 → the verified package */
-.e-permits-reg-modal--sync-import [data-case-modal-body] > * + * {
-  margin-top: var(--spacing-24, 24px);
-}
-
-.e-permits-sync-tech__body {
+/* import step 1 (import-steps-v1): error card + field error → 16 → „Detalii tehnice” */
+.e-permits-sync-import {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-16, 16px);
-  padding: var(--spacing-16, 16px) var(--spacing-20, 20px);
-  border-top: var(--border-width-1, 1px) solid var(--color-border-base-default, #d9d9d9);
 }
 
-.e-permits-sync-tech__copy {
+/* „Detalii tehnice” (user 2026-12-02: ONE level) = a plain disclosure (library text button + chevron 16), the label / value
+   rows straight on the dialog's white (the details-card rows without their grey card), last row no divider, then the copy */
+.e-permits-sync-tech {
   display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-8, 8px);
 }
 
-/* the open „Detalii tehnice” row: ONE divider — the body's top line (the label keeps none, as the open Activitate batch) */
-.e-permits-sync-tech .e-permits-stack__group.is-open > .e-permits-stack__group-label {
+.e-permits-sync-tech__body {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-16, 16px);
+}
+
+/* doubled classes: the shared card rules (details-card.css, modal scopes) weigh 0,3,0+ */
+body .e-permits-dosar-profil__card.e-permits-dosar-profil__card.e-permits-sync-rows {
+  align-self: stretch;
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+}
+
+body .e-permits-sync-rows.e-permits-sync-rows .e-permits-dosar-profil__row:last-child {
   border-bottom: 0;
+}
+
+/* the file card (the upload picker's document card) in the review dialog / upload modal */
+.e-permits-sync-file {
+  width: 100%;
 }

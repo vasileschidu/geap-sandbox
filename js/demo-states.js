@@ -6155,18 +6155,19 @@
     const expSel = async (h) => { await h.click(`${K} [data-sync-selection] [data-sync-pkg-export="selected"]`); await h.find(MODAL); await h.wait(300); };
     const IMP = "#case-action-modal.is-active [data-sync-drop]";
     const impOpen = async (h) => { await h.click('#sync-pkg-menu [data-sync-pkg-import]'); await h.find(IMP); await h.wait(250); };
-    const upload = (kind) => async (h) => {
+    /* import-steps-v1: a file starts the check at once — wait for the verify step (ok / uptodate), the error card, or the
+       loading card (imp-01b holds it with ?sincronizare=pachet,verificare) */
+    const upload = (kind, until = kind === "ok" || kind === "uptodate" ? MODAL : "#case-action-modal.is-active .e-permits-sync-file.is-error") => async (h) => {
       const { name, text } = window.GEAPEnvSync.demoFile(kind);
       const input = document.querySelector("#case-action-modal [data-sync-import-file]");
       const dt = new DataTransfer();
       dt.items.add(new File([text], name, { type: name.endsWith(".json") ? "application/json" : "application/pdf" }));
       input.files = dt.files;
       input.dispatchEvent(new Event("change", { bubbles: true }));
-      await h.find("#case-action-modal.is-active .e-permits-tpg-upload__file");
+      await h.find(until, null, 8000);
       document.activeElement?.blur?.();
       await h.wait(350);
     };
-    const impNext = async (h) => { await h.click("#case-action-modal [data-sync-import-next]"); await h.find(MODAL); await h.wait(300); };
     const toBatch = async (h) => { await h.click("[data-toast-action]"); await h.find(`${K} [data-sync-activity] .is-open`); document.activeElement?.blur?.(); await h.wait(400); };
     const batch = (id) => async (h) => { await h.click(`[data-sync-batch="${id}"]`); await h.wait(250); (await h.find(`[data-sync-batch="${id}"]`)).scrollIntoView({ block: "start" }); document.activeElement?.blur?.(); await h.wait(200); };
     return {
@@ -6243,10 +6244,12 @@
       "sync-exp-05": pkgList(seq(pick("PRC-0004", "JOB-0002", "TPL-0023", "NTF-0014"), expSel, reason("Configurarea de decembrie pentru PROD"), confirm)),
       "sync-exp-06": pkgList(seq(pick("PRC-0004", "JOB-0002", "TPL-0023", "NTF-0014"), expSel, reason("Configurarea de decembrie pentru PROD"), confirm, toBatch)),
       "sync-imp-01": pkgList(seq(pkgMenu, impOpen)),
+      /* import-steps-v1: 01b loading (held) · 02 „Verifică importul” (details + list + Motiv) · 03 Motiv missing */
+      "sync-imp-01b": list(seq(pkgMenu, impOpen, upload("ok", "#case-action-modal.is-active .e-permits-sync-file.is-uploading")), { sincronizare: "pachet,verificare" }),
       "sync-imp-02": pkgList(seq(pkgMenu, impOpen, upload("ok"))),
-      "sync-imp-03": pkgList(seq(pkgMenu, impOpen, upload("ok"), impNext)),
-      "sync-imp-04": pkgList(seq(pkgMenu, impOpen, upload("ok"), impNext, reason("Pachetul DEV din 2 decembrie"), confirm)),
-      "sync-imp-05": pkgList(seq(pkgMenu, impOpen, upload("ok"), impNext, reason("Pachetul DEV din 2 decembrie"), confirm, toBatch)),
+      "sync-imp-03": pkgList(seq(pkgMenu, impOpen, upload("ok"), confirm)),
+      "sync-imp-04": pkgList(seq(pkgMenu, impOpen, upload("ok"), reason("Fișierul DEV din 2 decembrie"), confirm)),
+      "sync-imp-05": pkgList(seq(pkgMenu, impOpen, upload("ok"), reason("Fișierul DEV din 2 decembrie"), confirm, toBatch)),
       "sync-imp-06": pkgList(seq(pkgMenu, impOpen, upload("pdf"))),
       "sync-imp-07": pkgList(seq(pkgMenu, impOpen, upload("altered"))),
       "sync-imp-08": pkgList(seq(pkgMenu, impOpen, upload("mismatch"))),

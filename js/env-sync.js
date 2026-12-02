@@ -74,7 +74,7 @@
   const PKG = demo.has("pachet");
   const HERE = "staging";
   /* the step note under a direction button: the step type today, the package step in the proposal */
-  const noteOf = (st) => (!PKG ? st.type : st.to === HERE ? `import din pachetul ${ENV_LABEL[st.from]}` : `export pentru ${ENV_LABEL[st.to]}`);
+  const noteOf = (st) => (!PKG ? st.type : st.to === HERE ? `import din ${ENV_LABEL[st.from]}` : `export pentru ${ENV_LABEL[st.to]}`);
   function who() {
     const a = A().currentAssignment?.() || {};
     const central = a.roleId === "central-admin";
@@ -401,7 +401,7 @@
           ${skipped ? tag(`${skipped} ${skipped === 1 ? "omis" : "omise"}`, "warning") : ""}
           ${b.kind ? tag(b.kind === "export" ? "Export" : "Import", "neutral") : ""}
         </span>
-        ${b.file ? `<span class="e-permits-sync-batch__meta">${esc(`Pachet ${b.file} · ${b.kind === "export" ? `pentru ${ENV_LABEL[b.target]}` : `din ${ENV_LABEL[b.source]}`}`)}</span>` : ""}
+        ${b.file ? `<span class="e-permits-sync-batch__meta">${esc(`Fișier de export: ${b.file} · ${b.kind === "export" ? `pentru ${ENV_LABEL[b.target]}` : `din ${ENV_LABEL[b.source]}`}`)}</span>` : ""}
         <span class="e-permits-sync-batch__meta">${esc(`${longDate(b.at)}, ${timeOf(b.at)} · ${b.user}, ${b.role} · ${b.domain} · ${plural(done, "modificare", "modificări")}${skipped ? `, ${plural(skipped, "omitere", "omiteri")}` : ""}`)}</span>
         <span class="e-permits-sync-batch__meta">${esc(`Motiv: ${b.reason}${own ? ` · ${plural(own, "motiv propriu", "motive proprii")}` : ""}`)}</span>
       </span>`;
@@ -416,7 +416,7 @@
       const why = s.skipped ? `${s.skipped} (${PAIRS[s.pair].label})` : reasonOf({ ...s, batch: b });
       return `<tr${open}>
         <td><span class="e-permits-workplace__date-stack">${name}</span></td>
-        <td>${s.skipped ? `<span class="e-permits-workplace__date-stack"><span>${tag("Omis", "warning")}</span><span class="e-permits-workplace__date-meta">${esc(PAIRS[s.pair].label)}</span></span>` : `<span class="e-permits-workplace__date-stack"><span>${esc(arrow(s.from, s.to))}</span><span class="e-permits-workplace__date-meta">${esc(b.kind === "export" ? "export în pachet" : b.kind === "import" ? "import din pachet" : STEP_TYPE[s.to])}</span></span>`}</td>
+        <td>${s.skipped ? `<span class="e-permits-workplace__date-stack"><span>${tag("Omis", "warning")}</span><span class="e-permits-workplace__date-meta">${esc(PAIRS[s.pair].label)}</span></span>` : `<span class="e-permits-workplace__date-stack"><span>${esc(arrow(s.from, s.to))}</span><span class="e-permits-workplace__date-meta">${esc(b.kind === "export" ? "export în fișier" : b.kind === "import" ? "import din fișier" : STEP_TYPE[s.to])}</span></span>`}</td>
         <td>${s.skipped ? '<span class="e-permits-workplace__dash">—</span>' : esc(`${s.before == null ? "—" : `v${s.before}`} → v${s.after}`)}</td>
         <td><span class="e-permits-sync-why">${esc(why)}</span></td>
       </tr>`;
@@ -627,8 +627,8 @@
      User 2026-12-02: a direct link between environments is not safe → moving objects = download / upload of a JSON file.
      Export (source env) and import (target env) are THE way, not a fallback; under ?sincronizare=pachet:
        · the row direction buttons / object panel steps keep their label („DEV → STAGING”) — the note says the package step;
-         a step INTO this environment opens „Importă pachet”, a step OUT of it the export dialog (target fixed);
-       · „Sincronizează tot (N)” → the Servicii „Sincronizare ⌄” markup 1:1 as „Pachet ⌄” (Exportă pachet · Importă pachet);
+         a step INTO this environment opens „Importă fișier”, a step OUT of it the export dialog (target fixed);
+       · „Sincronizează tot (N)” → the Servicii „Sincronizare ⌄” markup 1:1 as „Export ⌄” (Exportă fișier · Importă fișier; user 2026-12-02: „fișier de export”, not „pachet”);
        · the selection bar's primary = „Exportă (N)”;
        · export = the batch review dialog (kind sync): target cards, objects table, excluded notice (US-351 rules), Motiv,
          integrity notice; confirm → downloads geap-STAGING-AAAA-LL-ZZ-B0143.json (checksum + signature inside), batch „Export”;
@@ -641,14 +641,14 @@
   const SCHEMA = 4;
   const ADJ = { dev: ["staging"], staging: ["dev", "prod"], prod: ["staging"] }; /* the order DEV → STAGING → PROD (adjacent pairs) */
   const pairOf = (a, b) => ([a, b].includes("dev") ? "ds" : "sp");
-  const MISMATCH = "Pachetul nu corespunde acestui mediu. Verifică mediul din care l-ai exportat și încearcă din nou.";
+  const MISMATCH = "Fișierul nu corespunde acestui mediu. Verifică mediul din care l-ai exportat și încearcă din nou.";
   const FILE_TYPE = "Poți încărca doar un fișier .json exportat din GEAP.";
-  const ALTERED = "Fișierul a fost modificat după export: suma de control nu corespunde. Exportă pachetul din nou și încarcă-l fără modificări.";
+  const ALTERED = "Fișierul a fost modificat după export: suma de control nu corespunde. Exportă-l din nou și încarcă-l fără modificări.";
   /* the manifests the divergence list is read from (PO question: without a live link, each environment's versions come
      from the last package / manifest received from it) */
   const MANIFEST = {
-    imported: { file: "geap-DEV-2026-11-28-B0139.json", from: "dev", at: "2026-11-28T14:05" },
-    exported: { file: "geap-STAGING-2026-11-30-B0140.json", to: "prod", at: "2026-11-30T17:20" }
+    imported: { file: "geap-export_DEV-catre-STAGING_2026-11-28_lot-B0139.json", from: "dev", at: "2026-11-28T14:05" },
+    exported: { file: "geap-export_STAGING-catre-PROD_2026-11-30_lot-B0140.json", to: "prod", at: "2026-11-30T17:20" }
   };
   function introNotice() {
     const N = A().renderNotice;
@@ -656,20 +656,20 @@
     if (!PKG) return N("info", "<strong>Lucrezi în mediul STAGING.</strong> DEV și PROD se compară cu el.", { icon: "circle-info-filled" });
     const imp = MANIFEST.imported;
     const exp = MANIFEST.exported;
-    return N("info", `<strong>Lucrezi în mediul STAGING.</strong> Obiectele trec între medii prin pachete .json: exporți din mediul sursă, imporți în mediul țintă.`
-      + `<span class="e-permits-sync-skipped__item">Ultimul pachet importat: ${esc(imp.file)} din ${ENV_LABEL[imp.from]}, ${esc(longDate(imp.at))}, ${esc(timeOf(imp.at))}.</span>`
-      + `<span class="e-permits-sync-skipped__item">Ultimul pachet exportat: ${esc(exp.file)} pentru ${ENV_LABEL[exp.to]}, ${esc(longDate(exp.at))}, ${esc(timeOf(exp.at))}. Versiunile DEV și PROD sunt cele din ultimele pachete.</span>`, { icon: "circle-info-filled" });
+    return N("info", `<strong>Lucrezi în mediul STAGING.</strong> Obiectele trec între medii prin fișiere de export (.json): exporți din mediul sursă, imporți în mediul țintă.`
+      + `<span class="e-permits-sync-skipped__item">Ultimul fișier importat: ${esc(imp.file)} din ${ENV_LABEL[imp.from]}, ${esc(longDate(imp.at))}, ${esc(timeOf(imp.at))}.</span>`
+      + `<span class="e-permits-sync-skipped__item">Ultimul fișier exportat: ${esc(exp.file)} pentru ${ENV_LABEL[exp.to]}, ${esc(longDate(exp.at))}, ${esc(timeOf(exp.at))}. Versiunile DEV și PROD sunt cele din ultimele fișiere.</span>`, { icon: "circle-info-filled" });
   }
   /* the Servicii „Sincronizare ⌄” markup 1:1 (e-permits-acte-permisive.html [data-workplace-sync-service]) */
   const pkgMenuHtml = () => `
         <div class="e-permits-stack__menu-wrap e-permits-workplace__primary-action e-permits-sync-pkg" data-sync-pkg hidden>
           <button class="btn btn-secondary btn-sm" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="sync-pkg-menu" data-stack-menu-trigger>
-            <span>Pachet</span>
+            <span>Export</span>
             ${icon("chevron-bottom", 16)}
           </button>
-          <ul class="e-permits-fo-intent-menu e-permits-stack__menu" id="sync-pkg-menu" role="menu" aria-label="Pachet de obiecte" hidden data-stack-menu data-stack-menu-fixed>
-            <li role="none"><button class="e-permits-fo-intent-menu__item" type="button" role="menuitem" data-sync-pkg-export="all">${icon("export")}<span>Exportă pachet</span></button></li>
-            <li role="none"><button class="e-permits-fo-intent-menu__item" type="button" role="menuitem" data-sync-pkg-import>${icon("upload")}<span>Importă pachet</span></button></li>
+          <ul class="e-permits-fo-intent-menu e-permits-stack__menu" id="sync-pkg-menu" role="menu" aria-label="Export și import" hidden data-stack-menu data-stack-menu-fixed>
+            <li role="none"><button class="e-permits-fo-intent-menu__item" type="button" role="menuitem" data-sync-pkg-export="all">${icon("export")}<span>Exportă fișier</span></button></li>
+            <li role="none"><button class="e-permits-fo-intent-menu__item" type="button" role="menuitem" data-sync-pkg-import>${icon("upload")}<span>Importă fișier</span></button></li>
           </ul>
         </div>`;
 
@@ -689,7 +689,20 @@
     const sum = digest(body);
     return { ...body, checksum: { alg: "SHA-256", value: sum }, signature: { by: `GEAP ${ENV_LABEL[source]}`, alg: "RSA-SHA256", value: digest({ batch, sum }).slice(0, 64) } };
   }
-  const fileName = (source, at, batch) => `geap-${ENV_LABEL[source]}-${String(at).slice(0, 10)}-${batch.replace("-", "")}.json`;
+  /* ASCII only, explicit: source → target, date, batch (user 2026-12-02) */
+  const fileName = (source, target, at, batch) => `geap-export_${ENV_LABEL[source]}-catre-${ENV_LABEL[target]}_${String(at).slice(0, 10)}_lot-${batch.replace("-", "")}.json`;
+  const sizeLabel = (bytes) => `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  /* the file = the shared document card of the upload picker (grey „uploaded” icon, name 1 line + tooltip, meta parts) */
+  const fileCardHtml = (name, metaParts, { error = false, removable = false, actionHtml = "" } = {}) => `
+        <div class="e-permits-fo-file-item ${error ? "is-error" : "is-uploaded"} e-permits-sync-file">
+          <img class="e-permits-fo-lib-item__icon" src="assets/icons/document-uploaded.svg" width="24" height="24" alt="">
+          <div class="e-permits-fo-lib-item__content">
+            <div class="e-permits-fo-lib-item__title-row e-permits-fo-doc-title-row"><span class="e-permits-fo-lib-item__title" data-cell-tooltip>${esc(name)}</span></div>
+            <div class="e-permits-fo-lib-item__meta e-permits-fo-doc-meta"><span class="e-permits-fo-doc-meta__line">${metaParts.map((part) => `<span class="e-permits-fo-doc-meta__part">${part}</span>`).join("")}</span></div>
+          </div>
+          ${actionHtml}
+          ${removable ? `<button class="btn btn-strict btn-sm btn-icon-only e-permits-fo-document-remove" type="button" aria-label="${esc(`Elimină ${name}`)}"${error ? ' aria-describedby="sync-import-error"' : ""} data-sync-file-remove><svg class="icon" width="16" height="16" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-cross-large-16"></use></svg></button>` : ""}
+        </div>`;
   const nextBatchId = () => `B-${String(Math.max(0, ...batches().map((b) => Number(b.id.slice(2)) || 0)) + 1).padStart(4, "0")}`;
 
   /* ---------------------------------------------------------------- export (source = this environment) */
@@ -739,11 +752,11 @@
         </div>`;
   }
   const whoHtml = (what) => { const me = who(); return `<p class="e-permits-case-form__lead e-permits-sync-review__who">${esc(what)} în Jurnalul de audit în numele tău: <strong>${esc(me.name)}</strong>, ${esc(me.role)}, domeniul ${esc(me.domain)}.</p>`; };
-  const openDialog = (title, body, okLabel, n, emptyReason, focusSel) => {
+  const openDialog = (title, body, okLabel, n, emptyReason, focusSel, subtitle = "") => {
     const ok = `<button class="btn btn-primary btn-rounded" type="button"${n ? "" : ` aria-disabled="true" data-tooltip-reason="${esc(emptyReason)}"`} data-sync-confirm><span>${esc(okLabel)}</span></button>`;
     const scroller = document.querySelector("#case-action-modal.is-active .modal-content");
     const keepTop = scroller ? scroller.scrollTop : 0;
-    G().openModal?.({ title, body, footer: `<div class="modal-buttons"><button class="btn btn-neutral btn-rounded" type="button" data-case-close>Anulează</button>${ok}</div>`, kind: "sync" });
+    G().openModal?.({ title, subtitle, body, footer: `<div class="modal-buttons"><button class="btn btn-neutral btn-rounded" type="button" data-case-close>Anulează</button>${ok}</div>`, kind: "sync" });
     if (scroller) scroller.scrollTop = keepTop;
     if (focusSel) requestAnimationFrame(() => document.querySelector(focusSel)?.focus({ preventScroll: true }));
   };
@@ -774,22 +787,25 @@
     const none = `Nimic de exportat pentru ${T}.`;
     const body = `
       <div class="e-permits-case-form e-permits-sync-review">
-        <p class="e-permits-case-form__lead"><strong>${esc(D.fixed && list.length === 1 ? `1 obiect: ${list[0].type} · ${list[0].name}` : plural(list.length, "obiect ales", "obiecte alese"))}.</strong>${upToDate.length ? esc(` ${upToDate.length === 1 ? "1 obiect este" : `${plural(upToDate.length, "obiect sunt", "obiecte sunt")}`} deja la zi în ${T}.`) : ""} Pachetul conține versiunea din STAGING a fiecărui obiect; mediul ${esc(T)} se schimbă abia când imporți pachetul acolo.</p>
+        <p class="e-permits-case-form__lead"><strong>${esc(D.fixed && list.length === 1 ? `1 obiect: ${list[0].type} · ${list[0].name}` : plural(list.length, "obiect ales", "obiecte alese"))}.</strong>${upToDate.length ? esc(` ${upToDate.length === 1 ? "1 obiect este" : `${plural(upToDate.length, "obiect sunt", "obiecte sunt")}`} deja la zi în ${T}.`) : ""} Fișierul conține versiunea din STAGING a fiecărui obiect; mediul ${esc(T)} se schimbă abia când imporți fișierul acolo.</p>
         <div class="e-permits-sync-review__modes">
           <span class="e-permits-sync-review__label" id="sync-target-label">Mediul țintă</span>
           <div class="e-permits-sync-modes e-permits-sync-modes--two" role="radiogroup" aria-labelledby="sync-target-label">${cards}</div>
           ${D.fixed ? `<p class="e-permits-fo-field__hint">Mediul țintă este fixat de butonul de pe rând: ${esc(arrow(HERE, target))}.</p>` : ""}
         </div>
         <div class="e-permits-sync-review__plan">
-          <h3 class="e-permits-sync-review__label">Obiecte în pachet (${items.length})</h3>
-          ${items.length ? planTable("Obiectele din pachet", ["Nr.", "Obiect", "Versiunea exportată", `În ${T} acum`, "Stare"], rows) : E()?.render({ title: none, icon: "checkmark-large", compact: true }) || esc(none)}
+          <h3 class="e-permits-sync-review__label">Obiecte în fișier (${items.length})</h3>
+          ${items.length ? planTable("Obiectele din fișier", ["Nr.", "Obiect", "Versiunea exportată", `În ${T} acum`, "Stare"], rows) : E()?.render({ title: none, icon: "checkmark-large", compact: true }) || esc(none)}
         </div>
-        ${excluded.length ? A().renderNotice?.("warning", `<strong>${esc(excluded.length === 1 ? "1 obiect nu intră în pachet" : `${plural(excluded.length, "obiect nu intră", "obiecte nu intră")} în pachet`)}.</strong> Excluderea se înregistrează în activitate.${excluded.map((x) => `<span class="e-permits-sync-skipped__item"><strong>${esc(objOf(x.object).name)}</strong> · ${esc(x.why)}</span>`).join("")}`, { className: "e-permits-sync-skipped-note" }) || "" : ""}
-        ${A().renderNotice?.("info", "<strong>Pachetul este semnat și are o sumă de control.</strong> Un fișier modificat după export este respins la import.", { icon: "circle-info-filled" }) || ""}
-        ${reasonFieldHtml("Se înregistrează la export și ajunge în pachet.")}
+        ${excluded.length ? A().renderNotice?.("warning", `<strong>${esc(excluded.length === 1 ? "1 obiect nu intră în fișier" : `${plural(excluded.length, "obiect nu intră", "obiecte nu intră")} în fișier`)}.</strong> Excluderea se înregistrează în activitate.${excluded.map((x) => `<span class="e-permits-sync-skipped__item"><strong>${esc(objOf(x.object).name)}</strong> · ${esc(x.why)}</span>`).join("")}`, { className: "e-permits-sync-skipped-note" }) || "" : ""}
+        ${items.length ? `<div class="e-permits-sync-review__plan">
+          <h3 class="e-permits-sync-review__label">Fișier de export</h3>
+          ${fileCardHtml(fileName(HERE, target, nowIso(), nextBatchId()), ["Se descarcă la confirmare", "Semnat, cu sumă de control"])}
+        </div>` : ""}
+        ${reasonFieldHtml("Se înregistrează la export și ajunge în fișier.")}
         ${whoHtml("Exportul se înregistrează")}
       </div>`;
-    openDialog("Exportă pachet", body, exportLabel(items.length), items.length, none, focus ? (D.fixed ? "#sync-reason" : "#case-action-modal [data-sync-mode]:checked") : "");
+    openDialog("Exportă fișier", body, exportLabel(items.length), items.length, none, focus ? (D.fixed ? "#sync-reason" : "#case-action-modal [data-sync-mode]:checked") : "");
   }
   function download(name, payload) {
     try {
@@ -806,7 +822,7 @@
       const related = batch.steps.filter((x) => x !== s).map((x, k) => ({ offset: k + 1, type: `${action} · ${objOf(x.object)?.name || x.object}`, user: batch.user, status: x.skipped ? "Eșuat" : "Reușit", module: "AdminPortal" }));
       s.audit = window.GEAPEventTimeline?.log?.({
         at: `${batch.at}:${pad(i)}`, user: batch.user, role: batch.role, type: action, status: s.skipped ? "Eșuat" : "Reușit",
-        detail: s.skipped ? `Omis · ${o.type} ${o.name} · ${s.skipped}` : `${o.type} ${o.name} · ${arrow(s.from, s.to)} · ${s.before == null ? "—" : `v${s.before}`} → v${s.after} · Pachet ${batch.file} · Motiv: ${batch.reason} · ${batch.role}, ${batch.domain}`
+        detail: s.skipped ? `Omis · ${o.type} ${o.name} · ${s.skipped}` : `${o.type} ${o.name} · ${arrow(s.from, s.to)} · ${s.before == null ? "—" : `v${s.before}`} → v${s.after} · Fișier ${batch.file} · Motiv: ${batch.reason} · ${batch.role}, ${batch.domain}`
       }, { module: "AdminPortal", objectType: o.type, objectId: o.id, objectVersion: s.skipped ? "" : `v${s.after}`, correlation: batch.id, related });
     });
   }
@@ -825,7 +841,7 @@
     const me = who();
     const at = nowIso();
     const id = nextBatchId();
-    const file = fileName(HERE, at, id);
+    const file = fileName(HERE, target, at, id);
     const batch = { id, kind: "export", source: HERE, target, file, at, user: me.name, role: me.role, domain: me.domain, reason: String(D.reason).trim(), steps: [] };
     items.forEach((s) => batch.steps.push({ object: s.object, pair: s.pair, from: s.from, to: s.to, before: s.before, after: s.after }));
     excluded.forEach((x) => batch.steps.push({ object: x.object, pair: x.pair, from: HERE, to: target, skipped: x.why }));
@@ -841,14 +857,20 @@
     if (intro) intro.innerHTML = introNotice();
     refreshList();
     const message = `Am exportat ${n === 1 ? "1 obiect" : plural(n, "obiect", "obiecte")} în ${file}. Lotul ${id}. Importă fișierul în ${ENV_LABEL[target]}.`;
-    if (window.GEAPToast?.show) window.GEAPToast.show({ type: "success", title: "Pachet exportat", message, action: { label: "Vezi lotul", onClick: () => goToBatch(id) } });
-    else A().showShellToast?.(message, "success", "Pachet exportat");
+    if (window.GEAPToast?.show) window.GEAPToast.show({ type: "success", title: "Fișier exportat", message, action: { label: "Vezi lotul", onClick: () => goToBatch(id) } });
+    else A().showShellToast?.(message, "success", "Fișier exportat");
   }
 
   /* ---------------------------------------------------------------- import (target = this environment) */
-  const P = { file: "", error: "", pkg: null, details: null, open: false, over: false };
+  /* import-steps-v1 (user 2026-12-02): ONE dialog whose content swaps by step — „Încarcă” (drop zone only) → loading (the
+     picker's uploading card, „Se verifică fișierul…”, footer off) → „Verifică importul” (file card + „Schimbă fișierul”,
+     plain label / value rows, the review list or the nothing-to-import notice, Motiv, „Importă”). Errors stay on step 1:
+     the card in its error state + the field error (+ „Detalii tehnice”), no drop zone, „Alege alt fișier”. */
+  const P = { file: "", size: 0, error: "", pkg: null, details: null, open: false, over: false, loading: false };
+  const CHECK_MS = 1200;
   function openImport() {
-    Object.assign(P, { file: "", error: "", pkg: null, details: null, open: false, over: false });
+    Object.assign(P, { file: "", size: 0, error: "", pkg: null, details: null, open: false, over: false, loading: false });
+    D = null;
     renderImport();
   }
   /* per object: Nou (missing here) · Actualizare (package higher) · Omis (same / lower version — nothing to do) ·
@@ -869,15 +891,22 @@
     const rows = [["Fișier", P.file]];
     if (pkg) {
       rows.push(["Mediu sursă", pkg.source || "—"], ["Mediu țintă", pkg.target || "—"], ["Mediul acesta", "STAGING"],
-        ["Versiune schemă pachet", `${pkg.schema ?? "—"} / așteptată: ${SCHEMA}`]);
+        ["Versiune format fișier", `${pkg.schema ?? "—"} · așteptată ${SCHEMA}`]);
       if (extra.unknown?.length) rows.push(["Obiecte negăsite", extra.unknown.join(", ")]);
       rows.push(["ID lot", pkg.batch || "—"]);
     }
     rows.push(["Checksum", extra.checksum]);
     return rows;
   }
+  /* a file chosen / dropped: the check starts at once (no extra button) */
+  function startCheck(text, name) {
+    Object.assign(P, { file: name, size: text.length, error: "", pkg: null, details: null, open: false, loading: true });
+    renderImport();
+    const hold = demo.has("verificare"); /* demo sync-imp-01b: stays on the loading step */
+    if (!hold) setTimeout(() => readPackage(text, name), CHECK_MS);
+  }
   function readPackage(text, name) {
-    Object.assign(P, { file: name, error: "", pkg: null, details: null, open: false });
+    Object.assign(P, { file: name, size: text.length, error: "", pkg: null, details: null, open: false, loading: false });
     if (!/\.json$/i.test(name)) { P.error = FILE_TYPE; renderImport(); return; }
     let pkg = null;
     try { pkg = JSON.parse(text); } catch { pkg = null; }
@@ -890,95 +919,107 @@
     const fits = pkg.schema === SCHEMA && String(pkg.target || "").toLowerCase() === HERE && source !== HERE && (ADJ[source] || []).includes(HERE) && !unknown.length;
     if (!fits) { P.error = MISMATCH; P.details = techRows(pkg, { unknown, checksum: "OK" }); renderImport(); return; }
     P.pkg = pkg;
-    renderImport();
+    D = { kind: "import", pkg, file: name, size: text.length, reason: "", own: {}, error: "" };
+    renderReview({ focus: true });
   }
+  /* label / value rows straight on the dialog's white — the details-card rows without their grey card (one level) */
+  const rowsHtml = (rows, { raw = false } = {}) => `<div class="e-permits-dosar-profil__card e-permits-sync-rows">${rows.map(([k, v]) => `<div class="e-permits-dosar-profil__row"><span class="e-permits-dosar-profil__row-label">${esc(k)}</span><span class="e-permits-dosar-profil__row-value">${raw ? v : esc(v)}</span></div>`).join("")}</div>`;
   function techHtml() {
     if (!P.details) return "";
     const text = P.details.map(([k, v]) => `${k}: ${v}`).join("\n");
     const copy = window.GEAPCopyValue?.html?.(text, { label: "Copiază detaliile tehnice", text: "Copiază detaliile" }) || "";
-    /* the BO collapsible group row (the Activitate batch toggle), closed by default */
-    return `<div class="e-permits-stack e-permits-sync-tech">
-      <div class="e-permits-stack__group${P.open ? " is-open" : " is-collapsed"}">
-        <h3 class="e-permits-stack__group-label e-permits-stack__group-label--toggle">
-          <button class="e-permits-stack__group-toggle" type="button" aria-expanded="${P.open}" aria-controls="sync-tech-body" data-sync-tech>
-            <span class="e-permits-stack__group-name">Detalii tehnice</span>
-            ${icon("chevron-bottom", 16).replace('class="icon small"', 'class="icon small e-permits-stack__group-chevron"')}
-          </button>
-        </h3>
-        ${P.open ? `<div class="e-permits-sync-tech__body" id="sync-tech-body">
-          <div class="e-permits-dosar-profil__card">${P.details.map(([k, v]) => `<div class="e-permits-dosar-profil__row"><span class="e-permits-dosar-profil__row-label">${esc(k)}</span><span class="e-permits-dosar-profil__row-value">${esc(v)}</span></div>`).join("")}</div>
-          <div class="e-permits-sync-tech__copy">${copy}</div>
-        </div>` : ""}
-      </div>
+    /* user 2026-12-02: ONE level — a plain disclosure button (library text button + chevron), rows straight on the dialog */
+    return `<div class="e-permits-sync-tech">
+      <button class="btn btn-text-primary btn-sm e-permits-sync-tech__toggle" type="button" aria-expanded="${P.open}" aria-controls="sync-tech-body" data-sync-tech>
+        <span>Detalii tehnice</span>${icon(P.open ? "chevron-top" : "chevron-bottom", 16)}
+      </button>
+      ${P.open ? `<div class="e-permits-sync-tech__body" id="sync-tech-body">
+        ${rowsHtml(P.details)}
+        <div class="e-permits-sync-tech__copy">${copy}</div>
+      </div>` : ""}
     </div>`;
   }
+  /* the picker's uploading card (spinner in the icon slot) while the file is checked */
+  const loadingCardHtml = (name) => `
+        <div class="e-permits-fo-file-item is-uploading e-permits-sync-file">
+          <span class="e-permits-fo-lib-item__icon e-permits-fo-file-item__spinner" aria-hidden="true"><span class="spinner spinner--small spinner--brand"></span></span>
+          <div class="e-permits-fo-lib-item__content">
+            <div class="e-permits-fo-lib-item__title-row e-permits-fo-doc-title-row"><span class="e-permits-fo-lib-item__title" data-cell-tooltip>${esc(name)}</span></div>
+            <div class="e-permits-fo-lib-item__meta e-permits-fo-doc-meta" role="status"><span class="e-permits-fo-doc-meta__line"><span class="e-permits-fo-doc-meta__part">${esc(sizeLabel(P.size))}</span><span class="e-permits-fo-doc-meta__part">Se verifică fișierul…</span></span></div>
+          </div>
+        </div>`;
   function renderImport({ focus = "" } = {}) {
-    const pkg = P.pkg;
-    let result = "";
-    let todo = 0;
-    if (pkg) {
-      const rows = importRows(pkg);
-      todo = rows.filter((r) => r.status === "new" || r.status === "update").length;
-      result = `<div data-sync-import-result>${A().renderPassportBlock?.("Pachet verificat", [
-        ["Mediul sursă", esc(pkg.source)],
-        ["Exportat la", esc(`${longDate(pkg.exportedAt)}, ${timeOf(pkg.exportedAt)}`)],
-        ["Autor", esc(pkg.exportedBy)],
-        ["Lot sursă", esc(pkg.batch)],
-        ["Obiecte", esc(String(pkg.objects.length))],
-        ["Integritate", `${tag("Semnătură validă", "success")} ${tag("Sumă de control corectă", "success")}`]
-      ]) || ""}</div>
-      ${todo ? "" : A().renderNotice?.("info", `<strong>Nimic de importat.</strong> ${esc(pkg.objects.length === 1 ? "Obiectul din pachet este" : `Toate cele ${plural(pkg.objects.length, "obiect", "obiecte")} din pachet sunt`)} deja la zi în STAGING.`, { icon: "circle-info-filled" }) || ""}`;
-    }
-    G().openModal?.({
-      kind: "sync-import",
-      title: "Importă pachet",
-      subtitle: "Fișier .json exportat din DEV sau PROD",
-      body: `
+    const input = '<input type="file" accept=".json,application/json" hidden data-sync-import-file>';
+    let body;
+    let next;
+    if (P.loading) {
+      body = `<div class="e-permits-sync-import">${loadingCardHtml(P.file)}${input}</div>`;
+      next = '<button class="btn btn-primary btn-rounded" type="button" aria-disabled="true" data-tooltip-reason="Se verifică fișierul.">Alege alt fișier</button>';
+    } else if (P.error) {
+      body = `<div class="e-permits-sync-import">
+          <div class="e-permits-fo-doc-error">
+            ${fileCardHtml(P.file, [sizeLabel(P.size)], { error: true })}
+            ${window.GEAPConfigPublish?.errorHtml?.("sync-import", P.error) || ""}
+          </div>
+          ${techHtml()}
+          ${input}
+        </div>`;
+      next = '<button class="btn btn-primary btn-rounded" type="button" data-sync-file-pick>Alege alt fișier</button>';
+    } else {
+      body = `
         <div class="upload-block e-permits-tpg-upload">
-          <span class="upload-block__label" id="sync-import-label">Pachet${A().requiredMark?.() || ""}</span>
-          <div class="dropzone${P.over ? " dropzone--active" : ""}" tabindex="0" role="button" aria-labelledby="sync-import-label" aria-describedby="sync-import-types${P.error ? " sync-import-error" : ""}" data-sync-drop>
+          <div class="dropzone${P.over ? " dropzone--active" : ""}" tabindex="0" role="button" aria-label="Alege fișierul de export" aria-describedby="sync-import-types" data-sync-drop>
             <div class="dropzone__content">
               <span class="e-permits-tpg-upload__icon" aria-hidden="true">${icon("cloud-upload", 24)}</span>
               <p>Trage fișierul aici sau <span class="dropzone__link">alege fișierul</span></p>
             </div>
-            <input type="file" accept=".json,application/json" hidden data-sync-import-file>
+            ${input}
           </div>
-          <div class="dropzone__details upload-block__info" id="sync-import-types"><p>Tip acceptat: .json, un singur fișier</p></div>
-          ${P.file ? `<div class="e-permits-tpg-upload__file">${icon("document")}<span class="e-permits-frm-import__name" data-cell-tooltip="${esc(P.file)}">${esc(P.file)}</span></div>` : ""}
-          ${P.error ? window.GEAPConfigPublish?.errorHtml?.("sync-import", P.error) || "" : ""}
-        </div>
-        ${techHtml()}
-        ${result}`,
-      footer: `<div class="modal-buttons"><button class="btn btn-neutral btn-rounded" type="button" data-case-close>Anulează</button><button class="btn btn-primary btn-rounded" type="button" data-sync-import-next${todo ? "" : ` aria-disabled="true" data-tooltip-reason="${esc(pkg ? "Nimic de importat: totul este la zi." : "Alege mai întâi un pachet .json valid.")}"`}>Continuă</button></div>`
+          <div class="dropzone__details upload-block__info" id="sync-import-types"><p>Un singur fișier de export .json, din DEV sau PROD</p></div>
+        </div>`;
+      next = "";
+    }
+    G().openModal?.({
+      kind: "sync-import",
+      title: "Importă fișier",
+      subtitle: "",
+      body,
+      footer: `<div class="modal-buttons"><button class="btn btn-neutral btn-rounded" type="button"${P.loading ? ' aria-disabled="true" data-tooltip-reason="Se verifică fișierul."' : ""} data-case-close>Anulează</button>${next}</div>`
     });
     if (focus) requestAnimationFrame(() => document.querySelector(focus)?.focus({ preventScroll: true }));
   }
-  function openImportReview() {
-    if (!P.pkg) return;
-    D = { kind: "import", pkg: P.pkg, file: P.file, reason: "", own: {}, error: "" };
-    renderReview({ focus: true });
-  }
-  const importLabel = (n) => (n === 1 ? "Importă 1 modificare" : `Importă ${plural(n, "modificare", "modificări")}`);
+  const importLabel = (n) => (!n ? "Importă" : n === 1 ? "Importă 1 modificare" : `Importă ${plural(n, "modificare", "modificări")}`);
   const STATUS_TAG = { new: ["Nou", "success"], update: ["Actualizare", "brand"], same: ["Omis", "neutral"], blocked: ["Blocat", "warning"] };
   function renderImportReview({ focus = false } = {}) {
     const pkg = D.pkg;
     const rows = importRows(pkg);
     const todo = rows.filter((r) => r.status === "new" || r.status === "update");
     const skipped = rows.length - todo.length;
-    const body = `
-      <div class="e-permits-case-form e-permits-sync-review">
-        <p class="e-permits-case-form__lead"><strong>Pachetul ${esc(D.file)}</strong> din ${esc(pkg.source)}, exportat pe ${esc(longDate(pkg.exportedAt))} de ${esc(pkg.exportedBy)} (lotul ${esc(pkg.batch)}). Obiectele noi și actualizările se publică în STAGING; cele omise rămân neschimbate. Importul nu se anulează după confirmare.</p>
-        <div class="e-permits-sync-review__plan">
-          <h3 class="e-permits-sync-review__label">Obiecte din pachet (${rows.length}): ${esc(`${todo.length} de importat${skipped ? `, ${skipped} ${skipped === 1 ? "omis" : "omise"}` : ""}`)}</h3>
-          ${planTable("Obiectele din pachet", ["Nr.", "Obiect", "În STAGING acum", "Din pachet", "Stare"], rows.map((r, i) => {
+    const change = '<button class="btn btn-text-primary btn-sm" type="button" data-sync-file-change>Schimbă fișierul</button>';
+    const list = todo.length
+      ? `<div class="e-permits-sync-review__plan">
+          <h3 class="e-permits-sync-review__label">Ce se importă (${rows.length}): ${esc(`${todo.length} de importat${skipped ? `, ${skipped} ${skipped === 1 ? "omis" : "omise"}` : ""}`)}</h3>
+          ${planTable("Obiectele din fișier", ["Nr.", "Obiect", "În STAGING acum", "Din fișier", "Stare"], rows.map((r, i) => {
             const [label, tone] = STATUS_TAG[r.status];
             return `<tr><td>${i + 1}</td><td>${objCell(r.o)}</td><td>${r.here ? `v${r.here.v}` : '<span class="e-permits-workplace__dash">—</span>'}</td><td>v${r.x.v}</td><td>${stackCell(tag(label, tone), r.why)}</td></tr>`;
           }).join(""))}
-        </div>
-        ${reasonFieldHtml("Se aplică tuturor obiectelor importate.")}
-        ${whoHtml("Importul se înregistrează")}
+        </div>`
+      : A().renderNotice?.("info", `<strong>Nimic de importat.</strong> ${esc(rows.length === 1 ? "Obiectul din fișier este" : `Toate cele ${plural(rows.length, "obiect", "obiecte")} din fișier sunt`)} deja la zi în STAGING.`, { icon: "circle-info-filled" }) || "";
+    const body = `
+      <div class="e-permits-case-form e-permits-sync-review">
+        ${fileCardHtml(D.file, [sizeLabel(D.size)], { actionHtml: change })}
+        ${rowsHtml([
+          ["Mediu sursă", esc(pkg.source)],
+          ["Exportat la", esc(`${longDate(pkg.exportedAt)}, ${timeOf(pkg.exportedAt)}`)],
+          ["Autor", esc(pkg.exportedBy)],
+          ["Lot sursă", esc(pkg.batch)],
+          ["Integritate", tag("Verificat", "success")]
+        ], { raw: true })}
+        ${list}
+        ${todo.length ? reasonFieldHtml("Se aplică tuturor obiectelor importate.") : ""}
+        ${todo.length ? whoHtml("Importul se înregistrează") : ""}
       </div>`;
-    openDialog("Revizuirea importului", body, importLabel(todo.length), todo.length, "Nimic de importat: totul este la zi.", focus ? "#sync-reason" : "");
+    openDialog("Verifică importul", body, importLabel(todo.length), todo.length, "Nimic de importat: totul este la zi.", focus && todo.length ? "#sync-reason" : "", D.file);
   }
   function confirmImport() {
     const pkg = D.pkg;
@@ -1005,8 +1046,8 @@
     if (intro) intro.innerHTML = introNotice();
     refreshList();
     const message = `Am importat ${n === 1 ? "1 modificare" : plural(n, "modificare", "modificări")} din ${batch.file}. Lotul ${id}${skipped ? `; ${skipped === 1 ? "1 obiect omis" : plural(skipped, "obiect omis", "obiecte omise")}` : ""}.`;
-    if (window.GEAPToast?.show) window.GEAPToast.show({ type: "success", title: "Pachet importat", message, action: { label: "Vezi lotul", onClick: () => goToBatch(id) } });
-    else A().showShellToast?.(message, "success", "Pachet importat");
+    if (window.GEAPToast?.show) window.GEAPToast.show({ type: "success", title: "Fișier importat", message, action: { label: "Vezi lotul", onClick: () => goToBatch(id) } });
+    else A().showShellToast?.(message, "success", "Fișier importat");
   }
 
   /* a row / panel direction button in the proposal: into this environment = import, out of it = export (target fixed) */
@@ -1026,12 +1067,16 @@
     }
     if (t.closest("[data-sync-pkg-import]") && listOpen()) { openImport(); return true; }
     if (t.closest("[data-sync-drop]")) { document.querySelector("[data-sync-import-file]")?.click(); return true; }
+    if (t.closest("[data-sync-file-change]")) { openImport(); requestAnimationFrame(() => document.querySelector("[data-sync-drop]")?.focus({ preventScroll: true })); return true; }
+    if (t.closest("[data-sync-file-pick]")) { document.querySelector("[data-sync-import-file]")?.click(); return true; }
     if (t.closest("[data-sync-tech]")) { P.open = !P.open; renderImport({ focus: "[data-sync-tech]" }); return true; }
-    const next = t.closest("[data-sync-import-next]");
-    if (next) { if (next.getAttribute("aria-disabled") !== "true") openImportReview(); return true; }
     return false;
   }
   if (PKG) {
+    /* the loading step: „Anulează” is off (aria-disabled) — the shared modal close must not run */
+    document.addEventListener("click", (event) => {
+      if (event.target.closest?.("#case-action-modal [data-case-close][aria-disabled='true']")) { event.preventDefault(); event.stopImmediatePropagation(); }
+    }, true);
     document.addEventListener("keydown", (event) => {
       const zone = event.target instanceof Element && event.target.closest("[data-sync-drop]");
       if (zone && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); document.querySelector("[data-sync-import-file]")?.click(); }
@@ -1048,11 +1093,11 @@
       event.preventDefault();
       zone.classList.remove("dropzone--active");
       const file = type === "drop" ? event.dataTransfer?.files?.[0] : null;
-      if (file) file.text().then((text) => readPackage(text, file.name));
+      if (file) file.text().then((text) => startCheck(text, file.name));
     }));
     document.addEventListener("change", (event) => {
       const el = event.target;
-      if (el instanceof Element && el.matches("[data-sync-import-file]") && el.files?.[0]) { const file = el.files[0]; el.value = ""; file.text().then((text) => readPackage(text, file.name)); }
+      if (el instanceof Element && el.matches("[data-sync-import-file]") && el.files?.[0]) { const file = el.files[0]; el.value = ""; file.text().then((text) => startCheck(text, file.name)); }
     });
   }
   /* demo packages (sync-imp-*): ok = DEV → STAGING mixed · uptodate · altered · mismatch (DEV package for PROD, schema 3,
@@ -1060,12 +1105,12 @@
   function demoFile(kind) {
     const base = { source: "dev", target: "staging", batch: "B-0151", at: "2026-12-02T10:40", user: "Ion Rusu" };
     const items = (list) => list.map(([id, v]) => { const o = objOf(id); return { id, type: o?.type || "Formular", name: o?.name || id, v }; });
-    if (kind === "pdf") return { name: "geap-DEV-2026-12-02-B0151.pdf", text: "%PDF-1.7" };
-    if (kind === "uptodate") { const p = packageOf({ ...base, items: items([["PRC-0004", 4], ["FRM-0009", 4], ["TPL-0011", 6]]) }); return { name: fileName("dev", base.at, base.batch), text: JSON.stringify(p) }; }
-    if (kind === "mismatch") { const p = packageOf({ ...base, target: "prod", schema: 3, items: items([["FRM-0012", 7], ["CLS-0042", 2], ["FRM-0107", 1]]) }); return { name: fileName("dev", base.at, base.batch), text: JSON.stringify(p) }; }
+    if (kind === "pdf") return { name: "geap-export_DEV-catre-STAGING_2026-12-02_lot-B0151.pdf", text: "%PDF-1.7" };
+    if (kind === "uptodate") { const p = packageOf({ ...base, items: items([["PRC-0004", 4], ["FRM-0009", 4], ["TPL-0011", 6]]) }); return { name: fileName("dev", "staging", base.at, base.batch), text: JSON.stringify(p) }; }
+    if (kind === "mismatch") { const p = packageOf({ ...base, target: "prod", schema: 3, items: items([["FRM-0012", 7], ["CLS-0042", 2], ["FRM-0107", 1]]) }); return { name: fileName("dev", "prod", base.at, base.batch), text: JSON.stringify(p) }; }
     const p = packageOf({ ...base, items: items([["FRM-0012", 7], ["CLS-0031", 12], ["CNT-0003", 2], ["PRC-0004", 4], ["TPL-0019", 5]]) });
     if (kind === "altered") p.objects[0].v = 8; /* edited after export → the checksum no longer matches */
-    return { name: fileName("dev", base.at, base.batch), text: JSON.stringify(p) };
+    return { name: fileName("dev", "staging", base.at, base.batch), text: JSON.stringify(p) };
   }
 
   /* ---------------------------------------------------------------- the history drawer (US-352) */
@@ -1101,7 +1146,7 @@
     const rows = list.map((s) => `<tr>
       <td><span class="e-permits-workplace__date-stack"><span>${esc(longDate(s.batch.at))}</span><span class="e-permits-workplace__date-meta">${esc(timeOf(s.batch.at))}</span></span></td>
       <td><span class="e-permits-workplace__date-stack"><span>${esc(s.batch.user)}</span><span class="e-permits-workplace__date-meta">${esc(`${s.batch.role} · ${s.batch.domain}`)}</span></span></td>
-      <td>${s.skipped ? `<span class="e-permits-workplace__date-stack"><span>${tag("Omis", "warning")}</span><span class="e-permits-workplace__date-meta">${esc(PAIRS[s.pair].label)}</span></span>` : `<span class="e-permits-workplace__date-stack"><span>${esc(`${arrow(s.from, s.to)} · ${s.before == null ? "—" : `v${s.before}`} → v${s.after}`)}</span><span class="e-permits-workplace__date-meta">${esc(s.batch.kind === "export" ? "export în pachet" : s.batch.kind === "import" ? "import din pachet" : STEP_TYPE[s.to])}</span></span>`}</td>
+      <td>${s.skipped ? `<span class="e-permits-workplace__date-stack"><span>${tag("Omis", "warning")}</span><span class="e-permits-workplace__date-meta">${esc(PAIRS[s.pair].label)}</span></span>` : `<span class="e-permits-workplace__date-stack"><span>${esc(`${arrow(s.from, s.to)} · ${s.before == null ? "—" : `v${s.before}`} → v${s.after}`)}</span><span class="e-permits-workplace__date-meta">${esc(s.batch.kind === "export" ? "export în fișier" : s.batch.kind === "import" ? "import din fișier" : STEP_TYPE[s.to])}</span></span>`}</td>
       <td><span class="e-permits-sync-why">${esc(s.skipped ? `${s.skipped} (${PAIRS[s.pair].label})` : reasonOf(s))}</span></td>
       <td>${esc(s.batch.id)}</td>
     </tr>`).join("");
