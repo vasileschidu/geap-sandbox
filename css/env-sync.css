@@ -547,3 +547,104 @@ body .e-permits-sync-rows.e-permits-sync-rows .e-permits-dosar-profil__row:last-
 .e-permits-sync-file {
   width: 100%;
 }
+
+/* env-pkg-v10 (PROPOSAL, 2026-12-02 — AGE concept DEC-075: each screen sees only its own environment). Only placement:
+   every part is an existing component (values in components.md › „Export file transfer”) */
+/* the environment band: the strong Small tag of the environment opens the notice line */
+.e-permits-sync-env {
+  margin-right: var(--spacing-4, 4px);
+  vertical-align: baseline;
+}
+
+/* an imported draft row: „Setează atribuirile…” + „Publică aici…” (library neutral btn-sm, gap 8) */
+.e-permits-sync-row-actions {
+  flex-wrap: nowrap;
+}
+
+/* export: the two protection options (library check options) stacked, 8 apart, above the file card (16) */
+.e-permits-sync-protect {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8, 8px);
+}
+
+/* the assignments dialog: one FO field per source reference, 24 apart (form rhythm) */
+.e-permits-sync-asg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-24, 24px);
+}
+
+/* Activitate „Ce”: the object line (1 line + tooltip) + the Small „Revenire” tag for a rollback import */
+.e-permits-sync-what {
+  align-items: center;
+  display: flex;
+  gap: var(--spacing-8, 8px);
+  min-width: 0;
+}
+
+.e-permits-sync-what__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.e-permits-sync-what > .status-tag {
+  flex: none;
+}
+
+/* env-pkg-v10 tables in the dialogs / Activitate: fixed narrow columns, the object (or „Ce”) takes the rest */
+.e-permits-sync-table--export,
+.e-permits-sync-table--import,
+.e-permits-sync-table--trail {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.e-permits-sync-table--export th:nth-child(1),
+.e-permits-sync-table--import th:nth-child(1) {
+  width: var(--spacing-56, 56px);
+}
+
+.e-permits-sync-table--export th:nth-child(3),
+.e-permits-sync-table--import th:nth-child(3),
+.e-permits-sync-table--import th:nth-child(4) {
+  width: calc(var(--spacing-24, 24px) * 4);
+}
+
+.e-permits-sync-table--export th:nth-child(4) {
+  width: calc(var(--spacing-40, 40px) * 5);
+}
+
+.e-permits-sync-table--import th:nth-child(5) {
+  width: calc(var(--spacing-24, 24px) * 6);
+}
+
+.e-permits-sync-table--import th:nth-child(6) {
+  width: calc(var(--spacing-24, 24px) * 9);
+}
+
+.e-permits-sync-table--trail {
+  min-width: calc(var(--spacing-40, 40px) * 24);
+}
+
+.e-permits-sync-table--trail th:nth-child(1) {
+  width: calc(var(--spacing-40, 40px) * 4);
+}
+
+.e-permits-sync-table--trail th:nth-child(2) {
+  width: calc(var(--spacing-24, 24px) * 5);
+}
+
+.e-permits-sync-table--trail th:nth-child(4) {
+  width: calc(var(--spacing-40, 40px) * 6);
+}
+
+.e-permits-sync-table--trail th:nth-child(5) {
+  width: calc(var(--spacing-24, 24px) * 7);
+}
+
+.e-permits-sync-table--trail th:nth-child(6) {
+  width: calc(var(--spacing-24, 24px) * 5);
+}

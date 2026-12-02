@@ -5048,7 +5048,8 @@
     /* ---- Setări › Sincronizarea mediilor (Feature 97187, js/env-sync.js, env-sync-v1 2026-11-18): sync-01… US-346 list
        (tabs, type filter, search, empty, selection) · 02 denied · 03 US-347 one object · 04 US-348 batch · 05 US-351
        blocked / skipped · 06 US-352 history · 07 US-353 activity + audit · PROPOSAL (env-pkg-v1, not in a US yet):
-       sync-exp-00…07 export package, sync-imp-01…10 import package (?sincronizare=pachet). Demo switch sincronizare=gol|fara-permisiune|pachet */
+       sync-exp-00…04 list per environment + export, sync-imp-01…06 import, sync-asg-01/02 assignments, sync-pub-01/02 publish,
+       sync-act-01/02 audit trail (?sincronizare=pachet[,dev|,prod|,ciorna]). Demo switch sincronizare=gol|fara-permisiune|pachet */
     ...syncDemoStates(),
 
     /* ---- Administrare › Permisiuni (Feature 97290, js/permisiuni.js, perm-v1 2026-11-19): perm-01… US-393 list (search,
@@ -6150,14 +6151,14 @@
     const activity = async (h) => { await h.click(`${K} [data-workplace-tab="activity"]`); await h.find(`${K} [data-sync-activity]:not([hidden]) > *`); document.activeElement?.blur?.(); await h.wait(250); };
     const actSearch = (text) => async (h) => { await h.fill(`${K} [data-workplace-search]`, text); await h.wait(300); };
     /* env-pkg-v1 (proposal): the package flows */
-    const pkgList = (run) => list(run, { sincronizare: "pachet" });
+    const pkgList = (run, mode = "pachet") => list(run, { sincronizare: mode });
     const pkgMenu = async (h) => { await h.click(`${K} [data-sync-pkg] [data-stack-menu-trigger]`); await h.wait(250); };
     const expSel = async (h) => { await h.click(`${K} [data-sync-selection] [data-sync-pkg-export="selected"]`); await h.find(MODAL); await h.wait(300); };
     const IMP = "#case-action-modal.is-active [data-sync-drop]";
     const impOpen = async (h) => { await h.click('#sync-pkg-menu [data-sync-pkg-import]'); await h.find(IMP); await h.wait(250); };
     /* import-steps-v1: a file starts the check at once — wait for the verify step (ok / uptodate), the error card, or the
        loading card (imp-01b holds it with ?sincronizare=pachet,verificare) */
-    const upload = (kind, until = kind === "ok" || kind === "uptodate" ? MODAL : "#case-action-modal.is-active .e-permits-sync-file.is-error") => async (h) => {
+    const upload = (kind, until = kind === "ok" || kind === "unsigned" ? MODAL : "#case-action-modal.is-active .e-permits-sync-file.is-error") => async (h) => {
       const { name, text } = window.GEAPEnvSync.demoFile(kind);
       const input = document.querySelector("#case-action-modal [data-sync-import-file]");
       const dt = new DataTransfer();
@@ -6168,6 +6169,11 @@
       document.activeElement?.blur?.();
       await h.wait(350);
     };
+    const ERR = "#case-action-modal.is-active .e-permits-sync-file.is-error";
+    const tech = async (h) => { await h.click("[data-sync-tech]"); await h.wait(300); document.activeElement?.blur?.(); };
+    const assign = (id) => async (h) => { const b = await h.find(`${K} [data-sync-assign="${id}"]`); b.scrollIntoView({ block: "center" }); await h.wait(150); await h.click(`${K} [data-sync-assign="${id}"]`); await h.find(MODAL); await h.wait(300); };
+    const publish = (id) => async (h) => { const b = await h.find(`${K} [data-sync-publish="${id}"]`); b.scrollIntoView({ block: "center" }); await h.wait(150); await h.click(`${K} [data-sync-publish="${id}"]`); await h.find(MODAL); await h.wait(300); };
+    const rowAt = (id) => async (h) => { await h.wait(300); (await h.find(`${K} tr[data-workplace-row="${id}"]`)).scrollIntoView({ block: "center" }); document.activeElement?.blur?.(); await h.wait(300); };
     const toBatch = async (h) => { await h.click("[data-toast-action]"); await h.find(`${K} [data-sync-activity] .is-open`); document.activeElement?.blur?.(); await h.wait(400); };
     const batch = (id) => async (h) => { await h.click(`[data-sync-batch="${id}"]`); await h.wait(250); (await h.find(`[data-sync-batch="${id}"]`)).scrollIntoView({ block: "start" }); document.activeElement?.blur?.(); await h.wait(200); };
     return {
@@ -6233,30 +6239,28 @@
       "sync-07g": list(seq(activity, async (h) => { const r = await h.find(`${K} [data-sync-activity] tr[data-sync-history="FRM-0012"]`); r.focus({ preventScroll: true }); await h.wait(250); })),
       "sync-07h": list(seq(activity, async (h) => { const r = await h.find(`${K} [data-sync-activity] tr[data-sync-history="FRM-0012"]`); r.focus({ preventScroll: true }); r.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); await h.find("[data-sync-drawer]:not([hidden]) .drawer__body > *"); await h.wait(400); })),
 
-      /* PROPOSAL for the PO (env-pkg-v1, 2026-12-02; ?sincronizare=pachet): no live link between environments — export a
-         signed .json package in the source, import it in the target. sync-exp-* = export from STAGING, sync-imp-* = import
-         into STAGING (one generic misfit error + „Detalii tehnice”, wrong type, altered file, nothing to import) */
+      /* PROPOSAL for the PO (env-pkg-v10, 2026-12-02 — AGE concept DEC-075; ?sincronizare=pachet[,dev|,prod|,ciorna]): each
+         screen sees only its own environment; objects move forward DEV → STAGING → PROD by an exported file. exp = list per
+         environment + export · imp = import into STAGING / PROD (separate checks) · asg = assignments of an imported draft ·
+         pub = publish here · act = this environment's audit trail */
       "sync-exp-00": pkgList(blur),
-      "sync-exp-01": pkgList(pkgMenu),
-      "sync-exp-02": pkgList(seq(pkgMenu, async (h) => { await h.click('#sync-pkg-menu [data-sync-pkg-export="all"]'); await h.find(MODAL); await h.wait(300); })),
-      "sync-exp-03": pkgList(seq(pick("PRC-0004", "JOB-0002", "TPL-0023", "NTF-0014"), blur)),
-      "sync-exp-04": pkgList(seq(pick("PRC-0004", "JOB-0002", "TPL-0023", "NTF-0014"), expSel, confirm)),
-      "sync-exp-05": pkgList(seq(pick("PRC-0004", "JOB-0002", "TPL-0023", "NTF-0014"), expSel, reason("Configurarea de decembrie pentru PROD"), confirm)),
-      "sync-exp-06": pkgList(seq(pick("PRC-0004", "JOB-0002", "TPL-0023", "NTF-0014"), expSel, reason("Configurarea de decembrie pentru PROD"), confirm, toBatch)),
+      "sync-exp-01": pkgList(pkgMenu, "pachet,prod"),
+      "sync-exp-02": pkgList(pkgMenu, "pachet,dev"),
+      "sync-exp-03": pkgList(seq(pick("PRC-0004", "JOB-0002", "TPL-0023"), expSel)),
+      "sync-exp-04": pkgList(seq(pick("PRC-0004", "JOB-0002", "TPL-0023"), expSel, reason("Configurarea de decembrie, acceptată la testare"), confirm)),
       "sync-imp-01": pkgList(seq(pkgMenu, impOpen)),
-      /* import-steps-v1: 01b loading (held) · 02 „Verifică importul” (details + list + Motiv) · 03 Motiv missing */
-      "sync-imp-01b": list(seq(pkgMenu, impOpen, upload("ok", "#case-action-modal.is-active .e-permits-sync-file.is-uploading")), { sincronizare: "pachet,verificare" }),
+      "sync-imp-01b": pkgList(seq(pkgMenu, impOpen, upload("ok", "#case-action-modal.is-active .e-permits-sync-file.is-uploading")), "pachet,verificare"),
       "sync-imp-02": pkgList(seq(pkgMenu, impOpen, upload("ok"))),
-      "sync-imp-03": pkgList(seq(pkgMenu, impOpen, upload("ok"), confirm)),
-      "sync-imp-04": pkgList(seq(pkgMenu, impOpen, upload("ok"), reason("Fișierul DEV din 2 decembrie"), confirm)),
-      "sync-imp-05": pkgList(seq(pkgMenu, impOpen, upload("ok"), reason("Fișierul DEV din 2 decembrie"), confirm, toBatch)),
-      "sync-imp-06": pkgList(seq(pkgMenu, impOpen, upload("pdf"))),
-      "sync-imp-07": pkgList(seq(pkgMenu, impOpen, upload("altered"))),
-      "sync-imp-08": pkgList(seq(pkgMenu, impOpen, upload("mismatch"))),
-      "sync-imp-09": pkgList(seq(pkgMenu, impOpen, upload("mismatch"), async (h) => { await h.click("[data-sync-tech]"); await h.wait(300); document.activeElement?.blur?.(); })),
-      "sync-imp-10": pkgList(seq(pkgMenu, impOpen, upload("uptodate"))),
-      /* a row direction button in the proposal: out of STAGING = export with the target fixed */
-      "sync-exp-07": pkgList(step("FRM-0027", "sp"))
+      "sync-imp-03": pkgList(seq(pkgMenu, impOpen, upload("unsigned"))),
+      "sync-imp-04": pkgList(seq(pkgMenu, impOpen, upload("tampered"), tech)),
+      "sync-imp-05": pkgList(seq(pkgMenu, impOpen, upload("ok", ERR)), "pachet,prod"),
+      "sync-imp-06": pkgList(seq(pkgMenu, impOpen, upload("ok"), reason("Formularul nou și procesul de avizare, pentru testarea de acceptanță"), confirm)),
+      "sync-asg-01": pkgList(seq(assign("PRC-0009"), async (h) => { await h.choose("#case-action-modal select[data-sync-asg='0']", "Specialist avizare"); await h.wait(250); document.activeElement?.blur?.(); }), "pachet,ciorna"),
+      "sync-asg-02": pkgList(seq(assign("PRC-0009"), async (h) => { await h.choose("#case-action-modal select[data-sync-asg='0']", "Specialist avizare"); await h.wait(200); await h.choose("#case-action-modal select[data-sync-asg='1']", "Șef de secție avizare"); await h.wait(200); }, confirm, rowAt("PRC-0009")), "pachet,ciorna"),
+      "sync-pub-01": pkgList(publish("FRM-0012"), "pachet,ciorna"),
+      "sync-pub-02": pkgList(seq(publish("FRM-0012"), reason("Formularul nou, acceptat la testare"), confirm), "pachet,ciorna"),
+      "sync-act-01": pkgList(seq(publish("FRM-0012"), reason("Formularul nou, acceptat la testare"), confirm, async (h) => { await h.click("[data-toast-action]"); await h.find(`${K} [data-sync-activity]:not([hidden]) tbody tr`); document.activeElement?.blur?.(); await h.wait(400); }), "pachet,ciorna"),
+      "sync-act-02": pkgList(activity, "pachet,prod")
     };
   }
 
