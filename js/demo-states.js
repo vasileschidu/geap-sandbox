@@ -5047,7 +5047,8 @@
 
     /* ---- Setări › Sincronizarea mediilor (Feature 97187, js/env-sync.js, env-sync-v1 2026-11-18): sync-01… US-346 list
        (tabs, type filter, search, empty, selection) · 02 denied · 03 US-347 one object · 04 US-348 batch · 05 US-351
-       blocked / skipped · 06 US-352 history · 07 US-353 activity + audit. Demo switch sincronizare=gol|fara-permisiune */
+       blocked / skipped · 06 US-352 history · 07 US-353 activity + audit · PROPOSAL (env-pkg-v1, not in a US yet):
+       sync-exp-00…07 export package, sync-imp-01…10 import package (?sincronizare=pachet). Demo switch sincronizare=gol|fara-permisiune|pachet */
     ...syncDemoStates(),
 
     /* ---- Administrare › Permisiuni (Feature 97290, js/permisiuni.js, perm-v1 2026-11-19): perm-01… US-393 list (search,
@@ -6148,6 +6149,25 @@
     /* env-sync-activity-tab-v1: the activity = the last status tab „Activitate” (after the divider) */
     const activity = async (h) => { await h.click(`${K} [data-workplace-tab="activity"]`); await h.find(`${K} [data-sync-activity]:not([hidden]) > *`); document.activeElement?.blur?.(); await h.wait(250); };
     const actSearch = (text) => async (h) => { await h.fill(`${K} [data-workplace-search]`, text); await h.wait(300); };
+    /* env-pkg-v1 (proposal): the package flows */
+    const pkgList = (run) => list(run, { sincronizare: "pachet" });
+    const pkgMenu = async (h) => { await h.click(`${K} [data-sync-pkg] [data-stack-menu-trigger]`); await h.wait(250); };
+    const expSel = async (h) => { await h.click(`${K} [data-sync-selection] [data-sync-pkg-export="selected"]`); await h.find(MODAL); await h.wait(300); };
+    const IMP = "#case-action-modal.is-active [data-sync-drop]";
+    const impOpen = async (h) => { await h.click('#sync-pkg-menu [data-sync-pkg-import]'); await h.find(IMP); await h.wait(250); };
+    const upload = (kind) => async (h) => {
+      const { name, text } = window.GEAPEnvSync.demoFile(kind);
+      const input = document.querySelector("#case-action-modal [data-sync-import-file]");
+      const dt = new DataTransfer();
+      dt.items.add(new File([text], name, { type: name.endsWith(".json") ? "application/json" : "application/pdf" }));
+      input.files = dt.files;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+      await h.find("#case-action-modal.is-active .e-permits-tpg-upload__file");
+      document.activeElement?.blur?.();
+      await h.wait(350);
+    };
+    const impNext = async (h) => { await h.click("#case-action-modal [data-sync-import-next]"); await h.find(MODAL); await h.wait(300); };
+    const toBatch = async (h) => { await h.click("[data-toast-action]"); await h.find(`${K} [data-sync-activity] .is-open`); document.activeElement?.blur?.(); await h.wait(400); };
     const batch = (id) => async (h) => { await h.click(`[data-sync-batch="${id}"]`); await h.wait(250); (await h.find(`[data-sync-batch="${id}"]`)).scrollIntoView({ block: "start" }); document.activeElement?.blur?.(); await h.wait(200); };
     return {
       /* US-346 — the list */
@@ -6210,7 +6230,30 @@
       /* env-sync-rowopen-v1: a batch step row = the row that opens the object panel — 07g keyboard focus on a row (ring +
          band), 07h Enter on it opens the panel */
       "sync-07g": list(seq(activity, async (h) => { const r = await h.find(`${K} [data-sync-activity] tr[data-sync-history="FRM-0012"]`); r.focus({ preventScroll: true }); await h.wait(250); })),
-      "sync-07h": list(seq(activity, async (h) => { const r = await h.find(`${K} [data-sync-activity] tr[data-sync-history="FRM-0012"]`); r.focus({ preventScroll: true }); r.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); await h.find("[data-sync-drawer]:not([hidden]) .drawer__body > *"); await h.wait(400); }))
+      "sync-07h": list(seq(activity, async (h) => { const r = await h.find(`${K} [data-sync-activity] tr[data-sync-history="FRM-0012"]`); r.focus({ preventScroll: true }); r.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); await h.find("[data-sync-drawer]:not([hidden]) .drawer__body > *"); await h.wait(400); })),
+
+      /* PROPOSAL for the PO (env-pkg-v1, 2026-12-02; ?sincronizare=pachet): no live link between environments — export a
+         signed .json package in the source, import it in the target. sync-exp-* = export from STAGING, sync-imp-* = import
+         into STAGING (one generic misfit error + „Detalii tehnice”, wrong type, altered file, nothing to import) */
+      "sync-exp-00": pkgList(blur),
+      "sync-exp-01": pkgList(pkgMenu),
+      "sync-exp-02": pkgList(seq(pkgMenu, async (h) => { await h.click('#sync-pkg-menu [data-sync-pkg-export="all"]'); await h.find(MODAL); await h.wait(300); })),
+      "sync-exp-03": pkgList(seq(pick("PRC-0004", "JOB-0002", "TPL-0023", "NTF-0014"), blur)),
+      "sync-exp-04": pkgList(seq(pick("PRC-0004", "JOB-0002", "TPL-0023", "NTF-0014"), expSel, confirm)),
+      "sync-exp-05": pkgList(seq(pick("PRC-0004", "JOB-0002", "TPL-0023", "NTF-0014"), expSel, reason("Configurarea de decembrie pentru PROD"), confirm)),
+      "sync-exp-06": pkgList(seq(pick("PRC-0004", "JOB-0002", "TPL-0023", "NTF-0014"), expSel, reason("Configurarea de decembrie pentru PROD"), confirm, toBatch)),
+      "sync-imp-01": pkgList(seq(pkgMenu, impOpen)),
+      "sync-imp-02": pkgList(seq(pkgMenu, impOpen, upload("ok"))),
+      "sync-imp-03": pkgList(seq(pkgMenu, impOpen, upload("ok"), impNext)),
+      "sync-imp-04": pkgList(seq(pkgMenu, impOpen, upload("ok"), impNext, reason("Pachetul DEV din 2 decembrie"), confirm)),
+      "sync-imp-05": pkgList(seq(pkgMenu, impOpen, upload("ok"), impNext, reason("Pachetul DEV din 2 decembrie"), confirm, toBatch)),
+      "sync-imp-06": pkgList(seq(pkgMenu, impOpen, upload("pdf"))),
+      "sync-imp-07": pkgList(seq(pkgMenu, impOpen, upload("altered"))),
+      "sync-imp-08": pkgList(seq(pkgMenu, impOpen, upload("mismatch"))),
+      "sync-imp-09": pkgList(seq(pkgMenu, impOpen, upload("mismatch"), async (h) => { await h.click("[data-sync-tech]"); await h.wait(300); document.activeElement?.blur?.(); })),
+      "sync-imp-10": pkgList(seq(pkgMenu, impOpen, upload("uptodate"))),
+      /* a row direction button in the proposal: out of STAGING = export with the target fixed */
+      "sync-exp-07": pkgList(step("FRM-0027", "sp"))
     };
   }
 

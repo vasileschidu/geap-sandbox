@@ -341,8 +341,8 @@
 }
 
 /* selection-bar-v1: „Sincronizează tot (N)” + the selection bar live in the shared registry header — only here */
-.e-permits-workplace:not([data-registry-kind="sincronizare"]) :is([data-sync-tool], [data-sync-selection]),
-.e-permits-workplace [data-sync-tool][hidden] {
+.e-permits-workplace:not([data-registry-kind="sincronizare"]) :is([data-sync-tool], [data-sync-selection], [data-sync-pkg]),
+.e-permits-workplace :is([data-sync-tool], [data-sync-pkg])[hidden] {
   display: none;
 }
 
@@ -430,7 +430,7 @@
    „Sincronizează tot (N)” step aside — „Vezi în Audit & Logging” sits in the action's place; table + pager hidden */
 .e-permits-workplace[data-registry-kind="sincronizare"][data-sync-tab="activity"] > :is(.e-permits-workplace__table-wrap, .e-permits-workplace__footer),
 .e-permits-workplace[data-registry-kind="sincronizare"][data-sync-tab="activity"] > .e-permits-workplace__header > :is(.e-permits-selection-bar, .e-permits-workplace__filters),
-.e-permits-workplace[data-registry-kind="sincronizare"][data-sync-tab="activity"] [data-workplace-toolbar] :is([data-workplace-filter-toggle], [data-sync-tool]) {
+.e-permits-workplace[data-registry-kind="sincronizare"][data-sync-tab="activity"] [data-workplace-toolbar] :is([data-workplace-filter-toggle], [data-sync-tool], [data-sync-pkg]) {
   display: none;
 }
 
@@ -493,4 +493,38 @@
 
 .e-permits-sync-mode.is-disabled.is-selected .e-permits-fo-delivery-option__description {
   color: var(--color-text-base-tertiary, #757575);
+}
+
+/* env-pkg-v1 (PROPOSAL, 2026-12-02): package export / import — every part is an existing component; only placement here.
+   Export „Mediul țintă” = the same radio option cards, two in a row */
+.e-permits-sync-modes.e-permits-sync-modes--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 720px) {
+  .e-permits-sync-modes.e-permits-sync-modes--two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* import modal: upload block → 24 → „Detalii tehnice” (the BO collapsible group row, closed) → 24 → the verified package */
+.e-permits-reg-modal--sync-import [data-case-modal-body] > * + * {
+  margin-top: var(--spacing-24, 24px);
+}
+
+.e-permits-sync-tech__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16, 16px);
+  padding: var(--spacing-16, 16px) var(--spacing-20, 20px);
+  border-top: var(--border-width-1, 1px) solid var(--color-border-base-default, #d9d9d9);
+}
+
+.e-permits-sync-tech__copy {
+  display: flex;
+}
+
+/* the open „Detalii tehnice” row: ONE divider — the body's top line (the label keeps none, as the open Activitate batch) */
+.e-permits-sync-tech .e-permits-stack__group.is-open > .e-permits-stack__group-label {
+  border-bottom: 0;
 }
