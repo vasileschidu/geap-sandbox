@@ -664,7 +664,7 @@
   const pkgMenuHtml = () => `
         <div class="e-permits-stack__menu-wrap e-permits-workplace__primary-action e-permits-sync-pkg" data-sync-pkg hidden>
           <button class="btn btn-secondary btn-sm" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="sync-pkg-menu" data-stack-menu-trigger>
-            <span>Export</span>
+            <span>Export / import</span>
             ${icon("chevron-bottom", 16)}
           </button>
           <ul class="e-permits-fo-intent-menu e-permits-stack__menu" id="sync-pkg-menu" role="menu" aria-label="Export și import" hidden data-stack-menu data-stack-menu-fixed>
