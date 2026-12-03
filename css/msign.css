@@ -180,29 +180,19 @@
   flex: none;
 }
 
-/* ---- signatures already on a document = the shared event timeline (GEAPEventTimeline.listHtml) under the plain
-   document card: an optional one-line lead, the timeline card, „Arată toate (N)” ---- */
-.ms-doc-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-8, 8px);
+/* ---- „Semnături existente” trigger on a co-signed card + the dialog (subtitle = file name cut in the middle) ---- */
+/* the „3 semnături” link sits in the GEAP meta line as one more part (its ::before dot); „1 invalidă” = danger text */
+.e-permits-fo-doc-meta__part .ms-sigs-link {
+  font-size: inherit;
+  line-height: inherit;
 }
 
-.ms-sigs {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-8, 8px);
+.ms-sigs-invalid {
+  color: var(--color-text-danger-default, #d92d20);
 }
 
-.ms-sigs__lead {
-  color: var(--color-text-base-secondary, #383838);
-  font-size: var(--font-size-fs-14, 14px);
-  line-height: var(--line-height-lh-20, 20px);
-  margin: 0;
-}
-
-.ms-sigs__more {
-  align-self: flex-start;
+.ms-dialog-subtitle .ms-name {
+  max-width: 100%;
 }
 
 /* ---- options (methods, certificates) = FO delivery option cards, radio variant, 8 apart ---- */
@@ -375,12 +365,21 @@
   flex-direction: column;
 }
 
+/* left edge = the content container's left edge, at every width: the wide layout (1280 centred + gutter) from step 2,
+   the slim FO form column (756 centred) on step 1 / expired (`.is-narrow`, set by renderStepper) */
+/* no divider under the strip (user): the step content follows 24 below the current-step band */
 .ms-steps.e-permits-steps-strip {
-  padding: var(--spacing-16, 16px) var(--fo-page-gutter, 24px);
+  border-bottom: 0;
+  padding-block: var(--spacing-16, 16px) var(--spacing-0, 0px);
+  padding-inline: calc(max(var(--spacing-0, 0px), (100% - var(--layout-wide-max, 1280px)) / 2) + var(--fo-page-gutter, 24px));
+}
+
+.ms-steps.e-permits-steps-strip.is-narrow {
+  padding-inline: max(var(--fo-page-gutter, 24px), calc((100% - var(--fo-form-width, 756px)) / 2));
 }
 
 .ms-steps .e-permits-steps-strip__list {
-  justify-content: center;
+  margin-bottom: var(--spacing-0, 0px);
 }
 
 .ms-steps .e-permits-steps-strip__step.is-completed span.e-permits-steps-strip__cell .e-permits-steps-strip__label {
@@ -513,19 +512,9 @@
 
 .ms-summary__sig {
   align-items: center;
-  border-radius: var(--border-radius-4, 4px);
-  color: var(--color-icon-base-tertiary, #757575);
   display: inline-flex;
   flex: none;
-}
-
-.ms-summary__sig:hover {
-  color: var(--color-icon-base-default, #121212);
-}
-
-.ms-summary__sig:focus-visible {
-  box-shadow: 0 0 0 var(--border-width-2, 2px) var(--focus-ring, var(--blue-sky-500, #3379db));
-  outline: none;
+  gap: var(--spacing-2, 2px);
 }
 
 .ms-summary__more {
@@ -553,17 +542,29 @@
   margin: 0;
 }
 
-/* ---- step 1 upload hero: icon disc, title, lead, the big brand pill button, limits, desktop drag hint ---- */
+/* ---- step 1 upload hero (msign-v4): a soft grey rounded panel (base-secondary, radius 20, padding 48 / 40; phones 24)
+   with the centred hero inside — icon disc (white on grey), title, lead, the big brand pill button, limits + desktop
+   hint 8 apart. No hover on the panel (only the button); while files are dragged over the page the panel shows the drop
+   state: a DASHED brand border (border-width-2) + brand-secondary fill + „Eliberează ca să încarci” (the dashed line only then) ---- */
+.ms-hero-panel {
+  background: var(--color-background-base-secondary, #f5f5f5);
+  border-radius: var(--border-radius-20, 20px);
+  box-sizing: border-box;
+  padding: var(--spacing-48, 48px) var(--spacing-40, 40px);
+  position: relative;
+  width: 100%;
+}
+
 .ms-hero.e-permits-fo-form__header {
   align-items: center;
   gap: var(--spacing-12, 12px);
-  padding: var(--spacing-48, 48px) 0;
+  padding: 0;
   text-align: center;
 }
 
 .ms-hero__icon {
   align-items: center;
-  background: var(--color-background-brand-secondary, #e8f0fb);
+  background: var(--color-background-base-default, #fff);
   border-radius: var(--border-radius-full, 999px);
   color: var(--color-icon-brand-default, #0058d2);
   display: inline-flex;
@@ -577,12 +578,41 @@
   margin-top: var(--spacing-12, 12px);
 }
 
+.ms-hero__notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8, 8px);
+}
+
 .ms-limits,
 .ms-hero__hint {
   color: var(--color-text-base-tertiary, #757575);
   font-size: var(--font-size-fs-14, 14px);
   line-height: var(--line-height-lh-20, 20px);
   margin: 0;
+}
+
+.ms-hero-panel__drop {
+  align-items: center;
+  background: var(--color-background-brand-secondary, #e8f0fb);
+  border: var(--border-width-2, 2px) dashed var(--color-border-brand-default, #0058d2);
+  border-radius: inherit;
+  box-sizing: border-box;
+  color: var(--color-text-brand-default, #0058d2);
+  display: none;
+  flex-direction: column;
+  font-size: var(--font-size-fs-16, 16px);
+  font-weight: var(--font-weight-fw-medium, 500);
+  gap: var(--spacing-12, 12px);
+  inset: 0;
+  justify-content: center;
+  line-height: var(--line-height-lh-24, 24px);
+  pointer-events: none;
+  position: absolute;
+}
+
+.ms-hero-panel.is-dragover .ms-hero-panel__drop {
+  display: flex;
 }
 
 .ms-add {
@@ -688,6 +718,13 @@
 
 /* ---- ≤ 1023: one column; the Rezumat card becomes a compact bar under the step bar, expanding to the same content ---- */
 @media (max-width: 1023px) {
+  /* the FO frame pads the whole section 24 here and the column 0; every step = the slim centred column: the strip
+     follows it */
+  .ms-steps.e-permits-steps-strip,
+  .ms-steps.e-permits-steps-strip.is-narrow {
+    padding-inline: max(var(--spacing-0, 0px), calc((100% - var(--fo-form-width, 756px)) / 2));
+  }
+
   .ms-flow .ms-layout.is-split {
     display: flex;
     flex-direction: column;
@@ -817,6 +854,10 @@
 @media (max-width: 760px) {
   .ms-steps.e-permits-steps-strip {
     display: none;
+  }
+
+  .ms-hero-panel {
+    padding: var(--spacing-24, 24px);
   }
 
   /* the phone frame already pads the column top 24 and the form has none: the bar takes the 24 below itself */

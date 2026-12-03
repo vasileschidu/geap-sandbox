@@ -20,7 +20,8 @@
      Step 1 Upload       ms-01a empty · ms-01b uploading + validating · ms-01c list ready (2 ready + 1 already signed,
                          3 signatures: person, organisation + IDNO, one INVALID) · ms-01d mixed errors (not PDF, > 25 MB,
                          damaged; Înainte disabled + why) · ms-01e more than 10 documents · ms-01f network error ·
-                         ms-01g dragging files over the page (overlay „Eliberează ca să încarci”)
+                         ms-01h „Semnături existente” dialog of the co-signed document ·
+                         ms-01g dragging files over the page (the grey panel turns dashed brand „Eliberează ca să încarci”)
      Step 2 Semnează     ms-02a tiles, none chosen · ms-02b USB token chosen (= certificates being searched) · ms-02c
                          phone: only mobile signature, open (forced, any width) · ms-02d integration: document sent by
                          another system, PDF preview · ms-02e integration, XML preview · ms-02f „Nu ai semnătură
@@ -242,25 +243,23 @@
      Istoric), in signing order: „Semnat de …” · date, time · organisation + IDNO; valid = green check, invalid = red
      marker + Small „Semnătură invalidă”; > 3 = the first 2 + „Arată toate (N)” */
   const isoLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}T${time(d)}`;
-  function sigsHtml(d, lead) {
+  /* the dialog body: every earlier signature on the shared timeline */
+  function sigsHtml(d) {
     const list = d.sigs || [];
     if (!list.length || !window.GEAPEventTimeline) return "";
-    const open = d.sigsOpen || list.length <= 3;
-    const shown = open ? list : list.slice(0, 2);
-    const events = shown.map((s) => ({
+    const events = list.map((s) => ({
       type: `Semnat de ${s.name}`, at: isoLocal(s.at), user: s.org ? `${s.org}, IDNO ${s.idno}` : "",
       tone: s.valid ? "success" : "danger", status: s.valid ? "Validă" : "Semnătură invalidă"
     }));
-    return `<div class="ms-sigs">
-        ${lead ? `<p class="ms-sigs__lead">${esc(lead)}</p>` : ""}
-        ${window.GEAPEventTimeline.listHtml(events)}
-        ${open ? "" : `<button class="btn btn-text-primary btn-sm ms-sigs__more" type="button" data-ms-sigs-more="${d.id}">Arată toate (${list.length})</button>`}
-      </div>`;
+    return window.GEAPEventTimeline.listHtml(events);
   }
+  const invalidCount = (d) => (d.sigs || []).filter((x) => !x.valid).length;
+  /* signed = the GEAP FO_DOC_SIGNED_TAG 1:1 (js/e-permits-acte-permisive.js): blue subtle Small tag + signature icon */
+  const FO_DOC_SIGNED_TAG = '<span class="status-tag status-tag--brand is-subtle status-tag--small e-permits-fo-doc-tag"><svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-signature"></use></svg>Semnat electronic</span>';
   const sigsTag = (d) => (d.sigs?.length ? tag(plural(d.sigs.length, "semnătură", "semnături"), "neutral") : "");
 
   /* the shared document card (Uploaded / Uploading / Error) — FO picker rows 1:1 */
-  function docCard(d, { removable = true, action = "", meta = null, signed = false, sigs = false, lead = "" } = {}) {
+  function docCard(d, { removable = true, action = "", meta = null, signed = false, sigs = false } = {}) {
     const removeLabel = d.status === "uploading" ? "Anulează încărcarea" : "Elimină";
     const rm = removable ? removeBtn(d, removeLabel) : "";
     if (d.status === "uploading" || d.status === "validating") {
@@ -268,7 +267,7 @@
       return `<div class="e-permits-fo-file-item is-uploading ms-doc" data-ms-doc="${d.id}">
           <span class="e-permits-fo-lib-item__icon e-permits-fo-file-item__spinner" aria-hidden="true"><span class="spinner spinner--small spinner--brand"></span></span>
           <div class="e-permits-fo-lib-item__content">
-            <div class="e-permits-fo-lib-item__title-row e-permits-fo-doc-title-row"><span class="e-permits-fo-lib-item__title">${nameHtml(d.name)}</span></div>
+            <div class="e-permits-fo-lib-item__title-row e-permits-fo-doc-title-row"><span class="e-permits-fo-lib-item__title" data-cell-tooltip>${esc(d.name)}</span></div>
             ${metaHtml([esc(sizeLabel(d.size)), up ? `<span data-ms-pct>Se încarcă ${d.progress}%</span>` : "Se verifică documentul…"])}
           </div>
           ${rm}
@@ -282,7 +281,7 @@
           <div class="e-permits-fo-file-item is-error ms-doc">
             <img class="e-permits-fo-lib-item__icon" src="assets/icons/document-uploaded.svg" width="24" height="24" alt="">
             <div class="e-permits-fo-lib-item__content">
-              <div class="e-permits-fo-lib-item__title-row e-permits-fo-doc-title-row"><span class="e-permits-fo-lib-item__title">${nameHtml(d.name)}</span></div>
+              <div class="e-permits-fo-lib-item__title-row e-permits-fo-doc-title-row"><span class="e-permits-fo-lib-item__title" data-cell-tooltip>${esc(d.name)}</span></div>
               ${metaHtml([esc(sizeLabel(d.size))])}
             </div>
             ${retry}${removable ? removeBtn(d, "Elimină fișierul respins") : ""}
@@ -290,17 +289,30 @@
           <span class="message message--inline message--error e-permits-fo-field__error" id="ms-err-${d.id}">${icon("circle-error-filled", 20)}<span>${esc(ERR[d.error])}</span></span>
         </div>`;
     }
-    const status = signed || !removable ? "" : d.status === "signed" ? tag("Semnat deja", "brand") : tag("Gata de semnat", "success");
-    const withSigs = sigs && d.sigs?.length;
-    const card = `<div class="e-permits-fo-file-item is-uploaded ms-doc${withSigs ? " has-sigs" : ""}"${withSigs ? "" : ` data-ms-doc="${d.id}"`}>
+    /* the GEAP document card 1:1 (FO foDocContentHtml / BO renderDosarDocItem / Cabinet docRowHtml): icon 24, title row
+       (name + FO_DOC_SIGNED_TAG „Semnat electronic” beside it), meta line size · status · „3 semnături” link (opens
+       „Semnături existente”) · „1 invalidă” in danger text */
+    const status = d.status === "ready" && removable && !signed ? tag("Gata de semnat", "success") : "";
+    const isSigned = signed || d.status === "signed";
+    const name = signed ? signedName(d.name) : d.name;
+    const n = d.sigs?.length || 0;
+    const bad = invalidCount(d);
+    const sigParts = sigs && n
+      ? [`<button class="link link-primary link-sm ms-link-btn ms-sigs-link" type="button" aria-haspopup="dialog" aria-label="${esc(plural(n, "semnătură existentă", "semnături existente"))} pe ${esc(d.name)}" data-ms-sigs="${d.id}">${esc(plural(n, "semnătură", "semnături"))}</button>`,
+        bad ? `<span class="ms-sigs-invalid">${bad === 1 ? "1 invalidă" : `${bad} invalide`}</span>` : ""]
+      : [];
+    const card = `<div class="e-permits-fo-file-item is-uploaded ms-doc" data-ms-doc="${d.id}">
         <img class="e-permits-fo-lib-item__icon" src="assets/icons/${signed ? "document-generated" : "document-uploaded"}.svg" width="24" height="24" alt="">
         <div class="e-permits-fo-lib-item__content">
-          <div class="e-permits-fo-lib-item__title-row e-permits-fo-doc-title-row"><span class="e-permits-fo-lib-item__title">${nameHtml(signed ? signedName(d.name) : d.name)}</span></div>
-          ${metaHtml(meta || [esc(sizeLabel(d.size)), status, !sigs ? sigsTag(d) : ""])}
+          <div class="e-permits-fo-lib-item__title-row e-permits-fo-doc-title-row">
+            <span class="e-permits-fo-lib-item__title" data-cell-tooltip>${esc(name)}</span>
+            ${isSigned ? `<span class="e-permits-fo-doc-tags">${FO_DOC_SIGNED_TAG}</span>` : ""}
+          </div>
+          ${metaHtml([...(meta || [esc(sizeLabel(d.size)), status, !sigs ? sigsTag(d) : ""]), ...sigParts])}
         </div>
         ${action}${rm}
       </div>`;
-    return withSigs ? `<div class="ms-doc-group" data-ms-doc="${d.id}">${card}${sigsHtml(d, lead || "Documentul e deja semnat. Semnătura ta se adaugă după:")}</div>` : card;
+    return card;
   }
   const notice = (tone, html, { role = "status", cls = "", iconId } = {}) => {
     const ICONS = { info: "circle-info-filled", success: "circle-checkmark-filled", warning: "warning-filled", error: "circle-error-filled" };
@@ -343,13 +355,16 @@
     /* empty: the upload hero — the step's ONE action = a big brand pill button; drag & drop = the whole step (overlay
        only while dragging, never a permanent dashed box); phones: the same button, no drag hint */
     if (!S.docs.length) {
-      return `<section class="e-permits-fo-form__header ms-hero" aria-labelledby="ms-title">
-          <span class="ms-hero__icon" aria-hidden="true">${icon("cloud-upload", 32)}</span>
-          <h1 id="ms-title" tabindex="-1">Încarcă documentele de semnat</h1>
-          <p class="ms-lead">Le semnezi pe toate odată, cu semnătura ta electronică.</p>
-          <button class="btn btn-primary btn-lg btn-pill ms-hero__btn" type="button" aria-describedby="ms-limits" data-ms-choose>${icon("upload", 20)}<span>Alege documentele</span></button>
-          ${limits}
-          ${isPhone() ? "" : '<p class="ms-hero__hint">sau trage-le oriunde pe această pagină</p>'}
+      const phone = isPhone();
+      return `<section class="ms-hero-panel${S.dragover ? " is-dragover" : ""}" aria-labelledby="ms-title" data-ms-hero>
+          <div class="e-permits-fo-form__header ms-hero">
+            <span class="ms-hero__icon" aria-hidden="true">${icon("cloud-upload", 32)}</span>
+            <h1 id="ms-title" tabindex="-1">Încarcă documentele de semnat</h1>
+            <p class="ms-lead">Le semnezi pe toate odată, cu semnătura ta electronică.</p>
+            <button class="btn btn-primary btn-lg btn-pill ms-hero__btn" type="button" aria-describedby="ms-limits" data-ms-choose>${icon("upload", 20)}<span>Alege documentele</span></button>
+            <div class="ms-hero__notes">${limits}${phone ? "" : '<p class="ms-hero__hint">sau trage-le aici</p>'}</div>
+          </div>
+          ${phone ? "" : `<div class="ms-hero-panel__drop" aria-hidden="true">${icon("cloud-upload", 32)}<span>Eliberează ca să încarci</span></div>`}
         </section>`;
     }
     return `${header("Încarcă documentele de semnat")}
@@ -603,7 +618,7 @@
       const failed = D.failed.has(d.id);
       const got = D.downloaded.has(d.id);
       const btn = `<button class="btn ${failed ? "btn-outline-strict" : "btn-secondary"} btn-sm ms-doc__action" type="button" aria-label="${failed ? "Reîncearcă descărcarea" : "Descarcă"} ${esc(signedName(d.name))}" data-ms-download="${d.id}">${icon(failed ? "rotate-arrow" : "export", 16)}<span>${failed ? "Reîncearcă" : "Descarcă"}</span></button>`;
-      const card = docCard(d, { removable: false, signed: true, sigs: true, lead: "Semnătura ta s-a adăugat după:", action: btn, meta: [esc(sizeLabel(d.size + 48 * 1024)), `Semnat ${esc(longDate(D.at))}, ${esc(time(D.at))}`, got ? tag("Descărcat", "success") : ""] });
+      const card = docCard(d, { removable: false, signed: true, sigs: true, action: btn, meta: [esc(sizeLabel(d.size + 48 * 1024)), `Semnat ${esc(longDate(D.at))}, ${esc(time(D.at))}`, got ? tag("Descărcat", "success") : ""] });
       return failed ? `<div class="e-permits-fo-doc-error ms-doc-wrap">${card.replace("is-uploaded", "is-uploaded is-error")}<span class="message message--inline message--error e-permits-fo-field__error">${icon("circle-error-filled", 20)}<span>Documentul nu s-a descărcat. Reîncearcă.</span></span></div>` : card;
     }).join("");
     return `${header("Documentele sunt semnate", `Ai semnat ${esc(plural(docs.length, "document", "documente"))} cu ${esc(METHODS[S.method || "mobile"].short)}.`)}
@@ -658,6 +673,7 @@
   function renderStepper() {
     const cur = STEP_OF[S.screen] || 0;
     stepperEl.hidden = !cur;
+    stepperEl.classList.toggle("is-narrow", cur < 2);
     progressEl.hidden = !cur;
     if (!cur) return;
     stepperEl.innerHTML = `
@@ -706,7 +722,7 @@
     const edit = canGoBack() ? `<button class="link link-primary link-sm ms-link-btn ms-summary__edit" type="button" aria-label="Modifică documentele" data-ms-go="upload">Modifică</button>` : "";
     const rows = shown.map((d) => {
       const n = d.sigs?.length || 0;
-      const sig = n ? `<span class="ms-summary__sig" tabindex="0" role="img" aria-label="${esc(plural(n, "semnătură existentă", "semnături existente"))}" data-tooltip-text="${esc(plural(n, "semnătură existentă", "semnături existente"))}">${icon("signature", 16)}</span>` : "";
+      const sig = n ? `<button class="link link-primary link-sm ms-link-btn ms-summary__sig" type="button" aria-haspopup="dialog" aria-label="${esc(plural(n, "semnătură existentă", "semnături existente"))}" data-ms-sigs="${d.id}">${icon("signature", 16)}<span>${n}</span></button>` : "";
       return `
           <li class="ms-summary__row">
             <img class="ms-summary__icon" src="assets/icons/${S.screen === "done" ? "document-generated" : "document-uploaded"}.svg" width="20" height="20" alt="">
@@ -851,9 +867,11 @@
 
   /* ------------------------------------------------------------------------------------------------ dialogs */
   const dialog = document.getElementById("ms-dialog");
-  function openDialog(title, body, buttons) {
+  function openDialog(title, body, buttons, subtitleHtml = "") {
     if (!dialog) return;
     dialog.querySelector("[data-ms-dialog-title]").textContent = title;
+    const sub = dialog.querySelector("[data-ms-dialog-subtitle]");
+    if (sub) { sub.innerHTML = subtitleHtml; sub.hidden = !subtitleHtml; }
     dialog.querySelector("[data-ms-dialog-body]").innerHTML = body;
     dialog.querySelector("[data-ms-dialog-footer]").innerHTML = buttons;
     if (window.__modal?.open) window.__modal.open("#ms-dialog");
@@ -877,6 +895,19 @@
       </div>`,
       `<button class="btn btn-neutral btn-rounded" type="button" data-close>Închide</button><a class="btn btn-primary btn-rounded" href="https://evo.gov.md/acasa/semnatura-electronica" target="_blank" rel="noopener"><span>Află cum o obții</span>${icon("external-link", 20)}</a>`);
   }
+  /* „Semnături existente”: the earlier signatures of one document on the shared timeline (not on the page) */
+  const docById = (id) => [...S.docs, ...(S.integration ? [S.integration.doc] : [])].find((x) => x.id === id);
+  function openSigs(d) {
+    if (!d?.sigs?.length) return;
+    const done = S.screen === "done";
+    openDialog("Semnături existente", `
+      <div class="ms-dialog-body">
+        ${sigsHtml(d)}
+        <p class="ms-dialog-text">${done ? "Semnătura ta s-a adăugat după acestea." : "Semnătura ta se adaugă după acestea."}</p>
+      </div>`,
+      `<button class="btn btn-primary btn-rounded" type="button" data-close>Închide</button>`,
+      nameHtml(done ? signedName(d.name) : d.name, "", 48));
+  }
   function leaveCheck(then) {
     const left = signable().filter((d) => !S.done.downloaded.has(d.id));
     if (S.screen !== "done" || !left.length) { then(); return; }
@@ -896,7 +927,7 @@
   document.addEventListener("click", (e) => {
     /* footer buttons are injected after js/modal.js bound its [data-close] triggers */
     if (e.target.closest("[data-ms-dialog-footer] [data-close]")) { closeDialog(); return; }
-    const t = e.target.closest("[data-ms-noop], [data-ms-home], [data-ms-choose], [data-ms-remove], [data-ms-retry], [data-ms-net-retry], [data-ms-next], [data-ms-go], [data-ms-sigs-more], [data-ms-nosig], [data-ms-b3], [data-ms-search-again], [data-ms-cancel-a2], [data-ms-download], [data-ms-download-all], [data-ms-again], [data-ms-leave], [data-ms-leave-download], [data-ms-retry-sign], [data-ms-restart], [data-ms-other-method], [data-ms-summary-toggle], [data-ms-preview-link], [data-ms-summary-all]");
+    const t = e.target.closest("[data-ms-noop], [data-ms-home], [data-ms-choose], [data-ms-remove], [data-ms-retry], [data-ms-net-retry], [data-ms-next], [data-ms-go], [data-ms-sigs], [data-ms-nosig], [data-ms-b3], [data-ms-search-again], [data-ms-cancel-a2], [data-ms-download], [data-ms-download-all], [data-ms-again], [data-ms-leave], [data-ms-leave-download], [data-ms-retry-sign], [data-ms-restart], [data-ms-other-method], [data-ms-summary-toggle], [data-ms-preview-link], [data-ms-summary-all]");
     if (!t) return;
     if (t.getAttribute("aria-disabled") === "true") { e.preventDefault(); return; }
     const ds = t.dataset;
@@ -915,7 +946,7 @@
     }
     if (ds.msRetry) { const d = S.docs.find((x) => x.id === ds.msRetry); if (d) { S.net = false; d.status = "uploading"; d.progress = 0; delete d.error; runUpload(d); render(); } return; }
     if ("msNetRetry" in ds) { S.net = false; S.docs.filter((d) => d.error === "network").forEach((d) => { d.status = "uploading"; d.progress = 0; delete d.error; runUpload(d); }); render(); return; }
-    if (ds.msSigsMore) { const d = S.docs.find((x) => x.id === ds.msSigsMore); if (d) { d.sigsOpen = true; render(); } return; }
+    if (ds.msSigs) { openSigs(docById(ds.msSigs)); return; }
     if ("msNosig" in ds) { openNoSig(); return; }
     if (ds.msB3) { S.b.b3 = ds.msB3; go("b3"); return; }
     if ("msSearchAgain" in ds) { S.b.selected = null; go("b1"); return; }
@@ -1001,7 +1032,15 @@
   const dropOverlay = root.querySelector("[data-ms-drop-overlay]");
   let dragDepth = 0;
   const canDrop = (e) => S.screen === "upload" && !isPhone() && [...(e.dataTransfer?.types || [])].includes("Files");
-  const setDrag = (on) => { S.dragover = on; root.classList.toggle("is-dragover", on); if (dropOverlay) dropOverlay.hidden = !on; };
+  /* empty step: the grey hero panel itself shows the drop state (dashed brand border only while dragging); with
+     documents listed: the overlay over the step column */
+  const setDrag = (on) => {
+    S.dragover = on;
+    root.classList.toggle("is-dragover", on);
+    const hero = panel.querySelector("[data-ms-hero]");
+    hero?.classList.toggle("is-dragover", on);
+    if (dropOverlay) dropOverlay.hidden = !on || Boolean(hero);
+  };
   document.addEventListener("dragenter", (e) => { if (!canDrop(e)) return; e.preventDefault(); dragDepth += 1; setDrag(true); });
   document.addEventListener("dragover", (e) => { if (!canDrop(e)) return; e.preventDefault(); });
   document.addEventListener("dragleave", (e) => { if (!S.dragover) return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) setDrag(false); });
@@ -1035,6 +1074,7 @@
     "ms-01d": { docs: [doc("contract-prestari-servicii-2026.pdf", 1.2), doc("scan-buletin.jpg", 2.1, { status: "error", error: "type" }), doc("raport-anual-2025.pdf", 31.5, { status: "error", error: "size" }), doc("contract-vechi-deteriorat.pdf", 0.9, { status: "error", error: "damaged" })] },
     "ms-01e": { docs: many(12) },
     "ms-01g": { after: () => setDrag(true) },
+    "ms-01h": withDocs({ after: () => openSigs(S.docs.find((d) => d.sigs?.length)) }),
     "ms-01f": { net: true, docs: [doc("contract-prestari-servicii-2026.pdf", 1.2), doc("acord-de-colaborare-semnat.pdf", 0.8, { status: "signed", sigs: SIGS }), doc("raport-tehnic-final-decembrie-2026.pdf", 14.2, { status: "error", error: "network" })] },
     "ms-02a": withDocs({ screen: "method" }),
     "ms-02b": withDocs({ screen: "b1", method: "token" }),
