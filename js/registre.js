@@ -1776,7 +1776,7 @@
               </div>
             </div>
             ${evSortControl()}
-            ${act ? U().renderCheckOption?.({ label: "Arată vizualizările", checked: S.ev.views, plain: true, attrs: "data-reg-ev-views" }) || "" : ""}
+            ${act ? U().renderCheckOption?.({ label: "Arată vizualizările", checked: S.ev.views, attrs: "data-reg-ev-views" }) || "" : ""}
           </div>
         </div>
         <div data-reg-ev-list>${journalList(def, row)}</div>

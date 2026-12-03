@@ -642,7 +642,7 @@
   min-width: 0;
 }
 
-/* US-153 (user 2026-12-03): the checkbox sits at the right end of the search row, centred on the search field —
+/* US-153 (user 2026-12-03): the checkbox (grey check-option container, as elsewhere) sits at the right end of the search row, centred on the search field —
    the tools take the full row and the library .checkbox 6px bottom margin is dropped */
 .e-permits-pay__tools:has(> .checkbox) {
   flex: 1 1 100%;
