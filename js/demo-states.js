@@ -4960,6 +4960,9 @@
        timp · 09 fără permisiune; rad-01 ⋮ rules · 02 dialog · 03 trimisă · 04 fără drept · 05 sarcina · 06 confirmare ·
        07 respingere · 08 fără permisiune */
     ...crqDemoStates(),
+    /* ---- bulk-v1: the shared bulk action for dossiers (US-400, US-424…430) — bulk-<US>-01 bar · 02 dialog · 03 not eligible ·
+       04 validation / none eligible · 05 done (toast) · 06 partial result · 07 no right */
+    ...bulkDemoStates(),
     ...conDemoStates(),
     ...digDemoStates(),
 
@@ -7208,6 +7211,151 @@
       "con-26a": prof(C_DONE, SUP, "general", scrollTo("Contestație")),
       /* a role without the right to sign / examine sees the step without actions */
       "con-27": prof(OK, SPEC)
+    };
+  }
+
+  /* bulk-v1 (2026-12-03, js/bulk-action.js): ONE bulk-action pattern for dossiers — selection bar → shared dialog (form →
+     warning „nu participă” → result / success toast). bulk-400 arhivare (Registru Dosare) · bulk-424 distribuire (Dosare
+     nedistribuite) · bulk-425 redistribuire (Dosarele subdiviziunii) · bulk-426 / bulk-428 radiere / redeschidere (Registru
+     Dosare) · bulk-427 / bulk-429 confirmarea lor (Sarcinile mele) · bulk-430 transfer administrativ (Registru Dosare).
+     Per story: 01 bar · 02 dialog · 03 not eligible (warning) · 04 validation / none eligible · 05 all done (toast) ·
+     06 partial result · 07 no right (direct address = „Acces interzis”) */
+  function bulkDemoStates() {
+    const ADMIN = "ansp-central-admin", SPEC = "ansp-specialist-chisinau", SUP = "ansp-supervisor-chisinau", DIR = "ansp-director-chisinau";
+    const LIST = "[data-registry-kind='reg-dosare'] tr[data-workplace-row], [data-registry-kind='reg-dosare'] .e-permits-empty";
+    const DOS = "[data-registry-kind='dossiers'] tr[data-workplace-row], [data-registry-kind='dossiers'] .e-permits-empty";
+    const TASKS = "[data-registry-kind='sarcini'] tr[data-workplace-row], [data-registry-kind='sarcini'] .e-permits-empty";
+    const DENIED = "[data-reg-page]:not([hidden]) .e-permits-empty";
+    const MODAL = "#case-action-modal.is-active";
+    const reg = (as, run, params) => ({ flow: "back-office", as, hash: "#reg-dosare", params, ready: LIST, run });
+    const dos = (as, hash, run, params) => ({ flow: "back-office", as, hash, params, ready: DOS, run });
+    const tasks = (as, run, params) => ({ flow: "back-office", as, hash: "#sarcini", params, ready: TASKS, run });
+    const denied = (as, slug) => ({ flow: "back-office", as, hash: `#bulk/${slug}`, ready: DENIED });
+    /* the selection of given dossiers (they sit on several pages; the selection bar hides the search while it shows): the
+       shell selection set in this order (= „primul dosar selectat”), then the list redrawn — the 01 states click real boxes */
+    const pick = (ids) => async (h) => {
+      const A = window.GEAPShellApi;
+      ids.forEach((id) => A.workplaceState.selected.add(id));
+      A.renderWorkplace();
+      window.GEAPBulkAction?.sync();
+      await h.find("[data-bulk-bar]:not([hidden])");
+      await h.wait(200);
+    };
+    const pickRows = (n) => async (h) => { for (let i = 0; i < n; i += 1) await h.nth("[data-workplace-select-row]", i); await h.find("[data-bulk-bar]:not([hidden])"); };
+    const barAct = (key) => async (h) => { await h.click(`[data-bulk-bar]:not([hidden]) [data-bulk-action="${key}"]`); await h.find(MODAL); await h.wait(300); };
+    const submit = async (h) => { await h.click(`${MODAL} [data-bulk-submit], ${MODAL} [data-case-submit]`); await h.wait(400); };
+    const cont = async (h) => { await h.click(`${MODAL} [data-bulk-continue]`); await h.wait(400); };
+    const toast = async (h) => { await h.find(".toast"); await h.wait(300); };
+    const seqOf = (...steps) => async (h) => { for (const step of steps) await step(h); };
+    const reason = (text) => async (h) => { await h.fill(`${MODAL} #crq-reason`, text, { leave: false }); };
+    const blur = async (h) => { document.activeElement?.blur?.(); await h.wait(150); };
+    /* dist-picker-v1 combobox of the case form */
+    const combo = (id) => async (h) => {
+      await h.click(`${MODAL} #case-specialist`); await h.find("#case-specialist-menu:not([hidden]) .e-permits-fo-caem__option"); await h.wait(250);
+      const opt = await h.find(`#case-specialist-menu .e-permits-fo-caem__option[data-code="${id}"]`);
+      opt.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true })); await h.wait(400);
+    };
+
+    /* Registru Dosare (Administrator central): eligible / not eligible dossiers of the seed */
+    const ARH_OK = ["D-2026-004716", "D-2026-004722", "D-2026-004726"];
+    const ARH_BAD = ["D-2026-004498", "D-2026-004746"];
+    const RAD_OK = ["D-2026-004559", "D-2026-004490", "D-2026-004615"];
+    const RAD_BAD = ["D-2026-004707", "D-2026-004561", "D-2026-004566"];
+    const RED_OK = ["D-2026-004717", "D-2026-004713", "D-2026-004711"]; /* finished, no appeal in processing (js/contestatie.js SEED contests 004716 / 22 / 26 / 29) */
+    const RED_BAD = ["D-2026-004498", "D-2026-004719", "D-2026-004726"];
+    const PUSH_OK = ["D-2026-004498", "D-2026-004526", "D-2026-004615"];
+    const PUSH_BAD = ["D-2026-004575", "D-2026-004604"];
+    const STRIKE_WHY = "Dosare depuse din eroare la ghișeu, dubluri ale cererilor înregistrate în aceeași zi.";
+    const REOPEN_WHY = "Eroare materială în deciziile emise: suprafața încăperilor a fost preluată greșit din cereri.";
+    const PUSH_WHY = "Pasul automat de emitere a eșuat; dosarele revin la coordonarea deciziei.";
+    const pushFill = (step = "coordonare") => async (h) => {
+      await h.click(`${MODAL} input[name="reg-push-step"][value="${step}"]`);
+      await h.fill(`${MODAL} #fo-reg-push-reason`, PUSH_WHY, { leave: false });
+    };
+    /* Sarcinile mele (Supervizor CSP Chișinău): the seeded confirmation tasks */
+    const T_STRIKE = ["S-2026-000409", "S-2026-000411"];
+    const T_REOPEN = ["S-2026-000412", "S-2026-000415"];
+    const tab = (id) => async (h) => { await h.click(`[data-workplace-tab="${id}"]`); await h.wait(300); };
+    const tick = (ids) => async (h) => { for (const id of ids) { const box = await h.find(`[data-workplace-select-row="${id}"]`); if (!box.checked) { box.click(); await h.wait(200); } } await h.find("[data-bulk-bar]:not([hidden])"); };
+
+    return {
+      /* ---- US-400 Arhivarea manuală multiplă (Registru Dosare) */
+      "bulk-400-01": reg(ADMIN, pickRows(3)),
+      "bulk-400-02": reg(ADMIN, seqOf(pick(ARH_OK), barAct("archive"))),
+      "bulk-400-03": reg(ADMIN, seqOf(pick([...ARH_OK, ...ARH_BAD, "D-2026-004425"]), barAct("archive"), submit), { ["bulk-fara-drept"]: "D-2026-004425" }),
+      "bulk-400-04": reg(ADMIN, seqOf(pick(ARH_BAD), barAct("archive"), submit)),
+      "bulk-400-05": reg(ADMIN, seqOf(pick(ARH_OK), barAct("archive"), submit, toast)),
+      "bulk-400-05a": reg(ADMIN, seqOf(pick(ARH_OK), barAct("archive"), submit, toast, async (h) => { await h.click(".toast button", "Vezi rezultatul"); await h.find(MODAL); await h.wait(300); })),
+      "bulk-400-06": reg(ADMIN, seqOf(pick([...ARH_OK, ...ARH_BAD]), barAct("archive"), submit, cont), { ["bulk-eroare"]: "D-2026-004722" }),
+      "bulk-400-07": reg(SPEC, pickRows(2)),
+      "bulk-400-07a": denied(SPEC, "arhivare"),
+
+      /* ---- US-424 Distribuirea multiplă (Dosare nedistribuite) */
+      "bulk-424-01": dos(SUP, "#unassigned", pickRows(3)),
+      "bulk-424-02": dos(SUP, "#unassigned", seqOf(pickRows(3), barAct("distribute"))),
+      "bulk-424-03": dos(SUP, "#unassigned", seqOf(pickRows(6), barAct("distribute"), combo("sp2"), submit)),
+      "bulk-424-04": dos(SUP, "#unassigned", seqOf(pickRows(3), barAct("distribute"), submit)),
+      "bulk-424-05": dos(SUP, "#unassigned", seqOf(pick(["D-2026-004428", "D-2026-004479"]), barAct("distribute"), combo("sp2"), submit, toast)),
+      "bulk-424-06": dos(SUP, "#unassigned", seqOf(pickRows(6), barAct("distribute"), combo("sp2"), submit, cont)),
+      "bulk-424-06a": dos(SPEC, "#unassigned", seqOf(pickRows(3), barAct("distribute"))),
+      "bulk-424-07": denied(DIR, "distribuire"),
+
+      /* ---- US-425 Redistribuirea multiplă (Dosarele subdiviziunii) */
+      "bulk-425-01": dos(SUP, "#subdivision-cases", pickRows(3)),
+      "bulk-425-02": dos(SUP, "#subdivision-cases", seqOf(pickRows(4), barAct("redistribute"))),
+      "bulk-425-03": dos(SUP, "#subdivision-cases", seqOf(pickRows(4), barAct("redistribute"), combo("sp2"), async (h) => { await h.fill(`${MODAL} #case-motiv`, "Echilibrarea încărcării: specialistul curent are prea multe dosare deschise.", { leave: false }); }, submit)),
+      "bulk-425-04": dos(SUP, "#subdivision-cases", seqOf(pickRows(3), barAct("redistribute"), submit)),
+      "bulk-425-05": dos(SUP, "#subdivision-cases", seqOf(pickRows(3), barAct("redistribute"), async (h) => { await h.click(`${MODAL} [data-case-choice='automat']`); await h.fill(`${MODAL} #case-motiv`, "Specialistul curent este în concediu medical până la 15 august.", { leave: false }); }, submit, toast)),
+      "bulk-425-06": dos(SUP, "#subdivision-cases", seqOf(pickRows(4), barAct("redistribute"), combo("sp2"), async (h) => { await h.fill(`${MODAL} #case-motiv`, "Echilibrarea încărcării: specialistul curent are prea multe dosare deschise.", { leave: false }); }, submit, cont), { ["bulk-eroare"]: "D-2026-004526" }),
+      "bulk-425-07": denied(SPEC, "redistribuire"),
+
+      /* ---- US-426 Solicitarea radierii multiple (Registru Dosare) */
+      "bulk-426-01": reg(ADMIN, pick(RAD_OK)),
+      "bulk-426-02": reg(ADMIN, seqOf(pick(RAD_OK), barAct("strike"))),
+      "bulk-426-03": reg(ADMIN, seqOf(pick([...RAD_OK, ...RAD_BAD, "D-2026-004746"]), barAct("strike"), reason(STRIKE_WHY), submit)),
+      "bulk-426-04": reg(ADMIN, seqOf(pick(RAD_OK), barAct("strike"), submit)),
+      "bulk-426-04a": reg(ADMIN, seqOf(pick(RAD_BAD), barAct("strike"), reason(STRIKE_WHY), submit)),
+      "bulk-426-05": reg(ADMIN, seqOf(pick(RAD_OK), barAct("strike"), reason(STRIKE_WHY), submit, toast)),
+      "bulk-426-06": reg(ADMIN, seqOf(pick([...RAD_OK, ...RAD_BAD]), barAct("strike"), reason(STRIKE_WHY), submit, cont), { ["bulk-eroare"]: "D-2026-004490" }),
+      "bulk-426-07": reg(DIR, null),
+      "bulk-426-07a": denied(DIR, "radiere"),
+
+      /* ---- US-427 Confirmarea radierii multiple (Sarcinile mele) */
+      "bulk-427-01": tasks(SUP, seqOf(tab("radiere"), tick(T_STRIKE))),
+      "bulk-427-01a": tasks(SUP, tick([T_STRIKE[0], T_REOPEN[0]])),
+      "bulk-427-02": tasks(SUP, seqOf(tab("radiere"), tick(T_STRIKE), barAct("confirm-strike"))),
+      "bulk-427-03": tasks(SUP, seqOf(tab("radiere"), tick(T_STRIKE), barAct("confirm-strike"), submit), { ["bulk-neeligibil"]: "S-2026-000411" }),
+      "bulk-427-04": tasks(SUP, seqOf(tab("radiere"), tick(T_STRIKE), barAct("confirm-strike"), submit), { ["bulk-neeligibil"]: T_STRIKE.join(",") }),
+      "bulk-427-05": tasks(SUP, seqOf(tab("radiere"), tick(T_STRIKE), barAct("confirm-strike"), submit, toast)),
+      "bulk-427-06": tasks(SUP, seqOf(tab("radiere"), tick(T_STRIKE), barAct("confirm-strike"), submit), { ["bulk-eroare"]: "S-2026-000411" }),
+      "bulk-427-07": denied(DIR, "confirmare-radiere"),
+
+      /* ---- US-428 Solicitarea redeschiderii multiple (Registru Dosare) */
+      "bulk-428-01": reg(ADMIN, pick(RED_OK)),
+      "bulk-428-02": reg(ADMIN, seqOf(pick(RED_OK), barAct("reopen"))),
+      "bulk-428-03": reg(ADMIN, seqOf(pick([...RED_OK, ...RED_BAD, "D-2026-004704"]), barAct("reopen"), reason(REOPEN_WHY), submit), { ["bulk-alt-flux"]: "D-2026-004704" }),
+      "bulk-428-04": reg(ADMIN, seqOf(pick(RED_OK), barAct("reopen"), submit)),
+      "bulk-428-05": reg(ADMIN, seqOf(pick(RED_OK), barAct("reopen"), reason(REOPEN_WHY), submit, toast)),
+      "bulk-428-06": reg(ADMIN, seqOf(pick([...RED_OK, ...RED_BAD]), barAct("reopen"), reason(REOPEN_WHY), submit, cont), { ["bulk-eroare"]: "D-2026-004713" }),
+      "bulk-428-07": denied(DIR, "redeschidere"),
+
+      /* ---- US-429 Confirmarea redeschiderii multiple (Sarcinile mele) */
+      "bulk-429-01": tasks(SUP, seqOf(tab("redeschidere"), tick(T_REOPEN))),
+      "bulk-429-02": tasks(SUP, seqOf(tab("redeschidere"), tick(T_REOPEN), barAct("confirm-reopen"))),
+      "bulk-429-03": tasks(SUP, seqOf(tab("redeschidere"), tick(T_REOPEN), barAct("confirm-reopen"), submit), { ["red-contestatie"]: "D-2026-004719" }),
+      "bulk-429-04": tasks(SUP, seqOf(tab("redeschidere"), tick(T_REOPEN), barAct("confirm-reopen"), submit), { ["bulk-neeligibil"]: T_REOPEN.join(",") }),
+      "bulk-429-05": tasks(SUP, seqOf(tab("redeschidere"), tick(T_REOPEN), barAct("confirm-reopen"), submit, toast)),
+      "bulk-429-06": tasks(SUP, seqOf(tab("redeschidere"), tick(T_REOPEN), barAct("confirm-reopen"), submit), { ["bulk-eroare"]: "S-2026-000415" }),
+      "bulk-429-07": denied(SPEC, "confirmare-redeschidere"),
+
+      /* ---- US-430 Transferul administrativ multiplu (Registru Dosare) */
+      "bulk-430-01": reg(ADMIN, pick(PUSH_OK)),
+      "bulk-430-02": reg(ADMIN, seqOf(pick(PUSH_OK), barAct("push"))),
+      "bulk-430-03": reg(ADMIN, seqOf(pick([...PUSH_OK, ...PUSH_BAD]), barAct("push"), pushFill(), blur, submit), { ["bulk-alt-flux"]: "D-2026-004575", ["bulk-versiune"]: "D-2026-004604" }),
+      "bulk-430-04": reg(ADMIN, seqOf(pick(PUSH_OK), barAct("push"), submit)),
+      "bulk-430-05": reg(ADMIN, seqOf(pick(PUSH_OK), barAct("push"), pushFill(), blur, submit, toast)),
+      "bulk-430-06": reg(ADMIN, seqOf(pick([...PUSH_OK, ...PUSH_BAD]), barAct("push"), pushFill(), blur, submit, cont), { ["bulk-alt-flux"]: "D-2026-004575", ["bulk-eroare"]: "D-2026-004526" }),
+      "bulk-430-07": denied(SUP, "transfer")
     };
   }
 
