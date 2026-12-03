@@ -376,7 +376,7 @@ but this doc previously described it wrongly, see the entry.
 | Export format menu (labelled) | `.e-permits-stack__menu-wrap` > `btn btn-neutral btn-sm` (export icon · label · chevron, `data-stack-menu-trigger`) + `ul.e-permits-fo-intent-menu.e-permits-stack__menu` | `exportMenu()` in `js/ekyc.js` | app |
 | Table export button — one format (2026-10-23) | the BO toolbar `button.btn.btn-neutral.btn-sm.btn-icon-only[data-workplace-export]` (`icon-export`); a registry with ONE format names it in the label / tooltip through `view.exportLabel` (shell sets `aria-label`, default „Exportă”) and the click calls the registry's `exportRows(rows)` — **no format menu / format choice** when only one format exists. BO list exports = CSV only (user decision gh-01e, ghiseu-autosave-csv-v1). **Export dialog (export-modal-csv-v1, user 2026-10-23: „still show the modal — it has nice info about personal data”)**: a list with personal data confirms in the library `#case-action-modal` (Ghișeu `openModal({ kind: "export" })`): title „Exportă dosarele”, subtitle „N înregistrări · filtrele aplicate și coloanele afișate”, body = lead `p.e-permits-passport__lead` „Fișierul se descarcă în format CSV.” + `renderInfoNote` „Lista conține date cu caracter personal: exportul se înregistrează în Jurnalul de audit.”, footer `.modal-buttons` „Anulează” (`btn-neutral btn-rounded`) + „Exportă CSV” (`btn-primary btn-rounded`, `icon-export` 20) — Medium 40 desktop / 48 phones (dialog-footer.css). Focus: × first (library), Tab trapped, Esc / Anulează / × return focus to the toolbar button. Confirm → `dosare-noi.csv` (BOM + `;`) + success toast „Am exportat N înregistrări în dosare-noi.csv.” (the audit sentence lives in the dialog, not the toast). Demo: gh-01e tooltip, gh-01e2 dialog, gh-01e1 after „Exportă CSV” | `js/e-permits-shell.js` (workplace toolbar) · `openExport()` / `exportCsv()` in `js/ghiseu.js` | app |
 | Loading state | `GEAPEmptyState.render({ loading: true })` → brand spinner in the empty-state icon circle | `js/empty-state.js` | product |
-| **MSign web — sign uploaded documents** (msign-upload-v1, 2026-12-03, spec docs/msign/MSign-MUD-alignment.md) — NEW standalone page, first of kind for MSign | `msign.html` = the FO wizard frame 1:1 (`body.e-permits-front-office-page.is-fo-request-mode` · FO topline (gov + Ro/Ru/En, non-functional) · brand bar with `a.ms-brand` (MSign logo 40 + name H5) · `.e-permits-fo-request.ms-flow` > FO mobile step bar + `.e-permits-fo-request__inner` > (msign-v2) drawer step strip `nav.e-permits-steps-strip.ms-steps` on top (3 steps Încarcă documentele · Semnează · Descarcă, `renderStepStrip` markup 1:1, centred band) + `.ms-layout` (from step 2: `aside.ms-summary` „Rezumat” sticky r20 card 1fr | content 2fr; ≤1023 = `btn-neutral btn-lg` bar `.ms-summary__toggle[aria-expanded]`) + `.e-permits-fo-form` > step panel (gap 24) · FO step footer) + library `.footer` (`.ms-footer`). Parts reused 1:1: (msign-v3) upload hero `.ms-hero` with a `btn-primary btn-lg btn-pill` + whole-page drop overlay `.ms-drop-overlay`, `__count`, shared document card Uploaded / Uploading / Error (+ FO field error 8 under), inline notices (`.ms-flow` joined the inline-note scope), FO delivery option cards radio variant for certificates (`.ms-options`) and as method TILES (`.ms-methods` 3 columns + `.ms-method`, duotone `<img>` 48, chosen part below = `.ms-method-panel`), FO fields + `e-permits-fo-input__prefix` „+373”, Small tags, MSign badge button „Semnează”, library modal (Medium footer), `GEAPEmptyState` (loading = searching / waiting; expired). New parts: `.ms-name` (file name cut in the middle, end + extension kept, tooltip > 40 chars) · `.ms-doc-group` + `.ms-sigs` (plain document card + lead line + `GEAPEventTimeline.listHtml` „Semnat de …”, invalid = danger Small „Semnătură invalidă”, > 3 = first 2 + „Arată toate (N)”; v1 grey tray rejected) · `.ms-code` + `.ms-timer` (verification code H1 digits tabular on a grey r20 card, timer `role=timer`, last 60 s danger) · `.ms-checklist` (numbered steps, circle = FO step number look) · `.ms-xml` (XML preview, Onest pre-wrap, focusable scroll region) · `.e-permits-fo-delivery-option.is-disabled` (listed, not selectable, reason line) · `.ms-fields` (2-col form grid, gap 24) | `msign.html`, `js/msign.js`, `css/msign.css`; section „MSign web — sign uploaded documents”; demo `msign.html?state=ms-01a…ms-e19` (ids at the top of js/msign.js) | page-app |
+| **MSign web — sign uploaded documents** (msign-upload-v1 → msign-v5 one page, 2026-12-03, spec docs/msign/MSign-MUD-alignment.md) — standalone page, first of kind for MSign | `msign.html` = FO page frame (topline, brand bar `a.ms-brand`, `.e-permits-fo-request.ms-flow` › `.ms-layout` › slim `.e-permits-fo-form` › panel gap 24) + library `.footer`. ONE page, no stepper, no Rezumat: H1 → documents (upload hero `.ms-hero-panel` / GEAP doc cards + `.ms-add-row` / integration card + preview) → „Cum semnezi?” tiles `.ms-methods` + inline part `.ms-method-panel` → FO step footer with MSign badge „Semnează”; waiting `.ms-wait` (A2 `.ms-code` + `.ms-timer`, B4) replaces tiles + action; errors `.ms-problem` inline; result screen with `.ms-done-check`. Reused 1:1: GEAP doc card + FO_DOC_SIGNED_TAG, FO option cards (tiles, certificates), FO fields + `+373` prefix, Small tags, notices, library modal („Semnături existente” timeline, „Nu ai semnătură…”, leave), `GEAPEmptyState`, MSign badge. New parts: `.ms-name` (middle cut), `.ms-code`/`.ms-timer`, `.ms-checklist`, `.ms-xml`, `.ms-fields`, signing animation `.ms-doc--signing` (`.ms-sign-icon` + `.ms-sign-stroke`, `.ms-sign-tags`, motion tokens, reduced motion = instant) | `msign.html`, `js/msign.js`, `css/msign.css`; section „MSign web — sign uploaded documents”; demo `msign.html?state=ms-01a…ms-e19`, `ms-anim` (ids at the top of js/msign.js) | page-app |
 | Bottom Sheet | `.bottom-sheet` + `__overlay/__panel/__handle/__header/__content` | `bottom-sheet.html` | library |
 | Filter trigger = library chip with button radius (2026-10-21, filter-chip-v1) | `button.chip.e-permits-filter-trigger` (+ `--sm` in the GEAP BO registries = 40 / r8 since trigger-40-v1, 2026-11-13 — same as the search and the „Listă / Calendar” switch; was 36 / r6) > `.chip__icon` (filter icon, rest AND active) + `.chip__label` + `.chip__badge` (the chip's numbered badge, 16); `.is-selected` = black when ≥ 1 value is applied; `aria-expanded` + `aria-controls`, name „Filtre, 3 aplicate”. Radius = the library Button of that size at EVERY width (8 at 40, also `--sm`; 8 on phones = Large 48 — never round, phone-toolbar-v2). Phones (≤760): the same element as an ICON-ONLY square 48 `.e-permits-filter-trigger--icon` (label hidden, name „Filtre” / „Filtre, N aplicate”, badge on the top-right corner). Every „Filtre” / „Filtru” / „Filtrare” trigger (BO desktop label = „Filtrare”, never „Filtrare avansată” — user 2026-10-26, filtrare-label-v1): Cabinet acts + requests, RAP, eKYC, BO registries, passport lists. The toolbar „Sortează” is the same chip (`+ e-permits-sort-trigger`, leading `.chip__icon` icon-sort + label, no chevron = Filtre's anatomy, never selected; phones icon-only; sort-chip-v1 / sort-chip-icon-v1) | `css/facet-filter.css` („Filter trigger”), `js/facet-filter.js` (`markTrigger`); demo sm-01 (rest) · sm-01v / 01x / 01y (1 / 3 / 7 applied, bar closed) · ek-04o (12) · sm-01a / dos-05d / rap-01d (active + open); section „Advanced filter › Filter trigger” | app |
 
@@ -10873,80 +10873,81 @@ the number (and the S / D letters) in the tertiary grey (month grid: secondary o
 and on a red / blue day the fill stays with a black outer ring (2 white · 2 black) + semibold. Legend: no sample digits —
 12 px solid dots (red, blue, black = today, black absences dot) and a grey „S” for the weekend.
 
-### MSign web — sign uploaded documents (msign-upload-v1 → msign-v2, 2026-12-03)
+### MSign web — sign uploaded documents (msign-upload-v1 → msign-v5, 2026-12-03)
 
-Standalone `msign.html` (+ `js/msign.js`, `css/msign.css`): upload → primary validation → method + signing (phone /
-MoldSign Desktop) → download. One in-page state machine, everything simulated; demo screens `msign.html?state=<id>`
-(list at the top of js/msign.js, v1 ids kept and mapped), live from `msign.html` or `msign.html?integration=pdf|xml`.
+Standalone `msign.html` (+ `js/msign.js`, `css/msign.css`, `css/motion.css`): upload → primary validation → method +
+signing (phone / MoldSign Desktop) → download. One in-page state machine, everything simulated; demo screens
+`msign.html?state=<id>` (list at the top of js/msign.js, ids kept), live from `msign.html` or
+`msign.html?integration=pdf|xml`.
 
-**msign-v2 layout (user, 2026-12-03):** 3 steps — Încarcă documentele · Semnează · Descarcă (method and signing were
-merged: „too many steps”).
-- **Step strip** = the drawer step strip `nav.e-permits-steps-strip.ms-steps` (markup of `renderStepStrip` copied 1:1,
-  its CSS untouched) — LEFT-aligned on the content container's left edge (msign-v4, user: „centred looks weird”):
-  padding-inline = the centred container offset (wide 1280 from step 2; `.is-narrow` = the slim FO form column on step 1
-  / ≤1023), NO divider under it (`border-bottom: 0`, padding-bottom 0, list margin-bottom 0 so the current-step band keeps
-  its 8 and the content follows 24 below). Step 1 is a button (`data-ms-go="upload"`) only while going back is allowed;
-  a completed step that is not a button drops the underline. Phones (≤760): the strip hides, the FO mobile step bar
-  shows „Pasul n din 3” + the step name.
-- **Rezumat** (`aside.ms-summary`, from step 2 on; step 1 / expired = one centred FO-width column) — COMPACT since
-  msign-v3 (user: „takes too much space”; Stripe / Shopify order-summary model): desktop ≥1024 = grid
-  minmax(280, 320) | 1fr (`calc(var(--spacing-40) * 7 / 8)`), gap 32, wide layout 1280; card `.ms-summary__card` = grey
-  secondary, radius 20, padding 16, gap 8, sticky; title „Rezumat” 16/24 semibold; section labels `.ms-summary__label` =
-  Caption 12/16 medium tertiary (no headings look) with „Modifică” = `link link-primary link-sm` on the same line (only
-  while back is allowed); document rows `.ms-summary__row` = ONE 40 line: document icon 20 · middle-cut name (tooltip
-  from 24 chars) · co-signed glyph `.ms-summary__sig` (signature 16, focusable, Small tooltip „3 semnături existente”) ·
-  size `.ms-summary__size` 12/16; max 3 rows + „+N documente” (`link-sm`, `aria-expanded`, „Arată mai puține”);
-  integration = „Documentul primit” + meta „Trimis de … · Previzualizează” (scrolls to / focuses `#ms-preview`);
-  Semnatar (once sent) = duotone method icon 20 · method name over one meta line (masked phone „+373 •• ••• 56 · IDNP
-  ••• 5008” or certificate · organisation). Read-only on A2 / B4 / result / not signed. ≤1023: title hidden, the card
-  becomes a library `btn btn-neutral btn-lg` bar („3 documente · Semnătură mobilă” + chevron, `aria-expanded`) with the
-  same content under it on the grey r20 surface.
-- **Upload hero** (step 1 empty; msign-v4: in a container, user „floats on white”): `section.ms-hero-panel[data-ms-hero]`
-  = grey base-secondary panel, radius 20, padding 48 / 40 (phones 24), slim column width, NO hover (only the button);
-  inside `.e-permits-fo-form__header.ms-hero` centred, gap 12 — `.ms-hero__icon` (WHITE base disc 64 on the grey,
-  cloud-upload 32 brand) · H1 „Încarcă documentele de semnat” · lead · `btn btn-primary btn-lg btn-pill` „Alege
-  documentele” · `.ms-hero__notes` (gap 8) = `.ms-limits` „PDF · până la 25 MB fiecare · maximum 10 documente” +
-  desktop `.ms-hero__hint` „sau trage-le aici”. Drop: the whole page accepts files (document dragenter depth counter);
-  while dragging the PANEL shows `.ms-hero-panel__drop` (brand-secondary fill + border-width-2 DASHED brand border, the
-  dashed line only then, cloud-upload 32 + „Eliberează ca să încarci”); with documents listed the step column overlay
-  `.ms-drop-overlay` does the same. Demo `ms-01a`, `ms-01g`. With documents: H1 + limits + count + cards + `btn
-  btn-secondary btn-md btn-pill .ms-add` „Adaugă documente” + footer „Înainte”.
-- **Document card = the GEAP document card 1:1** (msign-v4, user): FO `foDocContentHtml` shape (BO `renderDosarDocItem`,
-  Cabinet `docRowHtml`) — `e-permits-fo-file-item` › icon 24 · `.e-permits-fo-lib-item__title-row.e-permits-fo-doc-title-row`
-  (title `span.e-permits-fo-lib-item__title[data-cell-tooltip]` + `span.e-permits-fo-doc-tags` with FO_DOC_SIGNED_TAG
-  „Semnat electronic” = `status-tag status-tag--brand is-subtle status-tag--small e-permits-fo-doc-tag` + icon-signature,
-  for documents already signed and on the result) · meta line parts: size · „Gata de semnat” Small · `link link-primary
-  link-sm .ms-sigs-link` „3 semnături” (opens the dialog) · `.ms-sigs-invalid` „1 invalidă” (danger text). No MSign-private
-  card, no extra button / box.
-- **„Semnături existente” dialog** (msign-v4, user: the timeline on the page was too much): library `#ms-dialog`
-  `.modal--md`, title + subtitle `p.e-permits-passport__modal-subtitle.ms-dialog-subtitle` = the file name (middle cut),
-  body = `GEAPEventTimeline.listHtml` (every signature: „Semnat de …”, stamp date · organisation + IDNO, tone success /
-  danger, invalid = danger Small „Semnătură invalidă”) + one line „Semnătura ta se adaugă după acestea.” („s-a adăugat”
-  on the result), footer „Închide”. Opened by the card's meta link and by the Rezumat count (`link-sm` signature icon
-  + count). Demo `ms-01h`.
-- **Method tiles** `.ms-methods` (fieldset, grid 3 equal columns, gap 16; container query ≤640 → one per row; phones =
-  one tile, `.is-single`): each tile = the FO option card radio variant + `.ms-method` (padding 16, column content,
-  `.ms-method__icon` = the EVO duotone `<img>` 48 from `assets/images/msign/*-duotone.svg`, never recoloured, title
-  16/24, one line „ce îți trebuie · unde semnezi”, radio top right). The chosen tile's part opens BELOW the row, full
-  width: `section.ms-section.ms-method-panel` with a focusable H2 `#ms-panel-title` (mobile form · certificate search ·
-  certificates · troubleshooting). Picking a tile: mobile → the form (keeps its data), token / card → search starts.
-  Footer primary follows the part: „Primește codul” · MSign „Semnează” (aria-disabled + reason while nothing is
-  chosen / searching) · „Verifică din nou”.
-- **Waiting** (A2 code / B4 MoldSign Desktop) replaces the tiles inside step 2; „Anulează” returns to the tiles.
-- The MSign badge in the step footer keeps its library width (`width: var(--badge-button-width)`): its
-  `min(100%, 227px)` collapses the shrink-to-fit footer group and pushes the badge out next to the back button.
+**msign-v5 = ONE page (user, 2026-12-03; Dokobit / Smallpdf / DocuSign model).** No stepper (2 screens don't need one:
+strip + FO mobile step bar removed), no Rezumat (the document list on the same page IS the summary). The slim centred
+FO column (`.e-permits-fo-form` in `.ms-layout`) holds, top to bottom, panel gap 24:
+1. Page header = FO `.e-permits-fo-form__header` H1 „Semnează documente” / „Semnează documentul” (one document /
+   integration) + `.ms-lead`.
+2. **Documents** — empty: the upload hero panel (below). With files: `section.ms-section.ms-upload` = H2 „Documente” +
+   count „n din 10” · network / blocked notices · GEAP document cards (below) · `.ms-add-row` = `btn btn-secondary
+   btn-md btn-pill .ms-add` „Adaugă documente” + `.ms-limits` on one line. Locked while waiting / signing (no ×, no
+   „Adaugă”, only signable cards). Integration: H2 „Documentul de semnat” + the sent document card (meta „Trimis de …”)
+   + its preview (A4 canvas via `GEAPDocPreview.mdocsHtml` / `.ms-xml`), no upload.
+3. **„Cum semnezi?”** method tiles (below), shown once a signable document exists; the chosen method's part opens
+   inline under them (`section.ms-section.ms-method-panel`, focusable H2 `#ms-panel-title`): mobile form · certificate
+   search · certificates · troubleshooting („MoldSign Desktop nu răspunde” / „Nu am găsit niciun certificat”).
+4. **Action area** = FO step footer with ONE primary: MSign badge „Semnează” (mobile: sends the code — no separate
+   „Primește codul”; token / card: opens MoldSign Desktop). `aria-disabled` + reason while not possible („Încarcă cel
+   puțin un document.” · „Așteaptă să se încarce…” · „Elimină documentele care nu pot fi semnate.” · „Alege cum
+   semnezi.” · „Completează IDNP-ul…” · „Alege un certificat.”); troubleshooting = „Verifică din nou”; empty page = no
+   action area (only the hero). Sending = primary with white spinner „Se trimite cererea…”.
+- **Waiting replaces tiles + action** (same page): `section.ms-section.ms-wait` with focusable H2 `#ms-wait-title` —
+  A2 „Confirmă pe telefon” (`.ms-code` + `.ms-timer` 5:00, status „Documentul 2 din 5 …”, checklist, warning „alt cod”,
+  all-or-nothing info; per-document status on the CARDS' meta: Small Confirmat / Se confirmă acum / Urmează) · B4
+  „Continuă în MoldSign Desktop” (loading empty state + PIN notice); footer „Anulează” → back to the tiles, data kept.
+- **Errors / refusals inline**: `.ms-problem` notice (full width, `role=alert`, focused) ABOVE the tiles, the chosen
+  method's part stays open, primary = MSign „Trimite din nou” (mobile, re-sends directly) / „Încearcă din nou” (token,
+  card); certificate refused = certificates + „Semnează” (pick another); another tile = another method. A1 problems
+  (no mobile signature, IDNP ≠ owner, operator, network) = notice inside the mobile part.
+- **Result = its own screen**: `.ms-done-check` (positive-secondary disc 64, check drawn in) → H1 „Documentele sunt
+  semnate” + lead (method + „_semnat” file note; no separate success notice) · warning „Descarcă documentele acum” ·
+  „Documente semnate (n)” + „Descarcă tot” · cards with „Descarcă” · footer „Semnează alte documente”.
+- Focus: a part changing in place focuses that part (wait H2 → alert → panel H2 → checked tile), never jumps to the
+  top; result / expired focus the H1 and scroll to top.
+- **Upload hero** (`section.ms-hero-panel[data-ms-hero]`): grey base-secondary panel, radius 20, padding 48 / 40 (phones
+  24), NO hover; inside `.ms-hero` centred, gap 12 — `.ms-hero__icon` (white disc 64, cloud-upload 32 brand) · H2
+  `.ms-hero__title` H4 „Încarcă documentele de semnat” · lead · `btn btn-primary btn-lg btn-pill` „Alege documentele”
+  · `.ms-hero__notes` (gap 8) = limits + desktop hint „sau trage-le aici”. Drop: the whole page accepts files (not
+  while waiting / signing / integration); the panel shows `.ms-hero-panel__drop` (brand-secondary + dashed brand
+  border-width-2, only while dragging); with documents listed the column overlay `.ms-drop-overlay`. Demo `ms-01a`,
+  `ms-01g`.
+- **Document card = the GEAP document card 1:1**: FO `foDocContentHtml` shape — `e-permits-fo-file-item` › icon 24 ·
+  `.e-permits-fo-doc-title-row` (title `[data-cell-tooltip]` + `span.e-permits-fo-doc-tags` with FO_DOC_SIGNED_TAG
+  „Semnat electronic”) · meta parts: size · „Gata de semnat” Small · `link link-primary link-sm .ms-sigs-link` „3
+  semnături” (dialog) · `.ms-sigs-invalid` „1 invalidă” (danger text).
+- **„Semnături existente” dialog**: library `#ms-dialog`, subtitle = file name (middle cut), body =
+  `GEAPEventTimeline.listHtml` + „Semnătura ta se adaugă după acestea.”, footer „Închide”. Demo `ms-01h`.
+- **Method tiles** `.ms-methods` (fieldset, 3 equal columns, gap 16; container ≤640 → one per row; phones = only
+  „Semnătură mobilă”, chosen, + info notice): FO option card radio variant + `.ms-method` (duotone `<img>` 48 from
+  `assets/images/msign/*-duotone.svg`, title 16/24, one line, radio top right).
+- **„Documents becoming signed” animation** (msign-v5, `.ms-doc--signing`, demo `ms-anim` + demo-only `.ms-demo-bar`
+  `btn btn-neutral btn-sm` „Redă animația”): after the last confirmation the cards switch to the signing variant —
+  `.ms-sign-icon` (icon 24 + `svg.ms-sign-stroke` path `pathLength=1`, brand stroke border-width-2, 4 past the icon)
+  draws via stroke-dashoffset in `--motion-duration-base × 2` (600) with `--motion-ease-standard`; then the stacked tags
+  `.ms-sign-tags` swap: neutral „Se semnează…” fades (`--motion-duration-fast`, ease-exit) and FO_DOC_SIGNED_TAG pops
+  in (scale `--motion-scale-enter` → 1, `--motion-duration-close`, ease-enter). Stagger per card = `--motion-stagger ×
+  2.4` (120) via `--ms-sign-i` (nth-child 1–6+). Action area = `.ms-sign-status` „Se aplică semnătura…” (`role=status`,
+  focused). JS waits the same total (stagger × (n−1) + 600 + 250 + 700 rest), then the result, whose check disc pops and
+  the check draws (`--motion-duration-slow`). fill-mode `backwards`; `prefers-reduced-motion` = no animation and the JS
+  goes straight to the result. No confetti.
+- The MSign badge in the step footer keeps its library width (`width: var(--badge-button-width)`).
 
 | Screen | Built from | Notes |
 |---|---|---|
-| Frame | FO wizard page (topline, brand bar, step strip / mobile step bar, step footer) + library footer | no login; language switch is a non-functional control |
-| Step 1 Upload | upload hero (empty) · limits line + `__count` „N din 10 documente” + document cards + „Adaugă documente” pill | states per card: Uploading (spinner + progress) · Se verifică · Gata de semnat (success Small) · Semnat deja (brand Small + signature timeline) · Error (card `is-error` + field error); summary error notice when any card blocks; „Înainte” `aria-disabled` + reason tooltip |
-| Step 2 Semnează | tiles + chosen part; integration = preview section first (A4 canvas via `GEAPDocPreview.mdocsHtml` / `.ms-xml`) | phones (≤760): only „Semnătură mobilă”, chosen + info notice; „Nu ai semnătură electronică?” = link button → library modal with the three types + „Află cum o obții” |
-| Mobile part (A1) | two FO fields in `.ms-fields`: IDNP (counter n/13, check digit 7-3-1) + phone (`+373` input prefix) | errors on leaving a field; refusals = notice (network: + „Reîncearcă”); loading = primary with white spinner „Se trimite cererea…” |
-| Waiting A2 | `.ms-code` + `.ms-timer`, `.ms-checklist`, warning „alt cod → nu introduce PIN-ul”, all-or-nothing info, „Confirmări (N)” docs with Small tags Confirmat / Se confirmă acum / Urmează (only for > 1 document) | timer 5:00, last 60 s danger + warning notice + one announcement; offline = warning notice, keeps checking |
-| Token / card part (B1–B3) | B1 `GEAPEmptyState.render({ loading: true })` + card checklist (`.ms-subtitle`); B2 option cards (certificate + organisation; expired `.is-disabled` + danger Small „Expirat” + reason; „De pe buletin” brand Small) + „Caută din nou” · „Nu găsești certificatul?”; B3 `.ms-checklist` + „Descarcă MoldSign Desktop” (icon-export) | only one usable certificate → preselected |
-| Waiting B4 | loading empty state + PIN notice | updates by itself |
-| Step 3 Descarcă | document cards (generated icon, `_semnat.pdf`, Small „Descărcat”) + signature timeline under co-signed ones, „Descarcă tot” primary (each file separately, no ZIP), warning „nu se păstrează”, multiple-downloads info, failed download = card error + „Reîncearcă” | leave inside MSign → library modal „Pleci fără să descarci documentele?”; browser leave = native beforeunload (never in demo links) |
-| Not signed / E19 | one renderer for every outcome (refused, cancelled, timed out, failed, certificate), step 2, documents kept (in Rezumat); E19 = boxed empty state + „Începe din nou” (no step) | retry → mobile form prefilled or certificates; „Alege altă metodă” → tiles |
+| Frame | FO page (topline, brand bar) + library footer; no stepper | no login; language switch non-functional |
+| Page (everything before the result) | header · documents (hero / cards / integration preview) · tiles + chosen part · action area or waiting block | card states: Uploading · Se verifică · Gata de semnat · Semnat electronic (co-signed, „3 semnături” link) · Error (`is-error` + field error) · A2 per-document status · signing (animation) |
+| Mobile part (A1) | `.ms-fields`: IDNP (counter n/13, check digit 7-3-1) + phone (`+373` prefix) | errors on leaving a field; problems = notice (network + „Reîncearcă”) |
+| Token / card part (B1–B3) | B1 loading empty state + card checklist; B2 certificate option cards (expired `.is-disabled` + reason; „De pe buletin”) + „Caută din nou” · „Nu găsești certificatul?”; B3 `.ms-checklist` + „Descarcă MoldSign Desktop” | one usable certificate → preselected |
+| Waiting A2 / B4 | replaces tiles + action (see above) | timer 5:00, last 60 s warning; offline warning keeps checking |
+| Result | check + header + cards + „Descarcă tot” (each file, no ZIP) | leave → modal „Pleci fără să descarci documentele?”; native beforeunload (never in demo links) |
+| E19 | boxed empty state + „Începe din nou” | |
 
 ## 5. Removed from this document
 

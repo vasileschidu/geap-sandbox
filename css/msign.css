@@ -121,6 +121,10 @@
   gap: var(--spacing-16, 16px);
 }
 
+.ms-problem > .message {
+  align-self: stretch;
+}
+
 /* A1: IDNP + phone = the form grid (2 equal columns, gap 24, fields fill; phones 1 column) */
 .ms-fields {
   display: grid;
@@ -359,187 +363,14 @@
   word-break: break-word;
 }
 
-/* ---- msign-v2: horizontal step strip on top (renderStepStrip markup + its CSS 1:1) — a full-width band under the
-   brand bar, steps centred on the page; a completed step you can no longer return to is plain text (no underline) ---- */
+/* ---- msign-v5: ONE page in the slim centred FO column (no stepper, no Rezumat) — the FO request section stacks ---- */
 .ms-flow.e-permits-fo-request {
   flex-direction: column;
 }
 
-/* left edge = the content container's left edge, at every width: the wide layout (1280 centred + gutter) from step 2,
-   the slim FO form column (756 centred) on step 1 / expired (`.is-narrow`, set by renderStepper) */
-/* no divider under the strip (user): the step content follows 24 below the current-step band */
-.ms-steps.e-permits-steps-strip {
-  border-bottom: 0;
-  padding-block: var(--spacing-16, 16px) var(--spacing-0, 0px);
-  padding-inline: calc(max(var(--spacing-0, 0px), (100% - var(--layout-wide-max, 1280px)) / 2) + var(--fo-page-gutter, 24px));
-}
-
-.ms-steps.e-permits-steps-strip.is-narrow {
-  padding-inline: max(var(--fo-page-gutter, 24px), calc((100% - var(--fo-form-width, 756px)) / 2));
-}
-
-.ms-steps .e-permits-steps-strip__list {
-  margin-bottom: var(--spacing-0, 0px);
-}
-
-.ms-steps .e-permits-steps-strip__step.is-completed span.e-permits-steps-strip__cell .e-permits-steps-strip__label {
-  text-decoration: none;
-}
-
-.ms-steps[hidden],
-.ms-summary[hidden] {
-  display: none;
-}
-
-/* ---- two columns from step 2 (wide layout 1280): left sticky „Rezumat” ≈ 1/3 + the step content; step 1 and the
-   expired page stay one centred column (the FO form width) ---- */
 .ms-flow .ms-layout {
   max-width: var(--layout-wide-max, 1280px);
   flex-basis: var(--layout-wide-max, 1280px);
-}
-
-.ms-flow .ms-layout.is-split {
-  align-items: start;
-  display: grid;
-  gap: var(--spacing-32, 32px);
-  grid-template-columns: minmax(calc(var(--spacing-40, 40px) * 7), calc(var(--spacing-40, 40px) * 8)) minmax(0, 1fr);
-}
-
-.ms-flow .ms-layout.is-split .ms-form {
-  max-width: none;
-}
-
-.ms-summary {
-  align-self: start;
-  padding-top: var(--spacing-24, 24px);
-  position: sticky;
-  top: 0;
-}
-
-/* the card = grey secondary, radius 20, padding 16 — compact like a checkout order summary: caption labels, one-line
-   40 rows, „Modifică” as a small link on the label line, 3 documents + „+N documente” */
-.ms-summary__card {
-  background: var(--color-background-base-secondary, #f5f5f5);
-  border-radius: var(--border-radius-20, 20px);
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-8, 8px);
-  padding: var(--spacing-16, 16px);
-}
-
-.ms-summary__title {
-  color: var(--color-text-base-default, #121212);
-  font-size: var(--font-size-fs-16, 16px);
-  font-weight: var(--font-weight-fw-semibold, 600);
-  line-height: var(--line-height-lh-24, 24px);
-  margin: 0;
-}
-
-.ms-summary__toggle {
-  display: none;
-}
-
-.ms-summary__body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-12, 12px);
-}
-
-.ms-summary__group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-4, 4px);
-}
-
-.ms-summary__group + .ms-summary__group {
-  border-top: var(--border-width-1, 1px) solid var(--color-border-base-default, #d9d9d9);
-  padding-top: var(--spacing-12, 12px);
-}
-
-.ms-summary__head {
-  align-items: center;
-  display: flex;
-  gap: var(--spacing-8, 8px);
-  justify-content: space-between;
-}
-
-.ms-summary__label {
-  color: var(--color-text-base-tertiary, #757575);
-  font-size: var(--font-size-fs-12, 12px);
-  font-weight: var(--font-weight-fw-medium, 500);
-  line-height: var(--line-height-lh-16, 16px);
-  margin: 0;
-}
-
-.ms-summary__list {
-  display: flex;
-  flex-direction: column;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.ms-summary__row {
-  align-items: center;
-  display: flex;
-  gap: var(--spacing-8, 8px);
-  min-height: var(--spacing-40, 40px);
-  min-width: 0;
-}
-
-.ms-summary__row > img,
-.ms-summary__signer > img {
-  flex: none;
-}
-
-.ms-summary__name {
-  color: var(--color-text-base-default, #121212);
-  flex: 1 1 auto;
-  font-size: var(--font-size-fs-14, 14px);
-  font-weight: var(--font-weight-fw-medium, 500);
-  line-height: var(--line-height-lh-20, 20px);
-  min-width: 0;
-}
-
-.ms-summary__size {
-  color: var(--color-text-base-tertiary, #757575);
-  flex: none;
-  font-size: var(--font-size-fs-12, 12px);
-  line-height: var(--line-height-lh-16, 16px);
-  white-space: nowrap;
-}
-
-.ms-summary__sig {
-  align-items: center;
-  display: inline-flex;
-  flex: none;
-  gap: var(--spacing-2, 2px);
-}
-
-.ms-summary__more {
-  align-self: flex-start;
-}
-
-.ms-summary__signer {
-  align-items: flex-start;
-  display: flex;
-  gap: var(--spacing-8, 8px);
-  padding: var(--spacing-8, 8px) 0;
-}
-
-.ms-summary__text {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.ms-summary__meta {
-  color: var(--color-text-base-tertiary, #757575);
-  font-size: var(--font-size-fs-12, 12px);
-  line-height: var(--line-height-lh-16, 16px);
-  margin: 0;
 }
 
 /* ---- step 1 upload hero (msign-v4): a soft grey rounded panel (base-secondary, radius 20, padding 48 / 40; phones 24)
@@ -555,11 +386,22 @@
   width: 100%;
 }
 
-.ms-hero.e-permits-fo-form__header {
+/* msign-v5: the hero is a block of the page (the page title is the h1 above it): title = H4 */
+.ms-hero {
   align-items: center;
+  display: flex;
+  flex-direction: column;
   gap: var(--spacing-12, 12px);
-  padding: 0;
   text-align: center;
+}
+
+.ms-hero__title {
+  color: var(--color-text-base-default, #121212);
+  font-size: var(--type-heading-h4-font-size, 24px);
+  font-weight: var(--font-weight-fw-semibold, 600);
+  letter-spacing: var(--type-heading-h4-letter-spacing, -0.24px);
+  line-height: var(--type-heading-h4-line-height, 32px);
+  margin: 0;
 }
 
 .ms-hero__icon {
@@ -617,6 +459,144 @@
 
 .ms-add {
   align-self: flex-start;
+}
+
+/* „Adaugă documente” + the limits on one line under the cards (wraps on narrow widths) */
+.ms-add-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-8, 8px) var(--spacing-16, 16px);
+}
+
+/* the waiting block (code + timer / MoldSign Desktop) in the action area: its heading takes focus, no ring */
+.ms-wait .ms-section__title:focus,
+.ms-sign-status:focus {
+  outline: none;
+}
+
+/* ---- „documents becoming signed” (msign-v5): per card, staggered (stagger 50 × 2.4 = 120): a signature stroke draws
+   across the document icon (stroke-dashoffset, base × 2 = 600), then „Se semnează…” gives way to the blue „Semnat
+   electronic” tag with a small scale pop (close 250, ease-enter). The JS waits the same total, then the result screen,
+   where the success check draws in (slow 500). fill-mode backwards (never both). Reduced motion: no animation (the JS
+   goes straight to the result; the check shows drawn). ---- */
+.ms-doc--signing {
+  --ms-sign-delay: calc(var(--motion-stagger, 50ms) * 2.4 * var(--ms-sign-i, 0));
+  --ms-sign-stroke: calc(var(--motion-duration-base, 300ms) * 2);
+}
+
+.ms-docs > .ms-doc--signing:nth-child(2) { --ms-sign-i: 1; }
+.ms-docs > .ms-doc--signing:nth-child(3) { --ms-sign-i: 2; }
+.ms-docs > .ms-doc--signing:nth-child(4) { --ms-sign-i: 3; }
+.ms-docs > .ms-doc--signing:nth-child(5) { --ms-sign-i: 4; }
+.ms-docs > .ms-doc--signing:nth-child(n + 6) { --ms-sign-i: 5; }
+
+.ms-sign-icon {
+  display: inline-grid;
+  flex: none;
+  position: relative;
+}
+
+.ms-sign-icon > img {
+  display: block;
+}
+
+/* the stroke runs a little past the icon (4 on each side) so the signature reads across the document */
+.ms-sign-stroke {
+  fill: none;
+  height: calc(100% + var(--spacing-8, 8px));
+  inset: calc(var(--spacing-4, 4px) * -1);
+  overflow: visible;
+  position: absolute;
+  stroke: var(--color-icon-brand-default, #0058d2);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: var(--border-width-2, 2px);
+  width: calc(100% + var(--spacing-8, 8px));
+  animation: ms-sign-draw var(--ms-sign-stroke) var(--motion-ease-standard, ease-out) var(--ms-sign-delay) backwards;
+}
+
+/* both tags in one grid cell: the waiting tag fades out as the signed one pops in */
+.ms-sign-tags {
+  display: inline-grid;
+}
+
+.ms-sign-tags > span {
+  display: inline-flex;
+  grid-area: 1 / 1;
+}
+
+.ms-sign-tags__wait {
+  opacity: 0;
+  animation: ms-sign-wait var(--motion-duration-fast, 150ms) var(--motion-ease-exit, ease-in) calc(var(--ms-sign-delay) + var(--ms-sign-stroke)) backwards;
+}
+
+.ms-sign-tags__done {
+  transform-origin: left center;
+  animation: ms-sign-pop var(--motion-duration-close, 250ms) var(--motion-ease-enter, ease-out) calc(var(--ms-sign-delay) + var(--ms-sign-stroke)) backwards;
+}
+
+@keyframes ms-sign-draw {
+  from { stroke-dashoffset: 1; }
+}
+
+@keyframes ms-sign-wait {
+  from { opacity: 1; }
+}
+
+@keyframes ms-sign-pop {
+  from { opacity: 0; transform: scale(var(--motion-scale-enter, 0.8)); }
+}
+
+/* result: the success check draws in, in a positive-secondary disc above the title */
+.ms-done-check {
+  align-items: center;
+  align-self: flex-start;
+  background: var(--color-background-positive-secondary);
+  border-radius: var(--border-radius-full, 999px);
+  color: var(--color-icon-positive-default);
+  display: inline-flex;
+  height: var(--spacing-64, 64px);
+  justify-content: center;
+  width: var(--spacing-64, 64px);
+  animation: ms-sign-pop var(--motion-duration-base, 300ms) var(--motion-ease-enter, ease-out) backwards;
+}
+
+.ms-done-check svg {
+  fill: none;
+  height: var(--spacing-40, 40px);
+  stroke: currentColor;
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: var(--border-width-2, 2px);
+  width: var(--spacing-40, 40px);
+  animation: ms-sign-draw var(--motion-duration-slow, 500ms) var(--motion-ease-standard, ease-out) var(--motion-duration-fast, 150ms) backwards;
+}
+
+/* the result follows the check 16 below (the page rhythm is 24) */
+.ms-done-check + .e-permits-fo-form__header {
+  margin-top: calc(var(--spacing-8, 8px) * -1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-sign-stroke,
+  .ms-sign-tags__wait,
+  .ms-sign-tags__done,
+  .ms-done-check,
+  .ms-done-check svg {
+    animation: none;
+  }
+}
+
+/* demo only (ms-anim): the replay control under the page */
+.ms-demo-bar {
+  border-top: var(--border-width-1, 1px) dashed var(--color-border-base-default, #d9d9d9);
+  display: flex;
+  justify-content: flex-start;
+  padding-top: var(--spacing-16, 16px);
 }
 
 /* drag over the page (step 1, desktop): a soft brand overlay over the step column, only while dragging */
@@ -716,80 +696,6 @@
   margin: 0;
 }
 
-/* ---- ≤ 1023: one column; the Rezumat card becomes a compact bar under the step bar, expanding to the same content ---- */
-@media (max-width: 1023px) {
-  /* the FO frame pads the whole section 24 here and the column 0; every step = the slim centred column: the strip
-     follows it */
-  .ms-steps.e-permits-steps-strip,
-  .ms-steps.e-permits-steps-strip.is-narrow {
-    padding-inline: max(var(--spacing-0, 0px), calc((100% - var(--fo-form-width, 756px)) / 2));
-  }
-
-  .ms-flow .ms-layout.is-split {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-  }
-
-  .ms-flow .ms-layout.is-split .ms-form {
-    max-width: var(--fo-form-width, 756px);
-  }
-
-  .ms-summary {
-    margin-inline: auto;
-    max-width: var(--fo-form-width, 756px);
-    padding-top: var(--spacing-24, 24px);
-    position: static;
-    width: 100%;
-  }
-
-  /* the bar = a library neutral Large button (label + chevron, pressed while open); the content opens under it on the
-     same grey card surface */
-  .ms-summary__card {
-    background: transparent;
-    gap: var(--spacing-8, 8px);
-    padding: 0;
-  }
-
-  .ms-summary__title {
-    display: none;
-  }
-
-  .ms-summary__toggle.btn {
-    display: flex;
-    justify-content: space-between;
-    text-align: left;
-    width: 100%;
-  }
-
-  .ms-summary__toggle-text {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .ms-summary__chevron {
-    flex: none;
-    transition: transform 160ms var(--motion-easing-standard, ease);
-  }
-
-  .ms-summary__card.is-open .ms-summary__chevron {
-    transform: rotate(180deg);
-  }
-
-  .ms-summary__body {
-    background: var(--color-background-base-secondary, #f5f5f5);
-    border-radius: var(--border-radius-20, 20px);
-    display: none;
-    padding: var(--spacing-16, 16px);
-  }
-
-  .ms-summary__card.is-open .ms-summary__body {
-    display: flex;
-  }
-}
-
 /* the MSign badge sizes itself min(100%, 227): inside the shrink-to-fit footer group that percentage collapses the group
    to the badge alone and the back button pushes it out — the badge keeps its library width here */
 .ms-footer-actions .btn-badge--msign {
@@ -852,18 +758,8 @@
 
 /* ---- phones (≤ 760): fields 48 · 16/24 come from css/field-sizes.css; code a step smaller ---- */
 @media (max-width: 760px) {
-  .ms-steps.e-permits-steps-strip {
-    display: none;
-  }
-
   .ms-hero-panel {
     padding: var(--spacing-24, 24px);
-  }
-
-  /* the phone frame already pads the column top 24 and the form has none: the bar takes the 24 below itself */
-  .ms-summary {
-    padding-bottom: var(--spacing-24, 24px);
-    padding-top: 0;
   }
 
   .ms-page .e-permits-fo-request {
