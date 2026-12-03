@@ -5066,8 +5066,73 @@
        10… US-402 Registru Dosare (Starea înregistrării) · 11 US-401 archive · 12 US-404 restore · 13 US-406 objects ·
        14 US-403 versions · 15 / 16 archived / destroyed card · 17 saved searches. Demo switch arhivare=acordat|fara-arhiveaza|
        fara-restaureaza|gol|fara-candidati|eroare */
-    ...arhDemoStates()
+    ...arhDemoStates(),
+
+    /* ---- review-scenarios-v1 (2026-12-03): FOD „Verificare și semnare” as strips (components.md › „Verificare și semnare —
+       scenarios”): SHORT rev-s… (service 09) · LONG rev-l… (118) · REQUESTOR rev-r… · POST-PROCESS rev-p… · GHIȘEU rev-g…;
+       equal states are aliases of the existing ids (below the object). Desktop 1440 + phone 375 for every FO state. */
+    ...reviewDemoStates()
   };
+
+  /* review-scenarios-v1 aliases: the same screen keeps one implementation */
+  (() => {
+    const S = window.GEAP_DEMO_STATES;
+    const alias = {
+      "rev-s01": "fo-05",
+      "rev-l02": "f118-06a",
+      "rev-r01": "fo-05", "rev-r02": "fo-05n", "rev-r03": "fo-g7b", "rev-r04": "fo-05m", "rev-r05": "fo-05f", "rev-r06": "fo-05c",
+      "rev-p01": "rtr-fo-02", "rev-p01a": "rtr-fo-02a", "rev-p01b": "rtr-fo-03",
+      "rev-p02": "con-03", "rev-p02a": "con-03a", "rev-p02b": "con-04",
+      "rev-p03": "pp-10d", "rev-p04": "pps-06", "rev-p04a": "pps-06c", "rev-p04b": "pps-06b",
+      "rev-g01": "gh-07", "rev-g02": "gh-07b", "rev-g03": "gh-07i", "rev-g04": "gh-sup-05c", "rev-g05": "gh-07c", "rev-g06": "gh-07e", "rev-g07": "gh-07f", "rev-g08": "gh-07j"
+    };
+    Object.entries(alias).forEach(([id, source]) => { if (S[source] && !S[id]) S[id] = S[source]; });
+  })();
+
+  function reviewDemoStates() {
+    const R4 = "[data-fo-step-panel='4']";
+    const reviewReady = async (h) => { await h.find(`${R4}:not([hidden]) [data-fo-review-form]`); await h.wait(300); };
+    const rev = (params = {}, run) => foReq(4, params, async (h) => { await reviewReady(h); if (run) await run(h); });
+    const confirm = async (h) => { const box = await h.find(`${R4} [data-fo-review-confirm]`); if (!box.checked) box.click(); await h.wait(150); };
+    const sign = async (h) => { await h.click(`${R4} [data-fo-review-sign]`); await h.wait(150); };
+    const signDone = async (h) => { await confirm(h); await sign(h); await h.wait(1300); };
+    const footer = async (h) => { (await h.find("[data-fo-step-panel]:not([hidden]) .e-permits-fo-form__footer")).scrollIntoView({ block: "end" }); await h.wait(200); };
+    const status = async (h) => { (await h.find(`${R4} [data-fo-review-status]:not([hidden])`)).scrollIntoView({ block: "center" }); await h.wait(200); };
+    /* 118 */
+    const F118 = { serviceFlow: "118-full-flow" };
+    const lrev = (params = {}, run) => ({
+      page: PP_FO, flow: "full", params: { ...F118, ...params }, hash: "#request-step-4", ready: "[data-fo-step-panel]:not([hidden]) h1",
+      run: async (h) => { await clearToasts(h); await h.find("[data-fo-review-sections] .e-permits-act-fields"); await reviewReady(h); if (run) await run(h); }
+    });
+    return {
+      /* SHORT (09): the Cererea de semnat viewer · Modifică → step 2 with „Înapoi la verificare” · back on the review ·
+         gaps summary · a gap link → the field focused · declaration not ticked · MSign busy / error / cancelled · signed */
+      "rev-s01a": rev({}, async (h) => { await h.click(`${R4} [data-fo-review-form] [data-fo-doc-open]`); await h.find("#fo-certificate-modal.is-active"); await h.wait(400); }),
+      "rev-s02": rev({}, async (h) => { await h.click(`${R4} [data-fo-edit-step='2']`); await h.find("[data-fo-step-panel='2']:not([hidden]) [data-fo-review-return]"); await footer(h); }),
+      "rev-s02a": rev({}, async (h) => { await h.click(`${R4} [data-fo-edit-step='2']`); await h.click("[data-fo-step-panel='2'] [data-fo-review-return]"); await reviewReady(h); }),
+      "rev-s02b": rev({}, async (h) => { await h.click(`${R4} [data-fo-edit-step='3']`); await h.find("[data-fo-step-panel='3']:not([hidden]) [data-fo-review-return]"); await footer(h); }),
+      "rev-s03": rev({ verificare: "lipsa" }),
+      "rev-s03a": rev({ verificare: "lipsa" }, async (h) => { await h.click(`${R4} [data-fo-review-fix='0']`); await h.find("[data-fo-step-panel='2']:not([hidden]) [data-fo-review-return]"); await h.wait(300); }),
+      "rev-s03b": rev({ verificare: "lipsa" }, async (h) => { await confirm(h); await sign(h); }),
+      "rev-s04": rev({}, async (h) => { await sign(h); await footer(h); }),
+      "rev-s05": rev({ msign: "asteptare" }, async (h) => { await confirm(h); await sign(h); await status(h); }),
+      "rev-s06": rev({ msign: "eroare" }, async (h) => { await signDone(h); await status(h); }),
+      "rev-s07": rev({ msign: "anulat" }, async (h) => { await signDone(h); await status(h); }),
+      "rev-s08": rev({}, async (h) => { await signDone(h); await h.find("[data-fo-step-panel='5']:not([hidden]) h1"); }),
+      "rev-s08a": rev({}, async (h) => { await signDone(h); await h.find("[data-fo-step-panel='5']:not([hidden]) h1"); await h.click("[data-fo-step-panel='5'] [data-fo-prev='step-5']"); await reviewReady(h); await clearToasts(h); }),
+      "rev-s09": rev({}, async (h) => { await signDone(h); await h.find("[data-fo-step-panel='5']:not([hidden]) h1"); await h.click("[data-fo-step-panel='5'] [data-fo-prev='step-5']"); await reviewReady(h); await clearToasts(h); await h.click(`${R4} [data-fo-edit-step='2']`); await h.click("[data-fo-step-panel='2'] [data-fo-review-return]"); await reviewReady(h); await status(h); }),
+      /* LONG (118): contents list · jump to a section · Modifică a page section → that page + return · back · gaps
+         (page 3 left empty) → the link opens page 3 · signed */
+      "rev-l01": lrev(),
+      "rev-l01a": lrev({}, async (h) => { const link = [...document.querySelectorAll("[data-fo-review-jump]")].find((a) => /Pistă/.test(a.textContent)); link?.click(); await h.wait(300); }),
+      "rev-l03": lrev({}, async (h) => { await h.click(`${R4} [data-fo-edit-page='1']`); await h.find("[data-fo-page-panel='1']:not([hidden]) h1"); await h.find("[data-fo-step-panel='2'] [data-fo-review-return]"); await footer(h); }),
+      "rev-l03a": lrev({}, async (h) => { await h.click(`${R4} [data-fo-edit-page='1']`); await h.click("[data-fo-step-panel='2'] [data-fo-review-return]"); await reviewReady(h); }),
+      "rev-l04": lrev({ verificare: "lipsa" }),
+      "rev-l04a": lrev({ verificare: "lipsa" }, async (h) => { await h.click(`${R4} [data-fo-review-fix='0']`); await h.find("[data-fo-page-panel='2']:not([hidden]) h1"); await h.wait(300); }),
+      "rev-l05": lrev({}, async (h) => { await signDone(h); await h.find("[data-fo-step-panel='5']:not([hidden]) h1"); }),
+      "rev-l06": lrev({}, async (h) => { await h.scroll(`${R4} [data-fo-review-declaration]`); })
+    };
+  }
 
   function arhDemoStates() {
     const ADMIN = "ansp-central-admin", LOCAL = "ansp-local-admin", SPEC = "ansp-specialist-chisinau", SUP = "ansp-supervisor-chisinau";
