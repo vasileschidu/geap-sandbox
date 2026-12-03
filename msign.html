@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MSign — Semnează documente</title>
+  <!-- msign-upload-v1 (2026-12-03): MSign web „sign documents you upload” (docs/msign/MSign-MUD-alignment.md).
+       One in-page state machine in js/msign.js, everything simulated; demo screens: msign.html?state=ms-… (ids at the
+       top of js/msign.js). Every part is a GEAP library / FO component; css/msign.css = placement + the few new parts
+       (components.md › „MSign web — sign uploaded documents”). -->
+  <link rel="stylesheet" href="assets/fonts/Onest.css">
+  <link rel="stylesheet" href="css/main.css?v=border200-v1">
+  <link rel="stylesheet" href="css/token-fix.css?v=cards-radius-20-final">
+  <link rel="stylesheet" href="css/type-mobile.css?v=type-mobile-v1">
+  <link rel="stylesheet" href="css/button-icons.css?v=button-label-v1">
+  <link rel="stylesheet" href="css/radio.css?v=radio-v1">
+  <link rel="stylesheet" href="css/e-permits-shell.css?v=row-selected-v1">
+  <link rel="stylesheet" href="css/e-permits-acte-permisive.css?v=msign-v1">
+  <link rel="stylesheet" href="css/doc-modal-parts.css?v=act-doc-v1">
+  <link rel="stylesheet" href="css/doc-preview.css?v=doc-canvas-fill-v1">
+  <link rel="stylesheet" href="css/empty-state.css?v=empty-inline-v3">
+  <link rel="stylesheet" href="css/form-builder.css?v=row-n-align-v1">
+  <link rel="stylesheet" href="css/hover-surface.css?v=hover-surface-v1">
+  <link rel="stylesheet" href="css/tooltip.css?v=tooltip-figma-v1">
+  <link rel="stylesheet" href="css/tag.css?v=tag-violet-border-v1">
+  <link rel="stylesheet" href="css/field-sizes.css?v=audit-fix-v1">
+  <link rel="stylesheet" href="css/dialog-footer.css?v=drawer-footer-md-v1">
+  <link rel="stylesheet" href="css/msign.css?v=msign-v1">
+  <link rel="stylesheet" href="css/modal-phone.css?v=baseline-v2">
+  <script src="js/tag.js?v=audit-fix-v5"></script>
+  <script src="js/empty-state.js?v=empty-inline-v3"></script>
+  <script src="js/modal.js" defer></script>
+  <script src="js/toast.js?v=toast-v3" defer></script>
+  <script src="js/icon-tooltip.js?v=tooltip-edge-v1" defer></script>
+  <script src="js/doc-preview.js?v=doc-meta-flat-v1" defer></script>
+  <script src="js/msign.js?v=msign-v1" defer></script>
+</head>
+<body class="e-permits-front-office-page is-fo-request-mode ms-page" data-demo-flow="full">
+  <div class="e-permits-fo-auth">
+    <header class="e-permits-fo-auth__header">
+      <div class="e-permits-fo-auth__topline">
+        <div class="e-permits-fo-auth__topline-inner">
+          <a href="#" class="e-permits-fo-auth__gov-link" aria-label="Guvernul Republicii Moldova" data-ms-noop>
+            <img src="assets/logos/egov.svg" width="18" height="21" alt="">
+            <span>Guvernul Republicii Moldova</span>
+          </a>
+          <!-- RO / RU / EN: a non-functional control in the prototype (the texts are Romanian only) -->
+          <nav class="e-permits-fo-auth__language" aria-label="Limbă">
+            <a class="is-active" href="#" lang="ro" aria-current="true" data-ms-noop>Ro</a>
+            <a href="#" lang="ru" data-ms-noop>Ru</a>
+            <a href="#" lang="en" data-ms-noop>En</a>
+          </nav>
+        </div>
+      </div>
+      <div class="e-permits-fo-auth__brandbar">
+        <div class="e-permits-fo-auth__brandbar-inner">
+          <div class="e-permits-fo-auth__service-heading">
+            <a href="msign.html" class="ms-brand" aria-label="MSign — pagina de început" data-ms-home>
+              <img class="ms-brand__logo" src="assets/logos/m-platforms/m-sign.svg" alt="">
+              <span class="ms-brand__name">MSign</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="e-permits-fo-auth__main is-request-mode" id="ms-main">
+      <section class="e-permits-fo-request ms-flow" aria-labelledby="ms-title" data-ms-root>
+        <div class="e-permits-fo-mobile-progress" aria-hidden="true" data-ms-progress>
+          <div class="e-permits-fo-mobile-progress__row">
+            <span class="e-permits-fo-mobile-progress__label" data-ms-progress-label>Documente</span>
+            <span class="e-permits-fo-mobile-progress__count" data-ms-progress-count>Pasul 1 din 4</span>
+          </div>
+          <div class="e-permits-fo-mobile-progress__bar"><span></span></div>
+        </div>
+        <div class="e-permits-fo-request__inner">
+          <aside class="e-permits-fo-request__sidebar" aria-label="Pașii semnării">
+            <nav class="e-permits-fo-stepper" aria-label="Pași" data-ms-stepper></nav>
+          </aside>
+          <div class="e-permits-fo-form ms-form">
+            <div class="e-permits-fo-step-panel" data-ms-panel></div>
+          </div>
+        </div>
+        <p class="u-visually-hidden" role="status" aria-live="polite" data-ms-live></p>
+      </section>
+    </main>
+
+    <footer class="footer ms-footer" role="contentinfo">
+      <div class="container">
+        <div class="footer__container">
+          <div class="footer__top ms-footer__top">
+            <div class="footer__brand">
+              <a href="msign.html" class="footer__logo" data-ms-home>
+                <span class="footer__brand--logo"><img src="assets/logos/m-platforms/m-sign.svg" alt="" width="40" height="40"></span>
+                <span class="footer__brand--details d-flex">
+                  <span class="brand-text">MSign</span>
+                  <span class="brand-description">Serviciul guvernamental de semnătură electronică</span>
+                </span>
+              </a>
+            </div>
+            <ul class="footer__contact">
+              <li><a href="tel:022820000"><span class="d-inline-flex"><svg class="icon medium" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-phone"></use></svg></span>0 (22) 820 000</a></li>
+              <li><a href="mailto:suport@msign.gov.md"><span class="d-inline-flex"><svg class="icon medium" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-envelope"></use></svg></span>suport@msign.gov.md</a></li>
+            </ul>
+          </div>
+          <div class="footer__middle">
+            <div class="footer__logos">
+              <a href="#" aria-label="Agenția de Guvernare Electronică" data-ms-noop><img src="assets/logos/age.svg" alt=""></a>
+              <a href="#" aria-label="Guvernul Republicii Moldova" data-ms-noop><img src="assets/logos/gov.svg" alt=""></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <div class="container">
+          <div class="footer__bottom-inner ms-footer__bottom">
+            <span>© 2026 Agenția de Guvernare Electronică</span>
+            <ul class="footer__legal">
+              <li><a href="#" data-ms-noop>Termeni și condiții</a></li>
+              <li><a href="#" data-ms-noop>Politica de confidențialitate</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- dialogs: the library modal (js/modal.js), content filled by js/msign.js -->
+  <div class="modal-overlay" id="ms-dialog" aria-hidden="true">
+    <div class="modal modal--md" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="ms-dialog-title">
+      <button type="button" class="modal-close" data-close aria-label="Închide">
+        <span class="d-inline-flex"><svg class="icon small" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-cross-large"></use></svg></span>
+      </button>
+      <div class="modal--header"><h2 class="modal--header-title" id="ms-dialog-title" data-ms-dialog-title></h2></div>
+      <div class="modal-content ms-flow" data-ms-dialog-body></div>
+      <div class="modal--footer"><div class="modal-buttons" data-ms-dialog-footer></div></div>
+    </div>
+  </div>
+  <input type="file" accept=".pdf,application/pdf" multiple hidden data-ms-file>
+</body>
+</html>

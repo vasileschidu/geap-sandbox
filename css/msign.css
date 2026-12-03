@@ -1,0 +1,580 @@
+/* =====================================================================================================================
+   MSign web — sign uploaded documents (msign-upload-v1, 2026-12-03) · msign.html + js/msign.js
+   Only placement + the few parts the library has no component for (components.md › „MSign web — sign uploaded
+   documents”): brand in the FO brand bar, step rhythm, middle-cut file name, signature list on a document card,
+   verification code + timer, numbered checklist, XML preview box, disabled option card, footer of the page.
+   Everything else = FO / library classes 1:1 (frame, stepper, drop zone, document card, fields, notices, options).
+   ===================================================================================================================== */
+
+/* ---- page frame: the FO wizard page without the sticky service header; the page footer closes it ---- */
+.ms-page .e-permits-fo-auth {
+  background: var(--color-background-base-default, #fff);
+}
+
+.ms-page .e-permits-fo-auth__main {
+  min-height: 0;
+}
+
+.ms-page .e-permits-fo-request {
+  padding-bottom: var(--spacing-48, 48px);
+}
+
+/* brand = MSign logo + name in the FO brand bar (the EVO logo slot); no login, so no identity on the right */
+.ms-brand {
+  align-items: center;
+  border-radius: var(--border-radius-8, 8px);
+  color: var(--color-text-base-default, #121212);
+  display: inline-flex;
+  gap: var(--spacing-12, 12px);
+  padding: var(--spacing-4, 4px) var(--spacing-8, 8px) var(--spacing-4, 4px) var(--spacing-4, 4px);
+  text-decoration: none;
+  transition: background-color 140ms var(--motion-easing-standard, ease);
+}
+
+.ms-brand:hover {
+  background: var(--color-background-base-tertiary, #f1f1f1);
+}
+
+.ms-brand:focus-visible {
+  box-shadow: 0 0 0 var(--border-width-2, 2px) var(--white, #fff), 0 0 0 var(--border-width-4, 4px) var(--focus-ring, var(--blue-sky-500, #3379db));
+  outline: none;
+}
+
+.ms-brand__logo {
+  display: block;
+  height: var(--spacing-40, 40px);
+  width: var(--spacing-40, 40px);
+}
+
+.ms-brand__name {
+  font-size: var(--type-heading-h5-font-size, 18px);
+  font-weight: var(--font-weight-fw-semibold, 600);
+  letter-spacing: var(--type-heading-h5-letter-spacing, -0.18px);
+  line-height: var(--type-heading-h5-line-height, 26px);
+}
+
+/* ---- step rhythm (tab-page rhythm): title → 24 → blocks 24 apart; padded children never add a gap on top ---- */
+.ms-flow .e-permits-fo-step-panel {
+  gap: var(--spacing-24, 24px);
+}
+
+.ms-flow .e-permits-fo-form__header {
+  gap: var(--spacing-8, 8px);
+  padding-bottom: 0;
+}
+
+.ms-lead {
+  color: var(--color-text-base-secondary, #383838);
+  font-size: var(--font-size-fs-16, 16px);
+  line-height: var(--line-height-lh-24, 24px);
+  margin: 0;
+}
+
+.ms-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16, 16px);
+  margin: 0;
+  min-width: 0;
+}
+
+.ms-section__head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-16, 16px);
+  justify-content: space-between;
+}
+
+.ms-section__title {
+  color: var(--color-text-base-default, #121212);
+  font-size: var(--type-heading-h5-font-size, 18px);
+  font-weight: var(--font-weight-fw-semibold, 600);
+  letter-spacing: var(--type-heading-h5-letter-spacing, -0.18px);
+  line-height: var(--type-heading-h5-line-height, 26px);
+  margin: 0;
+}
+
+.ms-help {
+  margin: 0;
+}
+
+.ms-link-btn.link {
+  appearance: none;
+  background: none;
+  border: 0;
+  font-family: inherit;
+  padding: 0;
+}
+
+.ms-help .link .icon {
+  margin-left: var(--spacing-4, 4px);
+  vertical-align: text-bottom;
+}
+
+/* a notice + its own action (network error, A1 refusals): the action 16 under the notice, left-aligned */
+.ms-net,
+.ms-problem {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16, 16px);
+}
+
+/* A1: IDNP + phone = the form grid (2 equal columns, gap 24, fields fill; phones 1 column) */
+.ms-fields {
+  display: grid;
+  gap: var(--spacing-24, 24px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ms-inline-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-8, 8px) var(--spacing-16, 16px);
+}
+
+/* ---- upload: the FO picker drop zone + captions + counter + document cards, on the page ---- */
+.ms-upload {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16, 16px);
+}
+
+.ms-upload .e-permits-fo-doc-modal__count {
+  margin: 0 0 calc(var(--spacing-8, 8px) - var(--spacing-16, 16px));
+}
+
+.ms-docs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8, 8px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* the document card's labelled action (Schimbă / Reîncearcă / Descarcă) keeps its own hover above the card */
+.ms-doc .ms-doc__action {
+  flex: none;
+  position: relative;
+  z-index: 2;
+}
+
+.ms-doc.has-sigs {
+  align-items: flex-start;
+}
+
+/* ---- file name cut in the MIDDLE: the start ellipsises, the last 12 characters (with the extension) stay ---- */
+.ms-name {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.ms-name__start {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ms-name__end {
+  flex: none;
+}
+
+/* ---- signatures already on a document (read-only, signing order, valid / invalid per signature): a tray attached
+   under the document card, same surface, text column aligned with the card's name (12 + icon 24 + 12 = 48) ---- */
+.ms-doc-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.ms-doc-group > .ms-doc.has-sigs {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.ms-sigs {
+  background: var(--color-background-base-secondary, #f5f5f5);
+  border-radius: 0 0 var(--border-radius-12, 12px) var(--border-radius-12, 12px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8, 8px);
+  padding: var(--spacing-0, 0) var(--spacing-16, 16px) var(--spacing-12, 12px) var(--spacing-48, 48px);
+}
+
+.ms-sigs::before {
+  border-top: var(--border-width-1, 1px) solid var(--color-border-base-default, #d9d9d9);
+  content: "";
+  display: block;
+  margin-bottom: var(--spacing-4, 4px);
+}
+
+.ms-sigs__title {
+  align-items: center;
+  color: var(--color-text-base-secondary, #383838);
+  display: flex;
+  font-size: var(--font-size-fs-14, 14px);
+  font-weight: var(--font-weight-fw-medium, 500);
+  gap: var(--spacing-8, 8px);
+  line-height: var(--line-height-lh-20, 20px);
+  margin: 0;
+}
+
+.ms-sigs__title .icon {
+  color: var(--color-icon-base-secondary, #757575);
+  flex: none;
+}
+
+.ms-sigs__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8, 8px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ms-sigs__item {
+  align-items: flex-start;
+  display: grid;
+  gap: var(--spacing-8, 8px);
+  grid-template-columns: var(--spacing-16, 16px) minmax(0, 1fr) auto;
+}
+
+.ms-sigs__n {
+  color: var(--color-text-base-tertiary, #757575);
+  font-size: var(--font-size-fs-12, 12px);
+  font-weight: var(--font-weight-fw-medium, 500);
+  line-height: var(--line-height-lh-20, 20px);
+  text-align: right;
+}
+
+.ms-sigs__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ms-sigs__name {
+  color: var(--color-text-base-default, #121212);
+  font-size: var(--font-size-fs-14, 14px);
+  font-weight: var(--font-weight-fw-medium, 500);
+  line-height: var(--line-height-lh-20, 20px);
+}
+
+.ms-sigs__org {
+  color: var(--color-text-base-secondary, #383838);
+  font-weight: var(--font-weight-fw-regular, 400);
+}
+
+.ms-sigs__meta {
+  color: var(--color-text-base-tertiary, #757575);
+  font-size: var(--font-size-fs-12, 12px);
+  line-height: var(--line-height-lh-16, 16px);
+}
+
+.ms-sigs__item > .status-tag {
+  margin-top: var(--spacing-0, 0);
+}
+
+.ms-sigs__more {
+  align-self: flex-start;
+}
+
+/* ---- options (methods, certificates) = FO delivery option cards, radio variant, 8 apart ---- */
+.ms-options {
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8, 8px);
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+/* an option that cannot be chosen (expired / revoked certificate): listed, reason shown, no hover, no pointer */
+.e-permits-fo-delivery-option.is-disabled,
+.e-permits-fo-delivery-option.is-disabled:hover {
+  background: var(--color-background-base-secondary, #f5f5f5);
+  box-shadow: none;
+  cursor: default;
+}
+
+.e-permits-fo-delivery-option.is-disabled :is(.e-permits-fo-delivery-option__title, .e-permits-fo-delivery-option__glyph) {
+  color: var(--color-text-base-tertiary, #757575);
+}
+
+.e-permits-fo-delivery-option .e-permits-fo-delivery-option__title-row .status-tag {
+  flex: none;
+}
+
+/* ---- A2: verification code (large, readable as text) + the request timer ---- */
+.ms-code {
+  align-items: center;
+  background: var(--color-background-base-secondary, #f5f5f5);
+  border-radius: var(--border-radius-20, 20px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8, 8px);
+  padding: var(--spacing-24, 24px);
+  text-align: center;
+}
+
+.ms-code__label {
+  color: var(--color-text-base-secondary, #383838);
+  font-size: var(--font-size-fs-14, 14px);
+  font-weight: var(--font-weight-fw-medium, 500);
+  line-height: var(--line-height-lh-20, 20px);
+  margin: 0;
+}
+
+.ms-code__value {
+  color: var(--color-text-base-default, #121212);
+  display: flex;
+  font-size: var(--type-heading-h1-font-size, 48px);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-fw-semibold, 600);
+  gap: var(--spacing-12, 12px);
+  letter-spacing: 0;
+  line-height: var(--type-heading-h1-line-height, 56px);
+  margin: 0;
+}
+
+.ms-timer {
+  align-items: center;
+  color: var(--color-text-base-secondary, #383838);
+  display: inline-flex;
+  font-size: var(--font-size-fs-14, 14px);
+  gap: var(--spacing-6, 6px);
+  line-height: var(--line-height-lh-20, 20px);
+  margin: 0;
+}
+
+.ms-timer strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-fw-semibold, 600);
+}
+
+.ms-code.is-low .ms-timer {
+  color: var(--color-text-danger-default, #d92d20);
+}
+
+.ms-status {
+  align-items: center;
+  color: var(--color-text-base-default, #121212);
+  display: flex;
+  font-size: var(--font-size-fs-16, 16px);
+  gap: var(--spacing-12, 12px);
+  line-height: var(--line-height-lh-24, 24px);
+  margin: 0;
+}
+
+.ms-status strong {
+  font-weight: var(--font-weight-fw-semibold, 600);
+}
+
+.ms-confirm-list > li {
+  display: block;
+}
+
+/* ---- numbered checklist (phone steps, card guidance, troubleshooting): number circle = the FO step number ---- */
+.ms-checklist {
+  counter-reset: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-12, 12px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ms-checklist > li {
+  align-items: flex-start;
+  color: var(--color-text-base-default, #121212);
+  display: flex;
+  font-size: var(--font-size-fs-16, 16px);
+  gap: var(--spacing-12, 12px);
+  line-height: var(--line-height-lh-24, 24px);
+}
+
+.ms-checklist__n {
+  align-items: center;
+  background: var(--color-background-base-default, #fff);
+  border: var(--border-width-1-5, 1.5px) solid var(--color-border-base-secondary, #b2b2b2);
+  border-radius: var(--border-radius-full, 999px);
+  box-sizing: border-box;
+  color: var(--color-text-base-secondary, #383838);
+  display: inline-flex;
+  flex: 0 0 var(--spacing-24, 24px);
+  font-size: var(--font-size-fs-14, 14px);
+  font-weight: var(--font-weight-fw-medium, 500);
+  height: var(--spacing-24, 24px);
+  justify-content: center;
+  line-height: var(--line-height-lh-20, 20px);
+}
+
+/* ---- integration preview: the A4 canvas (PDF) or the XML text box (Onest, never monospace) ---- */
+.ms-preview.e-permits-doc-peek__canvas {
+  background: var(--color-background-base-secondary, #f5f5f5);
+  border-radius: var(--border-radius-16, 16px);
+  max-height: 60vh;
+  overflow: auto;
+  padding: var(--spacing-16, 16px);
+}
+
+.ms-xml {
+  background: var(--color-background-base-secondary, #f5f5f5);
+  border-radius: var(--border-radius-16, 16px);
+  max-height: 45vh;
+  overflow: auto;
+  padding: var(--spacing-16, 16px);
+}
+
+.ms-xml:focus-visible {
+  box-shadow: 0 0 0 var(--border-width-2, 2px) var(--white, #fff), 0 0 0 var(--border-width-4, 4px) var(--focus-ring, var(--blue-sky-500, #3379db));
+  outline: none;
+}
+
+.ms-xml__text {
+  color: var(--color-text-base-default, #121212);
+  font-family: inherit;
+  font-size: var(--font-size-fs-14, 14px);
+  line-height: var(--line-height-lh-20, 20px);
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ---- stepper: steps you cannot go back to are plain text (no pointer, no underline) ---- */
+.ms-flow .e-permits-fo-stepper__row.ms-step-static {
+  cursor: default;
+}
+
+.ms-flow .e-permits-fo-stepper__item.is-completed .ms-step-static .e-permits-fo-stepper__label {
+  text-decoration: none;
+}
+
+.ms-flow .e-permits-fo-stepper__item.is-completed button.e-permits-fo-stepper__row:hover .e-permits-fo-stepper__label {
+  color: var(--color-text-brand-default, #0058d2);
+}
+
+/* loading primary (A1 „Se trimite cererea…”): spinner in the icon place */
+.ms-loading .spinner {
+  flex: none;
+}
+
+/* ---- dialogs: body text + the short list of signature types ---- */
+.ms-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-12, 12px);
+}
+
+.ms-dialog-text,
+.ms-dialog-list {
+  color: var(--color-text-base-default, #121212);
+  font-size: var(--font-size-fs-16, 16px);
+  line-height: var(--line-height-lh-24, 24px);
+  margin: 0;
+}
+
+.ms-dialog-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8, 8px);
+  padding-left: var(--spacing-20, 20px);
+}
+
+.ms-dialog-list strong {
+  font-weight: var(--font-weight-fw-medium, 500);
+}
+
+/* ---- page footer (library footer): brand + contacts on one row ---- */
+.ms-footer .container {
+  max-width: var(--fo-page-width, 1248px);
+  padding-inline: var(--fo-page-gutter, 24px);
+}
+
+.ms-footer .ms-footer__top {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-24, 24px);
+  justify-content: space-between;
+}
+
+.ms-footer .ms-footer__bottom {
+  flex-wrap: wrap;
+  gap: var(--spacing-16, 16px);
+}
+
+.ms-footer .footer__legal {
+  margin: 0;
+}
+
+/* ---- phones (≤ 760): fields 48 · 16/24 come from css/field-sizes.css; code a step smaller ---- */
+@media (max-width: 760px) {
+  .ms-page .e-permits-fo-request {
+    padding-bottom: var(--spacing-32, 32px);
+  }
+
+  .ms-lead,
+  .ms-checklist > li,
+  .ms-status {
+    font-size: var(--font-size-fs-16, 16px);
+  }
+
+  .ms-code {
+    padding: var(--spacing-20, 20px) var(--spacing-16, 16px);
+  }
+
+  .ms-code__value {
+    font-size: var(--type-heading-h2-font-size, 32px);
+    line-height: var(--type-heading-h2-line-height, 40px);
+  }
+
+  .ms-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ms-sigs {
+    padding-left: var(--spacing-16, 16px);
+  }
+
+  /* two labelled footer actions never share a row on phones: primary on top, both full width, one line each */
+  .ms-footer-actions .e-permits-fo-form__actions--with-draft {
+    align-items: stretch;
+    flex-direction: column-reverse;
+    gap: var(--spacing-8, 8px);
+  }
+
+  .ms-footer-actions .e-permits-fo-form__actions--with-draft .e-permits-fo-form__actions-primary,
+  .ms-footer-actions .e-permits-fo-form__actions--with-draft .btn {
+    justify-content: center;
+    white-space: nowrap;
+    width: 100%;
+  }
+
+  .ms-section__head > .btn {
+    width: 100%;
+  }
+
+  .ms-sigs__item {
+    grid-template-columns: var(--spacing-16, 16px) minmax(0, 1fr);
+  }
+
+  .ms-sigs__item > .status-tag {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+/* the library footer gives its logo link no hover (`a:hover:not(.footer__logo)`): the brand name underlines */
+.ms-footer .footer__logo:hover,
+.ms-footer .footer__logo:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: var(--spacing-2, 2px);
+}

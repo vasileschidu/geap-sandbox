@@ -21361,7 +21361,7 @@ button.e-permits-steps-strip__cell:focus-visible {
    page (2026-10-16) so both products draw one notice. FO „Acte necesare” (summary / RSSPA error) and the document
    picker's „MDocs nu răspunde” notice too (doc-upload-v1, 2026-10-24). „Date solicitant” notes (MNotify without
    contact data, RSUD / MPower down) sit in `.e-permits-fo-requestor-note` (requestor-scenarios-v1, 2026-10-25). */
-:is([data-demo-flow="back-office"], .e-permits-fo-intent-act, .e-permits-fo-documents, .e-permits-fo-doc-modal__down, .e-permits-fo-doc-modal__max, .e-permits-fo-requestor-note, .e-permits-start-dialog, .e-permits-fo-supplement) :is(.info-box.e-permits-info-note, .message.message--subtle:not(.message--inline)) {
+:is([data-demo-flow="back-office"], .e-permits-fo-intent-act, .e-permits-fo-documents, .e-permits-fo-doc-modal__down, .e-permits-fo-doc-modal__max, .e-permits-fo-requestor-note, .e-permits-start-dialog, .e-permits-fo-supplement, .ms-flow) :is(.info-box.e-permits-info-note, .message.message--subtle:not(.message--inline)) {
   align-items: flex-start;
   animation: none;
   border-radius: var(--border-radius-12, 12px);
@@ -21372,7 +21372,7 @@ button.e-permits-steps-strip__cell:focus-visible {
   padding: var(--spacing-12, 12px) var(--spacing-16, 16px);
 }
 
-:is([data-demo-flow="back-office"], .e-permits-fo-intent-act, .e-permits-fo-documents, .e-permits-fo-doc-modal__down, .e-permits-fo-doc-modal__max, .e-permits-fo-requestor-note, .e-permits-start-dialog, .e-permits-fo-supplement) :is(.e-permits-info-note .info-box__icon, .message--subtle:not(.message--inline) .banner__icon) {
+:is([data-demo-flow="back-office"], .e-permits-fo-intent-act, .e-permits-fo-documents, .e-permits-fo-doc-modal__down, .e-permits-fo-doc-modal__max, .e-permits-fo-requestor-note, .e-permits-start-dialog, .e-permits-fo-supplement, .ms-flow) :is(.e-permits-info-note .info-box__icon, .message--subtle:not(.message--inline) .banner__icon) {
   align-items: center;
   display: inline-flex;
   flex: 0 0 20px;
@@ -21382,12 +21382,12 @@ button.e-permits-steps-strip__cell:focus-visible {
   width: 20px;
 }
 
-:is([data-demo-flow="back-office"], .e-permits-fo-intent-act, .e-permits-fo-documents, .e-permits-fo-doc-modal__down, .e-permits-fo-doc-modal__max, .e-permits-fo-requestor-note, .e-permits-start-dialog, .e-permits-fo-supplement) :is(.e-permits-info-note .info-box__icon, .message--subtle:not(.message--inline) .banner__icon) .icon {
+:is([data-demo-flow="back-office"], .e-permits-fo-intent-act, .e-permits-fo-documents, .e-permits-fo-doc-modal__down, .e-permits-fo-doc-modal__max, .e-permits-fo-requestor-note, .e-permits-start-dialog, .e-permits-fo-supplement, .ms-flow) :is(.e-permits-info-note .info-box__icon, .message--subtle:not(.message--inline) .banner__icon) .icon {
   height: 20px;
   width: 20px;
 }
 
-:is([data-demo-flow="back-office"], .e-permits-fo-intent-act, .e-permits-fo-documents, .e-permits-fo-doc-modal__down, .e-permits-fo-doc-modal__max, .e-permits-fo-requestor-note, .e-permits-start-dialog, .e-permits-fo-supplement) .message--subtle:not(.message--inline) .banner__content {
+:is([data-demo-flow="back-office"], .e-permits-fo-intent-act, .e-permits-fo-documents, .e-permits-fo-doc-modal__down, .e-permits-fo-doc-modal__max, .e-permits-fo-requestor-note, .e-permits-start-dialog, .e-permits-fo-supplement, .ms-flow) .message--subtle:not(.message--inline) .banner__content {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -21396,7 +21396,7 @@ button.e-permits-steps-strip__cell:focus-visible {
   padding: 0;
 }
 
-:is([data-demo-flow="back-office"], .e-permits-fo-intent-act, .e-permits-fo-documents, .e-permits-fo-doc-modal__down, .e-permits-fo-doc-modal__max, .e-permits-fo-requestor-note, .e-permits-start-dialog, .e-permits-fo-supplement) :is(.e-permits-info-note .info-box__content, .e-permits-info-note .info-box__content p, .message--subtle:not(.message--inline) .banner__text) {
+:is([data-demo-flow="back-office"], .e-permits-fo-intent-act, .e-permits-fo-documents, .e-permits-fo-doc-modal__down, .e-permits-fo-doc-modal__max, .e-permits-fo-requestor-note, .e-permits-start-dialog, .e-permits-fo-supplement, .ms-flow) :is(.e-permits-info-note .info-box__content, .e-permits-info-note .info-box__content p, .message--subtle:not(.message--inline) .banner__text) {
   color: var(--color-text-base-default, #121212);
   font-family: var(--font-family-primary-font, Onest);
   font-size: var(--font-size-fs-14, 14px);
@@ -21405,7 +21405,7 @@ button.e-permits-steps-strip__cell:focus-visible {
   margin: 0;
 }
 
-:is([data-demo-flow="back-office"], .e-permits-fo-intent-act, .e-permits-fo-documents, .e-permits-fo-doc-modal__down, .e-permits-fo-doc-modal__max, .e-permits-fo-requestor-note, .e-permits-start-dialog, .e-permits-fo-supplement) :is(.e-permits-info-note, .message--subtle:not(.message--inline)) strong {
+:is([data-demo-flow="back-office"], .e-permits-fo-intent-act, .e-permits-fo-documents, .e-permits-fo-doc-modal__down, .e-permits-fo-doc-modal__max, .e-permits-fo-requestor-note, .e-permits-start-dialog, .e-permits-fo-supplement, .ms-flow) :is(.e-permits-info-note, .message--subtle:not(.message--inline)) strong {
   font-weight: var(--font-weight-fw-medium, 500);
 }
 
@@ -25524,9 +25524,10 @@ body:has(:is([aria-haspopup]:not([aria-haspopup="false"]), [role="combobox"], .j
    „Secțiunile marcate RSSP…”) stacked them edge to edge. Adjacent siblings only; at the end of the file
    so it beats the inline note's `margin: 0`. CSS cannot read a parent's gap, so the parents that already
    space their children with one are left out (the margin would add to it): dedicated notice stacks
-   (`…__notices`, Ghișeu gap 12), the library `.modal-content` (16), the FO payment body (32).
+   (`…__notices`, Ghișeu gap 12), the library `.modal-content` (16), the FO payment body (32), the MSign step panel /
+   sections (24 / 16, msign-upload-v1).
    code-audit `tight-gap` flags alert + alert < 8. */
-:not([class*="__notices"], .modal-content, .e-permits-fo-payment__body) > :is(.message:not(.message--inline), .info-box, .e-permits-fo-notice, .e-permits-fo-infobox, .e-permits-fo-mnotify-info, .e-permits-callout) + :is(.message:not(.message--inline), .info-box, .e-permits-fo-notice, .e-permits-fo-infobox, .e-permits-fo-mnotify-info, .e-permits-callout) {
+:not([class*="__notices"], .modal-content, .e-permits-fo-payment__body, [data-ms-panel], .ms-section) > :is(.message:not(.message--inline), .info-box, .e-permits-fo-notice, .e-permits-fo-infobox, .e-permits-fo-mnotify-info, .e-permits-callout) + :is(.message:not(.message--inline), .info-box, .e-permits-fo-notice, .e-permits-fo-infobox, .e-permits-fo-mnotify-info, .e-permits-callout) {
   margin-top: var(--spacing-12, 12px);
 }
 
@@ -25842,10 +25843,10 @@ body:has(:is([aria-haspopup]:not([aria-haspopup="false"]), [role="combobox"], .j
 /* phones (≤760): no drag & drop — the drop zone is just the „Încarcă fișier” button (Large 48 · 16/24); a tap opens
    the OS source sheet (native, not ours); the list scrolls in the sheet body, the footer stays */
 @media (max-width: 760px) {
-  .e-permits-fo-doc-modal .e-permits-fo-doc-modal__drop-zone,
-  .e-permits-fo-doc-modal .e-permits-fo-doc-modal__drop-zone:hover,
-  .e-permits-fo-doc-modal .e-permits-fo-doc-modal__drop-zone:focus-within,
-  .e-permits-fo-doc-modal .e-permits-fo-doc-modal__drop-zone.is-compact {
+  :is(.e-permits-fo-doc-modal, .ms-upload) .e-permits-fo-doc-modal__drop-zone,
+  :is(.e-permits-fo-doc-modal, .ms-upload) .e-permits-fo-doc-modal__drop-zone:hover,
+  :is(.e-permits-fo-doc-modal, .ms-upload) .e-permits-fo-doc-modal__drop-zone:focus-within,
+  :is(.e-permits-fo-doc-modal, .ms-upload) .e-permits-fo-doc-modal__drop-zone.is-compact {
     background: none;
     border: 0;
     box-shadow: none;
@@ -25854,11 +25855,11 @@ body:has(:is([aria-haspopup]:not([aria-haspopup="false"]), [role="combobox"], .j
     padding: 0;
   }
 
-  .e-permits-fo-doc-modal :is(.e-permits-fo-doc-modal__drop-icon, .e-permits-fo-doc-modal__drop-text) {
+  :is(.e-permits-fo-doc-modal, .ms-upload) :is(.e-permits-fo-doc-modal__drop-icon, .e-permits-fo-doc-modal__drop-text) {
     display: none;
   }
 
-  .e-permits-fo-doc-modal .e-permits-fo-doc-modal__device.btn {
+  :is(.e-permits-fo-doc-modal, .ms-upload) .e-permits-fo-doc-modal__device.btn {
     display: inline-flex;
     font-size: var(--font-size-fs-16, 16px);
     height: var(--spacing-48, 48px);
