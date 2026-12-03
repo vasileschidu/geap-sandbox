@@ -87,6 +87,8 @@
     let frontOfficeSchema = null;
     /* large-form-v1: the page shown in a large „Detalii solicitare” (0-based) */
     let frontOfficeLfPage = 0;
+    /* review-scenarios-v1: the review state (declared early: showFrontOfficeRequest runs during init) */
+    const frontOfficeReview = { returnTo: false, confirmed: false, confirmError: false, msign: "", msignFailed: false, signed: false, voided: false, gaps: [] };
     let frontOfficeSchemaLoadPromise = null;
     let frontOfficeSelectedSubject = null;
     let frontOfficeSubjectLoadTimer = null;
@@ -7633,11 +7635,11 @@
           <div class="e-permits-fo-summary-card">${applicantRows}</div>
         </div>
         <div class="e-permits-fo-summary-section">
-          <div class="e-permits-fo-summary-section__header"><h2 class="e-permits-fo-summary-section__heading">Detalii solicitare</h2>${summaryEditButton(2, "Editează detaliile solicitării")}</div>
+          <div class="e-permits-fo-summary-section__header"><h2 class="e-permits-fo-summary-section__heading">Detalii solicitare</h2>${summaryEditButton(2, "Modifică: Detalii solicitare")}</div>
           <div class="e-permits-fo-summary-card">${requestRows}${detailRows}</div>
         </div>
         <div class="e-permits-fo-summary-section">
-          <div class="e-permits-fo-summary-section__header"><h2 class="e-permits-fo-summary-section__heading">Acte necesare</h2>${summaryEditButton(3, "Editează actele necesare")}</div>
+          <div class="e-permits-fo-summary-section__header"><h2 class="e-permits-fo-summary-section__heading">Acte necesare</h2>${summaryEditButton(3, "Modifică: Acte necesare")}</div>
           <div class="e-permits-fo-summary-docs">${foSummaryDocsHtml(document.querySelector("[data-fo-step-panel='3']"))}</div>
         </div>`;
     }
@@ -8045,6 +8047,7 @@
       if (!frontOfficeRequestScreen) return;
       setFrontOfficeStep(step, { focus: false });
       setFrontOfficeScreen("request", { focus });
+      syncFrontOfficeReviewReturn(step);
     }
 
     function navigateToFrontOfficeStep(step, { focus = true, page = 0 } = {}) {
@@ -8822,10 +8825,12 @@
     }
 
     /* page = the page of a large form (large-form-v1) the pen opens */
+    /* review-scenarios-v1: the labelled „Modifică” (text button + pen, lesson 2026-11-07); label = „Modifică: <section>” */
     function summaryEditButton(step, label, page = null) {
       return `
-        <button class="e-permits-fo-summary-section__edit" type="button" aria-label="${escapeFrontOfficeHtml(label)}" data-fo-edit-step="${escapeFrontOfficeHtml(step)}"${page === null ? "" : ` data-fo-edit-page="${Number(page)}"`}>
-          <svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-edit"></use></svg>
+        <button class="btn btn-text-neutral btn-sm e-permits-fo-summary-section__modify" type="button" aria-label="${escapeFrontOfficeHtml(label)}" data-fo-edit-step="${escapeFrontOfficeHtml(step)}"${page === null ? "" : ` data-fo-edit-page="${Number(page)}"`}>
+          <svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-edit"></use></svg>
+          <span>Modifică</span>
         </button>
       `;
     }
@@ -9616,8 +9621,10 @@
     function applyFrontOfficeStep4DemoFill() {
       const step2Panel = document.querySelector("[data-fo-step-panel='2']");
       /* large-form-v1: the flow's own demo answers + its documents (the 09 parts below find nothing to fill) */
+      const reviewGapsDemo = new URLSearchParams(window.location.search).get("verificare") === "lipsa";
       if (largeFormPages()) {
-        largeFormFill();
+        /* review-scenarios-v1 demo: ?verificare=lipsa leaves page 3 (Pistă și platforme) empty */
+        largeFormFill(reviewGapsDemo ? largeFormPages().map((_, i) => i).filter((i) => i !== 2) : null);
         const docsPanel = document.querySelector("[data-fo-step-panel='3']");
         Object.entries(frontOfficeSchema?.largeFormDemo?.docs || {}).forEach(([id, [name, size]]) => {
           const files = docsPanel?.querySelector(`[data-fo-doc-field='${id}'] [data-fo-doc-field-files]`);
@@ -9631,7 +9638,7 @@
       }
 
       const objectNameInput = step2Panel?.querySelector("#fo-object-name");
-      if (objectNameInput && !objectNameInput.value.trim()) {
+      if (objectNameInput && !objectNameInput.value.trim() && !reviewGapsDemo) {
         objectNameInput.value = "Cafeneaua Centrală";
       }
 
@@ -9673,7 +9680,7 @@
           foDocAttachFileItem(propertyFiles, "copia-actului-de-proprietate.pdf", "1.8 MB");
         }
         const floorFiles = step3Panel.querySelector("[data-fo-doc-field='floor-plan'] [data-fo-doc-field-files]");
-        if (floorFiles && !floorFiles.querySelector(".e-permits-fo-file-item")) {
+        if (floorFiles && !floorFiles.querySelector(".e-permits-fo-file-item") && !reviewGapsDemo) {
           foDocAttachFileItem(floorFiles, "planul-incaperilor.pdf", "2.7 MB");
         }
         const extrasFiles = step3Panel.querySelector("[data-fo-doc-field='state-registry-extract'] [data-fo-doc-field-files], [data-fo-doc-field='extras-registru'] [data-fo-doc-field-files]");
@@ -9839,23 +9846,29 @@
         const lfHtml = lfGroups.map((group) => foSummarySectionHtml({
           title: group.title,
           card: "none",
-          editHtml: summaryEditButton(2, `Editează: ${group.title}`, group.page),
+          editHtml: summaryEditButton(2, `Modifică: ${group.title}`, group.page),
           bodyHtml: window.GEAPActView?.fieldsHtml([{ title: group.title, items: group.items }], { section: (title, card) => card })
             || window.GEAPEmptyState.render({ title: "Secțiune necompletată", text: `O poți completa la pasul „${group.pageLabel}”.`, icon: "page-text", compact: true })
         })).join("");
         container.innerHTML = `
           ${foSummarySectionHtml({ title: "Date solicitant", bodyHtml: applicantRows, card: "profile", extraClass: "e-permits-fo-summary-section--applicant" })}
           ${lfHtml}
-          ${foSummarySectionHtml({ title: "Acte necesare", editHtml: summaryEditButton(3, "Editează actele necesare"), bodyHtml: docsHtml, docs: true })}
+          ${foSummarySectionHtml({ title: "Acte necesare", editHtml: summaryEditButton(3, "Modifică: Acte necesare"), bodyHtml: docsHtml, docs: true })}
         `;
       } else container.innerHTML = `
         ${foSummarySectionHtml({ title: "Date solicitant", bodyHtml: applicantRows, extraClass: "e-permits-fo-summary-section--applicant" })}
-        ${foSummarySectionHtml({ title: "Detalii serviciu", editHtml: summaryEditButton(2, "Editează detaliile serviciului"), bodyHtml: `${serviceRows}${caemHtml}` })}
-        ${foSummarySectionHtml({ title: "Acte necesare", editHtml: summaryEditButton(3, "Editează actele necesare"), bodyHtml: docsHtml, docs: true })}
+        ${foSummarySectionHtml({ title: "Detalii serviciu", editHtml: summaryEditButton(2, "Modifică: Detalii serviciu"), bodyHtml: `${serviceRows}${caemHtml}` })}
+        ${foSummarySectionHtml({ title: "Acte necesare", editHtml: summaryEditButton(3, "Modifică: Acte necesare"), bodyHtml: docsHtml, docs: true })}
       `;
 
+      /* review-scenarios-v1: gaps summary, contents (long forms), the request to sign, declaration + MSign states */
+      const reviewMain = !document.body.dataset.foSupplement;
+      if (reviewMain) decorateFrontOfficeReview(container, panel, { groups: largePages ? (window.GEAPLargeForm?.groups(largePages, (field) => largeFormRawValue(step2Panel, field)) || []) : null });
       const footer = panel.querySelector(".e-permits-fo-form__footer");
-      if (footer) {
+      if (footer && reviewMain) {
+        footer.classList.remove("e-permits-fo-form__footer--actions-only");
+        footer.innerHTML = frontOfficeReviewFooterHtml();
+      } else if (footer) {
         footer.innerHTML = `
           <div class="e-permits-fo-form__actions e-permits-fo-form__actions--confirmation">
             <button class="btn btn-text-neutral e-permits-fo-draft-button" type="button" aria-label="Salvează ca schiță">
@@ -9878,6 +9891,290 @@
       }
 
     }
+
+    /* ===================================================================
+       review-scenarios-v1 (2026-12-03) — the FOD pattern „Verificare și semnare” (components.md › „Verificare și semnare —
+       scenarios”). GOV.UK „Check answers” on our parts: every section „Modifică” → its step / page, where „Înapoi la
+       verificare” replaces „Înainte” (the step's own checks run first); required gaps = ONE error notice at the top with a
+       link per field (step / page opened, the field focused, the return kept); long forms (≥ 4 form sections) = a contents
+       list at the top; the generated „Cererea de semnat” (FO doc card → viewer); the declaration = the G6 consent row
+       (never disabled, checked on click); MSign busy · error · cancelled (the S7 status stack) · signed = success toast +
+       Livrare. Main request only (post-processes / suplinire keep their own review).
+       Demo: ?verificare=lipsa (gaps), ?msign=eroare | anulat (fail once) | asteptare (stays busy). */
+    const frontOfficeReviewParam = (key) => new URLSearchParams(window.location.search).get(key) || "";
+    const isFrontOfficeReviewMain = () => !document.body.dataset.foSupplement && !frontOfficePostprocess;
+    /* hidden step / page panels are not „hidden fields” — only hidden ancestors inside them are */
+    const reviewHiddenIn = (el) => Boolean(el.closest("[hidden]:not([data-fo-step-panel]):not([data-fo-page-panel])"));
+
+    function frontOfficeReviewGaps() {
+      const gaps = [];
+      const pages = largeFormPages();
+      const step2 = document.querySelector("[data-fo-step-panel='2']");
+      if (pages) {
+        pages.forEach((def, page) => (def.sections || []).forEach((section) => (section.fields || []).forEach((field) => {
+          if (!field.required) return;
+          const scope = largeFormPagePanel(page);
+          const value = largeFormRawValue(scope, field);
+          if (Array.isArray(value) ? value.length : value) return;
+          gaps.push({
+            label: field.label, where: def.label, step: 2, page,
+            focus: () => (field.type === "radio" ? scope?.querySelector(`input[name="${CSS.escape(fieldId(field.id))}"]`) : largeFormFieldEl(scope, field)?.querySelector?.("button, input") || largeFormFieldEl(scope, field))
+          });
+        })));
+      } else {
+        step2?.querySelectorAll(".e-permits-fo-field").forEach((field) => {
+          if (reviewHiddenIn(field) || field.closest("[data-fo-repeat]")) return;
+          const label = field.querySelector(":scope > label, :scope > .e-permits-fo-field__label-counter > label");
+          if (!label?.querySelector(".e-permits-fo-required")) return;
+          const select = field.querySelector(".e-permits-fo-select__button");
+          const control = select || field.querySelector("input:not([type=hidden]):not([type=search]):not([type=checkbox]):not([type=radio]):not([readonly]):not(:disabled), textarea");
+          if (!control) return;
+          const empty = select
+            ? Boolean(field.querySelector("[data-fo-select-value]")?.classList.contains("e-permits-fo-select__value--placeholder"))
+            : !String(control.value || "").trim();
+          if (empty) gaps.push({ label: label.textContent.replace(/\*/g, "").replace(/\s+/g, " ").trim(), where: "Detalii solicitare", step: 2, page: 0, focus: () => control });
+        });
+      }
+      const step3 = document.querySelector("[data-fo-step-panel='3']");
+      step3?.querySelectorAll("[data-fo-doc-field][data-fo-doc-required]").forEach((field) => {
+        if (reviewHiddenIn(field) || foDocHasFile(field)) return;
+        gaps.push({ label: foDocFieldTitle(field.querySelector("[data-fo-doc-field-files]")) || "Document", where: "Acte necesare", step: 3, page: 0, focus: () => field.querySelector("[data-fo-open-doc-modal]") || field });
+      });
+      return gaps;
+    }
+
+    function decorateFrontOfficeReview(container, panel, { groups = null } = {}) {
+      const esc = escapeFrontOfficeHtml;
+      const n = frontOfficeReview;
+      const signer = frontOfficeGuest?.name || frontOfficeSelectedSubject?.representative?.name || frontOfficeSchema?.authenticatedUser?.name || "";
+      const formDoc = {
+        sursa: "generat", tip: n.signed ? "Cererea semnată" : "Cererea de eliberare a actului permisiv", fisier: "cerere-act-permisiv.pdf", size: "92 KB",
+        verb: n.signed ? "Semnat" : "Generat", at: foDocStampNow(), de: n.signed ? signer : "", semnat: n.signed
+      };
+      container.insertAdjacentHTML("beforeend", foSummarySectionHtml({
+        title: n.signed ? "Cererea semnată" : "Cererea de semnat",
+        docs: true,
+        bodyHtml: `<div class="e-permits-fo-confirm-file e-permits-fo-confirm-file--doc e-permits-fo-confirm-file--system" data-fo-review-form data-fo-doc="${esc(JSON.stringify(formDoc))}">${foDocIconHtml(formDoc, "e-permits-fo-confirm-file__icon")}${foDocContentHtml(formDoc, { open: true })}</div>`
+      }));
+      const heads = [...container.querySelectorAll(".e-permits-fo-summary-section__heading")];
+      heads.forEach((head, i) => { if (!head.id) head.id = `fo-review-sec-${i + 1}`; head.tabIndex = -1; });
+      /* long form: the contents list (every review section, in step order) */
+      const toc = groups && groups.length >= 4 ? `
+        <nav class="e-permits-fo-review-toc" aria-labelledby="fo-review-toc-title">
+          <h2 class="e-permits-fo-review-toc__title" id="fo-review-toc-title">Cuprins</h2>
+          <ol class="e-permits-fo-review-toc__list">${heads.map((head) => `<li><a class="link link-sm" href="#${head.id}" data-fo-review-jump="${head.id}">${esc(head.textContent.trim())}</a></li>`).join("")}</ol>
+        </nav>` : "";
+      n.gaps = frontOfficeReviewGaps();
+      const gaps = n.gaps.length
+        ? (foUi().renderNotice?.("error", `<strong>Completează câmpurile obligatorii, apoi semnează cererea.</strong><span class="e-permits-fo-review-gaps__links">${n.gaps.map((gap, i) => `<a class="link link-sm" href="#" data-fo-review-fix="${i}">${esc(gap.label)} — ${esc(gap.where)}</a>`).join("")}</span>`, { role: "alert", className: "e-permits-fo-review-gaps" }) || "").replace("<div ", '<div tabindex="-1" data-fo-review-gaps ')
+        : "";
+      container.insertAdjacentHTML("afterbegin", `${gaps}${toc}`);
+      panel.querySelector("[data-fo-review-status]")?.remove();
+      container.insertAdjacentHTML("afterend", `<div class="e-permits-fo-supp-status" data-fo-review-status hidden></div>`);
+      requestAnimationFrame(renderFrontOfficeReviewStatus);
+    }
+
+    function frontOfficeReviewFooterHtml() {
+      const n = frontOfficeReview;
+      const draft = `
+            <button class="btn btn-text-neutral e-permits-fo-draft-button" type="button" aria-label="Salvează ca schiță">
+              <svg class="icon e-permits-fo-draft-button__icon" width="20" height="20" aria-hidden="true"><use href="assets/icons/sprite.svg?v=draft-icons-v1#icon-cloud-upload-draft"></use></svg>
+              <span>Salvează ca schiță</span>
+            </button>`;
+      const primary = n.signed
+        ? `<button class="btn btn-primary e-permits-fo-next" type="button" data-fo-next="step-4"><span>Înainte</span><svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-arrow-left"></use></svg></button>`
+        : `<button class="btn btn-badge btn-badge--primary btn-badge--msign e-permits-fo-sign-button" type="button" data-fo-review-sign>
+                <span class="btn-badge__logo" aria-hidden="true"><img src="assets/logos/m-platforms/m-sign.svg" alt=""></span>
+                <span class="btn-badge__label">Semnează prin msign</span>
+              </button>`;
+      return `
+          ${n.signed ? "" : `<div class="e-permits-fo-form__consent-row" data-fo-review-declaration>
+            <label class="checkbox checkbox--medium e-permits-fo-consent">
+              <input class="checkbox-input" type="checkbox" required aria-required="true" data-fo-review-confirm${n.confirmed ? " checked" : ""}>
+              <span class="checkbox-custom" aria-hidden="true"></span>
+              <span>Confirm că datele din cerere sunt corecte și complete. <span class="e-permits-fo-required" aria-hidden="true">*</span></span>
+            </label>
+          </div>`}
+          <div class="e-permits-fo-form__actions e-permits-fo-form__actions--confirmation">
+            ${draft}
+            <div class="e-permits-fo-form__actions-primary e-permits-fo-form__actions-primary--sign">
+              <button class="btn btn-neutral btn-icon-only e-permits-fo-back-button" type="button" aria-label="Înapoi la Acte necesare" data-fo-prev="step-4">
+                <svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-arrow-left"></use></svg>
+              </button>
+              ${primary}
+            </div>
+          </div>`;
+    }
+
+    /* the G6 consent error (setGuestConsentError) on the declaration row */
+    function setFrontOfficeReviewConfirmError(message) {
+      const input = document.querySelector("[data-fo-step-panel='4'] [data-fo-review-confirm]");
+      const label = input?.closest(".checkbox");
+      const row = label?.parentElement;
+      frontOfficeReview.confirmError = Boolean(message);
+      if (!row) return;
+      label.classList.toggle("checkbox--error", Boolean(message));
+      let error = row.querySelector(`[${GUEST_ERROR_ATTR}]`);
+      if (!message) {
+        error?.remove();
+        input.removeAttribute("aria-invalid");
+        input.removeAttribute("aria-describedby");
+        return;
+      }
+      if (!error) {
+        error = guestErrorNode("fo-review-confirm-error");
+        error.setAttribute("role", "alert");
+        row.appendChild(error);
+      }
+      error.innerHTML = guestErrorHtml(message);
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", "fo-review-confirm-error");
+    }
+
+    function renderFrontOfficeReviewStatus() {
+      const box = document.querySelector("[data-fo-review-status]");
+      const n = frontOfficeReview;
+      const ui = foUi();
+      if (box) {
+        const notes = [
+          n.voided && !n.signed ? ui.renderNotice?.("warning", "Semnătura a fost anulată, deoarece ai modificat cererea. Semnează din nou cererea.") : "",
+          n.msign === "busy" ? ui.renderNotice?.("info", "<strong>Semnezi cererea în MSign.</strong> Nu închide pagina: revii aici după semnare.") : "",
+          n.msign === "error" ? ui.renderNotice?.("error", "<strong>MSign nu răspunde acum.</strong> Cererea nu a fost semnată; datele ei rămân neschimbate. Încearcă din nou.", { role: "alert" }) : "",
+          n.msign === "cancel" ? ui.renderNotice?.("warning", "<strong>Semnarea a fost anulată în MSign.</strong> Cererea rămâne nesemnată. O poți semna din nou oricând.", { role: "alert" }) : ""
+        ].filter(Boolean).join("");
+        box.innerHTML = notes;
+        box.hidden = !notes;
+      }
+      const button = document.querySelector("[data-fo-step-panel='4'] [data-fo-review-sign]");
+      if (button) {
+        button.classList.toggle("btn-loading", n.msign === "busy");
+        if (n.msign === "busy") { button.setAttribute("aria-disabled", "true"); button.setAttribute("aria-label", "Se semnează prin MSign"); } else { button.removeAttribute("aria-disabled"); button.removeAttribute("aria-label"); }
+      }
+      if (n.confirmError) setFrontOfficeReviewConfirmError("Bifează confirmarea ca să continui.");
+    }
+
+    /* „Înapoi la verificare” in place of „Înainte” while the person came from the review */
+    function syncFrontOfficeReviewReturn(step) {
+      document.querySelectorAll("[data-fo-review-return]").forEach((button) => button.remove());
+      document.querySelectorAll("[data-fo-review-return-hidden]").forEach((button) => { button.hidden = false; button.removeAttribute("data-fo-review-return-hidden"); });
+      const target = Number(step);
+      if (target === 4) frontOfficeReview.returnTo = false;
+      if (!frontOfficeReview.returnTo || ![2, 3].includes(target)) return;
+      const next = document.querySelector(`[data-fo-step-panel='${target}'] .e-permits-fo-form__actions [data-fo-next='step-${target}']`);
+      if (!next) return;
+      next.hidden = true;
+      next.setAttribute("data-fo-review-return-hidden", "");
+      next.insertAdjacentHTML("afterend", `<button class="btn btn-primary e-permits-fo-review-return" type="button" data-fo-review-return="${target}">Înapoi la verificare</button>`);
+    }
+
+    /* window capture: before the large-form page handler (document capture) stops the click */
+    window.addEventListener("click", (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target || !isFrontOfficeReviewMain()) return;
+      if (target.closest("[data-fo-step-panel='4'] [data-fo-edit-step], [data-fo-review-fix]")) {
+        frontOfficeReview.returnTo = true;
+        if (frontOfficeReview.signed) { frontOfficeReview.signed = false; frontOfficeReview.voided = true; }
+        requestAnimationFrame(() => syncFrontOfficeReviewReturn(Number(document.querySelector("[data-fo-step].is-active")?.dataset.foStep) || 0));
+      } else if (target.closest(".e-permits-fo-stepper__row")) frontOfficeReview.returnTo = false;
+    }, true);
+
+    document.addEventListener("change", (event) => {
+      const input = event.target instanceof Element ? event.target.closest("[data-fo-review-confirm]") : null;
+      if (!input) return;
+      frontOfficeReview.confirmed = input.checked;
+      if (input.checked) setFrontOfficeReviewConfirmError("");
+    });
+
+    document.addEventListener("click", (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+      const n = frontOfficeReview;
+      const fix = target.closest("[data-fo-review-fix]");
+      if (fix) {
+        event.preventDefault();
+        const gap = n.gaps[Number(fix.dataset.foReviewFix)];
+        if (!gap) return;
+        navigateToFrontOfficeStep(gap.step, { page: gap.page });
+        window.setTimeout(() => {
+          const el = gap.focus();
+          el?.scrollIntoView?.({ block: "center" });
+          el?.focus?.({ preventScroll: true });
+        }, 80);
+        return;
+      }
+      const jump = target.closest("[data-fo-review-jump]");
+      if (jump) {
+        event.preventDefault();
+        const head = document.getElementById(jump.dataset.foReviewJump);
+        head?.scrollIntoView({ block: "start" });
+        head?.focus({ preventScroll: true });
+        return;
+      }
+      const back = target.closest("[data-fo-review-return]");
+      if (back) {
+        const step = Number(back.dataset.foReviewReturn);
+        let first = null;
+        if (step === 2) {
+          const p2 = document.querySelector("[data-fo-step-panel='2']");
+          if (largeFormPages()) first = validateLargeFormPage(frontOfficeLfPage);
+          else {
+            p2?.querySelectorAll("[data-fo-cascade-address]").forEach((root) => { first ||= root.foAddress?.validate() || null; });
+            first ||= (p2 ? commitFoRepeats(p2) || validateSubgenRequired(p2) : null);
+          }
+        }
+        if (step === 3) {
+          const p3 = document.querySelector("[data-fo-step-panel='3']");
+          if (p3) {
+            p3.dataset.foDocsChecked = "1";
+            foDocWatch(p3);
+            if (foDocSyncRequired(p3, { announce: true }).length) first = p3.querySelector("[data-fo-docs-summary]");
+            else delete p3.dataset.foDocsChecked;
+          }
+        }
+        if (first) {
+          first.scrollIntoView?.({ block: "center" });
+          (first.matches?.("button, input, textarea, [tabindex]") ? first : first.querySelector?.("button, input, textarea"))?.focus({ preventScroll: true });
+          return;
+        }
+        saveFrontOfficeDraft();
+        navigateToFrontOfficeStep(4);
+        return;
+      }
+      if (!target.closest("[data-fo-step-panel='4'] [data-fo-review-sign]") || n.msign === "busy") return;
+      if (n.gaps.length) {
+        const box = document.querySelector("[data-fo-review-gaps]");
+        box?.scrollIntoView({ block: "center" });
+        box?.focus({ preventScroll: true });
+        return;
+      }
+      if (!n.confirmed) {
+        setFrontOfficeReviewConfirmError("Bifează confirmarea ca să continui.");
+        const input = document.querySelector("[data-fo-step-panel='4'] [data-fo-review-confirm]");
+        input?.scrollIntoView({ block: "center" });
+        input?.focus({ preventScroll: true });
+        return;
+      }
+      n.msign = "busy";
+      renderFrontOfficeReviewStatus();
+      const mode = frontOfficeReviewParam("msign");
+      if (mode === "asteptare") return;
+      window.setTimeout(() => {
+        if (!n.msignFailed && (mode === "eroare" || mode === "anulat")) {
+          n.msignFailed = true;
+          n.msign = mode === "eroare" ? "error" : "cancel";
+          renderFrontOfficeReviewStatus();
+          document.querySelector("[data-fo-review-status]")?.scrollIntoView({ block: "center" });
+          document.querySelector("[data-fo-step-panel='4'] [data-fo-review-sign]")?.focus({ preventScroll: true });
+          return;
+        }
+        n.msign = "";
+        n.signed = true;
+        n.voided = false;
+        saveFrontOfficeDraft();
+        navigateToFrontOfficeStep(5);
+        showFrontOfficeToast("Cererea a fost semnată prin MSign.");
+      }, 900);
+    });
 
     frontOfficeAvatarTrigger?.addEventListener("click", (event) => {
       event.preventDefault();
