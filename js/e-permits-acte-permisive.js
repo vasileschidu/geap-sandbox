@@ -9962,11 +9962,11 @@
       const toc = groups && groups.length >= 4 ? `
         <nav class="e-permits-fo-review-toc" aria-labelledby="fo-review-toc-title">
           <h2 class="e-permits-fo-review-toc__title" id="fo-review-toc-title">Cuprins</h2>
-          <ol class="e-permits-fo-review-toc__list">${heads.map((head) => `<li><a class="link link-sm" href="#${head.id}" data-fo-review-jump="${head.id}">${esc(head.textContent.trim())}</a></li>`).join("")}</ol>
+          <ol class="e-permits-fo-review-toc__list">${heads.map((head) => `<li><a class="link link-primary link-sm" href="#${head.id}" data-fo-review-jump="${head.id}">${esc(head.textContent.trim())}</a></li>`).join("")}</ol>
         </nav>` : "";
       n.gaps = frontOfficeReviewGaps();
       const gaps = n.gaps.length
-        ? (foUi().renderNotice?.("error", `<strong>Completează câmpurile obligatorii, apoi semnează cererea.</strong><span class="e-permits-fo-review-gaps__links">${n.gaps.map((gap, i) => `<a class="link link-sm" href="#" data-fo-review-fix="${i}">${esc(gap.label)} — ${esc(gap.where)}</a>`).join("")}</span>`, { role: "alert", className: "e-permits-fo-review-gaps" }) || "").replace("<div ", '<div tabindex="-1" data-fo-review-gaps ')
+        ? (foUi().renderNotice?.("error", `<strong>Completează câmpurile obligatorii, apoi semnează cererea.</strong><span class="e-permits-fo-review-gaps__links">${n.gaps.map((gap, i) => `<a class="link link-primary link-sm" href="#" data-fo-review-fix="${i}">${esc(gap.label)} — ${esc(gap.where)}</a>`).join("")}</span>`, { role: "alert", className: "e-permits-fo-review-gaps" }) || "").replace("<div ", '<div tabindex="-1" data-fo-review-gaps ')
         : "";
       container.insertAdjacentHTML("afterbegin", `${gaps}${toc}`);
       panel.querySelector("[data-fo-review-status]")?.remove();
