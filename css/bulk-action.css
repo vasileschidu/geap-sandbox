@@ -1,0 +1,55 @@
+/* =====================================================================================
+   Bulk action dialog (bulk-v1, 2026-12-03; js/bulk-action.js `GEAPBulkAction`) — components.md › „Bulk action”.
+   The dossier tables inside the shared dialog (form „Dosare selectate”, warning Nr. dosar · Motiv, result Nr. dosar ·
+   Rezultat) = the library table classes of the env-sync dialog table (header band, row dividers, last row
+   without a divider). No new colours: border / radius / spacing tokens only.
+   ===================================================================================== */
+
+.e-permits-bulk__section {
+  gap: var(--spacing-8, 8px);
+  padding: 0;
+}
+
+.e-permits-bulk__section > .e-permits-dosar-profil__section-heading {
+  min-height: 0;
+  padding: 0;
+}
+
+.e-permits-bulk__table .e-permits-workplace__table {
+  min-width: 0;
+  table-layout: fixed;
+  width: 100%;
+}
+
+/* Nr. dosar = the fixed first column; the other columns share the rest */
+.e-permits-bulk__table :is(th, td):first-child {
+  width: calc(var(--spacing-40, 40px) * 4.5);
+}
+
+.e-permits-bulk__table :is(th, td):not(:first-child) {
+  width: auto;
+}
+
+/* reasons and errors are read, not skimmed: they wrap instead of ellipsizing */
+.e-permits-bulk__table td:not(:first-child) :is(span[data-cell-tooltip], .e-permits-workplace__date-meta) {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.e-permits-bulk__table .e-permits-workplace__date-stack {
+  align-items: flex-start;
+}
+
+/* the Push Case form (US-430) inside the dialog: the drawer sections keep their own rhythm */
+.e-permits-bulk__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-24, 24px);
+}
+
+/* the BO section title is a 48 row (11 + 26 + 11) over cards; in the dialog it sits 8 above the table, no inner band
+   (the dialog id outranks the ≤760 BO heading rule in e-permits-acte-permisive.css) */
+#case-action-modal .e-permits-bulk__section > .e-permits-dosar-profil__section-heading > .e-permits-dosar-profil__section-title {
+  padding-block: 0;
+}

@@ -1880,7 +1880,8 @@ document.addEventListener("DOMContentLoaded", () => {
         title: "Sarcinile mele",
         groupBy: "serviciu",
         searchPlaceholder: "Caută după numărul sarcinii, dosar sau solicitant",
-        selectable: false,
+        /* bulk-v1 (US-427 / US-429): row checkboxes → the selection bar „Confirmă radierea / redeschiderea (N)” (js/dosar-cereri.js) */
+        selectable: true,
         emptyMessage: "Nu ai sarcini de confirmare",
         columns: ["nrSarcina", "tipSarcina", "dosar", "statut", "solicitant", "initiat", "initiatLa"],
         defaultTab: "toate",
@@ -4725,9 +4726,11 @@ document.addEventListener("DOMContentLoaded", () => {
   /* US-291 AC-11: no competences = competent everywhere */
   const redistCompetent = (person, row) => window.GEAPAbsences?.competent ? window.GEAPAbsences.competent(person.id, row) : true;
   /* AC-04 / AC-05: active specialists (role Specialist) of the case's subdivision, without the current responsible(s) */
-  const redistCandidates = (rows) => {
+  /* bulk-v1 (US-425 AC-09): the bulk list keeps the current responsibles — choosing one of them sends his own dossiers to
+     the warning instead of hiding him */
+  const redistCandidates = (rows, { keepCurrent = false } = {}) => {
     const subdivisions = new Set(rows.map((row) => row.subdiviziune));
-    const current = new Set(rows.map((row) => row.specialist?.id).filter(Boolean));
+    const current = new Set(keepCurrent ? [] : rows.map((row) => row.specialist?.id).filter(Boolean));
     return redistTeam()
       .filter((person) => person.rol === "Specialist" && person.activ && subdivisions.has(person.subdiviziune) && !current.has(person.id))
       .map((person) => ({ ...person, load: redistLoad(person.id) }));
@@ -5274,6 +5277,12 @@ document.addEventListener("DOMContentLoaded", () => {
       .filter((person) => person.rol === "Specialist" && person.subdiviziune === row.subdiviziune && !parties.has(person.nume))
       .map((person) => ({ ...person, load: redistLoad(person.id), ...distPickInfo(person, row) }));
   };
+  /* bulk-v1 (US-424): the active specialists of the user's own subdivision (AC-05: „specialiștii subdiviziunii utilizatorului”) */
+  const distCandidatesBulk = (rows) => redistTeam()
+    .filter((person) => person.rol === "Specialist" && person.activ !== false && person.subdiviziune === (dossierDb?.mySubdiviziune || ""))
+    /* the competence is per service — across several services the bulk list shows load, norm and absence only */
+    .map((person) => ({ ...person, load: redistLoad(person.id), ...distPickInfo(person, rows[0]), competenta: "" }));
+  const bulkItemOf = (row) => ({ id: row.id, nr: row.nrDosar, serviciu: row.serviciu });
   /* „Concediu anual până la 17 iul.” — the type + the „Până la” date (short month, the year only when it differs) */
   const distAbsenceText = (absence) => {
     if (!absence) return "";
@@ -5321,6 +5330,23 @@ document.addEventListener("DOMContentLoaded", () => {
          two-line list for the Supervisor (AC-11…18), the own name, locked, for the Specialist (AC-19), „Instrucțiuni”
          prefilled „Spre examinare” (AC-20) */
       case "distribuire":
+        /* bulk-v1 (US-424 AC-04…07): „Nr. dosar” of every selected dossier, then the same fields once for all — the
+           specialists of the user's subdivision (the applicant / representative check moves to the warning, AC-10), the own
+           name locked in „Dosare nedistribuite” for the Specialist (AC-06), „Instrucțiuni” prefilled */
+        if (d.bulk) {
+          const rows = d.rowIds.map(getDosarById).filter(Boolean);
+          return `
+          ${window.GEAPBulkAction?.listHtml(rows.map(bulkItemOf)) || ""}
+          <div class="e-permits-user-create__grid">
+            ${caseReadonly("Distribuit de", currentUserName())}
+            ${caseReadonly("Distribuit la", distStamp(d.values.distribuitLa || localIsoNow()))}
+          </div>
+          ${d.values.specialist === CASE_SELF
+            ? caseReadonly("Specialist desemnat", currentUserName(), 0)
+            : caseCombo("specialist", "Specialist desemnat", distCandidatesBulk(rows), { required: true, hint: "Specialiștii activi ai subdiviziunii tale. Cei absenți nu pot fi aleși." })}
+          ${caseTextarea("instructiuni", "Instrucțiuni", { required: true })}
+        `;
+        }
         return `
           <div class="e-permits-user-create__grid">
             ${caseReadonly("Număr dosar", row.nrDosar)}
@@ -5341,7 +5367,7 @@ document.addEventListener("DOMContentLoaded", () => {
       case "redistribuire": {
         const rows = (d.rowIds || [row.id]).map(getDosarById).filter(Boolean);
         const mode = d.values.choice;
-        const people = redistCandidates(rows);
+        const people = redistCandidates(rows, { keepCurrent: Boolean(d.bulk) });
         const chosen = people.find((person) => person.id === d.values.specialist);
         const lacking = chosen ? rows.filter((r) => !redistCompetent(chosen, r)) : [];
         const modes = [["manual", "Manual"], ["automat", "Automat"]];
@@ -5390,6 +5416,7 @@ document.addEventListener("DOMContentLoaded", () => {
           ? caseNotice(`Fiecare dosar își păstrează termenul. ${notified}`, "info", { title: terms.length > 1 ? "Termenele nu se resetează" : "Termenul nu se resetează" })
           : caseNotice(notified, "info", { title: "Termenul nu se resetează" });
         return `
+          ${d.bulk ? window.GEAPBulkAction?.listHtml(rows.map(bulkItemOf)) || "" : ""}
           <div class="e-permits-fo-field">
             <label id="case-redist-mode-label">Modul redistribuirii${requiredMark()}</label>
             <div class="segmented-control" role="radiogroup" aria-labelledby="case-redist-mode-label">
@@ -5801,7 +5828,8 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   /* apply: move the case (or run the operation), update the record and its journal */
-  const applyCaseAction = (row, item, values) => {
+  /* bulk-v1: `quiet` = one dossier of a bulk action (US-424) — no profile redraw, no toast (the bulk dialog reports) */
+  const applyCaseAction = (row, item, values, { quiet = false } = {}) => {
     const ctx = caseFlowOf(row);
     const { flow, state } = ctx;
     const profile = buildDosarProfile(row);
@@ -5969,6 +5997,7 @@ document.addEventListener("DOMContentLoaded", () => {
       detail: [detail, item.kind !== "operation" ? `Pas curent: ${state.suspended ? "dosar suspendat" : landed?.name || ""}.` : ""].filter(Boolean).join(" ")
     });
 
+    if (quiet) return;
     renderDosarProfil(row);
     syncCaseRowInList(row);
     /* fees just generated: say exactly what was generated and that the citizen was
@@ -6058,6 +6087,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const rows = (caseDraft.rowIds || [caseDraft.rowId]).map(getDosarById).filter(Boolean);
     const values = { ...caseDraft.values };
     const bulk = Boolean(caseDraft.bulk);
+    if (bulk && window.GEAPBulkAction) { proceedBulkRedistribution(rows, values); return; }
     closeCaseModal();
     const me = currentUserName();
     const now = localIsoNow();
@@ -6105,8 +6135,40 @@ document.addEventListener("DOMContentLoaded", () => {
       ? `Dosarul ${row.nrDosar} a fost redistribuit aleatoriu. Supervizorii subdiviziunii au fost notificați.`
       : `Dosarul ${row.nrDosar} a trecut în „Dosare nedistribuite”, cu substatutul „Spre distribuire”. Supervizorii subdiviziunii au fost notificați.`, "success", "Dosar refuzat");
   };
-  /* bulk (AC-03 / AC-17 / AC-18): the selected cases of „Dosarele subdiviziunii” that may still be redistributed */
-  const redistSelectedRows = () => [...workplaceState.selected].map(getDosarById).filter((row) => row && canRedistributeCase(row) && row.status === "inExaminare");
+  /* bulk-v1 · US-425 (98140): every selected case goes to the form (AC-04); the not eligible ones are named after „Confirmă”
+     (AC-07…10, the reasons of the classifier), each eligible one redistributed separately (AC-16, US-295 rules), result per
+     dossier (AC-17…19) — the shared bulk dialog (js/bulk-action.js) in the same #case-action-modal */
+  const redistSelectedRows = () => [...workplaceState.selected].map(getDosarById).filter(Boolean);
+  const proceedBulkRedistribution = (rows, values) => {
+    caseDraft = null;
+    closeFoSelect();
+    const me = currentUserName();
+    const now = localIsoNow();
+    const chosen = values.choice === "manual" ? redistTeam().find((person) => person.id === values.specialist) : null;
+    window.GEAPBulkAction.proceed({
+      key: "redistribute",
+      title: "Redistribuie dosarele",
+      items: rows.map(bulkItemOf),
+      check: (it) => {
+        const row = getDosarById(it.id);
+        if (!row || row.status !== "inExaminare" || !row.specialist || row.nedistribuit) return "Dosarul nu este în examinare";
+        if (row.subdiviziune !== (dossierDb?.mySubdiviziune || "")) return "Dosarul nu aparține subdiviziunii utilizatorului";
+        if (chosen && row.specialist?.id === chosen.id) return "Responsabilul nou este responsabilul curent al dosarului";
+        if (chosen && chosen.subdiviziune !== row.subdiviziune) return "Responsabilul nou nu aparține subdiviziunii dosarului";
+        return "";
+      },
+      run: (it) => {
+        const row = getDosarById(it.id);
+        const result = row && redistributeCase(row, values, me, now);
+        return result ? "" : "Dosarul nu are un proces activ.";
+      },
+      okLabel: "Redistribuit",
+      successText: (n) => window.GEAPBulkAction.doneText(n, "redistribuit"),
+      resultTitle: "Rezultatul redistribuirii",
+      demoReason: "Dosarul nu este în examinare",
+      after: () => { workplaceState.selected.clear(); renderWorkplace(); window.GEAPBulkAction.done(); }
+    }, values);
+  };
   const openBulkRedistribution = () => {
     const rows = redistSelectedRows();
     if (!rows.length || !caseModal) return;
@@ -6119,6 +6181,58 @@ document.addEventListener("DOMContentLoaded", () => {
     renderCaseModal();
     window.__modal?.open?.("#case-action-modal");
     requestAnimationFrame(() => focusFormControl(caseModalBody.querySelector("[data-case-choice].is-selected")));
+  };
+
+  /* bulk-v1 · US-424 (98139): „Distribuie (N)” from „Dosare nedistribuite” — the distribution form once for all (AC-04…07),
+     the not eligible ones after „Confirmă” (AC-08…10), each eligible dossier distributed separately by the US-114 rules +
+     its notification (AC-16), result per dossier (AC-17…19) */
+  const canBulkDistribute = () => ["supervizor", "specialist"].includes(currentEngineRole());
+  const openBulkDistribution = () => {
+    const rows = [...workplaceState.selected].map(getDosarById).filter(Boolean);
+    if (!rows.length || !caseModal) return;
+    if (!canBulkDistribute()) { showShellToast("Acces interzis: rolul tău nu are permisiunea de distribuire a dosarelor.", "error"); return; }
+    caseDraft = {
+      rowId: rows[0].id, rowIds: rows.map((row) => row.id), bulk: true, actionId: "distribuie", kind: "operation", form: "distribuire",
+      title: "Distribuie dosarele", subtitle: roCount(rows.length, "dosar selectat", "dosare selectate"),
+      submitLabel: "Confirmă", next: "", confirmText: "",
+      values: { instructiuni: "Spre examinare", distribuitLa: localIsoNow(), ...(currentEngineRole() === "specialist" ? { specialist: CASE_SELF } : {}) },
+      errors: {}
+    };
+    renderCaseModal();
+    window.__modal?.open?.("#case-action-modal");
+    requestAnimationFrame(() => focusFormControl(caseModalBody.querySelector("[data-case-combo] .e-permits-fo-caem__button, [data-case-field]")));
+  };
+  const proceedBulkDistribution = () => {
+    const rows = caseDraft.rowIds.map(getDosarById).filter(Boolean);
+    const values = { ...caseDraft.values };
+    caseDraft = null;
+    closeFoSelect();
+    const me = currentUserName();
+    const person = values.specialist === CASE_SELF ? redistTeam().find((entry) => entry.nume === me) || personFromName(me) : redistTeam().find((entry) => entry.id === values.specialist);
+    window.GEAPBulkAction.proceed({
+      key: "distribute",
+      title: "Distribuie dosarele",
+      items: rows.map(bulkItemOf),
+      check: (it) => {
+        const row = getDosarById(it.id);
+        if (!row || !row.nedistribuit || row.status !== "depus") return "Dosarul a fost deja distribuit";
+        if (row.subdiviziune !== (dossierDb?.mySubdiviziune || "")) return "Dosarul aparține altei subdiviziuni de procesare";
+        if (person && caseParties(row).has(person.nume)) return "Specialistul desemnat este solicitantul sau reprezentantul din dosar";
+        return "";
+      },
+      run: (it) => {
+        const row = getDosarById(it.id);
+        if (!row || !caseFlowOf(row)) return "Dosarul nu are un proces activ.";
+        const item = caseAvailable(row)?.avail.items.find((entry) => entry.id === "distribuie") || { id: "distribuie", kind: "operation", label: "Distribuie" };
+        applyCaseAction(row, item, values, { quiet: true });
+        return "";
+      },
+      okLabel: "Distribuit",
+      successText: (n) => window.GEAPBulkAction.doneText(n, "distribuit"),
+      resultTitle: "Rezultatul distribuirii",
+      demoReason: "Dosarul a fost deja distribuit",
+      after: () => { workplaceState.selected.clear(); renderWorkplace(); window.GEAPBulkAction.done(); window.GEAPShellApi?.refreshNav?.(); }
+    }, values);
   };
 
   const submitCaseDraft = () => {
@@ -6137,6 +6251,7 @@ document.addEventListener("DOMContentLoaded", () => {
       showShellToast("A apărut o eroare. Distribuirea nu a fost efectuată. Încearcă din nou.", "error");
       return;
     }
+    if (caseDraft.form === "distribuire" && caseDraft.bulk && window.GEAPBulkAction) { proceedBulkDistribution(); return; }
     if (caseDraft.form === "redistribuire") { submitRedistribution(); return; }
     if (caseDraft.form === "refuz") { submitRefusal(); return; }
     const row = getDosarById(caseDraft.rowId);
@@ -8260,9 +8375,11 @@ document.addEventListener("DOMContentLoaded", () => {
      „Dosarele subdiviziunii”, „disabled with a reason” while nothing is selected, the count in
      the label once rows are picked */
   const syncWorkplaceBulk = () => {
-    const button = document.querySelector("[data-workplace-redistribute]");
+    const button = document.querySelector("[data-workplace-toolbar] [data-workplace-redistribute]");
     if (!button) return;
-    const on = workplaceDb === dossierDb && Boolean(getView()?.bulkRedistribute) && currentEngineRole() === "supervizor";
+    /* bulk-v1 (2026-12-03): the action moved into the selection bar (js/bulk-action.js host „dossiers” below); the toolbar
+       button stays hidden */
+    const on = false;
     button.hidden = !on;
     if (!on) return;
     const n = redistSelectedRows().length;
@@ -8276,6 +8393,22 @@ document.addEventListener("DOMContentLoaded", () => {
       button.dataset.tooltipReason = "Selectează unul sau mai multe dosare din listă.";
     }
   };
+
+  /* bulk-v1 (js/bulk-action.js): the selection bar of the dossier folders — „Dosare nedistribuite” = „Distribuie (N)”
+     (US-424, Supervizor; the Specialist distributes to himself), „Dosarele subdiviziunii” = „Redistribuie (N)” (US-425,
+     Supervizor); the buttons carry the shell's own data-workplace-* hooks */
+  (window.GEAPBulkHosts = window.GEAPBulkHosts || []).push({
+    id: "dossiers",
+    active: (reg) => reg.dataset.registryKind === "dossiers" && workplaceDb === dossierDb && ["unassigned", "subdivision"].includes(workplaceState.viewKey),
+    rows: () => [...workplaceState.selected].map(getDosarById).filter(Boolean),
+    actions: () => (workplaceState.viewKey === "unassigned"
+      ? (canBulkDistribute() ? [{ key: "distribute", label: "Distribuie", icon: "people", attrs: "data-workplace-distribute" }] : [])
+      : (currentEngineRole() === "supervizor" && getView()?.bulkRedistribute ? [{ key: "redistribute", label: "Redistribuie", icon: "people", attrs: "data-workplace-redistribute" }] : [])),
+    routes: [
+      { slug: "distribuire", list: "#unassigned", page: "Dosare nedistribuite", allowed: () => canBulkDistribute(), denied: "Rolul tău nu are permisiunea de distribuire a dosarelor. Permisiunea se acordă de Administratorul central, per rol." },
+      { slug: "redistribuire", list: "#subdivision-cases", page: "Dosarele subdiviziunii", allowed: () => currentEngineRole() === "supervizor", denied: "Rolul tău nu are permisiunea de redistribuire a dosarelor. Permisiunea se acordă de Administratorul central, per rol." }
+    ]
+  });
 
   const renderWorkplace = () => {
     if (!workplaceDb || !workplaceTable) {
@@ -21942,6 +22075,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const redistribute = event.target.closest("[data-workplace-redistribute]");
       if (redistribute) {
         if (redistribute.getAttribute("aria-disabled") !== "true") openBulkRedistribution();
+        return;
+      }
+      /* bulk-v1 (US-424): „Distribuie (N)” of the selection bar */
+      const distribute = event.target.closest("[data-workplace-distribute]");
+      if (distribute) {
+        if (distribute.getAttribute("aria-disabled") !== "true") openBulkDistribution();
         return;
       }
 

@@ -194,6 +194,11 @@
     if (reason === null || reason === undefined) return;
     /* the record's real state is checked again (Epic 89620 AC) */
     if (!row || visible({ control: k.control }, row) === false) { refuse(`${k.Noun} dosarului ${open.caseId} nu a fost trimisă: dosarul a fost modificat între timp. Reîncarcă registrul și verifică statutul.`); return; }
+    submitRow(k, row, reason);
+    finish(`${k.Noun} a fost trimisă spre confirmare.`);
+  }
+  /* one request created (US-411 / US-409 rules) — the dialog above and the bulk request (US-428 / US-426, each dossier separately) */
+  function submitRow(k, row, reason, { bulk = false } = {}) {
     const st = store();
     st.seq = (st.seq || 40) + 1;
     const who = G().persona?.() || {};
@@ -202,10 +207,10 @@
     /* AC-13 (US-411 / US-409): user, type, dossier, reason, timestamp (the journal stamps who / when) */
     G().logEvent(REG, row, {
       user: req.by, role: req.role, type: k.key === "reopen" ? "Solicitarea redeschiderii" : "Solicitarea radierii", category: "modificare",
-      detail: `Motivul: ${reason.replace(/[.!?]?$/, (p) => p || ".")} Sarcina ${req.id} „${k.task}” a fost creată.`,
+      detail: `${bulk ? "Solicitare multiplă. " : ""}Motivul: ${reason.replace(/[.!?]?$/, (p) => p || ".")} Sarcina ${req.id} „${k.task}” a fost creată.`,
       changes: [{ field: k.stateLabel, before: "—", after: "În confirmare" }]
     });
-    finish(`${k.Noun} a fost trimisă spre confirmare.`);
+    return req;
   }
 
   /* ---------------------------------------------------------------- 2. the confirmation task (US-412 / US-410) */
@@ -312,6 +317,11 @@
     }
     /* US-412 AC-19: an appeal or an archiving meanwhile → refused, the request stays „În confirmare” */
     if (accept && k.key === "reopen" && (hasAppeal(row.id) || row.status === "arhivat")) { refuse("Dosarul nu mai poate fi redeschis."); return; }
+    if (accept) {
+      confirmRow(req);
+      finish(k.key === "reopen" ? `Redeschiderea a fost confirmată. Dosarul ${row.nrDosar} a revenit la ${row.specialist?.nume || "specialist"}.` : `Radierea a fost confirmată. Dosarul ${row.nrDosar} este radiat.`, { tasks: true, tone: k.key === "reopen" ? "success" : "info" });
+      return;
+    }
     const who = G().persona?.() || {};
     const at = G().nowIso();
     const decidedBy = G().userName();
@@ -326,8 +336,19 @@
         changes: [{ field: k.stateLabel, before: "În confirmare", after: "Respinsă" }, { field: "Statut", before: prevLabel, after: prevLabel }]
       });
       finish(`${k.Noun} dosarului ${row.nrDosar} a fost respinsă.`, { tasks: true, tone: "info" });
-      return;
     }
+  }
+  /* one request confirmed (US-412 / US-410 rules) — the task dialog and the bulk confirmation (US-429 / US-427) */
+  function confirmRow(req, { bulk = false } = {}) {
+    const k = KINDS[req.kind];
+    const row = caseRow(req.caseId);
+    const who = G().persona?.() || {};
+    const at = G().nowIso();
+    const decidedBy = G().userName();
+    const prevLabel = statuses()[row.status]?.label || row.status;
+    const reg = G().findRow?.(REG, row.id) || { id: row.id };
+    const st = store();
+    const multi = bulk ? "Confirmare multiplă. " : "";
     if (k.key === "reopen") {
       const decision = row.decizia === "respingere" || row.status === "respins" ? "Respingere" : `Aprobare${row.nrActEmis ? ` · act ${row.nrActEmis}` : ""}`;
       save({ ...req, state: "confirmata", decidedAt: at, decidedBy, decidedRole: who.roleLabel || "", prevStatus: row.status, prevDecision: decision });
@@ -336,7 +357,7 @@
       Object.assign(row, { status: "redeschis", profil: null, flowState: null });
       G().logEvent(REG, reg, {
         user: decidedBy, role: who.roleLabel, type: "Confirmarea redeschiderii", category: "modificare",
-        detail: `Decizia: confirmată. Decizia anterioară: ${decision}. Dosarul revine la ${row.specialist?.nume || "specialistul care l-a examinat"}, la pasul de selectare a deciziei.`,
+        detail: `${multi}Decizia: confirmată. Decizia anterioară: ${decision}. Dosarul revine la ${row.specialist?.nume || "specialistul care l-a examinat"}, la pasul de selectare a deciziei.`,
         changes: [
           { field: k.stateLabel, before: "În confirmare", after: "Confirmată" },
           { field: "Statut", before: prevLabel, after: "Redeschis" },
@@ -344,7 +365,6 @@
           { field: "Data redeschiderii", before: "—", after: G().stamp(at) }
         ]
       });
-      finish(`Redeschiderea a fost confirmată. Dosarul ${row.nrDosar} a revenit la ${row.specialist?.nume || "specialist"}.`, { tasks: true });
       return;
     }
     save({ ...req, state: "confirmata", decidedAt: at, decidedBy, decidedRole: who.roleLabel || "" });
@@ -352,14 +372,13 @@
     st.struck[`${REG}:${row.id}`] = { at, by: decidedBy, reason: req.reason };
     G().logEvent(REG, reg, {
       user: decidedBy, role: who.roleLabel, type: "Confirmarea radierii", category: "modificare",
-      detail: `Decizia: confirmată. Motivul radierii: ${req.reason}`,
+      detail: `${multi}Decizia: confirmată. Motivul radierii: ${req.reason}`,
       changes: [{ field: k.stateLabel, before: "În confirmare", after: "Confirmată" }, { field: "Dosar radiat", before: "Nu", after: "Da" }, { field: "Data radierii", before: "—", after: G().stamp(at) }]
     });
     G().logEvent(REG, reg, {
       user: "SIA GEAP", role: "Sistem", type: "Aplicarea marcajului „Dosar radiat”", category: "sistem",
       detail: "Înregistrările de registru legate de dosar (note de plată, avize) au fost marcate ca dezactivate, fără ștergere."
     });
-    finish(`Radierea a fost confirmată. Dosarul ${row.nrDosar} este radiat.`, { tasks: true, tone: "info" });
   }
 
   /* con-v1 (US-420 AC-09 / Feature 97299): the decision approving an appeal is signed → SIA GEAP creates the reopen of the
@@ -433,6 +452,125 @@
   /* #registru/reg-dosare/<id>/redeschidere|radiere = the direct call (US-411 / US-409 AC-01 / AC-02) */
   const routeKind = (segment) => Object.values(KINDS).find((k) => k.route === segment) || null;
 
+  /* ---------------------------------------------------------------- bulk-v1 (js/bulk-action.js) */
+  const B = () => window.GEAPBulkAction || null;
+  /* US-428 (98143) / US-426 (98141): the same request window as one dossier (lead, note, „Motivul …” once for all — AC-05),
+     plus „Nr. dosar” of every selected dossier (AC-04); after „Trimite” the not eligible ones (the reasons of the classifier,
+     AC-06…11), each eligible dossier = its own request „În confirmare” + task (AC-16 / AC-17), journal + audit per dossier */
+  function bulkEligible(k, row, first) {
+    const st = row.src?.status;
+    if (k.key === "reopen") {
+      if (archived(row)) return "Dosarul este arhivat sau nimicit";
+      if (row.struck) return "Dosarul este radiat";
+      if (!FINISHED.includes(st)) return "Dosarul nu este în statutul «Dosar finalizat»";
+      if (hasAppeal(row.id)) return "Dosarul are o contestație activă";
+      if (pending(row.id, "reopen")) return "Dosarul are o redeschidere în confirmare";
+      const proc = G().processOf;
+      if (proc && first && proc(row).id !== proc(first).id) return "Dosarul a fost examinat prin alt flux";
+      return "";
+    }
+    if (st === "eliberat") return "Actul semnat a fost deja emis";
+    if (archived(row)) return "Dosarul este arhivat sau nimicit";
+    if (row.struck) return "Dosarul este radiat";
+    if (pending(row.id, "strike")) return "Dosarul are o radiere în confirmare";
+    return "";
+  }
+  function bulkSubmit(kind, def, rows, { done } = {}) {
+    const k = KINDS[kind];
+    if (!B() || !k || !rows.length) return;
+    const first = rows[0];
+    B().open({
+      key: k.key,
+      title: k.key === "reopen" ? "Redeschiderea dosarelor" : "Radierea dosarelor",
+      subtitle: B().count(rows.length, "dosar selectat", "dosare selectate"),
+      lead: k.key === "reopen"
+        ? "Trimiți spre confirmare redeschiderea dosarelor finalizate de mai jos. După confirmare, fiecare dosar revine la specialistul care l-a examinat, la pasul în care selectează decizia, în același dosar și cu istoricul păstrat."
+        : "Trimiți spre confirmare radierea dosarelor de mai jos. Dosarele nu se șterg: după confirmare primesc marcajul „Dosar radiat” și rămân în registru, cu documentele lor.",
+      items: rows.map((row) => ({ id: row.id, nr: row.nr, serviciu: row.serviciu, row })),
+      noteHtml: U().renderInfoNote?.(`Motivul se aplică tuturor dosarelor eligibile și rămâne permanent în Jurnalul de audit${k.key === "reopen" ? "; nu se poate șterge" : "; nu se mai modifică după confirmare"}. Fiecare dosar primește propria sarcină de confirmare.`) || "",
+      fieldsHtml: W()?.reasonFieldHtml({ id: "crq-reason", label: k.field, placeholder: k.placeholder }) || "",
+      focus: "#crq-reason",
+      bind: (box) => W()?.bindReason(box),
+      read: (box) => { const reason = W()?.readReason(box, "obligatoriu"); return reason === null || reason === undefined ? null : { reason }; },
+      check: (it) => bulkEligible(k, it.row, first),
+      run: (it, v) => {
+        const row = G().findRow?.(REG, it.id);
+        if (!row || bulkEligible(k, row, null)) return "Dosarul a fost modificat între timp.";
+        submitRow(k, row, v.reason, { bulk: true });
+        return "";
+      },
+      submitLabel: "Trimite",
+      danger: k.key === "strike",
+      okLabel: "Trimisă spre confirmare",
+      /* AC-17 (US-426) / AC-18 (US-428): the single action's message */
+      successText: () => `${k.Noun} a fost trimisă spre confirmare.`,
+      resultTitle: k.key === "reopen" ? "Rezultatul redeschiderii" : "Rezultatul radierii",
+      demoReason: k.key === "reopen" ? "Dosarul are o redeschidere în confirmare" : "Dosarul are o radiere în confirmare",
+      after: () => { G().save?.(); document.dispatchEvent(new CustomEvent("geap:tasks-changed")); A().refreshNav?.(); done?.(); }
+    });
+  }
+  /* US-429 (98144) / US-427 (98142): „Confirmă …” for the selected tasks of one type (AC-03) in „Sarcinile mele” — the same
+     confirmation window as one dossier + „Nr. dosar” of each (AC-04); Anulează keeps them „În confirmare” (AC-05); the ones
+     no longer „În confirmare” (or a reopen that can no longer happen, AC-07) after „Confirmă”; each confirmed by the US-410 /
+     US-412 rules, its task leaves „Sarcinile mele”. Rejection stays per dossier, in the task (Assumptions). */
+  function confirmEligible(k, id) {
+    const req = byId(id);
+    const row = req && caseRow(req.caseId);
+    if (!req || !row || req.state !== "confirmare") return `${k.Noun} nu mai este în starea «În confirmare»`;
+    if (k.key === "reopen" && (hasAppeal(row.id) || row.status === "arhivat")) return "Dosarul nu mai poate fi redeschis";
+    return "";
+  }
+  function bulkConfirm(kind, rows) {
+    const k = KINDS[kind];
+    if (!B() || !k || !rows.length) return;
+    if (!canConfirm(k)) { U().showShellToast?.("Acces interzis: rolul tău nu are permisiunea de confirmare.", "error"); return; }
+    const reasonCell = (it) => `<span data-cell-tooltip="${esc(it.reason)}">${esc(it.reason)}</span>`;
+    B().open({
+      key: `confirm-${k.key}`,
+      title: k.key === "reopen" ? "Confirmi redeschiderea dosarelor?" : "Confirmi radierea dosarelor?",
+      subtitle: B().count(rows.length, "sarcină selectată", "sarcini selectate"),
+      lead: k.key === "reopen"
+        ? "Fiecare dosar trece în statutul „Redeschis” și revine la specialistul care l-a examinat, la pasul în care selectează decizia, pe versiunea fluxului cu care a fost examinat."
+        : "Fiecare dosar primește marcajul „Dosar radiat”. Nu se șterge nimic: dosarele rămân în registrul «Dosare», cu documentele lor, iar înregistrările de registru legate se marchează ca dezactivate. Marcajul nu se mai poate scoate.",
+      items: rows.map((r) => ({ id: r.id, nr: r.dosarNr, serviciu: r.serviciu, reason: r.motiv })),
+      columns: [[k.field, reasonCell]],
+      noteHtml: U().renderInfoNote?.("Verifică motivul fiecărui dosar. Respingerea se face pe fiecare dosar, din sarcina lui.") || "",
+      check: (it) => confirmEligible(k, it.id),
+      run: (it) => { if (confirmEligible(k, it.id)) return "Sarcina a fost procesată între timp."; confirmRow(byId(it.id), { bulk: true }); return ""; },
+      submitLabel: "Confirmă",
+      danger: k.key === "strike",
+      okLabel: "Confirmată",
+      successText: (n) => `${k.Noun} a fost confirmată pentru ${B().count(n, "dosar", "dosare")}.`,
+      tone: k.key === "strike" ? "info" : "success",
+      resultTitle: k.key === "reopen" ? "Rezultatul confirmării redeschiderii" : "Rezultatul confirmării radierii",
+      demoReason: `${k.Noun} nu mai este în starea «În confirmare»`,
+      after: () => {
+        G().save?.();
+        B().done();
+        document.dispatchEvent(new CustomEvent("geap:tasks-changed"));
+        G().refresh?.(REG);
+        A().refreshNav?.();
+      }
+    });
+  }
+  /* the selection bar of „Sarcinile mele”: one action per kind the role may confirm, active only when every selected task is
+     of that kind (AC-03) */
+  (window.GEAPBulkHosts = window.GEAPBulkHosts || []).push({
+    id: "sarcini",
+    unit: ["sarcină selectată", "sarcini selectate"],
+    active: (reg) => reg.dataset.registryKind === "sarcini",
+    actions: (rows) => [KINDS.strike, KINDS.reopen].filter((k) => canConfirm(k)).map((k) => ({
+      key: `confirm-${k.key}`, label: k.confirmLabel, icon: k.key === "strike" ? "circle-x" : "undo", danger: k.key === "strike",
+      reason: rows.every((r) => r.tipSarcina === k.tab) ? "" : `Selectează doar sarcini «${k.task}».`,
+      run: (sel) => bulkConfirm(k.key, sel)
+    })),
+    routes: [KINDS.strike, KINDS.reopen].map((k) => ({
+      slug: `confirmare-${k.route}`, list: "#sarcini", page: "Sarcinile mele",
+      allowed: () => canConfirm(k),
+      get denied() { return DENIED_TEXT[k.key]; }
+    }))
+  });
+
   /* ---------------------------------------------------------------- routes: #sarcini · #sarcina/<id> */
   const DENIED_TEXT = {
     reopen: "Rolul tău nu are permisiunea de confirmare a redeschiderii dosarelor. Permisiunea se acordă de Administratorul central, per rol.",
@@ -464,6 +602,8 @@
   window.GEAPCaseRequests = {
     KINDS, SEED, all, ofCase, latest, pending, confirmed, byId,
     visible, actionState, run, routeKind, isStruck, markersHtml, cardsHtml, actStatus,
-    tasks, isTask, openTask, canConfirm, fromAppeal
+    tasks, isTask, openTask, canConfirm, fromAppeal,
+    /* bulk-v1 */
+    bulkSubmit, bulkConfirm, bulkEligible
   };
 })();

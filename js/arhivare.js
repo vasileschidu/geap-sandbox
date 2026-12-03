@@ -1272,6 +1272,12 @@
     if (!row) return;
     if (!canArchive()) { closeModal(); A().showShellToast?.(T.forbidden, "error"); return; } /* AC-01 */
     if (demo.has("eroare")) { closeModal(); A().showShellToast?.(T.failed, "error"); return; }
+    archiveRow(def, row);
+    pendingCase = null;
+    after(def, T.archived);
+  }
+  /* one dossier archived manually (US-401 rules) — the dialog above and the bulk archive (US-400, each dossier separately) */
+  function archiveRow(def, row, { bulk = false } = {}) {
     const at = nowIso();
     const me = G().userName?.() || who().name;
     const pol = resolve({ authority: row.authority, serviceName: row.serviciu });
@@ -1280,10 +1286,47 @@
     /* AC-12: the dossier's objects are archived with it */
     const objs = objStore(row.id);
     objectsOf({ ...row, arhRec: null }).forEach((o) => { objs[o.name] = { stare: "Arhivat", at, politica: o.politica?.id || pol?.id || null, restaurat: null }; });
-    G().logEvent?.(def.id, row, { user: me, role: G().persona?.().roleLabel, type: "Arhivare dosar", category: "modificare", detail: `ARCHIVE · arhivare manuală din registrul «Dosare» · politica ${policyRef(pol)}.`, changes: [{ field: "Starea înregistrării", before: "Activ", after: "Arhivat" }] });
-    audit("ARCHIVE", `Dosarul ${row.nr} · arhivare manuală · politica ${policyRef(pol)}`, "Dosar", row.nr);
-    pendingCase = null;
-    after(def, T.archived);
+    G().logEvent?.(def.id, row, { user: me, role: G().persona?.().roleLabel, type: "Arhivare dosar", category: "modificare", detail: `ARCHIVE · arhivare manuală${bulk ? " multiplă" : ""} din registrul «Dosare» · politica ${policyRef(pol)}.`, changes: [{ field: "Starea înregistrării", before: "Activ", after: "Arhivat" }] });
+    audit("ARCHIVE", `Dosarul ${row.nr} · arhivare manuală${bulk ? " multiplă" : ""} · politica ${policyRef(pol)}`, "Dosar", row.nr);
+    writeStore();
+  }
+
+  /* bulk-v1 · US-400 (97363) Arhivarea manuală multiplă — the shared bulk dialog (js/bulk-action.js): „Confirmi arhivarea a
+     <N> dosare?” (AC-04, tu form) · Arhivează / Anulează; the not eligible ones after the confirmation (AC-06…08, the reasons of
+     the classifier), each eligible dossier archived by the US-401 rules (AC-14), result per dossier (AC-15…17), journal +
+     audit per dossier (AC-18 / AC-19) */
+  function bulkArchive(def, rows, { done } = {}) {
+    const B = window.GEAPBulkAction;
+    if (!B || !rows.length) return;
+    if (!canArchive()) { A().showShellToast?.(T.forbidden, "error"); return; }
+    const n = rows.length;
+    B.open({
+      key: "archive",
+      title: `Confirmi arhivarea a ${B.count(n, "dosar", "dosare")}?`,
+      lead: "Dosarele ies din spațiul de lucru și rămân în registrul «Dosare», doar pentru citire, cu documentele, obiectele și versiunile lor. Se arhivează doar dosarele cu examinarea finalizată, în starea «Activ».",
+      items: rows.map((row) => ({ id: row.id, nr: row.nr, serviciu: row.serviciu, row })),
+      noteHtml: A().renderInfoNote?.("Fiecare dosar se arhivează separat, după politica de păstrare aplicabilă lui; termenul «Păstrare în arhivă» se numără de la data arhivării.") || "",
+      check: (it) => {
+        const row = it.row;
+        if (row.arhStare !== "Activ" || row.src?.__arh) return "Dosarul este arhivat sau nimicit";
+        if (!row.arhFinal) return "Dosarul nu are examinarea finalizată";
+        return "";
+      },
+      run: (it) => {
+        const row = G().findRow?.(def.id, it.id);
+        if (!row) return "Dosarul nu mai este în perimetrul tău.";
+        if (row.arhStare !== "Activ") return "Dosarul a fost modificat între timp.";
+        archiveRow(def, row, { bulk: true });
+        return "";
+      },
+      submitLabel: "Arhivează",
+      submitIcon: "page-text-lock",
+      okLabel: "Arhivat",
+      successText: (k) => B.doneText(k, "arhivat"),
+      resultTitle: "Rezultatul arhivării",
+      demoReason: "Dosarul nu are examinarea finalizată",
+      after: () => { writeStore(); done?.(); }
+    });
   }
   /* US-404 — restore with a reason; view-only (re-archived after the policy's restore duration) or back to processing */
   function openRestore(def, row) {
@@ -1947,7 +1990,7 @@
   window.GEAPArhivare = {
     load, policies, candidates, openDrawer, closeDrawer, toggle, who, resolve, refreshList,
     /* js/registre.js hooks (Registru Dosare) */
-    extraCaseRows, caseRow, readOnly,
+    extraCaseRows, caseRow, readOnly, bulkArchive,
     columns: (def) => (def?.id === "reg-dosare" ? [COL_STARE, COL_DATA] : isCaseDef(def) ? [COL_STARE] : []),
     cell: (def, row, key) => (isCaseDef(def) ? cell(def, row, key) : null),
     text: (row, key) => (key === "arhStare" ? row.arhStare : key === "arhData" ? (row.arhData ? stamp(row.arhData) : "") : undefined),

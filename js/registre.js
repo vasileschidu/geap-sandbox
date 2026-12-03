@@ -693,7 +693,8 @@
       views: {
         [id]: {
           title: def.name,
-          selectable: false,
+          /* bulk-v1: Registru Dosare gets the row checkboxes when the role may run a bulk action (US-400 / 426 / 428 / 430) */
+          selectable: bulkActionsFor(def, who).length > 0,
           searchPlaceholder: searchPlaceholder(def, cols),
           columns: [...visible.map((c) => c.key), ...(hasActions ? ["actiuni"] : [])],
           toolbarLabel: `Filtrare ${def.name}`,
@@ -2162,21 +2163,25 @@
       if (event.target.closest("[data-reg-push-close]")) { closePush(); return; }
       if (event.target.closest("[data-reg-push-submit]")) { submitPush(); }
     });
-    pushDrawer.addEventListener("change", (event) => {
+    pushDrawer.addEventListener("change", onPushChange);
+    pushDrawer.addEventListener("input", onPushInput);
+    pushDrawer.addEventListener("keydown", (event) => { if (event.key === "Escape" && !event.target.closest("[aria-expanded='true'], .date-picker-panel:not([hidden])")) { event.stopPropagation(); closePush(); } });
+    return pushDrawer;
+  }
+  /* bulk-v1: the same handlers serve the drawer (one dossier) and the bulk dialog's host (US-430) */
+  function onPushChange(event) {
       const t = event.target;
-      if (t.name === "reg-push-step") { pushForm.step = t.value; syncPushSubmit(); return; }
+      if (!pushForm) return;
+      if (t.name === "reg-push-step") { pushForm.step = t.value; if (pushForm.errors.step) { delete pushForm.errors.step; renderPush(`input[name="reg-push-step"][value="${t.value}"]`); } syncPushSubmit(); return; }
       if (t.matches("[data-reg-push-block]")) { pushForm.blocks[t.dataset.regPushBlock] = t.checked; renderPush(`[data-reg-push-block="${t.dataset.regPushBlock}"]`); return; }
       if (t.name === "reg-push-term") { pushForm.termMode = t.value; renderPush(`input[name="reg-push-term"][value="${t.value}"]`); return; }
       if (t.matches("[data-reg-push-authority]")) { pushForm.authority = t.value; pushForm.subdivision = ""; renderPush("#reg-push-authority"); return; }
       if (t.matches("[data-reg-push-subdivision]")) pushForm.subdivision = t.value;
       if (t.matches("[data-reg-push-status]")) pushForm.status = t.value;
       if (t.matches("[data-reg-push-role]")) pushForm.role = t.value;
-    });
-    pushDrawer.addEventListener("input", (event) => {
-      if (event.target.id === "fo-reg-push-reason") { pushForm.reason = event.target.value; if (pushForm.errors.reason) { pushForm.errors.reason = ""; event.target.closest(".e-permits-fo-textarea")?.classList.remove("is-error"); R().setFieldError?.(event.target, ""); } syncPushSubmit(); }
-    });
-    pushDrawer.addEventListener("keydown", (event) => { if (event.key === "Escape" && !event.target.closest("[aria-expanded='true'], .date-picker-panel:not([hidden])")) { event.stopPropagation(); closePush(); } });
-    return pushDrawer;
+  }
+  function onPushInput(event) {
+      if (pushForm && event.target.id === "fo-reg-push-reason") { pushForm.reason = event.target.value; if (pushForm.errors.reason) { pushForm.errors.reason = ""; event.target.closest(".e-permits-fo-textarea")?.classList.remove("is-error"); R().setFieldError?.(event.target, ""); } syncPushSubmit(); }
   }
   function openPush(def, row) {
     const s = row.src;
@@ -2195,6 +2200,7 @@
     if (!pushDrawer || pushDrawer.hidden) return;
     pushDrawer.hidden = true;
     document.body.classList.remove("is-drawer-open");
+    pushDrawer.querySelector("[data-reg-push-body]").innerHTML = "";
     pushForm?.back?.focus?.();
     pushForm = null;
     pending = null;
@@ -2205,40 +2211,43 @@
     const F = pushForm;
     const def = defOf(F.kind);
     const row = findRow(def, F.rowId);
-    const d = ensurePushDrawer();
+    const d = F.host ? null : ensurePushDrawer();
+    const host = F.host || d.querySelector("[data-reg-push-body]");
     const s = row.src;
     const current = STATUS_STEP[s.status];
-    d.querySelector("[data-reg-push-subtitle]").textContent = `${row.serviciu} · ${PROCESS.name} ${PROCESS.version}`;
+    if (d) d.querySelector("[data-reg-push-subtitle]").textContent = `${row.serviciu} · ${PROCESS.name} ${PROCESS.version}`;
     const targets = STEPS.filter((st) => st.kind === "human" || st.kind === "final");
     const statuses = Object.entries(dossierStatuses()).filter(([k]) => k !== "schita");
     const select = (id, attrs, options, value) => U().renderFoSelectControl?.({ id, attrs, optionsHtml: options.map(([v, l]) => `<option value="${esc(v)}"${v === value ? " selected" : ""}>${esc(l)}</option>`).join("") }) || "";
     const field = (id, label, control, { span = 12, required = true } = {}) => `<div class="e-permits-fo-field e-permits-user-create__field e-permits-user-create__field--${span}"><label for="${id}">${esc(label)}${required ? U().requiredMark?.() || "" : ""}</label>${control}</div>`;
     const recalculated = termOf(F.step || current);
-    d.querySelector("[data-reg-push-body]").innerHTML = `
+    const stepError = F.errors.step ? `<span class="message message--inline message--error e-permits-fo-field__error" id="reg-push-step-error">${icon("circle-error-filled")}<span>${esc(F.errors.step)}</span></span>` : "";
+    host.innerHTML = `
       ${F.notice ? `<div class="e-permits-reg-notices">${U().renderNotice?.("error", F.notice, { role: "alert" }) || ""}</div>` : ""}
-      <section class="e-permits-user-create__section">
+      ${F.bulk ? "" : `<section class="e-permits-user-create__section">
         <h3 class="e-permits-user-create__section-title">Situația curentă</h3>
         <div class="e-permits-user-create__section-content">
           <div class="e-permits-dosar-profil__card">
             ${[["Număr dosar", copy(row.nr)], ["Procesul curent", esc(`${PROCESS.name} · ${PROCESS.version}`)], ["Etapa curentă", esc(stepOf(current)?.name || "—")], ["Statut", tag(row.statut, caseTone(row))], ["Termenul curent", esc(longDate(s.termenExaminare) || "—")]].map(detailRow).join("")}
           </div>
         </div>
-      </section>
+      </section>`}
       <section class="e-permits-user-create__section">
         <h3 class="e-permits-user-create__section-title" id="reg-push-step-label">Transferă la etapa${U().requiredMark?.() || ""}</h3>
         <div class="e-permits-user-create__section-content">
-          <div class="radio-group e-permits-reg-steps" role="radiogroup" aria-labelledby="reg-push-step-label">
+          <div class="radio-group e-permits-reg-steps" role="radiogroup" aria-labelledby="reg-push-step-label"${F.errors.step ? ' aria-invalid="true" aria-describedby="reg-push-step-error"' : ""}>
             ${targets.map((st) => `
               <label class="radio radio--small e-permits-reg-step">
                 <input class="radio-input" type="radio" name="reg-push-step" value="${st.id}"${F.step === st.id ? " checked" : ""}>
                 <span class="radio-custom" aria-hidden="true"></span>
                 <span class="radio-texts">
-                  <span class="radio-label">${esc(st.name)}${st.id === current ? ` ${tag("Etapa curentă", "brand")}` : ""}</span>
+                  <span class="radio-label">${esc(st.name)}${st.id === current && !F.bulk ? ` ${tag("Etapa curentă", "brand")}` : ""}</span>
                   <span class="radio-description">${esc(st.kind === "final" ? "Etapă finală" : `${st.role} · termen ${plural(st.term, "zi", "zile")}`)}</span>
                 </span>
               </label>`).join("")}
           </div>
-          ${U().renderInfoNote?.("Lista conține doar etapele umane și finale ale versiunii de proces a dosarului. Etapele automate, deciziile și subprocesele nu pot fi țintă.") || ""}
+          ${stepError}
+          ${U().renderInfoNote?.(F.bulk ? "Lista conține etapele umane și finale ale fluxului primului dosar selectat. Etapele automate, deciziile și subprocesele nu pot fi țintă." : "Lista conține doar etapele umane și finale ale versiunii de proces a dosarului. Etapele automate, deciziile și subprocesele nu pot fi țintă.") || ""}
         </div>
       </section>
       <section class="e-permits-user-create__section">
@@ -2269,14 +2278,15 @@
             ${F.termMode === "manual" ? `<div class="e-permits-user-create__grid">${R().fieldHtml?.({ id: "reg-push-date", type: "date", label: "Termenul nou", required: true, span: 6, value: F.manualDate, min: caseToday() }) || ""}</div>` : ""}` : ""}
         </div>
       </section>`;
-    R().bind?.(d.querySelector("[data-reg-push-body]"));
+    R().bind?.(host);
+    if (F.errors.reason) { const area = host.querySelector("#fo-reg-push-reason"); R().setFieldError?.(area, F.errors.reason); area?.closest(".e-permits-fo-textarea")?.classList.add("is-error"); }
     syncPushSubmit();
-    if (focusSel) d.querySelector(focusSel)?.focus();
+    if (focusSel) host.querySelector(focusSel)?.focus();
   }
   /* AC-05: inactive until a target step and a reason of ≥ 10 characters */
   function syncPushSubmit() {
     const btn = pushDrawer?.querySelector("[data-reg-push-submit]");
-    if (!btn || !pushForm) return;
+    if (!btn || !pushForm || pushForm.bulk) return;
     const ok = Boolean(pushForm.step) && pushForm.reason.trim().length >= 10;
     if (ok) btn.removeAttribute("aria-disabled"); else btn.setAttribute("aria-disabled", "true");
     if (ok) delete btn.dataset.tooltipReason;
@@ -2312,6 +2322,16 @@
       pushDrawer.querySelector(".drawer__body")?.scrollTo?.(0, 0);
       return;
     }
+    const { to, reopened } = applyPush(def, row, F);
+    const nr = row.nr;
+    closePush();
+    U().showShellToast?.(`Dosarul ${nr} a fost transferat la „${to.name}”.${reopened ? " Dosarul a redevenit activ." : ""}`, "success");
+    refresh(def.id);
+    if (S.card && !document.querySelector("[data-dosar-profil]")?.hidden) renderCard();
+  }
+  /* one dossier transferred (US-195 rules) — the drawer and the bulk transfer (US-430, each dossier separately) */
+  function applyPush(def, row, F) {
+    const s = row.src;
     const from = stepOf(STATUS_STEP[s.status]);
     const to = stepOf(F.step);
     const before = { status: s.status, sub: s.subdiviziune, term: s.termenExaminare, statut: row.statut };
@@ -2336,11 +2356,120 @@
       ].filter(Boolean)
     });
     writeStore();
-    const nr = row.nr;
-    closePush();
-    U().showShellToast?.(`Dosarul ${nr} a fost transferat la „${to.name}”.${reopened ? " Dosarul a redevenit activ." : ""}`, "success");
-    refresh(def.id);
-    if (S.card && !document.querySelector("[data-dosar-profil]")?.hidden) renderCard();
+    return { to, reopened };
+  }
+
+  /* ================================================================ bulk-v1 — Registru Dosare bulk actions
+     (js/bulk-action.js; US-400 Arhivează · US-428 Redeschide · US-430 Transfer administrativ · US-426 Radiază): the selection
+     bar shows the actions of the role (the same rights as the row ⋮), each run = one shared dialog; the rules of each
+     action live with the single action (js/arhivare.js, js/dosar-cereri.js, the Push Case here) */
+  const BULK = ["ArchiveRecord", "ReopenCase", "PushCase", "StrikeCase"];
+  const BULK_LABEL = { ArchiveRecord: "Arhivează", ReopenCase: "Redeschide", PushCase: "Transfer administrativ", StrikeCase: "Radiază" };
+  const BULK_SLUG = { ArchiveRecord: "arhivare", ReopenCase: "redeschidere", PushCase: "transfer", StrikeCase: "radiere" };
+  function bulkActionsFor(def, who = persona()) {
+    if (!def || def.object !== "Case" || def.id !== "reg-dosare" || !granted(def, who)) return [];
+    return actionsFor(def, who).filter((a) => BULK.includes(a.control)).sort((a, b) => BULK.indexOf(a.control) - BULK.indexOf(b.control));
+  }
+  const canBulk = (control) => bulkActionsFor(defOf("reg-dosare")).some((a) => a.control === control);
+  /* the process of a dossier (US-428 AC-11 / US-430 AC-09 / AC-10 „alt flux”, „etapa nu există în versiune”): one frozen
+     process in this prototype; demo ?bulk-alt-flux=<id,…> = another flow, ?bulk-versiune=<id,…> = an older version
+     without „Coordonarea deciziei” */
+  const idsParam = (key) => String(params.get(key) || "").split(",").map((v) => v.trim()).filter(Boolean);
+  function processOf(row) {
+    if (idsParam("bulk-alt-flux").includes(row.id)) return { id: "simplu", name: "Flux simplificat de autorizare", version: "v1.4.0", missing: [] };
+    if (idsParam("bulk-versiune").includes(row.id)) return { id: "standard", name: PROCESS.name, version: "v3.1.0", missing: ["coordonare"] };
+    return { id: "standard", name: PROCESS.name, version: PROCESS.version, missing: [] };
+  }
+  const bulkDone = () => { window.GEAPBulkAction?.done?.(); refresh("reg-dosare"); renderCardIfOpen(); };
+  const renderCardIfOpen = () => { if (S.card && !document.querySelector("[data-dosar-profil]")?.hidden) renderCard(); };
+  function runBulk(def, a, rows) {
+    /* the right is checked again at run (Epic 89620) */
+    if (!canBulk(a.control)) { U().showShellToast?.("Acces interzis: rolul tău nu are această permisiune.", "error"); return; }
+    if (a.control === "ArchiveRecord") X()?.bulkArchive?.(def, rows, { done: bulkDone });
+    else if (a.control === "ReopenCase" || a.control === "StrikeCase") Q()?.bulkSubmit?.(a.control === "ReopenCase" ? "reopen" : "strike", def, rows, { done: bulkDone });
+    else if (a.control === "PushCase") openBulkPush(def, rows);
+  }
+  (window.GEAPBulkHosts = window.GEAPBulkHosts || []).push({
+    id: "reg-dosare",
+    active: (reg) => reg.dataset.registryKind === "reg-dosare" && Boolean(S.data),
+    actions: () => {
+      const def = defOf("reg-dosare");
+      return bulkActionsFor(def).map((a) => ({ key: a.key, label: BULK_LABEL[a.control], icon: a.icon, danger: a.control === "StrikeCase", run: (rows) => runBulk(def, a, rows) }));
+    },
+    routes: BULK.map((control) => ({
+      slug: BULK_SLUG[control], list: "#reg-dosare", page: "Registru Dosare",
+      allowed: () => canBulk(control),
+      denied: `Rolul tău nu are dreptul «${BULK_LABEL[control]}» în registrul «Dosare». Dreptul se acordă de Administratorul central, per rol și per autoritate.`
+    }))
+  });
+
+  /* US-430: the bulk transfer — the Push Case form (same fields, same handlers) inside the bulk dialog; the list shows
+     „Procesul curent / Etapa curentă” per dossier (AC-04); the steps follow the first selected dossier's flow (AC-05) */
+  function openBulkPush(def, rows) {
+    const B = window.GEAPBulkAction;
+    if (!B || !rows.length) return;
+    const first = rows[0];
+    const ref = processOf(first);
+    pushForm = {
+      kind: def.id, rowId: first.id, bulk: true, step: "", reason: "", blocks: { status: false, sub: false, term: false },
+      status: first.src.status, role: first.actorRol || "Specialist", authority: "ANSP", subdivision: first.src.subdiviziune, termMode: "auto", manualDate: "",
+      errors: {}, notice: "", host: null
+    };
+    const stepNow = (row) => stepOf(STATUS_STEP[row.src.status])?.name || "—";
+    B.open({
+      key: "push",
+      title: "Transfer administrativ",
+      subtitle: plural(rows.length, "dosar selectat", "dosare selectate"),
+      size: "lg",
+      lead: "Fiecare dosar eligibil se transferă separat la etapa aleasă, cu același motiv și aceleași modificări suplimentare, și continuă pe versiunea fluxului cu care a fost examinat. Nicio notificare nu se trimite.",
+      items: rows.map((row) => ({ id: row.id, nr: row.nr, serviciu: row.serviciu, row })),
+      columns: [
+        ["Serviciu", (it) => `<span data-cell-tooltip="${esc(it.serviciu)}">${esc(it.serviciu)}</span>`],
+        ["Procesul curent / Etapa curentă", (it) => { const p = processOf(it.row); const text = it.row.src.status === "schita" ? "Fără proces pornit" : `${p.name} ${p.version} / ${stepNow(it.row)}`; return `<span data-cell-tooltip="${esc(text)}">${esc(text)}</span>`; }]
+      ],
+      fieldsHtml: '<div class="e-permits-bulk__fields" data-reg-push-host></div>',
+      focus: 'input[name="reg-push-step"]',
+      bind: (box) => {
+        const host = box.querySelector("[data-reg-push-host]");
+        pushForm.host = host;
+        host.addEventListener("change", onPushChange);
+        host.addEventListener("input", onPushInput);
+        renderPush();
+      },
+      read: (box) => {
+        const F = pushForm;
+        F.errors = {};
+        if (!F.step) F.errors.step = "Alege etapa la care transferi dosarele.";
+        const reason = F.reason.trim();
+        if (reason.length < 10) F.errors.reason = reason ? "Scrie cel puțin 10 caractere." : "Câmpul este obligatoriu.";
+        if (F.blocks.term && F.termMode === "manual") {
+          const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(box.querySelector("#fo-reg-push-date")?.value.trim() || "");
+          if (m) F.manualDate = `${m[3]}-${m[2]}-${m[1]}`; else F.errors.date = "Introdu data în formatul ZZ/LL/AAAA.";
+        }
+        if (F.blocks.sub && !F.subdivision) F.errors.subdivision = true;
+        if (!Object.keys(F.errors).length) return F;
+        renderPush();
+        if (F.errors.date) R().setFieldError?.(box.querySelector("#fo-reg-push-date"), F.errors.date);
+        const target = F.errors.step ? box.querySelector('input[name="reg-push-step"]') : F.errors.reason ? box.querySelector("#fo-reg-push-reason") : F.errors.date ? box.querySelector("#fo-reg-push-date") : box.querySelector("#reg-push-subdivision");
+        target?.focus();
+        return null;
+      },
+      /* AC-07…10 — the order of the classifier (Motivul neeligibilității) */
+      check: (it, F) => {
+        const p = processOf(it.row);
+        if (it.row.src.status === "schita") return "Dosarul nu are un proces pornit";
+        if (p.id !== ref.id) return "Dosarul a fost examinat prin alt flux";
+        if (p.missing.includes(F.step)) return "Etapa aleasă nu există în versiunea fluxului dosarului";
+        return "";
+      },
+      run: (it, F) => { const row = findRow(def, it.id); if (!row) return "Dosarul nu mai este în perimetrul tău."; applyPush(def, row, F); return ""; },
+      submitLabel: "Transferă dosarele",
+      okLabel: "Transferat",
+      successText: (n) => B.doneText(n, "transferat"),
+      resultTitle: "Rezultatul transferului",
+      demoReason: "Dosarul nu are un proces pornit",
+      after: () => { pushForm = null; bulkDone(); }
+    });
   }
 
   /* ---- export (US-194 AC-06/07 · US-196 AC-06 · US-197 AC-06): the BO export dialog, CSV only (user decision
@@ -2523,6 +2652,8 @@
     openModal, closeModal, footerOf, detailRow, tag, icon, esc, longDate, stamp, nowIso, userName, plural, clone, showPage, save: writeStore,
     /* arh-v1 (js/arhivare.js): redraw a register / an open record card after an archive action, log on the record */
     refresh, findRow: (id, rowId) => findRow(defOf(id), rowId), logEvent: (id, row, event) => logEvent(defOf(id), row, event),
-    renderCard: () => { if (S.card && !document.querySelector("[data-dosar-profil]")?.hidden) renderCard(); }, card: () => S.card, reasonField, requireText
+    renderCard: () => { if (S.card && !document.querySelector("[data-dosar-profil]")?.hidden) renderCard(); }, card: () => S.card, reasonField, requireText,
+    /* bulk-v1 (js/bulk-action.js): the dossier's process (US-428 / US-430 „alt flux”), the bulk rights */
+    processOf, canBulk
   };
 })();
