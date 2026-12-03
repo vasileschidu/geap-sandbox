@@ -642,13 +642,24 @@
   min-width: 0;
 }
 
-/* US-153: the act journal's „Arată vizualizările” checkbox leads the tools; on phones it takes its own row, search + sort share the next */
+/* US-153 (user 2026-12-03): the checkbox sits at the right end of the search row, centred on the search field —
+   the tools take the full row and the library .checkbox 6px bottom margin is dropped */
+.e-permits-pay__tools:has(> .checkbox) {
+  flex: 1 1 100%;
+}
+.e-permits-pay__tools > .checkbox {
+  align-self: center;
+  margin: 0 0 0 auto;
+}
+
+/* US-153: the act journal's „Arată vizualizările” checkbox closes the tools (right of sort, centred on the search line); on phones it takes its own row, search + sort share the next */
 @media (max-width: 760px) {
   .e-permits-pay__tools:has(> .checkbox) {
     flex-wrap: wrap;
   }
   .e-permits-pay__tools > .checkbox {
     flex: 1 0 100%;
+    order: -1;
   }
   .e-permits-pay__tools:has(> .checkbox) .e-permits-pay__search {
     flex: 1 1 0;

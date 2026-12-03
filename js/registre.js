@@ -1767,7 +1767,6 @@
         <div class="e-permits-pay__toolbar e-permits-svc-events__toolbar">
           <div class="e-permits-rt__chips" role="group" aria-label="Filtrează evenimentele">${chips}</div>
           <div class="e-permits-pay__tools">
-            ${act ? U().renderCheckOption?.({ label: "Arată vizualizările", checked: S.ev.views, plain: true, attrs: "data-reg-ev-views" }) || "" : ""}
             <div class="search-input medium rectangular e-permits-workplace__search e-permits-list-search e-permits-pay__search${S.ev.query.trim() ? " has-value is-ready" : ""}">
               <span class="icon-search" aria-hidden="true">${icon("search")}</span>
               <input class="input" type="search" placeholder="Caută eveniment, utilizator sau dată" aria-label="Caută în jurnal după eveniment, utilizator sau dată" autocomplete="off" value="${esc(S.ev.query)}" data-reg-ev-search>
@@ -1777,6 +1776,7 @@
               </div>
             </div>
             ${evSortControl()}
+            ${act ? U().renderCheckOption?.({ label: "Arată vizualizările", checked: S.ev.views, plain: true, attrs: "data-reg-ev-views" }) || "" : ""}
           </div>
         </div>
         <div data-reg-ev-list>${journalList(def, row)}</div>
