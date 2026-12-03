@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="css/tag.css?v=tag-violet-border-v1">
   <link rel="stylesheet" href="css/field-sizes.css?v=audit-fix-v1">
   <link rel="stylesheet" href="css/dialog-footer.css?v=drawer-footer-md-v1">
-  <link rel="stylesheet" href="css/msign.css?v=msign-v2">
+  <link rel="stylesheet" href="css/msign.css?v=msign-v3">
   <link rel="stylesheet" href="css/modal-phone.css?v=baseline-v2">
   <script src="js/tag.js?v=audit-fix-v5"></script>
   <script src="js/empty-state.js?v=empty-inline-v3"></script>
@@ -34,7 +34,7 @@
   <script src="js/icon-tooltip.js?v=tooltip-edge-v1" defer></script>
   <script src="js/doc-preview.js?v=doc-meta-flat-v1" defer></script>
   <script src="js/event-timeline.js?v=aud-263-v2" defer></script>
-  <script src="js/msign.js?v=msign-v2" defer></script>
+  <script src="js/msign.js?v=msign-v3" defer></script>
 </head>
 <body class="e-permits-front-office-page is-fo-request-mode ms-page" data-demo-flow="full">
   <div class="e-permits-fo-auth">
@@ -80,6 +80,10 @@
           <aside class="ms-summary" aria-label="Rezumat" data-ms-summary hidden></aside>
           <div class="e-permits-fo-form ms-form">
             <div class="e-permits-fo-step-panel" data-ms-panel></div>
+            <div class="ms-drop-overlay" aria-hidden="true" hidden data-ms-drop-overlay>
+              <svg class="icon" width="32" height="32" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-cloud-upload"></use></svg>
+              <span>Eliberează ca să încarci</span>
+            </div>
           </div>
         </div>
         <p class="u-visually-hidden" role="status" aria-live="polite" data-ms-live></p>

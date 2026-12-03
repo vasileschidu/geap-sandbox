@@ -19,7 +19,8 @@
    Demo states — msign.html?state=<id> (ids kept from v1, every one mapped to the 3-step layout; none removed):
      Step 1 Upload       ms-01a empty · ms-01b uploading + validating · ms-01c list ready (2 ready + 1 already signed,
                          3 signatures: person, organisation + IDNO, one INVALID) · ms-01d mixed errors (not PDF, > 25 MB,
-                         damaged; Înainte disabled + why) · ms-01e more than 10 documents · ms-01f network error
+                         damaged; Înainte disabled + why) · ms-01e more than 10 documents · ms-01f network error ·
+                         ms-01g dragging files over the page (overlay „Eliberează ca să încarci”)
      Step 2 Semnează     ms-02a tiles, none chosen · ms-02b USB token chosen (= certificates being searched) · ms-02c
                          phone: only mobile signature, open (forced, any width) · ms-02d integration: document sent by
                          another system, PDF preview · ms-02e integration, XML preview · ms-02f „Nu ai semnătură
@@ -227,11 +228,11 @@
 
   /* ------------------------------------------------------------------------------------------------ parts */
   /* long names: cut in the MIDDLE, the end (last 12 characters incl. the extension) always visible */
-  function nameHtml(name, cls = "") {
+  function nameHtml(name, cls = "", tipFrom = 40) {
     const cut = name.length > 28 ? name.length - 12 : name.length;
     const start = name.slice(0, cut);
     const end = name.slice(cut);
-    const tip = name.length > 40 ? ` data-tooltip-text="${esc(name)}"` : "";
+    const tip = name.length > tipFrom ? ` data-tooltip-text="${esc(name)}"` : "";
     return `<span class="ms-name${cls ? ` ${cls}` : ""}"${tip}><span class="ms-name__start">${esc(start)}</span>${end ? `<span class="ms-name__end">${esc(end)}</span>` : ""}</span>`;
   }
   const metaHtml = (parts) => `<div class="e-permits-fo-lib-item__meta e-permits-fo-doc-meta"><span class="e-permits-fo-doc-meta__line">${parts.filter(Boolean).map((p) => `<span class="e-permits-fo-doc-meta__part">${p}</span>`).join("")}</span></div>`;
@@ -338,25 +339,26 @@
       ? notice("error", `<strong>${bad.length === 1 ? "Un document nu poate fi semnat." : `${bad.length} documente nu pot fi semnate.`}</strong> Elimină-${bad.length === 1 ? "l" : "le"} ca să continui. Celelalte rămân în listă.`, { role: "alert", cls: "ms-summary" })
       : "";
     const net = S.net ? `<div class="ms-net">${notice("error", "<strong>Nu există conexiune la internet.</strong> Documentele deja încărcate se păstrează. Reîncearcă când revine conexiunea.", { role: "alert" })}<button class="btn btn-outline-strict btn-md" type="button" data-ms-net-retry>${icon("rotate-arrow", 20)}<span>Reîncearcă</span></button></div>` : "";
-    const compact = S.docs.length > 0;
-    return `${header("Încarcă documentele", "Încarcă documentele PDF pe care vrei să le semnezi. Le poți semna pe toate odată.")}
+    const limits = `<p class="ms-limits" id="ms-limits">PDF · până la ${MAX_MB} MB fiecare · maximum ${MAX_DOCS} documente</p>`;
+    /* empty: the upload hero — the step's ONE action = a big brand pill button; drag & drop = the whole step (overlay
+       only while dragging, never a permanent dashed box); phones: the same button, no drag hint */
+    if (!S.docs.length) {
+      return `<section class="e-permits-fo-form__header ms-hero" aria-labelledby="ms-title">
+          <span class="ms-hero__icon" aria-hidden="true">${icon("cloud-upload", 32)}</span>
+          <h1 id="ms-title" tabindex="-1">Încarcă documentele de semnat</h1>
+          <p class="ms-lead">Le semnezi pe toate odată, cu semnătura ta electronică.</p>
+          <button class="btn btn-primary btn-lg btn-pill ms-hero__btn" type="button" aria-describedby="ms-limits" data-ms-choose>${icon("upload", 20)}<span>Alege documentele</span></button>
+          ${limits}
+          ${isPhone() ? "" : '<p class="ms-hero__hint">sau trage-le oriunde pe această pagină</p>'}
+        </section>`;
+    }
+    return `${header("Încarcă documentele de semnat")}
+      ${limits}
       ${net}${summary}
-      <section class="ms-upload" aria-label="Încarcă documente">
-        <div class="e-permits-fo-doc-modal__drop">
-          <div class="e-permits-fo-doc-modal__drop-zone${compact ? " is-compact" : ""}${S.dragover ? " is-dragover" : ""}" data-ms-drop>
-            <div class="e-permits-fo-doc-modal__drop-icon">${icon("cloud-upload", 24)}</div>
-            <div class="e-permits-fo-doc-modal__drop-text">
-              <span>Trage documentele aici sau</span>
-              <button class="link link-primary link-lg e-permits-fo-doc-modal__drop-link" type="button" aria-describedby="ms-limits" data-ms-choose>alege de pe dispozitiv</button>
-            </div>
-            <button class="btn btn-secondary btn-md e-permits-fo-doc-modal__device" type="button" aria-describedby="ms-limits" data-ms-choose>${icon("upload", 20)}<span>${compact ? "Adaugă documente" : "Încarcă documente"}</span></button>
-          </div>
-          <div class="e-permits-fo-doc-modal__drop-captions" id="ms-limits">
-            <span>Doar fișiere PDF, de cel mult ${MAX_MB} MB fiecare</span>
-            <span>Până la ${MAX_DOCS} documente</span>
-          </div>
-        </div>
-        ${S.docs.length ? `<p class="e-permits-fo-doc-modal__count ms-count">${counted > MAX_DOCS ? `${counted} documente · cel mult ${MAX_DOCS}` : `${counted} din ${MAX_DOCS} documente`}</p>${docsList(S.docs, { sigs: true })}` : ""}
+      <section class="ms-upload" aria-label="Documente încărcate">
+        <p class="e-permits-fo-doc-modal__count ms-count">${counted > MAX_DOCS ? `${counted} documente · cel mult ${MAX_DOCS}` : `${counted} din ${MAX_DOCS} documente`}</p>
+        ${docsList(S.docs, { sigs: true })}
+        <button class="btn btn-secondary btn-md btn-pill ms-add" type="button" aria-describedby="ms-limits" data-ms-choose>${icon("plus-large", 20)}<span>Adaugă documente</span></button>
       </section>
       ${footer("", next("Înainte", "data-ms-next=upload", { reason }))}`;
   }
@@ -683,33 +685,43 @@
   const certOf = () => [...CERTS_TOKEN, ...CERTS_CARD].find((c) => c.id === S.b.selected);
   function signerHtml() {
     const m = METHODS[S.method];
-    const lines = S.method === "mobile"
-      ? [maskPhone(), `IDNP ••• ${(S.a1.idnp || "2003004005008").slice(-4)}`]
-      : (() => { const c = certOf(); return c ? [c.name, c.org || (c.card ? "Certificat de pe buletin" : "Persoană fizică")] : []; })();
+    const line = S.method === "mobile"
+      ? `${maskPhone()} · IDNP ••• ${(S.a1.idnp || "2003004005008").slice(-4)}`
+      : (() => { const c = certOf(); return c ? [c.name, c.org].filter(Boolean).join(" · ") : ""; })();
     return `<div class="ms-summary__group">
         <h3 class="ms-summary__label">Semnatar</h3>
-        <div class="ms-summary__row">
-          ${methodImg(S.method, 24)}
-          <span class="ms-summary__text"><span class="ms-summary__name">${esc(m.title)}</span>${lines.map((l) => `<span class="ms-summary__meta">${esc(l)}</span>`).join("")}</span>
+        <div class="ms-summary__signer">
+          ${methodImg(S.method, 20)}
+          <span class="ms-summary__text"><span class="ms-summary__name">${esc(m.title)}</span>${line ? `<span class="ms-summary__meta">${esc(line)}</span>` : ""}</span>
         </div>
       </div>`;
   }
+  /* compact rows (Stripe / Shopify order summary): icon · name (cut in the middle) · size on ONE 40 line; a co-signed
+     document adds the signature glyph with its count in a Small tooltip; > 3 documents = 3 + „+N documente” */
+  const SUMMARY_MAX = 3;
   function summaryBody() {
     const it = S.integration;
     const docs = it ? [it.doc] : signable();
-    const edit = canGoBack() ? `<button class="btn btn-text-primary btn-sm ms-summary__edit" type="button" aria-label="Modifică documentele" data-ms-go="upload">${icon("edit", 16)}<span>Modifică</span></button>` : "";
-    const rows = docs.map((d) => `
+    const shown = S.summaryAll ? docs : docs.slice(0, SUMMARY_MAX);
+    const edit = canGoBack() ? `<button class="link link-primary link-sm ms-link-btn ms-summary__edit" type="button" aria-label="Modifică documentele" data-ms-go="upload">Modifică</button>` : "";
+    const rows = shown.map((d) => {
+      const n = d.sigs?.length || 0;
+      const sig = n ? `<span class="ms-summary__sig" tabindex="0" role="img" aria-label="${esc(plural(n, "semnătură existentă", "semnături existente"))}" data-tooltip-text="${esc(plural(n, "semnătură existentă", "semnături existente"))}">${icon("signature", 16)}</span>` : "";
+      return `
           <li class="ms-summary__row">
-            <img class="ms-summary__icon" src="assets/icons/${S.screen === "done" ? "document-generated" : "document-uploaded"}.svg" width="24" height="24" alt="">
-            <span class="ms-summary__text">
-              <span class="ms-summary__name">${nameHtml(S.screen === "done" ? signedName(d.name) : d.name)}</span>
-              <span class="ms-summary__meta">${esc(sizeLabel(d.size))}${it ? ` · Trimis de ${esc(it.system)}` : ""}${d.sigs?.length ? ` ${sigsTag(d)}` : ""}</span>
-              ${it ? `<a class="link link-primary link-md ms-summary__link" href="#ms-preview" data-ms-preview-link>Previzualizează</a>` : ""}
-            </span>
-          </li>`).join("");
+            <img class="ms-summary__icon" src="assets/icons/${S.screen === "done" ? "document-generated" : "document-uploaded"}.svg" width="20" height="20" alt="">
+            <span class="ms-summary__name">${nameHtml(S.screen === "done" ? signedName(d.name) : d.name, "", 24)}</span>
+            ${sig}<span class="ms-summary__size">${esc(sizeLabel(d.size))}</span>
+          </li>`;
+    }).join("");
+    const more = docs.length > SUMMARY_MAX
+      ? `<button class="link link-primary link-sm ms-link-btn ms-summary__more" type="button" aria-expanded="${S.summaryAll ? "true" : "false"}" data-ms-summary-all>${S.summaryAll ? "Arată mai puține" : `+${docs.length - SUMMARY_MAX} ${docs.length - SUMMARY_MAX === 1 ? "document" : "documente"}`}</button>`
+      : "";
     return `<div class="ms-summary__group">
         <div class="ms-summary__head"><h3 class="ms-summary__label">${it ? "Documentul primit" : `Documente (${docs.length})`}</h3>${edit}</div>
         <ul class="ms-summary__list">${rows}</ul>
+        ${more}
+        ${it ? `<p class="ms-summary__meta">Trimis de ${esc(it.system)} · <a class="link link-primary link-sm" href="#ms-preview" data-ms-preview-link>Previzualizează</a></p>` : ""}
       </div>
       ${sent() ? signerHtml() : ""}`;
   }
@@ -884,7 +896,7 @@
   document.addEventListener("click", (e) => {
     /* footer buttons are injected after js/modal.js bound its [data-close] triggers */
     if (e.target.closest("[data-ms-dialog-footer] [data-close]")) { closeDialog(); return; }
-    const t = e.target.closest("[data-ms-noop], [data-ms-home], [data-ms-choose], [data-ms-remove], [data-ms-retry], [data-ms-net-retry], [data-ms-next], [data-ms-go], [data-ms-sigs-more], [data-ms-nosig], [data-ms-b3], [data-ms-search-again], [data-ms-cancel-a2], [data-ms-download], [data-ms-download-all], [data-ms-again], [data-ms-leave], [data-ms-leave-download], [data-ms-retry-sign], [data-ms-restart], [data-ms-other-method], [data-ms-summary-toggle], [data-ms-preview-link]");
+    const t = e.target.closest("[data-ms-noop], [data-ms-home], [data-ms-choose], [data-ms-remove], [data-ms-retry], [data-ms-net-retry], [data-ms-next], [data-ms-go], [data-ms-sigs-more], [data-ms-nosig], [data-ms-b3], [data-ms-search-again], [data-ms-cancel-a2], [data-ms-download], [data-ms-download-all], [data-ms-again], [data-ms-leave], [data-ms-leave-download], [data-ms-retry-sign], [data-ms-restart], [data-ms-other-method], [data-ms-summary-toggle], [data-ms-preview-link], [data-ms-summary-all]");
     if (!t) return;
     if (t.getAttribute("aria-disabled") === "true") { e.preventDefault(); return; }
     const ds = t.dataset;
@@ -911,6 +923,7 @@
     if ("msRetrySign" in ds) { S.a2 = { ...S.a2, index: 0, left: VALID_SECONDS, offline: false }; S.hold = false; go(S.method === "mobile" ? "a1" : "b2"); return; }
     if ("msRestart" in ds) { restart(); return; }
     if ("msOtherMethod" in ds) { S.method = null; S.fail = fresh().fail; go("method"); return; }
+    if ("msSummaryAll" in ds) { S.summaryAll = !S.summaryAll; renderSummary(); summaryEl.querySelector("[data-ms-summary-all]")?.focus({ preventScroll: true }); return; }
     if ("msSummaryToggle" in ds) { S.summaryOpen = !S.summaryOpen; renderSummary(); summaryEl.querySelector("[data-ms-summary-toggle]")?.focus({ preventScroll: true }); return; }
     if ("msPreviewLink" in ds) { e.preventDefault(); const pv = panel.querySelector("#ms-preview"); pv?.scrollIntoView({ block: "start", behavior: "smooth" }); pv?.focus({ preventScroll: true }); return; }
     if (ds.msDownload) { const d = signable().find((x) => x.id === ds.msDownload); if (d) { download(d); render(); panel.querySelector(`[data-ms-download="${d.id}"]`)?.focus({ preventScroll: true }); } return; }
@@ -984,28 +997,20 @@
     a1Check(f);
     if ((S.a1.errors[f] || "") !== before) window.setTimeout(render, 0);
   });
-  /* drag & drop on the drop zone (desktop); never the only way — the chooser is a real button */
-  document.addEventListener("dragover", (e) => {
-    const zone = e.target.closest?.("[data-ms-drop]");
-    if (!zone) return;
-    e.preventDefault();
-    if (!S.dragover) { S.dragover = true; zone.classList.add("is-dragover"); }
-  });
-  document.addEventListener("dragleave", (e) => {
-    const zone = e.target.closest?.("[data-ms-drop]");
-    if (zone && !zone.contains(e.relatedTarget)) { S.dragover = false; zone.classList.remove("is-dragover"); }
-  });
+  /* drag & drop (desktop, step 1): the whole page accepts files; a soft brand overlay over the step only while dragging */
+  const dropOverlay = root.querySelector("[data-ms-drop-overlay]");
+  let dragDepth = 0;
+  const canDrop = (e) => S.screen === "upload" && !isPhone() && [...(e.dataTransfer?.types || [])].includes("Files");
+  const setDrag = (on) => { S.dragover = on; root.classList.toggle("is-dragover", on); if (dropOverlay) dropOverlay.hidden = !on; };
+  document.addEventListener("dragenter", (e) => { if (!canDrop(e)) return; e.preventDefault(); dragDepth += 1; setDrag(true); });
+  document.addEventListener("dragover", (e) => { if (!canDrop(e)) return; e.preventDefault(); });
+  document.addEventListener("dragleave", (e) => { if (!S.dragover) return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) setDrag(false); });
   document.addEventListener("drop", (e) => {
-    const zone = e.target.closest?.("[data-ms-drop]");
-    if (!zone) return;
+    if (!canDrop(e)) return;
     e.preventDefault();
-    S.dragover = false;
+    dragDepth = 0;
+    setDrag(false);
     if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files);
-  });
-  /* the whole drop zone opens the chooser (the link inside is the keyboard stop) */
-  panel.addEventListener("click", (e) => {
-    const zone = e.target.closest("[data-ms-drop]");
-    if (zone && !e.target.closest("button") && !isPhone()) { fileInput.value = ""; fileInput.click(); }
   });
   window.addEventListener("offline", () => { if (S.screen === "upload" && busy()) { S.net = true; render(); } if (S.screen === "a2") { S.a2.offline = true; render(); } });
   window.addEventListener("online", () => { if (S.screen === "a2" && S.a2.offline) { S.a2.offline = false; render(); } });
@@ -1029,6 +1034,7 @@
     "ms-01c": withDocs(),
     "ms-01d": { docs: [doc("contract-prestari-servicii-2026.pdf", 1.2), doc("scan-buletin.jpg", 2.1, { status: "error", error: "type" }), doc("raport-anual-2025.pdf", 31.5, { status: "error", error: "size" }), doc("contract-vechi-deteriorat.pdf", 0.9, { status: "error", error: "damaged" })] },
     "ms-01e": { docs: many(12) },
+    "ms-01g": { after: () => setDrag(true) },
     "ms-01f": { net: true, docs: [doc("contract-prestari-servicii-2026.pdf", 1.2), doc("acord-de-colaborare-semnat.pdf", 0.8, { status: "signed", sigs: SIGS }), doc("raport-tehnic-final-decembrie-2026.pdf", 14.2, { status: "error", error: "network" })] },
     "ms-02a": withDocs({ screen: "method" }),
     "ms-02b": withDocs({ screen: "b1", method: "token" }),

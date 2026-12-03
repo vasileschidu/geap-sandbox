@@ -403,7 +403,7 @@
   align-items: start;
   display: grid;
   gap: var(--spacing-32, 32px);
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-template-columns: minmax(calc(var(--spacing-40, 40px) * 7), calc(var(--spacing-40, 40px) * 8)) minmax(0, 1fr);
 }
 
 .ms-flow .ms-layout.is-split .ms-form {
@@ -417,23 +417,23 @@
   top: 0;
 }
 
-/* the card = FO Verificare summary card surface (grey 50, radius 20 — one card radius) */
+/* the card = grey secondary, radius 20, padding 16 — compact like a checkout order summary: caption labels, one-line
+   40 rows, „Modifică” as a small link on the label line, 3 documents + „+N documente” */
 .ms-summary__card {
   background: var(--color-background-base-secondary, #f5f5f5);
   border-radius: var(--border-radius-20, 20px);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-16, 16px);
-  padding: var(--spacing-20, 20px);
+  gap: var(--spacing-8, 8px);
+  padding: var(--spacing-16, 16px);
 }
 
 .ms-summary__title {
   color: var(--color-text-base-default, #121212);
-  font-size: var(--type-heading-h5-font-size, 18px);
+  font-size: var(--font-size-fs-16, 16px);
   font-weight: var(--font-weight-fw-semibold, 600);
-  letter-spacing: var(--type-heading-h5-letter-spacing, -0.18px);
-  line-height: var(--type-heading-h5-line-height, 26px);
+  line-height: var(--line-height-lh-24, 24px);
   margin: 0;
 }
 
@@ -444,18 +444,18 @@
 .ms-summary__body {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-16, 16px);
+  gap: var(--spacing-12, 12px);
 }
 
 .ms-summary__group {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-8, 8px);
+  gap: var(--spacing-4, 4px);
 }
 
 .ms-summary__group + .ms-summary__group {
   border-top: var(--border-width-1, 1px) solid var(--color-border-base-default, #d9d9d9);
-  padding-top: var(--spacing-16, 16px);
+  padding-top: var(--spacing-12, 12px);
 }
 
 .ms-summary__head {
@@ -463,66 +463,158 @@
   display: flex;
   gap: var(--spacing-8, 8px);
   justify-content: space-between;
-  min-height: var(--spacing-32, 32px);
 }
 
 .ms-summary__label {
   color: var(--color-text-base-tertiary, #757575);
-  font-size: var(--font-size-fs-14, 14px);
+  font-size: var(--font-size-fs-12, 12px);
   font-weight: var(--font-weight-fw-medium, 500);
-  line-height: var(--line-height-lh-20, 20px);
+  line-height: var(--line-height-lh-16, 16px);
   margin: 0;
 }
 
 .ms-summary__list {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-12, 12px);
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
 .ms-summary__row {
-  align-items: flex-start;
+  align-items: center;
   display: flex;
-  gap: var(--spacing-12, 12px);
+  gap: var(--spacing-8, 8px);
+  min-height: var(--spacing-40, 40px);
   min-width: 0;
 }
 
-.ms-summary__row > img {
+.ms-summary__row > img,
+.ms-summary__signer > img {
   flex: none;
-}
-
-.ms-summary__text {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: var(--spacing-2, 2px);
-  min-width: 0;
 }
 
 .ms-summary__name {
   color: var(--color-text-base-default, #121212);
+  flex: 1 1 auto;
   font-size: var(--font-size-fs-14, 14px);
   font-weight: var(--font-weight-fw-medium, 500);
   line-height: var(--line-height-lh-20, 20px);
   min-width: 0;
 }
 
-.ms-summary__meta {
-  align-items: center;
+.ms-summary__size {
   color: var(--color-text-base-tertiary, #757575);
-  display: flex;
-  flex-wrap: wrap;
+  flex: none;
   font-size: var(--font-size-fs-12, 12px);
-  gap: var(--spacing-4, 4px) var(--spacing-8, 8px);
   line-height: var(--line-height-lh-16, 16px);
+  white-space: nowrap;
 }
 
-.ms-summary__link {
+.ms-summary__sig {
+  align-items: center;
+  border-radius: var(--border-radius-4, 4px);
+  color: var(--color-icon-base-tertiary, #757575);
+  display: inline-flex;
+  flex: none;
+}
+
+.ms-summary__sig:hover {
+  color: var(--color-icon-base-default, #121212);
+}
+
+.ms-summary__sig:focus-visible {
+  box-shadow: 0 0 0 var(--border-width-2, 2px) var(--focus-ring, var(--blue-sky-500, #3379db));
+  outline: none;
+}
+
+.ms-summary__more {
   align-self: flex-start;
-  margin-top: var(--spacing-4, 4px);
+}
+
+.ms-summary__signer {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--spacing-8, 8px);
+  padding: var(--spacing-8, 8px) 0;
+}
+
+.ms-summary__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ms-summary__meta {
+  color: var(--color-text-base-tertiary, #757575);
+  font-size: var(--font-size-fs-12, 12px);
+  line-height: var(--line-height-lh-16, 16px);
+  margin: 0;
+}
+
+/* ---- step 1 upload hero: icon disc, title, lead, the big brand pill button, limits, desktop drag hint ---- */
+.ms-hero.e-permits-fo-form__header {
+  align-items: center;
+  gap: var(--spacing-12, 12px);
+  padding: var(--spacing-48, 48px) 0;
+  text-align: center;
+}
+
+.ms-hero__icon {
+  align-items: center;
+  background: var(--color-background-brand-secondary, #e8f0fb);
+  border-radius: var(--border-radius-full, 999px);
+  color: var(--color-icon-brand-default, #0058d2);
+  display: inline-flex;
+  height: var(--spacing-64, 64px);
+  justify-content: center;
+  margin-bottom: var(--spacing-12, 12px);
+  width: var(--spacing-64, 64px);
+}
+
+.ms-hero__btn {
+  margin-top: var(--spacing-12, 12px);
+}
+
+.ms-limits,
+.ms-hero__hint {
+  color: var(--color-text-base-tertiary, #757575);
+  font-size: var(--font-size-fs-14, 14px);
+  line-height: var(--line-height-lh-20, 20px);
+  margin: 0;
+}
+
+.ms-add {
+  align-self: flex-start;
+}
+
+/* drag over the page (step 1, desktop): a soft brand overlay over the step column, only while dragging */
+.ms-flow .ms-form {
+  position: relative;
+}
+
+.ms-drop-overlay {
+  align-items: center;
+  background: var(--color-background-brand-secondary, #e8f0fb);
+  border: var(--border-width-2, 2px) solid var(--color-border-brand-default, #0058d2);
+  border-radius: var(--border-radius-20, 20px);
+  color: var(--color-text-brand-default, #0058d2);
+  display: flex;
+  flex-direction: column;
+  font-size: var(--font-size-fs-16, 16px);
+  font-weight: var(--font-weight-fw-medium, 500);
+  gap: var(--spacing-12, 12px);
+  inset: var(--spacing-8, 8px) 0;
+  justify-content: center;
+  line-height: var(--line-height-lh-24, 24px);
+  pointer-events: none;
+  position: absolute;
+  z-index: 5;
+}
+
+.ms-drop-overlay[hidden] {
+  display: none;
 }
 
 /* ---- step 2 method tiles: the FO option card (radio variant) as a tile — duotone icon 48 on top, title 16/24,
