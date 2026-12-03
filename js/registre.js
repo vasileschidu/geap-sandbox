@@ -80,7 +80,7 @@
   const userName = () => A().currentUserName?.() || "Anastasia Cojocaru";
 
   /* ---------------------------------------------------------------- data + store */
-  const S = { data: null, loading: null, store: null, saved: {}, card: null, ev: { query: "", filter: "all", sort: "desc" } };
+  const S = { data: null, loading: null, store: null, saved: {}, card: null, ev: { query: "", filter: "all", sort: "desc", views: false } };
   function readStore() {
     if (S.store) return S.store;
     try { S.store = JSON.parse(window.localStorage.getItem(STORE_KEY) || "null"); } catch { S.store = null; }
@@ -1080,7 +1080,7 @@
       const chain = actChain(row.src).length;
       const counts = { dosare: (row.src.dossiers || []).length, plati: notesOfAct(row.src).length, istoria: chain > 1 ? chain : 0 };
       const tabs = ACT_TABS.map(([id, label]) => ({ id, label, count: counts[id] || 0 }));
-      if (who.can("journal")) tabs.push({ id: "jurnal", label: "Jurnal evenimente", count: eventsOf(def, row).length });
+      if (who.can("journal")) tabs.push({ id: "jurnal", label: "Jurnalul evenimentelor", count: visibleEvents(def, row, { views: false }).length });
       return tabs;
     }
     const tabs = [{ id: "detalii", label: "Detalii", icon: "page-text" }, ...(def.object === "Case" ? X()?.cardTabs?.(def, row) || [] : [])];
@@ -1118,8 +1118,18 @@
     }
     const tabs = tabsOf(def, row);
     const wanted = tabOf(def, tab || defaultTab(def));
+    /* US-153 AC-01: the journal address typed by hand without the journal permission → „Acces interzis” (no fallback tab) */
+    if (def.object === "Permit" && wanted === "jurnal" && !persona().can("journal")) {
+      S.card = null;
+      els.dosarProfilTitleRow.innerHTML = A().renderPageHeaderTop({ back: { label: def.name, attr: "data-dosar-profil-crumb-back" }, title: DENIED });
+      els.dosarProfilSummary.innerHTML = "";
+      els.dosarProfilTabs.innerHTML = "";
+      els.dosarProfilPanelBody.id = "reg-panel";
+      els.dosarProfilPanelBody.innerHTML = window.GEAPEmptyState?.render({ title: DENIED, text: "Rolul tău nu are dreptul de a vedea jurnalul evenimentelor acestui act.", icon: "lock" }) || "";
+      return;
+    }
     S.card = { id, rowId, tab: tabs.some((t) => t.id === wanted) ? wanted : defaultTab(def) };
-    if (S.card.tab === "jurnal" && S.ev.rowId !== rowId) Object.assign(S.ev, { rowId, query: "", filter: "all", sort: "desc" });
+    if (S.card.tab === "jurnal" && S.ev.rowId !== rowId) Object.assign(S.ev, { rowId, query: "", filter: "all", sort: "desc", views: false });
     if (!reopening) logAccess(def, row);
     renderCard();
     A().writeHash?.(`#registru/${id}/${rowId}/${S.card.tab}`, { push });
@@ -1640,6 +1650,10 @@
         ].reverse();
       }
       case "Permit": return [
+        ...(row.id === "act-045" ? [
+          ev(n(40), at(s.issued, 2600), "Maria Rusu", "Specialist", "Beneficiarul a solicitat prin telefon verificarea termenului de suspendare; răspunsul se transmite în scris.", "comentariu", ""),
+          ev(n(41), at(s.issued, 9100), "Ion Popescu", "Inspector principal", "Controlul la fața locului este programat după remedierea abaterilor din procesul-verbal.", "comentariu", "")
+        ] : []),
         ...s.versions.map((v, i) => ev(n(10 + i), v.at, v.system ? "SIA GEAP" : s.subdivision, v.system ? "Sistem" : "Autoritate emitentă", `${v.event} act`, v.system ? "sistem" : "modificare", v.reason, i === 0 ? [{ field: "Beneficiar", before: "—", after: s.beneficiary.name, personal: s.beneficiary.kind === "PF" }] : [{ field: "Versiune", before: `v${v.v - 1}`, after: `v${v.v}` }])),
         ev(n(30), at(s.issued, 30), "SIA GEAP", "Sistem", "Publicare în RAP", "sistem", "Actul a fost transmis Registrului actelor permisive (RAP)."),
         ev(n(31), at(s.issued, 4300), "Ion Popescu", "Specialist", "Vizualizare detalii act", "accesare", "Fișa actului deschisă din Registrul actelor permisive.")
@@ -1661,7 +1675,10 @@
     const key = `${def.id}:${row.id}`;
     const added = readStore().events[key] || [];
     const anon = anonOf(def.id, row.id);
-    const list = [...added, ...baseEvents(def, row), ...(def.object === "Case" ? X()?.events?.(row) || [] : [])].sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    if (def.object === "Permit" && params.get("jurnal") === "gol") return [];
+    let list = [...added, ...baseEvents(def, row), ...(def.object === "Case" ? X()?.events?.(row) || [] : [])].sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    /* US-153 AC-06: automatic events of an act — „SIA GEAP 2.0” / „System” */
+    if (def.object === "Permit") list = list.map((e) => (/^(SIA GEAP|Sistem)$/.test(e.user) || e.category === "sistem" ? { ...e, user: "SIA GEAP 2.0", role: "System" } : e));
     if (!anon) return list;
     const redactedIds = new Set(anon.redacted || []);
     return list.map((e) => {
@@ -1704,17 +1721,39 @@
   }
 
   const EV_FILTERS = [["all", "Toate"], ["modificare", "Modificări"], ["accesare", "Accesări"], ["sistem", "Sistem"]];
+  /* US-153: the act's journal has no „Accesări” chip (the „Arată vizualizările” checkbox replaces it) but „Comentarii” */
+  const ACT_EV_FILTERS = [["all", "Toate"], ["modificare", "Modificări"], ["comentariu", "Comentarii"], ["sistem", "Sistem"]];
+  const evFiltersOf = (def) => (def.object === "Permit" ? ACT_EV_FILTERS : EV_FILTERS);
+  /* Tip eveniment (US-153 AC-02): the category in words; the event's own name is its title */
+  const EV_TIP = { modificare: "Modificare", accesare: "Vizualizare", sistem: "Sistem", comentariu: "Comentariu" };
+  /* the events the act journal lists: views (category „accesare”) only with the checkbox on (AC-02 / AC-04) */
+  const visibleEvents = (def, row, { views = S.ev.views } = {}) => eventsOf(def, row).filter((e) => def.object !== "Permit" || views || e.category !== "accesare");
+  const evFailed = { on: params.get("jurnal") === "eroare" };
   function journalMatches(def, row) {
     const q = S.ev.query.trim().toLocaleLowerCase("ro");
-    const list = eventsOf(def, row).filter((e) => (S.ev.filter === "all" || e.category === S.ev.filter)
+    const list = visibleEvents(def, row).filter((e) => (S.ev.filter === "all" || e.category === S.ev.filter)
       && (!q || [e.type, e.detail, e.user, e.role, longDate(e.at), e.id].join(" ").toLocaleLowerCase("ro").includes(q)));
     return S.ev.sort === "asc" ? [...list].reverse() : list;
   }
   function journalHtml(def, row) {
-    if (S.ev.rowId !== row.id) Object.assign(S.ev, { rowId: row.id, query: "", filter: "all", sort: "desc" });
-    const all = eventsOf(def, row);
+    if (S.ev.rowId !== row.id) Object.assign(S.ev, { rowId: row.id, query: "", filter: "all", sort: "desc", views: false });
+    const act = def.object === "Permit";
+    const all = visibleEvents(def, row);
     const desc = S.ev.sort === "desc";
-    const chips = EV_FILTERS.map(([key, label]) => {
+    const title = `<h2 class="e-permits-dosar-profil__section-title e-permits-pay__title">Jurnalul evenimentelor</h2>`;
+    /* US-153 AC-08: the load error — library empty-state box + „Reîncearcă” (as the Ghișeu MDocs error) */
+    if (act && evFailed.on) return `
+      <section class="e-permits-dosar-profil__section e-permits-stack-section">
+        <div class="e-permits-svc-events__heading">${title}</div>
+        ${window.GEAPEmptyState?.render({ title: "A apărut o eroare.", text: "Jurnalul evenimentelor nu a putut fi încărcat. Încercați din nou.", icon: "circle-error", compact: true, actionHtml: `<button class="btn btn-strict btn-sm" type="button" data-reg-ev-retry>${icon("rotate-arrow", 20, "icon small")}<span>Reîncearcă</span></button>` }) || ""}
+      </section>`;
+    /* AC-07: nothing recorded at all → the heading + the empty box, no toolbar */
+    if (act && !eventsOf(def, row).length) return `
+      <section class="e-permits-dosar-profil__section e-permits-stack-section">
+        <div class="e-permits-svc-events__heading">${title}</div>
+        ${journalList(def, row)}
+      </section>`;
+    const chips = evFiltersOf(def).map(([key, label]) => {
       const on = S.ev.filter === key;
       const count = key === "all" ? all.length : all.filter((e) => e.category === key).length;
       return `<button type="button" class="chip${on ? " is-selected" : ""}" aria-pressed="${on}" data-reg-ev-filter="${key}"><span class="chip__label">${label}</span><span class="badge badge--lg badge--solid-light" aria-hidden="true">${count}</span></button>`;
@@ -1722,12 +1761,13 @@
     return `
       <section class="e-permits-dosar-profil__section e-permits-stack-section">
         <div class="e-permits-svc-events__heading">
-          <h2 class="e-permits-dosar-profil__section-title e-permits-pay__title">${def.object === "Permit" ? "Jurnal evenimente" : "Jurnalul evenimentelor"}</h2>
+          <h2 class="e-permits-dosar-profil__section-title e-permits-pay__title">Jurnalul evenimentelor</h2>
           <p class="e-permits-svc-events__count" aria-live="polite" data-reg-ev-count>${esc(journalCount(def, row))}</p>
         </div>
         <div class="e-permits-pay__toolbar e-permits-svc-events__toolbar">
           <div class="e-permits-rt__chips" role="group" aria-label="Filtrează evenimentele">${chips}</div>
           <div class="e-permits-pay__tools">
+            ${act ? U().renderCheckOption?.({ label: "Arată vizualizările", checked: S.ev.views, plain: true, attrs: "data-reg-ev-views" }) || "" : ""}
             <div class="search-input medium rectangular e-permits-workplace__search e-permits-list-search e-permits-pay__search${S.ev.query.trim() ? " has-value is-ready" : ""}">
               <span class="icon-search" aria-hidden="true">${icon("search")}</span>
               <input class="input" type="search" placeholder="Caută eveniment, utilizator sau dată" aria-label="Caută în jurnal după eveniment, utilizator sau dată" autocomplete="off" value="${esc(S.ev.query)}" data-reg-ev-search>
@@ -1759,17 +1799,18 @@
     });
   }
   const journalCount = (def, row) => {
-    const total = eventsOf(def, row).length;
+    const total = visibleEvents(def, row).length;
     const shown = journalMatches(def, row).length;
     return shown === total ? plural(total, "eveniment", "evenimente") : `${shown} din ${plural(total, "eveniment", "evenimente")}`;
   };
   function journalList(def, row) {
     const all = eventsOf(def, row);
+    if (!all.length && def.object === "Permit") return window.GEAPEmptyState?.render({ title: "Nu există evenimente înregistrate.", text: "", icon: "history", compact: true }) || "";
     if (!all.length) return window.GEAPEmptyState?.render({ title: "Jurnalul de audit nu conține încă înregistrări", text: "", icon: "history", compact: true }) || "";
     const list = journalMatches(def, row);
     if (!list.length) return window.GEAPEmptyState?.noResults?.("Niciun eveniment nu corespunde căutării", { text: "Schimbă textul căutat sau filtrul.", compact: true }) || "";
     /* the general screen's columns (US-270) without „Autoritate” (AC-03): when · who · role · action · result */
-    const items = list.map((e) => ({ ...e, tab: e.redacted ? "Redactat" : "", detail: e.detail }));
+    const items = list.map((e) => ({ ...e, tab: e.redacted ? "Redactat" : def.object === "Permit" ? EV_TIP[e.category] || "" : "", detail: e.detail }));
     return window.GEAPEventTimeline?.listHtml(items, { openAttrs: (item) => `data-reg-ev-open="${esc(item.id)}"` }) || "";
   }
   function refreshJournal(def, row, focusSel = "") {
@@ -1778,7 +1819,7 @@
     if (!box) return;
     box.innerHTML = journalList(def, row);
     body.querySelector("[data-reg-ev-count]").textContent = journalCount(def, row);
-    const all = eventsOf(def, row);
+    const all = visibleEvents(def, row);
     body.querySelectorAll("[data-reg-ev-filter]").forEach((chip) => {
       const on = chip.dataset.regEvFilter === S.ev.filter;
       chip.classList.toggle("is-selected", on);
@@ -1797,6 +1838,7 @@
     const anon = anonOf(def.id, row.id);
     /* title = the event, subtitle = when: the card holds the rest once */
     const rows = [
+      def.object === "Permit" ? ["Tip eveniment", tag(EV_TIP[e.category] || "—", "neutral")] : null,
       ["Utilizator", val(e.user)],
       ["Rol", val(e.role)],
       ["Rezultat", tag(e.status, e.status === "Eșuat" ? "danger" : "success")],
@@ -2359,6 +2401,7 @@
     const def = defOf(S.card.id);
     const row = def && findRow(def, S.card.rowId);
     if (!row) return;
+    if (t.closest("[data-reg-ev-retry]")) { evFailed.on = false; renderCard(); return; }
     const chip = t.closest("[data-reg-ev-filter]");
     if (chip) { S.ev.filter = chip.dataset.regEvFilter; refreshJournal(def, row, `[data-reg-ev-filter="${S.ev.filter}"]`); return; }
     const evDir = t.closest("[data-reg-ev-sort-dir]");
@@ -2366,6 +2409,15 @@
     if (t.closest("[data-reg-ev-sort-key]")) { refreshJournal(def, row, "[data-reg-ev-sort]"); return; }
     const open = t.closest("[data-reg-ev-open]");
     if (open) openEvent(def, row, open.dataset.regEvOpen);
+  });
+  /* US-153 AC-04: „Arată vizualizările” — no toast (a checkbox) */
+  document.addEventListener("change", (event) => {
+    const box = event.target.closest?.("[data-reg-ev-views]");
+    if (!box || !S.card) return;
+    S.ev.views = box.checked;
+    const def = defOf(S.card.id);
+    const row = findRow(def, S.card.rowId);
+    if (row) refreshJournal(def, row);
   });
   document.addEventListener("input", (event) => {
     const input = event.target.closest?.("[data-reg-ev-search]");

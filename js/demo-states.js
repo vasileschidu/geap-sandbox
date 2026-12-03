@@ -7448,6 +7448,15 @@
       "reg-06a": card("reg-acte", "act-002", "versiuni"),
       "reg-06b": card("reg-acte", "act-045", "jurnal"),
       "reg-06c": card("reg-acte", "act-045", "jurnal", ADMIN, async (h) => { await h.click("[data-reg-ev-open] .e-permits-timeline__link"); }),
+      /* US-153 (act journal): 01 default (views hidden) · 02 „Arată vizualizările” on · 03 „Comentarii” chip · 04 event detail ·
+         05 no events (?jurnal=gol) · 06 load error (?jurnal=eroare) · 07 no journal permission + direct URL → „Acces interzis” */
+      "reg-153-01": card("reg-acte", "act-045", "jurnal"),
+      "reg-153-02": card("reg-acte", "act-045", "jurnal", ADMIN, async (h) => { await h.click("[data-reg-ev-views]"); await h.wait(200); }),
+      "reg-153-03": card("reg-acte", "act-045", "jurnal", ADMIN, async (h) => { await h.click('[data-reg-ev-filter="comentariu"]'); await h.wait(200); }),
+      "reg-153-04": card("reg-acte", "act-045", "jurnal", ADMIN, async (h) => { await h.click("[data-reg-ev-open] .e-permits-timeline__link"); await h.find("#case-action-modal.is-active"); }),
+      "reg-153-05": card("reg-acte", "act-045", "jurnal", ADMIN, undefined, { jurnal: "gol" }),
+      "reg-153-06": card("reg-acte", "act-045", "jurnal", ADMIN, undefined, { jurnal: "eroare" }),
+      "reg-153-07": card("reg-acte", "act-045", "jurnal", SPEC),
       "reg-06d": card("reg-acte", "act-005", "detalii", SPEC),
       "reg-07": card("reg-note", "np-032"),
       "reg-07a": card("reg-note", "np-023"),
