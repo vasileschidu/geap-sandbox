@@ -10882,10 +10882,12 @@ MoldSign Desktop) → download. One in-page state machine, everything simulated;
 **msign-v2 layout (user, 2026-12-03):** 3 steps — Încarcă documentele · Semnează · Descarcă (method and signing were
 merged: „too many steps”).
 - **Step strip** = the drawer step strip `nav.e-permits-steps-strip.ms-steps` (markup of `renderStepStrip` copied 1:1,
-  its CSS untouched): a full-width band under the brand bar, list centred, padding 16 / page gutter. Step 1 is a button
-  (`data-ms-go="upload"`) only while going back is allowed (step 2 before the request is sent, never in integration,
-  never on the waiting screens / result); a completed step that is not a button drops the underline. Phones (≤760): the
-  strip hides, the FO mobile step bar shows „Pasul n din 3” + the step name.
+  its CSS untouched) — LEFT-aligned on the content container's left edge (msign-v4, user: „centred looks weird”):
+  padding-inline = the centred container offset (wide 1280 from step 2; `.is-narrow` = the slim FO form column on step 1
+  / ≤1023), NO divider under it (`border-bottom: 0`, padding-bottom 0, list margin-bottom 0 so the current-step band keeps
+  its 8 and the content follows 24 below). Step 1 is a button (`data-ms-go="upload"`) only while going back is allowed;
+  a completed step that is not a button drops the underline. Phones (≤760): the strip hides, the FO mobile step bar
+  shows „Pasul n din 3” + the step name.
 - **Rezumat** (`aside.ms-summary`, from step 2 on; step 1 / expired = one centred FO-width column) — COMPACT since
   msign-v3 (user: „takes too much space”; Stripe / Shopify order-summary model): desktop ≥1024 = grid
   minmax(280, 320) | 1fr (`calc(var(--spacing-40) * 7 / 8)`), gap 32, wide layout 1280; card `.ms-summary__card` = grey
@@ -10899,17 +10901,29 @@ merged: „too many steps”).
   ••• 5008” or certificate · organisation). Read-only on A2 / B4 / result / not signed. ≤1023: title hidden, the card
   becomes a library `btn btn-neutral btn-lg` bar („3 documente · Semnătură mobilă” + chevron, `aria-expanded`) with the
   same content under it on the grey r20 surface.
-- **Upload hero** (step 1 empty, msign-v3; user: the dashed drop box is gone, upload = THE action): `section.e-permits-fo-form__header.ms-hero`
-  centred, padding 48 0, gap 12 — `.ms-hero__icon` (brand-secondary disc 64, cloud-upload 32 brand) · H1 „Încarcă
-  documentele de semnat” · lead · `btn btn-primary btn-lg btn-pill` „Alege documentele” (upload icon) · `.ms-limits`
-  „PDF · până la 25 MB fiecare · maximum 10 documente” (14/20 tertiary, visible before upload) · desktop only
-  `.ms-hero__hint` „sau trage-le oriunde pe această pagină”. No step footer while empty. With documents: H1 + limits +
-  count + cards + `btn btn-secondary btn-md btn-pill .ms-add` „Adaugă documente” (plus-large) + footer „Înainte”.
-  Drag & drop (desktop, step 1): the whole page accepts files (dragenter depth counter on `document`); while dragging,
-  `.ms-drop-overlay` (static in msign.html inside `.ms-form`, `hidden` otherwise) = brand-secondary fill + 2px brand
-  border, r20, inset 8 0, cloud-upload 32 + „Eliberează ca să încarci” 16/24 medium brand, `pointer-events: none`;
-  demo `ms-01g`. (The FO picker drop zone is no longer used here; the `:is(…, .ms-upload)` selector in the shared
-  picker phone rule is now unused.)
+- **Upload hero** (step 1 empty; msign-v4: in a container, user „floats on white”): `section.ms-hero-panel[data-ms-hero]`
+  = grey base-secondary panel, radius 20, padding 48 / 40 (phones 24), slim column width, NO hover (only the button);
+  inside `.e-permits-fo-form__header.ms-hero` centred, gap 12 — `.ms-hero__icon` (WHITE base disc 64 on the grey,
+  cloud-upload 32 brand) · H1 „Încarcă documentele de semnat” · lead · `btn btn-primary btn-lg btn-pill` „Alege
+  documentele” · `.ms-hero__notes` (gap 8) = `.ms-limits` „PDF · până la 25 MB fiecare · maximum 10 documente” +
+  desktop `.ms-hero__hint` „sau trage-le aici”. Drop: the whole page accepts files (document dragenter depth counter);
+  while dragging the PANEL shows `.ms-hero-panel__drop` (brand-secondary fill + border-width-2 DASHED brand border, the
+  dashed line only then, cloud-upload 32 + „Eliberează ca să încarci”); with documents listed the step column overlay
+  `.ms-drop-overlay` does the same. Demo `ms-01a`, `ms-01g`. With documents: H1 + limits + count + cards + `btn
+  btn-secondary btn-md btn-pill .ms-add` „Adaugă documente” + footer „Înainte”.
+- **Document card = the GEAP document card 1:1** (msign-v4, user): FO `foDocContentHtml` shape (BO `renderDosarDocItem`,
+  Cabinet `docRowHtml`) — `e-permits-fo-file-item` › icon 24 · `.e-permits-fo-lib-item__title-row.e-permits-fo-doc-title-row`
+  (title `span.e-permits-fo-lib-item__title[data-cell-tooltip]` + `span.e-permits-fo-doc-tags` with FO_DOC_SIGNED_TAG
+  „Semnat electronic” = `status-tag status-tag--brand is-subtle status-tag--small e-permits-fo-doc-tag` + icon-signature,
+  for documents already signed and on the result) · meta line parts: size · „Gata de semnat” Small · `link link-primary
+  link-sm .ms-sigs-link` „3 semnături” (opens the dialog) · `.ms-sigs-invalid` „1 invalidă” (danger text). No MSign-private
+  card, no extra button / box.
+- **„Semnături existente” dialog** (msign-v4, user: the timeline on the page was too much): library `#ms-dialog`
+  `.modal--md`, title + subtitle `p.e-permits-passport__modal-subtitle.ms-dialog-subtitle` = the file name (middle cut),
+  body = `GEAPEventTimeline.listHtml` (every signature: „Semnat de …”, stamp date · organisation + IDNO, tone success /
+  danger, invalid = danger Small „Semnătură invalidă”) + one line „Semnătura ta se adaugă după acestea.” („s-a adăugat”
+  on the result), footer „Închide”. Opened by the card's meta link and by the Rezumat count (`link-sm` signature icon
+  + count). Demo `ms-01h`.
 - **Method tiles** `.ms-methods` (fieldset, grid 3 equal columns, gap 16; container query ≤640 → one per row; phones =
   one tile, `.is-single`): each tile = the FO option card radio variant + `.ms-method` (padding 16, column content,
   `.ms-method__icon` = the EVO duotone `<img>` 48 from `assets/images/msign/*-duotone.svg`, never recoloured, title
@@ -10919,11 +10933,6 @@ merged: „too many steps”).
   Footer primary follows the part: „Primește codul” · MSign „Semnează” (aria-disabled + reason while nothing is
   chosen / searching) · „Verifică din nou”.
 - **Waiting** (A2 code / B4 MoldSign Desktop) replaces the tiles inside step 2; „Anulează” returns to the tiles.
-- **Earlier signatures** under a co-signed document = the plain document card + `.ms-sigs` (one-line lead `.ms-sigs__lead`
-  „Documentul e deja semnat. Semnătura ta se adaugă după:” / on the result „Semnătura ta s-a adăugat după:") +
-  `GEAPEventTimeline.listHtml` 1:1 (signing order; „Semnat de <name>”, stamp „date, time · organisation, IDNO …”,
-  tone success / danger, invalid → danger Small „Semnătură invalidă”); > 3 = first 2 + „Arată toate (N)”. The v1 grey
-  signature tray (`.ms-sigs__title / __list / __item / __n`) was REJECTED („unclear, looks like a separate thing”).
 - The MSign badge in the step footer keeps its library width (`width: var(--badge-button-width)`): its
   `min(100%, 227px)` collapses the shrink-to-fit footer group and pushes the badge out next to the back button.
 
