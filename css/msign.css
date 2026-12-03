@@ -162,10 +162,6 @@
   z-index: 2;
 }
 
-.ms-doc.has-sigs {
-  align-items: flex-start;
-}
-
 /* ---- file name cut in the MIDDLE: the start ellipsises, the last 12 characters (with the extension) stay ---- */
 .ms-name {
   display: flex;
@@ -184,100 +180,25 @@
   flex: none;
 }
 
-/* ---- signatures already on a document (read-only, signing order, valid / invalid per signature): a tray attached
-   under the document card, same surface, text column aligned with the card's name (12 + icon 24 + 12 = 48) ---- */
+/* ---- signatures already on a document = the shared event timeline (GEAPEventTimeline.listHtml) under the plain
+   document card: an optional one-line lead, the timeline card, „Arată toate (N)” ---- */
 .ms-doc-group {
   display: flex;
   flex-direction: column;
-}
-
-.ms-doc-group > .ms-doc.has-sigs {
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
+  gap: var(--spacing-8, 8px);
 }
 
 .ms-sigs {
-  background: var(--color-background-base-secondary, #f5f5f5);
-  border-radius: 0 0 var(--border-radius-12, 12px) var(--border-radius-12, 12px);
   display: flex;
   flex-direction: column;
   gap: var(--spacing-8, 8px);
-  padding: var(--spacing-0, 0) var(--spacing-16, 16px) var(--spacing-12, 12px) var(--spacing-48, 48px);
 }
 
-.ms-sigs::before {
-  border-top: var(--border-width-1, 1px) solid var(--color-border-base-default, #d9d9d9);
-  content: "";
-  display: block;
-  margin-bottom: var(--spacing-4, 4px);
-}
-
-.ms-sigs__title {
-  align-items: center;
+.ms-sigs__lead {
   color: var(--color-text-base-secondary, #383838);
-  display: flex;
   font-size: var(--font-size-fs-14, 14px);
-  font-weight: var(--font-weight-fw-medium, 500);
-  gap: var(--spacing-8, 8px);
   line-height: var(--line-height-lh-20, 20px);
   margin: 0;
-}
-
-.ms-sigs__title .icon {
-  color: var(--color-icon-base-secondary, #757575);
-  flex: none;
-}
-
-.ms-sigs__list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-8, 8px);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.ms-sigs__item {
-  align-items: flex-start;
-  display: grid;
-  gap: var(--spacing-8, 8px);
-  grid-template-columns: var(--spacing-16, 16px) minmax(0, 1fr) auto;
-}
-
-.ms-sigs__n {
-  color: var(--color-text-base-tertiary, #757575);
-  font-size: var(--font-size-fs-12, 12px);
-  font-weight: var(--font-weight-fw-medium, 500);
-  line-height: var(--line-height-lh-20, 20px);
-  text-align: right;
-}
-
-.ms-sigs__text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.ms-sigs__name {
-  color: var(--color-text-base-default, #121212);
-  font-size: var(--font-size-fs-14, 14px);
-  font-weight: var(--font-weight-fw-medium, 500);
-  line-height: var(--line-height-lh-20, 20px);
-}
-
-.ms-sigs__org {
-  color: var(--color-text-base-secondary, #383838);
-  font-weight: var(--font-weight-fw-regular, 400);
-}
-
-.ms-sigs__meta {
-  color: var(--color-text-base-tertiary, #757575);
-  font-size: var(--font-size-fs-12, 12px);
-  line-height: var(--line-height-lh-16, 16px);
-}
-
-.ms-sigs__item > .status-tag {
-  margin-top: var(--spacing-0, 0);
 }
 
 .ms-sigs__more {
@@ -448,17 +369,302 @@
   word-break: break-word;
 }
 
-/* ---- stepper: steps you cannot go back to are plain text (no pointer, no underline) ---- */
-.ms-flow .e-permits-fo-stepper__row.ms-step-static {
-  cursor: default;
+/* ---- msign-v2: horizontal step strip on top (renderStepStrip markup + its CSS 1:1) — a full-width band under the
+   brand bar, steps centred on the page; a completed step you can no longer return to is plain text (no underline) ---- */
+.ms-flow.e-permits-fo-request {
+  flex-direction: column;
 }
 
-.ms-flow .e-permits-fo-stepper__item.is-completed .ms-step-static .e-permits-fo-stepper__label {
+.ms-steps.e-permits-steps-strip {
+  padding: var(--spacing-16, 16px) var(--fo-page-gutter, 24px);
+}
+
+.ms-steps .e-permits-steps-strip__list {
+  justify-content: center;
+}
+
+.ms-steps .e-permits-steps-strip__step.is-completed span.e-permits-steps-strip__cell .e-permits-steps-strip__label {
   text-decoration: none;
 }
 
-.ms-flow .e-permits-fo-stepper__item.is-completed button.e-permits-fo-stepper__row:hover .e-permits-fo-stepper__label {
-  color: var(--color-text-brand-default, #0058d2);
+.ms-steps[hidden],
+.ms-summary[hidden] {
+  display: none;
+}
+
+/* ---- two columns from step 2 (wide layout 1280): left sticky „Rezumat” ≈ 1/3 + the step content; step 1 and the
+   expired page stay one centred column (the FO form width) ---- */
+.ms-flow .ms-layout {
+  max-width: var(--layout-wide-max, 1280px);
+  flex-basis: var(--layout-wide-max, 1280px);
+}
+
+.ms-flow .ms-layout.is-split {
+  align-items: start;
+  display: grid;
+  gap: var(--spacing-32, 32px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+
+.ms-flow .ms-layout.is-split .ms-form {
+  max-width: none;
+}
+
+.ms-summary {
+  align-self: start;
+  padding-top: var(--spacing-24, 24px);
+  position: sticky;
+  top: 0;
+}
+
+/* the card = FO Verificare summary card surface (grey 50, radius 20 — one card radius) */
+.ms-summary__card {
+  background: var(--color-background-base-secondary, #f5f5f5);
+  border-radius: var(--border-radius-20, 20px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16, 16px);
+  padding: var(--spacing-20, 20px);
+}
+
+.ms-summary__title {
+  color: var(--color-text-base-default, #121212);
+  font-size: var(--type-heading-h5-font-size, 18px);
+  font-weight: var(--font-weight-fw-semibold, 600);
+  letter-spacing: var(--type-heading-h5-letter-spacing, -0.18px);
+  line-height: var(--type-heading-h5-line-height, 26px);
+  margin: 0;
+}
+
+.ms-summary__toggle {
+  display: none;
+}
+
+.ms-summary__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16, 16px);
+}
+
+.ms-summary__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8, 8px);
+}
+
+.ms-summary__group + .ms-summary__group {
+  border-top: var(--border-width-1, 1px) solid var(--color-border-base-default, #d9d9d9);
+  padding-top: var(--spacing-16, 16px);
+}
+
+.ms-summary__head {
+  align-items: center;
+  display: flex;
+  gap: var(--spacing-8, 8px);
+  justify-content: space-between;
+  min-height: var(--spacing-32, 32px);
+}
+
+.ms-summary__label {
+  color: var(--color-text-base-tertiary, #757575);
+  font-size: var(--font-size-fs-14, 14px);
+  font-weight: var(--font-weight-fw-medium, 500);
+  line-height: var(--line-height-lh-20, 20px);
+  margin: 0;
+}
+
+.ms-summary__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-12, 12px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ms-summary__row {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--spacing-12, 12px);
+  min-width: 0;
+}
+
+.ms-summary__row > img {
+  flex: none;
+}
+
+.ms-summary__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--spacing-2, 2px);
+  min-width: 0;
+}
+
+.ms-summary__name {
+  color: var(--color-text-base-default, #121212);
+  font-size: var(--font-size-fs-14, 14px);
+  font-weight: var(--font-weight-fw-medium, 500);
+  line-height: var(--line-height-lh-20, 20px);
+  min-width: 0;
+}
+
+.ms-summary__meta {
+  align-items: center;
+  color: var(--color-text-base-tertiary, #757575);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--font-size-fs-12, 12px);
+  gap: var(--spacing-4, 4px) var(--spacing-8, 8px);
+  line-height: var(--line-height-lh-16, 16px);
+}
+
+.ms-summary__link {
+  align-self: flex-start;
+  margin-top: var(--spacing-4, 4px);
+}
+
+/* ---- step 2 method tiles: the FO option card (radio variant) as a tile — duotone icon 48 on top, title 16/24,
+   one line; radio top right; 3 equal columns while each tile has ≥ 200, else one per row ---- */
+.ms-methods {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--spacing-16, 16px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@container (max-width: 640px) {
+  .ms-methods > .ms-method {
+    grid-column: 1 / -1;
+  }
+}
+
+.ms-methods.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ms-method.e-permits-fo-delivery-option {
+  align-items: flex-start;
+  padding: var(--spacing-16, 16px);
+}
+
+.ms-method .e-permits-fo-delivery-option__content {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: var(--spacing-12, 12px);
+}
+
+.ms-method .e-permits-fo-delivery-option__copy {
+  gap: var(--spacing-4, 4px);
+}
+
+.ms-method .e-permits-fo-delivery-option__title {
+  font-size: var(--font-size-fs-16, 16px);
+  line-height: var(--line-height-lh-24, 24px);
+}
+
+.ms-method__icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.ms-method-img {
+  display: block;
+  flex: none;
+}
+
+/* the chosen method's part (form / certificates / troubleshooting), full width below the tiles */
+.ms-method-panel .ms-section__title:focus {
+  outline: none;
+}
+
+.ms-text {
+  color: var(--color-text-base-secondary, #383838);
+  font-size: var(--font-size-fs-14, 14px);
+  line-height: var(--line-height-lh-20, 20px);
+  margin: 0;
+}
+
+.ms-subtitle {
+  color: var(--color-text-base-default, #121212);
+  font-size: var(--font-size-fs-16, 16px);
+  font-weight: var(--font-weight-fw-medium, 500);
+  line-height: var(--line-height-lh-24, 24px);
+  margin: 0;
+}
+
+/* ---- ≤ 1023: one column; the Rezumat card becomes a compact bar under the step bar, expanding to the same content ---- */
+@media (max-width: 1023px) {
+  .ms-flow .ms-layout.is-split {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .ms-flow .ms-layout.is-split .ms-form {
+    max-width: var(--fo-form-width, 756px);
+  }
+
+  .ms-summary {
+    margin-inline: auto;
+    max-width: var(--fo-form-width, 756px);
+    padding-top: var(--spacing-24, 24px);
+    position: static;
+    width: 100%;
+  }
+
+  /* the bar = a library neutral Large button (label + chevron, pressed while open); the content opens under it on the
+     same grey card surface */
+  .ms-summary__card {
+    background: transparent;
+    gap: var(--spacing-8, 8px);
+    padding: 0;
+  }
+
+  .ms-summary__title {
+    display: none;
+  }
+
+  .ms-summary__toggle.btn {
+    display: flex;
+    justify-content: space-between;
+    text-align: left;
+    width: 100%;
+  }
+
+  .ms-summary__toggle-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ms-summary__chevron {
+    flex: none;
+    transition: transform 160ms var(--motion-easing-standard, ease);
+  }
+
+  .ms-summary__card.is-open .ms-summary__chevron {
+    transform: rotate(180deg);
+  }
+
+  .ms-summary__body {
+    background: var(--color-background-base-secondary, #f5f5f5);
+    border-radius: var(--border-radius-20, 20px);
+    display: none;
+    padding: var(--spacing-16, 16px);
+  }
+
+  .ms-summary__card.is-open .ms-summary__body {
+    display: flex;
+  }
+}
+
+/* the MSign badge sizes itself min(100%, 227): inside the shrink-to-fit footer group that percentage collapses the group
+   to the badge alone and the back button pushes it out — the badge keeps its library width here */
+.ms-footer-actions .btn-badge--msign {
+  width: var(--badge-button-width, 227px);
 }
 
 /* loading primary (A1 „Se trimite cererea…”): spinner in the icon place */
@@ -517,6 +723,16 @@
 
 /* ---- phones (≤ 760): fields 48 · 16/24 come from css/field-sizes.css; code a step smaller ---- */
 @media (max-width: 760px) {
+  .ms-steps.e-permits-steps-strip {
+    display: none;
+  }
+
+  /* the phone frame already pads the column top 24 and the form has none: the bar takes the 24 below itself */
+  .ms-summary {
+    padding-bottom: var(--spacing-24, 24px);
+    padding-top: 0;
+  }
+
   .ms-page .e-permits-fo-request {
     padding-bottom: var(--spacing-32, 32px);
   }
@@ -540,10 +756,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .ms-sigs {
-    padding-left: var(--spacing-16, 16px);
-  }
-
   /* two labelled footer actions never share a row on phones: primary on top, both full width, one line each */
   .ms-footer-actions .e-permits-fo-form__actions--with-draft {
     align-items: stretch;
@@ -560,15 +772,6 @@
 
   .ms-section__head > .btn {
     width: 100%;
-  }
-
-  .ms-sigs__item {
-    grid-template-columns: var(--spacing-16, 16px) minmax(0, 1fr);
-  }
-
-  .ms-sigs__item > .status-tag {
-    grid-column: 2;
-    justify-self: start;
   }
 }
 

@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="css/tag.css?v=tag-violet-border-v1">
   <link rel="stylesheet" href="css/field-sizes.css?v=audit-fix-v1">
   <link rel="stylesheet" href="css/dialog-footer.css?v=drawer-footer-md-v1">
-  <link rel="stylesheet" href="css/msign.css?v=msign-v1">
+  <link rel="stylesheet" href="css/msign.css?v=msign-v2">
   <link rel="stylesheet" href="css/modal-phone.css?v=baseline-v2">
   <script src="js/tag.js?v=audit-fix-v5"></script>
   <script src="js/empty-state.js?v=empty-inline-v3"></script>
@@ -33,7 +33,8 @@
   <script src="js/toast.js?v=toast-v3" defer></script>
   <script src="js/icon-tooltip.js?v=tooltip-edge-v1" defer></script>
   <script src="js/doc-preview.js?v=doc-meta-flat-v1" defer></script>
-  <script src="js/msign.js?v=msign-v1" defer></script>
+  <script src="js/event-timeline.js?v=aud-263-v2" defer></script>
+  <script src="js/msign.js?v=msign-v2" defer></script>
 </head>
 <body class="e-permits-front-office-page is-fo-request-mode ms-page" data-demo-flow="full">
   <div class="e-permits-fo-auth">
@@ -66,17 +67,17 @@
 
     <main class="e-permits-fo-auth__main is-request-mode" id="ms-main">
       <section class="e-permits-fo-request ms-flow" aria-labelledby="ms-title" data-ms-root>
+        <!-- desktop: the horizontal step strip (renderStepStrip markup 1:1); phones: the FO mobile step bar -->
+        <nav class="e-permits-steps-strip ms-steps" aria-label="Pașii semnării" data-ms-stepper></nav>
         <div class="e-permits-fo-mobile-progress" aria-hidden="true" data-ms-progress>
           <div class="e-permits-fo-mobile-progress__row">
-            <span class="e-permits-fo-mobile-progress__label" data-ms-progress-label>Documente</span>
-            <span class="e-permits-fo-mobile-progress__count" data-ms-progress-count>Pasul 1 din 4</span>
+            <span class="e-permits-fo-mobile-progress__label" data-ms-progress-label>Încarcă documentele</span>
+            <span class="e-permits-fo-mobile-progress__count" data-ms-progress-count>Pasul 1 din 3</span>
           </div>
           <div class="e-permits-fo-mobile-progress__bar"><span></span></div>
         </div>
-        <div class="e-permits-fo-request__inner">
-          <aside class="e-permits-fo-request__sidebar" aria-label="Pașii semnării">
-            <nav class="e-permits-fo-stepper" aria-label="Pași" data-ms-stepper></nav>
-          </aside>
+        <div class="e-permits-fo-request__inner ms-layout" data-ms-layout>
+          <aside class="ms-summary" aria-label="Rezumat" data-ms-summary hidden></aside>
           <div class="e-permits-fo-form ms-form">
             <div class="e-permits-fo-step-panel" data-ms-panel></div>
           </div>
