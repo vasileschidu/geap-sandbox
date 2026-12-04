@@ -233,6 +233,9 @@
     const tip = name.length > tipFrom ? ` data-tooltip-text="${esc(name)}"` : "";
     return `<span class="ms-name${cls ? ` ${cls}` : ""}"${tip}><span class="ms-name__start">${esc(start)}</span>${end ? `<span class="ms-name__end">${esc(end)}</span>` : ""}</span>`;
   }
+  /* file meta = size · FORMAT (user 2026-12-04: „2,4 MB · PDF”; format = the extension in capitals, XML for XML) */
+  const fmt = (name) => (/\.([a-z0-9]+)$/i.exec(name)?.[1] || "").toUpperCase();
+  const fileMeta = (d, bytes = d.size) => [esc(sizeLabel(bytes)), esc(fmt(d.name))];
   const metaHtml = (parts) => `<div class="e-permits-fo-lib-item__meta e-permits-fo-doc-meta"><span class="e-permits-fo-doc-meta__line">${parts.filter(Boolean).map((p) => `<span class="e-permits-fo-doc-meta__part">${p}</span>`).join("")}</span></div>`;
   const removeBtn = (d, label) => `<button class="btn btn-strict btn-sm btn-icon-only e-permits-fo-document-remove" type="button" aria-label="${esc(label)} ${esc(d.name)}" data-ms-remove="${d.id}">${icon("cross-large", 16)}</button>`;
 
@@ -253,7 +256,6 @@
   const invalidCount = (d) => (d.sigs || []).filter((x) => !x.valid).length;
   /* signed = the GEAP FO_DOC_SIGNED_TAG 1:1 (js/e-permits-acte-permisive.js): blue subtle Small tag + signature icon */
   const FO_DOC_SIGNED_TAG = '<span class="status-tag status-tag--brand is-subtle status-tag--small e-permits-fo-doc-tag"><svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-signature"></use></svg>Semnat electronic</span>';
-  const sigsTag = (d) => (d.sigs?.length ? tag(plural(d.sigs.length, "semnătură", "semnături"), "neutral") : "");
 
   /* the shared document card (Uploaded / Uploading / Error) — FO picker rows 1:1 */
   function docCard(d, { removable = true, action = "", meta = null, signed = false, sigs = false, signing = false } = {}) {
@@ -265,7 +267,7 @@
           <span class="e-permits-fo-lib-item__icon e-permits-fo-file-item__spinner" aria-hidden="true"><span class="spinner spinner--small spinner--brand"></span></span>
           <div class="e-permits-fo-lib-item__content">
             <div class="e-permits-fo-lib-item__title-row e-permits-fo-doc-title-row"><span class="e-permits-fo-lib-item__title" data-cell-tooltip>${esc(d.name)}</span></div>
-            ${metaHtml([esc(sizeLabel(d.size)), up ? `<span data-ms-pct>Se încarcă ${d.progress}%</span>` : "Se verifică documentul…"])}
+            ${metaHtml([...fileMeta(d), up ? `<span data-ms-pct>Se încarcă ${d.progress}%</span>` : "Se verifică documentul…"])}
           </div>
           ${rm}
           ${up ? `<span class="e-permits-fo-file-item__progress" role="progressbar" aria-label="Încărcare ${esc(d.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${d.progress}"><span class="e-permits-fo-file-item__progress-bar ms-progress-fill" data-ms-fill="${d.progress}"></span></span>` : ""}
@@ -279,7 +281,7 @@
             <img class="e-permits-fo-lib-item__icon" src="assets/icons/document-uploaded.svg" width="24" height="24" alt="">
             <div class="e-permits-fo-lib-item__content">
               <div class="e-permits-fo-lib-item__title-row e-permits-fo-doc-title-row"><span class="e-permits-fo-lib-item__title" data-cell-tooltip>${esc(d.name)}</span></div>
-              ${metaHtml([esc(sizeLabel(d.size))])}
+              ${metaHtml(fileMeta(d))}
             </div>
             ${retry}${removable ? removeBtn(d, "Elimină fișierul respins") : ""}
           </div>
@@ -289,7 +291,7 @@
     /* the GEAP document card 1:1 (FO foDocContentHtml / BO renderDosarDocItem / Cabinet docRowHtml): icon 24, title row
        (name + FO_DOC_SIGNED_TAG „Semnat electronic” beside it), meta line size · status · „3 semnături” link (opens
        „Semnături existente”) · „1 invalidă” in danger text */
-    const status = d.status === "ready" && removable && !signed ? tag("Gata de semnat", "success") : "";
+    /* tags only when something differs (user 2026-12-04): „Semnat electronic”, errors; a ready document has none */
     const isSigned = signed || d.status === "signed";
     const name = signed ? signedName(d.name) : d.name;
     const n = d.sigs?.length || 0;
@@ -311,7 +313,7 @@
               <span class="e-permits-fo-lib-item__title" data-cell-tooltip>${esc(d.name)}</span>
               <span class="e-permits-fo-doc-tags ms-sign-tags"><span class="ms-sign-tags__wait">${tag("Se semnează…", "neutral")}</span><span class="ms-sign-tags__done">${FO_DOC_SIGNED_TAG}</span></span>
             </div>
-            ${metaHtml([esc(sizeLabel(d.size))])}
+            ${metaHtml(fileMeta(d))}
           </div>
         </div>`;
     }
@@ -322,7 +324,7 @@
             <span class="e-permits-fo-lib-item__title" data-cell-tooltip>${esc(name)}</span>
             ${isSigned ? `<span class="e-permits-fo-doc-tags">${FO_DOC_SIGNED_TAG}</span>` : ""}
           </div>
-          ${metaHtml([...(meta || [esc(sizeLabel(d.size)), status, !sigs ? sigsTag(d) : ""]), ...sigParts])}
+          ${metaHtml([...(meta || fileMeta(d)), ...sigParts])}
         </div>
         ${action}${rm}
       </div>`;
@@ -525,7 +527,7 @@
   /* per-document state while the phone confirms one by one („2 din 5”) */
   function a2Meta(d, k) {
     const i = S.a2.index;
-    return [esc(sizeLabel(d.size)), k < i ? tag("Confirmat", "success") : k === i ? tag("Se confirmă acum", "brand") : tag("Urmează", "neutral")];
+    return [...fileMeta(d), k < i ? tag("Confirmat", "success") : k === i ? tag("Se confirmă acum", "brand") : tag("Urmează", "neutral")];
   }
 
   function integrationBlock() {
@@ -535,7 +537,7 @@
       const preview = it.kind === "xml"
         ? `<div class="ms-xml" id="ms-preview" tabindex="0" role="region" aria-label="Previzualizare ${esc(d.name)}"><pre class="ms-xml__text">${esc(XML_SAMPLE)}</pre></div>`
         : `<div class="e-permits-doc-peek__canvas ms-preview" id="ms-preview" tabindex="-1" data-ms-preview role="img" aria-label="Previzualizare ${esc(d.name)}"></div>`;
-      return section("Documentul de semnat", `${docCard(d, { removable: false, sigs: true, signing: S.signing, meta: S.signing ? null : [esc(sizeLabel(d.size)), `Trimis de ${esc(it.system)}`] })}${S.signing ? "" : preview}`, { id: "ms-docs-title" });
+      return section("Documentul de semnat", `${docCard(d, { removable: false, sigs: true, signing: S.signing, meta: S.signing ? null : [...fileMeta(d), `Trimis de ${esc(it.system)}`] })}${S.signing ? "" : preview}`, { id: "ms-docs-title" });
     }
   }
   /* step 1: the upload hero (empty) or the list of GEAP document cards + „Adaugă documente” */
@@ -699,7 +701,7 @@
       const failed = D.failed.has(d.id);
       const got = D.downloaded.has(d.id);
       const btn = `<button class="btn ${failed ? "btn-outline-strict" : "btn-secondary"} btn-sm ms-doc__action" type="button" aria-label="${failed ? "Reîncearcă descărcarea" : "Descarcă"} ${esc(signedName(d.name))}" data-ms-download="${d.id}">${icon(failed ? "rotate-arrow" : "export", 16)}<span>${failed ? "Reîncearcă" : "Descarcă"}</span></button>`;
-      const card = docCard(d, { removable: false, signed: true, sigs: true, action: btn, meta: [esc(sizeLabel(d.size + 48 * 1024)), `Semnat ${esc(longDate(D.at))}, ${esc(time(D.at))}`, got ? tag("Descărcat", "success") : ""] });
+      const card = docCard(d, { removable: false, signed: true, sigs: true, action: btn, meta: fileMeta(d, d.size + 48 * 1024) });
       return failed ? `<div class="e-permits-fo-doc-error ms-doc-wrap">${card.replace("is-uploaded", "is-uploaded is-error")}<span class="message message--inline message--error e-permits-fo-field__error">${icon("circle-error-filled", 20)}<span>Documentul nu s-a descărcat. Reîncearcă.</span></span></div>` : card;
     }).join("");
     return `<span class="ms-done-check" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path pathLength="1" d="M6.5 12.5l3.7 3.7 7.3-8"/></svg></span>
@@ -740,8 +742,11 @@
   /* the drawer step strip (renderStepStrip markup 1:1) with 2 steps, left in the slim column, no divider; phones = the
      FO mobile step bar „Pasul n din 2”. Kept (not title-only) because step 2 has a way back („Modifică”) and the strip
      says there is one more step after the documents. Integration (no step 1) and result / expired: no strip. */
-  const STEPS = ["Documente", "Semnare"];
-  const stepOf = () => (S.integration || ["done", "expired"].includes(S.screen) ? 0 : S.screen === "upload" ? 1 : 2);
+  /* msign-v7: the strip's circles carry the step icons (Documente page-upload · Semnare signature · Gata checkmark);
+     a completed step = the check; the result shows the strip with „Gata” current */
+  const STEPS = ["Documente", "Semnare", "Gata"];
+  const STEP_ICONS = ["page-upload", "signature", "checkmark-large"];
+  const stepOf = () => (S.screen === "expired" || (S.integration && S.screen !== "done") ? 0 : S.screen === "upload" ? 1 : S.screen === "done" ? 3 : 2);
   function renderStepper() {
     const cur = stepOf();
     stepperEl.hidden = !cur;
@@ -752,8 +757,8 @@
       ${STEPS.map((label, i) => {
         const n = i + 1, active = n === cur, done = n < cur;
         const state = active ? "current" : done ? "completed" : "incomplete";
-        const back = done && !locked();
-        const inner = `<span class="e-permits-steps-strip__circle">${done ? icon("checkmark-small", 16) : n}</span><span class="e-permits-steps-strip__label">${esc(label)}</span>`;
+        const back = done && n === 1 && !locked() && S.screen !== "done";
+        const inner = `<span class="e-permits-steps-strip__circle ms-steps__icon">${icon(done ? "checkmark-small" : STEP_ICONS[i], 16)}</span><span class="e-permits-steps-strip__label">${esc(label)}</span>`;
         return `<li class="e-permits-steps-strip__step is-${state}"${active ? ' aria-current="step"' : ""}>
           ${i ? '<span class="e-permits-steps-strip__line" aria-hidden="true"></span>' : ""}
           ${back ? `<button class="e-permits-steps-strip__cell" type="button" data-ms-go="upload" aria-label="Pasul ${n}: ${esc(label)} (completat)">${inner}</button>` : `<span class="e-permits-steps-strip__cell">${inner}</span>`}
