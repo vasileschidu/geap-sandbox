@@ -363,10 +363,55 @@
   word-break: break-word;
 }
 
-/* ---- msign-v5: ONE page in the slim centred FO column (no stepper, no Rezumat) — the FO request section stacks ---- */
+/* ---- msign-v6: 2 steps in the slim centred FO column — the FO request section stacks: step strip, then the column ---- */
 .ms-flow.e-permits-fo-request {
   flex-direction: column;
 }
+
+/* the drawer step strip (renderStepStrip markup + its CSS 1:1), LEFT on the slim column's edge, no divider under it;
+   the step content follows 24 below the current-step band */
+.ms-steps.e-permits-steps-strip {
+  border-bottom: 0;
+  padding-block: var(--spacing-16, 16px) var(--spacing-0, 0px);
+  padding-inline: max(var(--fo-page-gutter, 24px), calc((100% - var(--fo-form-width, 756px)) / 2));
+}
+
+.ms-steps .e-permits-steps-strip__list {
+  margin-bottom: var(--spacing-0, 0px);
+}
+
+/* a completed step you can't go back to (while waiting / signing) is plain text, no underline */
+.ms-steps .e-permits-steps-strip__step.is-completed span.e-permits-steps-strip__cell .e-permits-steps-strip__label {
+  text-decoration: none;
+}
+
+.ms-steps[hidden],
+.e-permits-fo-mobile-progress[hidden] {
+  display: none;
+}
+
+/* ≤ 1023 the FO frame pads the whole section 24 and the column 0: the strip follows the slim column */
+@media (max-width: 1023px) {
+  .ms-steps.e-permits-steps-strip {
+    padding-inline: max(var(--spacing-0, 0px), calc((100% - var(--fo-form-width, 756px)) / 2));
+  }
+}
+
+/* step 2: the documents of step 1 as ONE summary row (GEAP card shape: icon · „3 documente · 5,4 MB” · the names on
+   one line, cut with an ellipsis + tooltip) + „Modifică” as the card action */
+.ms-doc-summary .e-permits-fo-doc-meta__line,
+.ms-doc-summary .e-permits-fo-doc-meta__part {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ms-doc-summary__names {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 
 .ms-flow .ms-layout {
   max-width: var(--layout-wide-max, 1280px);
@@ -758,6 +803,10 @@
 
 /* ---- phones (≤ 760): fields 48 · 16/24 come from css/field-sizes.css; code a step smaller ---- */
 @media (max-width: 760px) {
+  .ms-steps.e-permits-steps-strip {
+    display: none;
+  }
+
   .ms-hero-panel {
     padding: var(--spacing-24, 24px);
   }
