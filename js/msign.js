@@ -480,7 +480,7 @@
         <button class="link link-primary link-md ms-link-btn" type="button" data-ms-b3="nocerts">Nu găsești certificatul?</button>
       </div>`;
   }
-  const panelCerts = () => panelSection(`Certificate găsite (${S.b.certs.length})`, `<p class="ms-text">Alege certificatul cu care semnezi documentele.</p>${certsHtml()}`);
+  const panelCerts = () => panelSection(`Certificate găsite (${S.b.certs.length})`, certsHtml());
   function panelTrouble() {
     const card = S.method === "card";
     if (S.b.b3 === "desktop") {
