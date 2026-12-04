@@ -6,14 +6,14 @@
    drop zone, the shared document card (Uploaded / Uploading / Error), FO fields + field errors, inline notices
    (.message--subtle), FO delivery option cards (radio variant) for methods / certificates, Small tags (GEAPTag),
    the library modal (leave warning, „Nu ai semnătură electronică?”), the empty state (waiting / searching / expired),
-   the MSign badge button. New parts (components.md › „MSign web — sign uploaded documents”): middle-truncated file
+   the library primary „Semnează” (no MSign badge inside MSign). New parts (components.md › „MSign web — sign uploaded documents”): middle-truncated file
    name, signature list on a document card, verification code + timer, numbered checklist, XML preview box.
 
    Layout (msign-v6, 2026-12-04): 2 steps in the slim centred FO column, the drawer step strip (2 steps) left on its edge,
    no divider; phones = the FO mobile step bar. Step 1 „Documente” = upload hero (empty) / GEAP document cards +
    „Adaugă documente” + „Continuă”. Step 2 „Semnare” = one summary row („3 documente · 6,4 MB”, names, „Modifică” → step
    1, documents kept) + „Cum semnezi?” (3 duotone tiles; phones only the mobile signature) + the chosen method's part
-   inline + „Semnează” (MSign badge). After sending, the waiting block (code + 5:00 / MoldSign Desktop) replaces tiles +
+   inline + „Semnează” (library primary). After sending, the waiting block (code + 5:00 / MoldSign Desktop) replaces tiles +
    action and the documents open as a list (A2 per-document status; the „documents becoming signed” animation).
    Errors / refusals = inline notice above the tiles with retry. Integration lands on step 2 with the preview (no
    strip). Then the result screen. No Rezumat (the summary row replaces it).
@@ -345,7 +345,9 @@
     const dis = reason ? ` aria-disabled="true" data-tooltip-reason="${esc(reason)}"` : "";
     return `<button class="btn btn-primary${arrow ? " e-permits-fo-next" : ""}${cls ? ` ${cls}` : ""}" type="button" ${attrs}${dis}>${!arrow && iconId ? icon(iconId, 20) : ""}<span>${esc(label)}</span>${arrow ? icon(iconId, 20) : ""}</button>`;
   };
-  const msignBtn = (label, attrs, reason = "") => `<button class="btn btn-badge btn-badge--primary btn-badge--msign e-permits-fo-sign-button" type="button" ${attrs}${reason ? ` aria-disabled="true" data-tooltip-reason="${esc(reason)}"` : ""}><span class="btn-badge__logo" aria-hidden="true"><img src="assets/logos/m-platforms/m-sign.svg" alt=""></span><span class="btn-badge__label">${esc(label)}</span></button>`;
+  /* „Semnează” / retries = the library primary button, the same size as „Continuă” (FO footer Large), label only. The
+     MSign Badge Button is the ENTRY into MSign from another service (GEAP / FO); inside MSign it does not apply. */
+  const msignBtn = (label, attrs, reason = "") => `<button class="btn btn-primary" type="button" ${attrs}${reason ? ` aria-disabled="true" data-tooltip-reason="${esc(reason)}"` : ""}><span>${esc(label)}</span></button>`;
   const footer = (left, right) => `<footer class="e-permits-fo-form__footer e-permits-fo-form__footer--actions-only ms-footer-actions">
       <div class="e-permits-fo-form__actions${left ? " e-permits-fo-form__actions--with-draft" : ""}">${left || ""}<div class="e-permits-fo-form__actions-primary">${right || ""}</div></div>
     </footer>`;

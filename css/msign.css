@@ -741,12 +741,6 @@
   margin: 0;
 }
 
-/* the MSign badge sizes itself min(100%, 227): inside the shrink-to-fit footer group that percentage collapses the group
-   to the badge alone and the back button pushes it out — the badge keeps its library width here */
-.ms-footer-actions .btn-badge--msign {
-  width: var(--badge-button-width, 227px);
-}
-
 /* loading primary (A1 „Se trimite cererea…”): spinner in the icon place */
 .ms-loading .spinner {
   flex: none;
