@@ -25988,13 +25988,8 @@ body:has(.e-permits-fo-doc-modal-overlay:not([hidden])) #fo-certificate-modal {
   height: calc(var(--spacing-16, 16px) - var(--spacing-2, 2px));
 }
 
-/* ---- review-scenarios-v1 (2026-12-03): FOD „Verificare și semnare” — the labelled section „Modifică” (btn-text-neutral
-   btn-sm + pen), the gaps notice with one link per missing field (GOV.UK error summary in the library notice), the
+/* ---- review-scenarios-v1 (2026-12-03): FOD „Verificare și semnare” — the gaps notice with one link per missing field (GOV.UK error summary in the library notice), the
    contents list of a long form, „Înapoi la verificare” in place of „Înainte”. Library parts only; layout here. */
-.e-permits-fo-summary-section__modify {
-  flex: 0 0 auto;
-}
-
 .e-permits-fo-review-gaps__links {
   display: flex;
   flex-direction: column;

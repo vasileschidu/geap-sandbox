@@ -88,7 +88,7 @@
     /* large-form-v1: the page shown in a large „Detalii solicitare” (0-based) */
     let frontOfficeLfPage = 0;
     /* review-scenarios-v1: the review state (declared early: showFrontOfficeRequest runs during init) */
-    const frontOfficeReview = { returnTo: false, confirmed: false, confirmError: false, msign: "", msignFailed: false, signed: false, voided: false, gaps: [] };
+    const frontOfficeReview = { returnTo: false, msign: "", msignFailed: false, signed: false, voided: false, gaps: [] };
     let frontOfficeSchemaLoadPromise = null;
     let frontOfficeSelectedSubject = null;
     let frontOfficeSubjectLoadTimer = null;
@@ -8825,12 +8825,10 @@
     }
 
     /* page = the page of a large form (large-form-v1) the pen opens */
-    /* review-scenarios-v1: the labelled „Modifică” (text button + pen, lesson 2026-11-07); label = „Modifică: <section>” */
     function summaryEditButton(step, label, page = null) {
       return `
-        <button class="btn btn-text-neutral btn-sm e-permits-fo-summary-section__modify" type="button" aria-label="${escapeFrontOfficeHtml(label)}" data-fo-edit-step="${escapeFrontOfficeHtml(step)}"${page === null ? "" : ` data-fo-edit-page="${Number(page)}"`}>
-          <svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-edit"></use></svg>
-          <span>Modifică</span>
+        <button class="e-permits-fo-summary-section__edit" type="button" aria-label="${escapeFrontOfficeHtml(label)}" data-fo-edit-step="${escapeFrontOfficeHtml(step)}"${page === null ? "" : ` data-fo-edit-page="${Number(page)}"`}>
+          <svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-edit"></use></svg>
         </button>
       `;
     }
@@ -9897,8 +9895,7 @@
        scenarios”). GOV.UK „Check answers” on our parts: every section „Modifică” → its step / page, where „Înapoi la
        verificare” replaces „Înainte” (the step's own checks run first); required gaps = ONE error notice at the top with a
        link per field (step / page opened, the field focused, the return kept); long forms (≥ 4 form sections) = a contents
-       list at the top; the generated „Cererea de semnat” (FO doc card → viewer); the declaration = the G6 consent row
-       (never disabled, checked on click); MSign busy · error · cancelled (the S7 status stack) · signed = success toast +
+       list at the top; the generated „Cererea de semnat” (FO doc card → viewer); MSign busy · error · cancelled (the S7 status stack) · signed = success toast +
        Livrare. Main request only (post-processes / suplinire keep their own review).
        Demo: ?verificare=lipsa (gaps), ?msign=eroare | anulat (fail once) | asteptare (stays busy). */
     const frontOfficeReviewParam = (key) => new URLSearchParams(window.location.search).get(key) || "";
@@ -9988,13 +9985,6 @@
                 <span class="btn-badge__label">Semnează prin msign</span>
               </button>`;
       return `
-          ${n.signed ? "" : `<div class="e-permits-fo-form__consent-row" data-fo-review-declaration>
-            <label class="checkbox checkbox--medium e-permits-fo-consent">
-              <input class="checkbox-input" type="checkbox" required aria-required="true" data-fo-review-confirm${n.confirmed ? " checked" : ""}>
-              <span class="checkbox-custom" aria-hidden="true"></span>
-              <span>Confirm că datele din cerere sunt corecte și complete. <span class="e-permits-fo-required" aria-hidden="true">*</span></span>
-            </label>
-          </div>`}
           <div class="e-permits-fo-form__actions e-permits-fo-form__actions--confirmation">
             ${draft}
             <div class="e-permits-fo-form__actions-primary e-permits-fo-form__actions-primary--sign">
@@ -10004,31 +9994,6 @@
               ${primary}
             </div>
           </div>`;
-    }
-
-    /* the G6 consent error (setGuestConsentError) on the declaration row */
-    function setFrontOfficeReviewConfirmError(message) {
-      const input = document.querySelector("[data-fo-step-panel='4'] [data-fo-review-confirm]");
-      const label = input?.closest(".checkbox");
-      const row = label?.parentElement;
-      frontOfficeReview.confirmError = Boolean(message);
-      if (!row) return;
-      label.classList.toggle("checkbox--error", Boolean(message));
-      let error = row.querySelector(`[${GUEST_ERROR_ATTR}]`);
-      if (!message) {
-        error?.remove();
-        input.removeAttribute("aria-invalid");
-        input.removeAttribute("aria-describedby");
-        return;
-      }
-      if (!error) {
-        error = guestErrorNode("fo-review-confirm-error");
-        error.setAttribute("role", "alert");
-        row.appendChild(error);
-      }
-      error.innerHTML = guestErrorHtml(message);
-      input.setAttribute("aria-invalid", "true");
-      input.setAttribute("aria-describedby", "fo-review-confirm-error");
     }
 
     function renderFrontOfficeReviewStatus() {
@@ -10050,7 +10015,6 @@
         button.classList.toggle("btn-loading", n.msign === "busy");
         if (n.msign === "busy") { button.setAttribute("aria-disabled", "true"); button.setAttribute("aria-label", "Se semnează prin MSign"); } else { button.removeAttribute("aria-disabled"); button.removeAttribute("aria-label"); }
       }
-      if (n.confirmError) setFrontOfficeReviewConfirmError("Bifează confirmarea ca să continui.");
     }
 
     /* „Înapoi la verificare” in place of „Înainte” while the person came from the review */
@@ -10077,13 +10041,6 @@
         requestAnimationFrame(() => syncFrontOfficeReviewReturn(Number(document.querySelector("[data-fo-step].is-active")?.dataset.foStep) || 0));
       } else if (target.closest(".e-permits-fo-stepper__row")) frontOfficeReview.returnTo = false;
     }, true);
-
-    document.addEventListener("change", (event) => {
-      const input = event.target instanceof Element ? event.target.closest("[data-fo-review-confirm]") : null;
-      if (!input) return;
-      frontOfficeReview.confirmed = input.checked;
-      if (input.checked) setFrontOfficeReviewConfirmError("");
-    });
 
     document.addEventListener("click", (event) => {
       const target = event.target instanceof Element ? event.target : null;
@@ -10145,13 +10102,6 @@
         const box = document.querySelector("[data-fo-review-gaps]");
         box?.scrollIntoView({ block: "center" });
         box?.focus({ preventScroll: true });
-        return;
-      }
-      if (!n.confirmed) {
-        setFrontOfficeReviewConfirmError("Bifează confirmarea ca să continui.");
-        const input = document.querySelector("[data-fo-step-panel='4'] [data-fo-review-confirm]");
-        input?.scrollIntoView({ block: "center" });
-        input?.focus({ preventScroll: true });
         return;
       }
       n.msign = "busy";
