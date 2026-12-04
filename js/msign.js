@@ -419,7 +419,6 @@
     const phoneErr = a.errors.phone;
     const dis = a.loading ? " disabled" : "";
     return panelSection("Datele semnăturii mobile", `
-        <p class="ms-text">Introdu IDNP-ul și numărul pe care este activată semnătura mobilă. Îți trimitem un cod de verificare pe acel telefon.</p>
         ${p ? `<div class="ms-problem">${notice(p[0], p[1], { role: "alert" })}${retry}</div>` : ""}
         <div class="ms-fields">
           <div class="e-permits-fo-field">
