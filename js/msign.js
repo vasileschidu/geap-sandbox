@@ -23,7 +23,7 @@
                          1 already signed, 3 signatures, one INVALID) · ms-01d mixed errors (Continuă disabled + why) ·
                          ms-01e more than 10 documents · ms-01f network error · ms-01h „Semnături existente” dialog ·
                          ms-01g dragging files over the page
-     Step 2 Semnare      ms-02a summary row (stack of 3) + tiles, none chosen · ms-02g one document · ms-02h ten documents · ms-02b USB token chosen (= certificates being searched) · ms-02c phone: only
+     Step 2 Semnare      ms-02a summary (card stack of 3) + tiles, none chosen · ms-02g one document · ms-02h ten documents (stack) · ms-02i the stack open · ms-02b USB token chosen (= certificates being searched) · ms-02c phone: only
                          mobile signature, open · ms-02d integration PDF preview · ms-02e integration XML preview ·
                          ms-02f „Nu ai semnătură electronică?” dialog
        mobile form       ms-a1a form · ms-a1b field errors · ms-a1c sending · ms-a1d no mobile signature ·
@@ -579,26 +579,20 @@
     }
     /* „Editează” = the documented review-step action (text-neutral Small + pen, never a blue „Modifică”) */
     const edit = locked() ? "" : `<button class="btn btn-text-neutral btn-sm ms-doc__action" type="button" aria-label="Editează documentele" data-ms-go="upload">${icon("edit", 16)}<span>Editează</span></button>`;
-    const size = docs.reduce((t, d) => t + d.size, 0);
-    /* lead visual: one document = the GEAP doc icon; several = a stack of up to 3 doc icons (Drive / Dropbox bundle) */
-    const shown = Math.min(n, 3);
-    const lead = n > 1
-      ? `<span class="ms-stack ms-stack--${shown}" aria-hidden="true">${Array.from({ length: shown }, () => '<span class="ms-stack__sheet"><img src="assets/icons/document-uploaded.svg" width="24" height="24" alt=""></span>').join("")}</span>`
-      : '<img class="e-permits-fo-lib-item__icon" src="assets/icons/document-uploaded.svg" width="24" height="24" alt="">';
-    /* names: one document = its name + meta; several = the first 2 names (middle cut) on their own lines + „+N documente” */
-    const body = n > 1
-      ? `<div class="e-permits-fo-lib-item__title-row e-permits-fo-doc-title-row"><span class="e-permits-fo-lib-item__title">${esc(plural(n, "document", "documente"))} · ${esc(sizeLabel(size))}</span></div>
-            <ul class="ms-stack-names">${docs.slice(0, 2).map((d) => `<li>${nameHtml(d.name, "", 36)}</li>`).join("")}${n > 2 ? `<li class="ms-stack-names__more">+${esc(plural(n - 2, "document", "documente"))}</li>` : ""}</ul>`
-      : `<div class="e-permits-fo-lib-item__title-row e-permits-fo-doc-title-row"><span class="e-permits-fo-lib-item__title" data-cell-tooltip>${esc(docs[0].name)}</span>${docs[0].status === "signed" ? `<span class="e-permits-fo-doc-tags">${FO_DOC_SIGNED_TAG}</span>` : ""}</div>
-            ${metaHtml(fileMeta(docs[0]))}`;
-    return `<section class="ms-section" aria-label="Documentele de semnat">
-        <div class="e-permits-fo-file-item is-uploaded ms-doc ms-doc-summary${n > 1 ? " is-bundle" : ""}">
-          ${lead}
-          <div class="e-permits-fo-lib-item__content">
-            ${body}
-          </div>
-          ${edit}
+    const card = (d, k) => docCard(d, { removable: false, sigs: true, action: k === 0 ? edit : "" });
+    if (n === 1) return `<section class="ms-section" aria-label="Documentul de semnat">${card(docs[0], 0)}</section>`;
+    /* several = an iOS-style notification stack: the first GEAP card on top, 1–2 faded narrower layers peeking under it,
+       „+N documente · Vezi toate”; open = every card, staggered in; „Restrânge” folds it back */
+    const open = S.stackOpen;
+    const layers = Math.min(n - 1, 2);
+    const toggle = `<button class="btn btn-text-neutral btn-sm ms-cardstack__toggle" type="button" aria-expanded="${open ? "true" : "false"}" aria-controls="ms-stack-list" data-ms-stack>${open ? "Restrânge" : `+${esc(plural(n - 1, "document", "documente"))} · Vezi toate`}${icon(open ? "chevron-top" : "chevron-bottom", 16)}</button>`;
+    return `<section class="ms-section ms-cardstack${open ? " is-open" : ""}${S.stackAnim ? " is-animating" : ""}" aria-label="Documentele de semnat (${n})">
+        <div class="ms-cardstack__deck ms-cardstack__deck--${open ? "open" : layers}" id="ms-stack-list">
+          ${open
+            ? `<div class="ms-docs">${docs.map((d, k) => `<div class="ms-cardstack__item">${card(d, k)}</div>`).join("")}</div>`
+            : `<div class="ms-cardstack__top">${card(docs[0], 0)}</div>${Array.from({ length: layers }, (_, i) => `<span class="ms-cardstack__peek ms-cardstack__peek--${i + 1}" aria-hidden="true" data-ms-stack></span>`).join("")}`}
         </div>
+        ${toggle}
       </section>`;
   }
 
@@ -997,7 +991,7 @@
   document.addEventListener("click", (e) => {
     /* footer buttons are injected after js/modal.js bound its [data-close] triggers */
     if (e.target.closest("[data-ms-dialog-footer] [data-close]")) { closeDialog(); return; }
-    const t = e.target.closest("[data-ms-noop], [data-ms-home], [data-ms-choose], [data-ms-remove], [data-ms-retry], [data-ms-net-retry], [data-ms-next], [data-ms-go], [data-ms-sigs], [data-ms-nosig], [data-ms-b3], [data-ms-search-again], [data-ms-cancel-a2], [data-ms-download], [data-ms-download-all], [data-ms-again], [data-ms-leave], [data-ms-leave-download], [data-ms-retry-sign], [data-ms-restart], [data-ms-other-method], [data-ms-replay]");
+    const t = e.target.closest("[data-ms-noop], [data-ms-home], [data-ms-choose], [data-ms-remove], [data-ms-retry], [data-ms-net-retry], [data-ms-next], [data-ms-go], [data-ms-sigs], [data-ms-nosig], [data-ms-b3], [data-ms-search-again], [data-ms-cancel-a2], [data-ms-download], [data-ms-download-all], [data-ms-again], [data-ms-leave], [data-ms-leave-download], [data-ms-retry-sign], [data-ms-restart], [data-ms-other-method], [data-ms-replay], [data-ms-stack]");
     if (!t) return;
     if (t.getAttribute("aria-disabled") === "true") { e.preventDefault(); return; }
     const ds = t.dataset;
@@ -1026,6 +1020,7 @@
     if ("msRestart" in ds) { restart(); return; }
     if ("msOtherMethod" in ds) { S.method = null; S.fail = fresh().fail; go("method"); return; }
     if ("msReplay" in ds) { replayAnim(); return; }
+    if ("msStack" in ds) { S.stackOpen = !S.stackOpen; S.stackAnim = S.stackOpen; render(); S.stackAnim = false; panel.querySelector(".ms-cardstack__toggle")?.focus({ preventScroll: true }); return; }
     if (ds.msDownload) { const d = signable().find((x) => x.id === ds.msDownload); if (d) { download(d); render(); panel.querySelector(`[data-ms-download="${d.id}"]`)?.focus({ preventScroll: true }); } return; }
     if ("msDownloadAll" in ds || "msLeaveDownload" in ds) {
       if ("msLeaveDownload" in ds) closeDialog();
@@ -1139,6 +1134,7 @@
     "ms-02a": withDocs({ screen: "method" }),
     "ms-02g": { docs: [doc("contract-prestari-servicii-2026.pdf", 1.2)], screen: "method" },
     "ms-02h": { docs: many(10), screen: "method" },
+    "ms-02i": { docs: many(10), screen: "method", stackOpen: true },
     "ms-02b": withDocs({ screen: "b1", method: "token" }),
     "ms-02c": withDocs({ screen: "method", forcePhone: true, method: "mobile" }),
     "ms-02d": { screen: "method", ...integ("pdf") },

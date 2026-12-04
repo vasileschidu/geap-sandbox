@@ -397,108 +397,101 @@
   }
 }
 
-/* step 2: the documents of step 1 as ONE summary row (GEAP card shape). Several documents (Drive / Dropbox bundle):
-   lead = a STACK of up to 3 doc icons (each on a white sheet, offset 6 and turned a little), title „3 documente ·
-   5,4 MB”, the first 2 names on their own lines (middle cut) + „+N documente”; action „Editează” (text-neutral + pen) */
-/* the FO card is a 24 | content | action grid with `display: contents` content: the bundle widens the lead column to
-   the stack (48) and keeps its title + name lines together in column 2 */
-.e-permits-fo-file-item.ms-doc-summary.is-bundle {
-  align-items: center;
-  grid-template-columns: var(--spacing-48, 48px) minmax(0, 1fr) auto;
+/* step 2: the documents of step 1. One = the GEAP card (+ „Editează”). Several = an iOS-style notification stack
+   (msign-v7e): the first card on top, 1–2 faded layers peeking 8 below it (each 12 narrower per side, lower opacity,
+   no content), then „+N documente · Vezi toate” (text-neutral Small + chevron, aria-expanded); open = every card,
+   staggered in (stagger 50, close 250, ease-enter, fill backwards), „Restrânge” folds it back. Reduced motion: no
+   animation. */
+.ms-cardstack {
+  gap: var(--spacing-8, 8px);
 }
 
-.ms-doc-summary.is-bundle > .ms-stack {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-.ms-doc-summary.is-bundle > .e-permits-fo-lib-item__content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-4, 4px);
-  grid-column: 2;
-  grid-row: 1;
-  min-width: 0;
-}
-
-.ms-doc-summary.is-bundle > .ms-doc__action {
-  grid-column: 3;
-  grid-row: 1;
-}
-
-.ms-stack {
-  flex: none;
-  height: var(--spacing-40, 40px);
+.ms-cardstack__deck {
   position: relative;
-  width: var(--spacing-48, 48px);
 }
 
-.ms-stack__sheet {
-  background: var(--color-background-base-default, #fff);
-  border-radius: var(--border-radius-6, 6px);
+.ms-cardstack__deck--1 {
+  padding-bottom: var(--spacing-8, 8px);
+}
+
+.ms-cardstack__deck--2 {
+  padding-bottom: var(--spacing-16, 16px);
+}
+
+.ms-cardstack__top {
+  position: relative;
+  z-index: 2;
+}
+
+/* the top card lifts a little off the layers (dropdown-level shadow), like a notification stack */
+.ms-cardstack__top > .ms-doc {
   box-shadow: var(--drop-shadow-100);
-  display: inline-flex;
-  left: 0;
-  padding: var(--spacing-2, 2px);
+}
+
+.ms-cardstack__peek {
+  background: var(--color-background-base-tertiary, #f1f1f1);
+  border-radius: var(--border-radius-8, 8px);
+  cursor: pointer;
   position: absolute;
-  top: var(--spacing-8, 8px);
+  transition: background-color var(--motion-duration-fast, 150ms) var(--motion-ease-standard, ease);
 }
 
-.ms-stack__sheet > img {
-  display: block;
+.ms-cardstack__peek--1 {
+  bottom: var(--spacing-8, 8px);
+  inset-inline: var(--spacing-12, 12px);
+  opacity: 0.85;
+  top: var(--spacing-16, 16px);
+  z-index: 1;
 }
 
-.ms-stack--2 .ms-stack__sheet:nth-child(1),
-.ms-stack--3 .ms-stack__sheet:nth-child(1) {
-  transform: rotate(-8deg);
+.ms-cardstack__deck--1 .ms-cardstack__peek--1 {
+  bottom: 0;
 }
 
-.ms-stack--2 .ms-stack__sheet:nth-child(2),
-.ms-stack--3 .ms-stack__sheet:nth-child(3) {
-  left: var(--spacing-12, 12px);
-  transform: rotate(6deg);
+.ms-cardstack__peek--2 {
+  bottom: 0;
+  inset-inline: var(--spacing-24, 24px);
+  opacity: 0.45;
+  top: var(--spacing-24, 24px);
+  z-index: 0;
 }
 
-.ms-stack--3 .ms-stack__sheet:nth-child(2) {
-  left: var(--spacing-6, 6px);
-  top: var(--spacing-4, 4px);
+.ms-cardstack__peek:hover {
+  background: var(--color-background-base-tertiary-hover, var(--color-background-base-secondary-hover));
 }
 
-.ms-stack-names {
-  color: var(--color-text-base-secondary, #383838);
-  display: flex;
-  flex-direction: column;
-  font-size: var(--font-size-fs-14, 14px);
-  line-height: var(--line-height-lh-20, 20px);
-  list-style: none;
-  margin: 0;
-  min-width: 0;
-  padding: 0;
+.ms-cardstack__toggle.btn {
+  align-self: flex-start;
 }
 
-.ms-stack-names > li {
-  min-width: 0;
+/* only right after „Vezi toate” (later redraws of the page don't replay it) */
+.ms-cardstack.is-animating .ms-cardstack__item {
+  animation: ms-stack-in var(--motion-duration-close, 250ms) var(--motion-ease-enter, ease-out) calc(var(--motion-stagger, 50ms) * var(--ms-stack-i, 0)) backwards;
 }
 
-.ms-stack-names__more {
-  color: var(--color-text-base-tertiary, #757575);
+.ms-cardstack__item:nth-child(2) { --ms-stack-i: 1; }
+.ms-cardstack__item:nth-child(3) { --ms-stack-i: 2; }
+.ms-cardstack__item:nth-child(4) { --ms-stack-i: 3; }
+.ms-cardstack__item:nth-child(5) { --ms-stack-i: 4; }
+.ms-cardstack__item:nth-child(n + 6) { --ms-stack-i: 5; }
+
+@keyframes ms-stack-in {
+  from { opacity: 0; transform: translateY(calc(var(--spacing-8, 8px) * -1)) scale(0.97); }
 }
 
-.ms-doc-summary .ms-doc__action {
+@media (prefers-reduced-motion: reduce) {
+  .ms-cardstack.is-animating .ms-cardstack__item {
+    animation: none;
+  }
+
+  .ms-cardstack__peek {
+    transition: none;
+  }
+}
+
+.ms-doc-summary .ms-doc__action,
+.ms-cardstack .ms-doc__action {
   align-self: center;
-}
-
-/* phones: „Editează” goes under the names (like the FO card's action), the names get the width */
-@media (max-width: 760px) {
-  .e-permits-fo-file-item.ms-doc-summary.is-bundle {
-    grid-template-columns: var(--spacing-48, 48px) minmax(0, 1fr);
-  }
-
-  .ms-doc-summary.is-bundle > .ms-doc__action {
-    grid-column: 2;
-    grid-row: 2;
-    justify-self: start;
-  }
 }
 
 .ms-flow .ms-layout {
