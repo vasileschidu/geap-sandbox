@@ -778,6 +778,7 @@
   align-items: center;
   display: grid;
   gap: var(--spacing-12, 12px) var(--spacing-16, 16px);
+  border-radius: var(--border-radius-20, 20px);
   grid-template-columns: minmax(0, 1fr) auto;
   padding: var(--spacing-20, 20px);
 }
