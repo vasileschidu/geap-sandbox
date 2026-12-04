@@ -753,7 +753,7 @@
   display: none;
 }
 
-/* ---- step 2 method tiles: the FO option card (radio variant) as a tile — row 1 = duotone icon 40 + radio (centred
+/* ---- step 2 method tiles: the FO option card (radio variant) as a tile — row 1 = duotone icon 24 + radio (centred
    on the icon line), row 2 = title 16/24 + line across the FULL tile width (the radio has no column of its own);
    padding 20; 3 equal columns while each tile has ≥ 200, else one per row ---- */
 .ms-methods {
