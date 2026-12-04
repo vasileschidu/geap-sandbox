@@ -753,8 +753,9 @@
   display: none;
 }
 
-/* ---- step 2 method tiles: the FO option card (radio variant) as a tile — duotone icon 48 on top, title 16/24,
-   one line; radio top right; 3 equal columns while each tile has ≥ 200, else one per row ---- */
+/* ---- step 2 method tiles: the FO option card (radio variant) as a tile — row 1 = duotone icon 40 + radio (centred
+   on the icon line), row 2 = title 16/24 + line across the FULL tile width (the radio has no column of its own);
+   padding 20; 3 equal columns while each tile has ≥ 200, else one per row ---- */
 .ms-methods {
   container-type: inline-size;
   display: grid;
@@ -773,28 +774,39 @@
 }
 
 .ms-method.e-permits-fo-delivery-option {
-  align-items: flex-start;
-  padding: var(--spacing-16, 16px);
+  align-content: start;
+  align-items: center;
+  display: grid;
+  gap: var(--spacing-12, 12px) var(--spacing-16, 16px);
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: var(--spacing-20, 20px);
 }
 
 .ms-method .e-permits-fo-delivery-option__content {
-  align-items: flex-start;
-  flex-direction: column;
-  gap: var(--spacing-12, 12px);
+  display: contents;
+}
+
+.ms-method__icon {
+  display: inline-flex;
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.ms-method .e-permits-fo-delivery-option__radio {
+  grid-column: 2;
+  grid-row: 1;
 }
 
 .ms-method .e-permits-fo-delivery-option__copy {
+  align-self: start;
   gap: var(--spacing-4, 4px);
+  grid-column: 1 / -1;
+  grid-row: 2;
 }
 
 .ms-method .e-permits-fo-delivery-option__title {
   font-size: var(--font-size-fs-16, 16px);
   line-height: var(--line-height-lh-24, 24px);
-}
-
-.ms-method__icon {
-  display: inline-flex;
-  flex: none;
 }
 
 .ms-method-img {

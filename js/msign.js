@@ -365,7 +365,7 @@
       return `<label class="e-permits-fo-delivery-option e-permits-fo-delivery-option--radio ms-method${sel === k ? " is-selected" : ""}">
           <input class="e-permits-fo-delivery-option__input" type="radio" name="ms-method" value="${k}"${sel === k ? " checked" : ""} aria-describedby="ms-method-${k}-line" data-ms-method>
           <span class="e-permits-fo-delivery-option__content">
-            <span class="ms-method__icon" aria-hidden="true">${methodImg(k)}</span>
+            <span class="ms-method__icon" aria-hidden="true">${methodImg(k, 40)}</span>
             <span class="e-permits-fo-delivery-option__copy">
               <span class="e-permits-fo-delivery-option__title-row"><span class="e-permits-fo-delivery-option__title">${esc(m.title)}</span></span>
               <span class="e-permits-fo-delivery-option__description" id="ms-method-${k}-line">${esc(m.line)}</span>
