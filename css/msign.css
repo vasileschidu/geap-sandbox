@@ -764,7 +764,7 @@
 }
 
 @container (max-width: 640px) {
-  .ms-methods > .ms-method {
+  .ms-methods > .ms-method-wrap {
     grid-column: 1 / -1;
   }
 }
@@ -781,6 +781,20 @@
   border-radius: var(--border-radius-20, 20px);
   grid-template-columns: minmax(0, 1fr) auto;
   padding: var(--spacing-20, 20px);
+}
+
+/* hover = the dashboard widget tile's grey halo: the shared `.e-permits-hover-surface` on a wrapper (as the dashboard
+   tile around its card — on the tile itself the halo would paint over its white fill), 8 around, gap 16 keeps 8 to
+   the neighbours; the tile stays white */
+.ms-method-wrap {
+  --hover-surface-outset: var(--spacing-8, 8px);
+  border-radius: var(--border-radius-20, 20px);
+  display: flex;
+  min-width: 0;
+}
+
+.ms-method.e-permits-fo-delivery-option:hover {
+  background: var(--color-background-base-default, #fff);
 }
 
 .ms-method .e-permits-fo-delivery-option__content {

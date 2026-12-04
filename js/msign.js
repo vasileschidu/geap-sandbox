@@ -362,7 +362,7 @@
     const sel = phone ? "mobile" : S.method;
     const tiles = keys.map((k) => {
       const m = METHODS[k];
-      return `<label class="e-permits-fo-delivery-option e-permits-fo-delivery-option--radio ms-method${sel === k ? " is-selected" : ""}">
+      return `<div class="ms-method-wrap e-permits-hover-surface"><label class="e-permits-fo-delivery-option e-permits-fo-delivery-option--radio ms-method${sel === k ? " is-selected" : ""}">
           <input class="e-permits-fo-delivery-option__input" type="radio" name="ms-method" value="${k}"${sel === k ? " checked" : ""} aria-describedby="ms-method-${k}-line" data-ms-method>
           <span class="e-permits-fo-delivery-option__content">
             <span class="ms-method__icon" aria-hidden="true">${methodImg(k, 36)}</span>
@@ -372,7 +372,7 @@
             </span>
           </span>
           <span class="radio radio--small e-permits-fo-delivery-option__radio" aria-hidden="true"><span class="radio-custom"></span></span>
-        </label>`;
+        </label></div>`;
     }).join("");
     return section("", `
         <div class="ms-section__head">
