@@ -374,13 +374,17 @@
           <span class="radio radio--small e-permits-fo-delivery-option__radio" aria-hidden="true"><span class="radio-custom"></span></span>
         </label>`;
     }).join("");
-    return section("Cum semnezi?", `
+    return section("", `
+        <div class="ms-section__head">
+          <h2 class="ms-section__title" id="ms-method-title">Cum semnezi?</h2>
+          <button class="link link-primary link-md ms-link-btn" type="button" aria-haspopup="dialog" data-ms-nosig>Nu ai semnătură electronică?</button>
+        </div>
         <fieldset class="ms-options ms-methods${phone ? " is-single" : ""}">
           <legend class="u-visually-hidden">Metoda de semnare</legend>
           ${tiles}
         </fieldset>
         ${phone ? notice("info", "Pe telefon poți semna doar cu semnătura mobilă. Cu tokenul USB sau cu buletinul semnezi de pe calculator.") : ""}
-        <p class="ms-help"><button class="link link-primary link-md ms-link-btn" type="button" aria-haspopup="dialog" data-ms-nosig>Nu ai semnătură electronică?</button></p>`, { id: "ms-method-title" });
+`, { id: "ms-method-title" });
   }
 
   function fieldErr(id, msg) {
