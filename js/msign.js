@@ -1046,6 +1046,17 @@
       if (ds.msNext === "b2") { go("b4"); }
     }
   });
+  /* selection motion: the redraw replaces the DOM, so the library radio's own transition never runs — the picked
+     option replays it (ring + dot grow in) and the part that opens below fades up; CSS only, reduced-motion = none */
+  function pickMotion(input, part) {
+    const opt = input?.closest(".e-permits-fo-delivery-option");
+    [opt, part].forEach((el) => {
+      if (!el) return;
+      el.classList.add("ms-pick");
+      const done = (e) => { if (e.target !== el) return; el.classList.remove("ms-pick"); el.removeEventListener("animationend", done); };
+      el.addEventListener("animationend", done);
+    });
+  }
   document.addEventListener("change", (e) => {
     if (e.target === fileInput && fileInput.files?.length) { addFiles(fileInput.files); return; }
     /* one tile open at a time; switching keeps the documents and the mobile form's data */
@@ -1057,10 +1068,18 @@
       else { S.b = { ...fresh().b }; S.screen = "b1"; startSearch(); }
       lastScreen = S.screen;
       render();
-      panel.querySelector(`[data-ms-method][value="${S.method}"]`)?.focus({ preventScroll: true });
+      const picked = panel.querySelector(`[data-ms-method][value="${S.method}"]`);
+      pickMotion(picked, panel.querySelector(".ms-method-panel"));
+      picked?.focus({ preventScroll: true });
       return;
     }
-    if (e.target.matches("[data-ms-cert]")) { S.b.selected = e.target.value; render(); panel.querySelector(`[data-ms-cert][value="${S.b.selected}"]`)?.focus({ preventScroll: true }); }
+    if (e.target.matches("[data-ms-cert]")) {
+      S.b.selected = e.target.value;
+      render();
+      const picked = panel.querySelector(`[data-ms-cert][value="${S.b.selected}"]`);
+      pickMotion(picked);
+      picked?.focus({ preventScroll: true });
+    }
   });
   document.addEventListener("input", (e) => {
     const f = e.target.dataset?.msA1;
