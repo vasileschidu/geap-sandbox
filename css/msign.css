@@ -397,21 +397,109 @@
   }
 }
 
-/* step 2: the documents of step 1 as ONE summary row (GEAP card shape: icon · „3 documente · 5,4 MB” · the names on
-   one line, cut with an ellipsis + tooltip) + „Modifică” as the card action */
-.ms-doc-summary .e-permits-fo-doc-meta__line,
-.ms-doc-summary .e-permits-fo-doc-meta__part {
+/* step 2: the documents of step 1 as ONE summary row (GEAP card shape). Several documents (Drive / Dropbox bundle):
+   lead = a STACK of up to 3 doc icons (each on a white sheet, offset 6 and turned a little), title „3 documente ·
+   5,4 MB”, the first 2 names on their own lines (middle cut) + „+N documente”; action „Editează” (text-neutral + pen) */
+/* the FO card is a 24 | content | action grid with `display: contents` content: the bundle widens the lead column to
+   the stack (48) and keeps its title + name lines together in column 2 */
+.e-permits-fo-file-item.ms-doc-summary.is-bundle {
+  align-items: center;
+  grid-template-columns: var(--spacing-48, 48px) minmax(0, 1fr) auto;
+}
+
+.ms-doc-summary.is-bundle > .ms-stack {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.ms-doc-summary.is-bundle > .e-permits-fo-lib-item__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4, 4px);
+  grid-column: 2;
+  grid-row: 1;
   min-width: 0;
-  overflow: hidden;
 }
 
-.ms-doc-summary__names {
+.ms-doc-summary.is-bundle > .ms-doc__action {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.ms-stack {
+  flex: none;
+  height: var(--spacing-40, 40px);
+  position: relative;
+  width: var(--spacing-48, 48px);
+}
+
+.ms-stack__sheet {
+  background: var(--color-background-base-default, #fff);
+  border-radius: var(--border-radius-6, 6px);
+  box-shadow: var(--drop-shadow-100);
+  display: inline-flex;
+  left: 0;
+  padding: var(--spacing-2, 2px);
+  position: absolute;
+  top: var(--spacing-8, 8px);
+}
+
+.ms-stack__sheet > img {
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
+.ms-stack--2 .ms-stack__sheet:nth-child(1),
+.ms-stack--3 .ms-stack__sheet:nth-child(1) {
+  transform: rotate(-8deg);
+}
+
+.ms-stack--2 .ms-stack__sheet:nth-child(2),
+.ms-stack--3 .ms-stack__sheet:nth-child(3) {
+  left: var(--spacing-12, 12px);
+  transform: rotate(6deg);
+}
+
+.ms-stack--3 .ms-stack__sheet:nth-child(2) {
+  left: var(--spacing-6, 6px);
+  top: var(--spacing-4, 4px);
+}
+
+.ms-stack-names {
+  color: var(--color-text-base-secondary, #383838);
+  display: flex;
+  flex-direction: column;
+  font-size: var(--font-size-fs-14, 14px);
+  line-height: var(--line-height-lh-20, 20px);
+  list-style: none;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.ms-stack-names > li {
+  min-width: 0;
+}
+
+.ms-stack-names__more {
+  color: var(--color-text-base-tertiary, #757575);
+}
+
+.ms-doc-summary .ms-doc__action {
+  align-self: center;
+}
+
+/* phones: „Editează” goes under the names (like the FO card's action), the names get the width */
+@media (max-width: 760px) {
+  .e-permits-fo-file-item.ms-doc-summary.is-bundle {
+    grid-template-columns: var(--spacing-48, 48px) minmax(0, 1fr);
+  }
+
+  .ms-doc-summary.is-bundle > .ms-doc__action {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+  }
+}
 
 .ms-flow .ms-layout {
   max-width: var(--layout-wide-max, 1280px);

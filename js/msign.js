@@ -23,7 +23,7 @@
                          1 already signed, 3 signatures, one INVALID) · ms-01d mixed errors (Continuă disabled + why) ·
                          ms-01e more than 10 documents · ms-01f network error · ms-01h „Semnături existente” dialog ·
                          ms-01g dragging files over the page
-     Step 2 Semnare      ms-02a summary row + tiles, none chosen · ms-02b USB token chosen (= certificates being searched) · ms-02c phone: only
+     Step 2 Semnare      ms-02a summary row (stack of 3) + tiles, none chosen · ms-02g one document · ms-02h ten documents · ms-02b USB token chosen (= certificates being searched) · ms-02c phone: only
                          mobile signature, open · ms-02d integration PDF preview · ms-02e integration XML preview ·
                          ms-02f „Nu ai semnătură electronică?” dialog
        mobile form       ms-a1a form · ms-a1b field errors · ms-a1c sending · ms-a1d no mobile signature ·
@@ -577,14 +577,25 @@
       const cards = docs.map((d, k) => docCard(d, { removable: false, sigs: false, signing: S.signing, meta: S.signing ? null : a2Meta(d, k) })).join("");
       return section(`Documente (${n})`, `<div class="ms-docs">${cards}</div>`, { id: "ms-docs-title" });
     }
-    const edit = locked() ? "" : `<button class="btn btn-secondary btn-sm ms-doc__action" type="button" aria-label="Modifică documentele" data-ms-go="upload">${icon("edit", 16)}<span>Modifică</span></button>`;
+    /* „Editează” = the documented review-step action (text-neutral Small + pen, never a blue „Modifică”) */
+    const edit = locked() ? "" : `<button class="btn btn-text-neutral btn-sm ms-doc__action" type="button" aria-label="Editează documentele" data-ms-go="upload">${icon("edit", 16)}<span>Editează</span></button>`;
     const size = docs.reduce((t, d) => t + d.size, 0);
+    /* lead visual: one document = the GEAP doc icon; several = a stack of up to 3 doc icons (Drive / Dropbox bundle) */
+    const shown = Math.min(n, 3);
+    const lead = n > 1
+      ? `<span class="ms-stack ms-stack--${shown}" aria-hidden="true">${Array.from({ length: shown }, () => '<span class="ms-stack__sheet"><img src="assets/icons/document-uploaded.svg" width="24" height="24" alt=""></span>').join("")}</span>`
+      : '<img class="e-permits-fo-lib-item__icon" src="assets/icons/document-uploaded.svg" width="24" height="24" alt="">';
+    /* names: one document = its name + meta; several = the first 2 names (middle cut) on their own lines + „+N documente” */
+    const body = n > 1
+      ? `<div class="e-permits-fo-lib-item__title-row e-permits-fo-doc-title-row"><span class="e-permits-fo-lib-item__title">${esc(plural(n, "document", "documente"))} · ${esc(sizeLabel(size))}</span></div>
+            <ul class="ms-stack-names">${docs.slice(0, 2).map((d) => `<li>${nameHtml(d.name, "", 36)}</li>`).join("")}${n > 2 ? `<li class="ms-stack-names__more">+${esc(plural(n - 2, "document", "documente"))}</li>` : ""}</ul>`
+      : `<div class="e-permits-fo-lib-item__title-row e-permits-fo-doc-title-row"><span class="e-permits-fo-lib-item__title" data-cell-tooltip>${esc(docs[0].name)}</span>${docs[0].status === "signed" ? `<span class="e-permits-fo-doc-tags">${FO_DOC_SIGNED_TAG}</span>` : ""}</div>
+            ${metaHtml(fileMeta(docs[0]))}`;
     return `<section class="ms-section" aria-label="Documentele de semnat">
-        <div class="e-permits-fo-file-item is-uploaded ms-doc ms-doc-summary">
-          <img class="e-permits-fo-lib-item__icon" src="assets/icons/document-uploaded.svg" width="24" height="24" alt="">
+        <div class="e-permits-fo-file-item is-uploaded ms-doc ms-doc-summary${n > 1 ? " is-bundle" : ""}">
+          ${lead}
           <div class="e-permits-fo-lib-item__content">
-            <div class="e-permits-fo-lib-item__title-row e-permits-fo-doc-title-row"><span class="e-permits-fo-lib-item__title">${esc(plural(n, "document", "documente"))} · ${esc(sizeLabel(size))}</span></div>
-            ${metaHtml([`<span class="ms-doc-summary__names" data-cell-tooltip>${esc(docs.map((d) => d.name).join(", "))}</span>`])}
+            ${body}
           </div>
           ${edit}
         </div>
@@ -1126,6 +1137,8 @@
     "ms-01h": withDocs({ after: () => openSigs(S.docs.find((d) => d.sigs?.length)) }),
     "ms-01f": { net: true, docs: [doc("contract-prestari-servicii-2026.pdf", 1.2), doc("acord-de-colaborare-semnat.pdf", 0.8, { status: "signed", sigs: SIGS }), doc("raport-tehnic-final-decembrie-2026.pdf", 14.2, { status: "error", error: "network" })] },
     "ms-02a": withDocs({ screen: "method" }),
+    "ms-02g": { docs: [doc("contract-prestari-servicii-2026.pdf", 1.2)], screen: "method" },
+    "ms-02h": { docs: many(10), screen: "method" },
     "ms-02b": withDocs({ screen: "b1", method: "token" }),
     "ms-02c": withDocs({ screen: "method", forcePhone: true, method: "mobile" }),
     "ms-02d": { screen: "method", ...integ("pdf") },
