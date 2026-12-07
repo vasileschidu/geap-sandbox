@@ -6223,7 +6223,7 @@
     const impOpen = async (h) => { await h.click('#sync-pkg-menu [data-sync-pkg-import]'); await h.find(IMP); await h.wait(250); };
     /* import-steps-v1: a file starts the check at once — wait for the verify step (ok / uptodate), the error card, or the
        loading card (imp-01b holds it with ?sincronizare=pachet,verificare) */
-    const upload = (kind, until = kind === "ok" || kind === "unsigned" ? MODAL : "#case-action-modal.is-active .e-permits-sync-file.is-error") => async (h) => {
+    const upload = (kind, until = kind === "ok" ? MODAL : "#case-action-modal.is-active .e-permits-sync-file.is-error") => async (h) => {
       const { name, text } = window.GEAPEnvSync.demoFile(kind);
       const input = document.querySelector("#case-action-modal [data-sync-import-file]");
       const dt = new DataTransfer();
@@ -6316,8 +6316,10 @@
       "sync-imp-01": pkgList(seq(pkgMenu, impOpen)),
       "sync-imp-01b": pkgList(seq(pkgMenu, impOpen, upload("ok", "#case-action-modal.is-active .e-permits-sync-file.is-uploading")), "pachet,verificare"),
       "sync-imp-02": pkgList(seq(pkgMenu, impOpen, upload("ok"))),
-      "sync-imp-03": pkgList(seq(pkgMenu, impOpen, upload("unsigned"))),
-      "sync-imp-04": pkgList(seq(pkgMenu, impOpen, upload("tampered"), tech)),
+      /* sync-check-v2 (PO 2026-12-07: Semnătură + Criptare removed): 03 (unsigned file) = alias of 02, 04 (invalid
+         signature) = the remaining blocking check with „Detalii tehnice” open — an older file format */
+      "sync-imp-03": pkgList(seq(pkgMenu, impOpen, upload("ok"))),
+      "sync-imp-04": pkgList(seq(pkgMenu, impOpen, upload("format"), tech)),
       "sync-imp-05": pkgList(seq(pkgMenu, impOpen, upload("ok", ERR)), "pachet,prod"),
       "sync-imp-06": pkgList(seq(pkgMenu, impOpen, upload("ok"), reason("Formularul nou și procesul de avizare, pentru testarea de acceptanță"), confirm)),
       "sync-asg-01": pkgList(seq(assign("PRC-0009"), async (h) => { await h.choose("#case-action-modal select[data-sync-asg='0']", "Specialist avizare"); await h.wait(250); document.activeElement?.blur?.(); }), "pachet,ciorna"),

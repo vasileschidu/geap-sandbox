@@ -651,9 +651,9 @@
          Schiță / Blocat + reason) · actions on an imported draft („Setează atribuirile…”, „Publică aici…”);
        · forward only DEV → STAGING → PROD: no import in DEV, no export from PROD (menu items aria-disabled + reason);
        · export = published + validated versions only (a draft / failed module gate = locked checkbox + reason, US-351
-         style); ONE file with the selected objects; „Semnează” + „Criptează” (checked); Motiv → audit EXPORT here;
-       · import (STAGING / PROD) = ONE dialog: Încarcă → Se verifică → Verifică importul: four SEPARATE checks (format ·
-         vine din mediul anterior · semnătură validă / lipsă = warning / invalidă = blocks · decriptat / necriptat), per object
+         style); ONE file with the selected objects; Motiv → audit EXPORT here (no sign / encrypt — PO 2026-12-07);
+       · import (STAGING / PROD) = ONE dialog: Încarcă → Se verifică → Verifică importul: two SEPARATE checks (format ·
+         vine din mediul anterior; signature + encryption removed, PO 2026-12-07), per object
          Nou aici / Versiune mai nouă / Aceeași sau mai veche (reimport / revenire); „Importă ca schiță”, Motiv → PROMOTE;
        · the imported version waits as a SCHIȚĂ: „Setează atribuirile în <ENV>” (source reference → this environment's
          role / user, nothing stored for other environments) → UPDATE; „Publică aici” (only when all are set) → PUBLISH;
@@ -693,25 +693,25 @@
   const T = {
     trail: {
       dev: [
-        { at: "2026-12-02T10:40", action: "EXPORT", pkg: "PKG-0150", what: "Formular · Cerere de autorizație sanitară de funcționare v7 și încă 3 obiecte", meta: "pentru STAGING · semnat, criptat", why: "Formularul nou și procesul de avizare, pentru testarea de acceptanță", ...ADMIN },
-        { at: "2026-11-28T13:40", action: "EXPORT", pkg: "PKG-0147", what: "Formular · Cerere de reperfectare a autorizației v4 și Șablon · Notă de plată v6", meta: "pentru STAGING · semnat, criptat", why: "Lansarea de noiembrie pentru autorizațiile sanitare", ...ADMIN }
+        { at: "2026-12-02T10:40", action: "EXPORT", pkg: "PKG-0150", what: "Formular · Cerere de autorizație sanitară de funcționare v7 și încă 3 obiecte", meta: "pentru STAGING", why: "Formularul nou și procesul de avizare, pentru testarea de acceptanță", ...ADMIN },
+        { at: "2026-11-28T13:40", action: "EXPORT", pkg: "PKG-0147", what: "Formular · Cerere de reperfectare a autorizației v4 și Șablon · Notă de plată v6", meta: "pentru STAGING", why: "Lansarea de noiembrie pentru autorizațiile sanitare", ...ADMIN }
       ],
       staging: [
-        { at: "2026-12-01T16:20", action: "EXPORT", pkg: "PKG-0144", what: "Tarif · Taxa pentru eliberarea autorizației v3", meta: "pentru PROD · semnat, criptat", why: "Revenire la tariful aprobat (v3)", ...ADMIN },
-        { at: "2026-11-30T17:20", action: "EXPORT", pkg: "PKG-0149", what: "Formular · Cerere de reperfectare a autorizației v4 și Șablon · Notă de plată v6", meta: "pentru PROD · semnat, criptat", why: "Lansarea de noiembrie, acceptată la testare", ...ADMIN },
+        { at: "2026-12-01T16:20", action: "EXPORT", pkg: "PKG-0144", what: "Tarif · Taxa pentru eliberarea autorizației v3", meta: "pentru PROD", why: "Revenire la tariful aprobat (v3)", ...ADMIN },
+        { at: "2026-11-30T17:20", action: "EXPORT", pkg: "PKG-0149", what: "Formular · Cerere de reperfectare a autorizației v4 și Șablon · Notă de plată v6", meta: "pentru PROD", why: "Lansarea de noiembrie, acceptată la testare", ...ADMIN },
         { at: "2026-11-28T15:12", action: "PUBLISH", pkg: "PKG-0147", what: "Șablon · Notă de plată v6", meta: "înlocuiește v5", why: "Rechizitele bancare corectate", ...ADMIN },
         { at: "2026-11-28T15:10", action: "UPDATE", pkg: "PKG-0147", what: "Atribuiri: Șablon · Notă de plată, schiță v6", meta: "1 din 1 setate", why: "Atribuirile din STAGING", ...ADMIN },
-        { at: "2026-11-28T14:05", action: "PROMOTE", pkg: "PKG-0147", what: "Formular · Cerere de reperfectare a autorizației v4 și Șablon · Notă de plată v6", meta: "din DEV · semnătură validă · decriptat · 2 schițe", why: "Lansarea de noiembrie pentru autorizațiile sanitare", ...ADMIN }
+        { at: "2026-11-28T14:05", action: "PROMOTE", pkg: "PKG-0147", what: "Formular · Cerere de reperfectare a autorizației v4 și Șablon · Notă de plată v6", meta: "din DEV · 2 schițe", why: "Lansarea de noiembrie pentru autorizațiile sanitare", ...ADMIN }
       ],
       prod: [
-        { at: "2026-12-01T16:40", action: "PROMOTE", pkg: "PKG-0144", rollback: true, what: "Tarif · Taxa pentru eliberarea autorizației v3", meta: "din STAGING · semnătură validă · decriptat · revenire de la v4", why: "Tariful v4 a fost calculat greșit; revenim la v3", ...ADMIN },
+        { at: "2026-12-01T16:40", action: "PROMOTE", pkg: "PKG-0144", rollback: true, what: "Tarif · Taxa pentru eliberarea autorizației v3", meta: "din STAGING · revenire de la v4", why: "Tariful v4 a fost calculat greșit; revenim la v3", ...ADMIN },
         { at: "2026-12-01T09:20", action: "PUBLISH", pkg: "PKG-0149", what: "Formular · Cerere de reperfectare a autorizației v4", meta: "înlocuiește v3", why: "Lansarea de noiembrie", ...ADMIN },
         { at: "2026-12-01T09:15", action: "UPDATE", pkg: "PKG-0149", what: "Atribuiri: Șablon · Notă de plată, schiță v6", meta: "1 din 1 setate", why: "Atribuirile din PROD", ...ADMIN },
-        { at: "2026-11-30T18:02", action: "PROMOTE", pkg: "PKG-0149", what: "Formular · Cerere de reperfectare a autorizației v4 și Șablon · Notă de plată v6", meta: "din STAGING · semnătură validă · decriptat · 2 schițe", why: "Lansarea de noiembrie, acceptată la testare", ...ADMIN }
+        { at: "2026-11-30T18:02", action: "PROMOTE", pkg: "PKG-0149", what: "Formular · Cerere de reperfectare a autorizației v4 și Șablon · Notă de plată v6", meta: "din STAGING · 2 schițe", why: "Lansarea de noiembrie, acceptată la testare", ...ADMIN }
       ]
     },
     /* PROD: the rollback file PKG-0144 waits as a draft (Tarif v3 over v4) */
-    drafts: { dev: {}, staging: {}, prod: { "TRF-0021": { v: 3, from: "staging", pkg: "PKG-0144", sig: "valid", refs: [] } } }
+    drafts: { dev: {}, staging: {}, prod: { "TRF-0021": { v: 3, from: "staging", pkg: "PKG-0144", refs: [] } } }
   };
   const draftOf = (id) => T.drafts[HERE]?.[id] || null;
   const unset = (d) => d.refs.filter((r) => !r.value).length;
@@ -829,8 +829,8 @@
           </ul>
         </div>`;
 
-  /* integrity: the prototype has no crypto — a deterministic digest stands for the SHA-256 checksum / the signature;
-     the encryption is only declared (the key handling is an open question in the concept) */
+  /* integrity: the prototype has no crypto — a deterministic digest stands for the SHA-256 checksum (technical details
+     only; no signature / encryption since the PO comment of 2026-12-07) */
   function digest(value) {
     const text = JSON.stringify(value);
     let out = "";
@@ -841,14 +841,10 @@
     }
     return out;
   }
-  function packageOf({ packageId, source, at, user, items, signed = true, encrypted = true, schema = SCHEMA }) {
+  function packageOf({ packageId, source, at, user, items, schema = SCHEMA }) {
     const body = { format: "geap-package", schema, packageId, sourceEnvironment: ENV_LABEL[source], exportedAt: at, exportedBy: user, objects: items };
     const checksum = { alg: "SHA-256", value: digest(body) };
-    return {
-      ...body, checksum,
-      ...(signed ? { signature: { alg: "RSA-SHA256", by: `GEAP ${ENV_LABEL[source]}`, value: digest({ packageId, sum: checksum.value }).slice(0, 64) } } : {}),
-      ...(encrypted ? { encryption: { alg: "AES-256-GCM", for: ENV_LABEL[NEXT[source]] } } : {})
-    };
+    return { ...body, checksum };
   }
   /* ASCII only, explicit: source → target, date, package id (user 2026-12-02 + concept packageId) */
   const fileName = (source, at, pkgId) => `geap-export_${ENV_LABEL[source]}-catre-${ENV_LABEL[NEXT[source]]}_${String(at).slice(0, 10)}_${pkgId}.json`;
@@ -912,7 +908,7 @@
   function openExport(ids) {
     const list = ids.map(objOf).filter(Boolean);
     if (!list.length || !NEXT[HERE]) return;
-    D = { kind: "export", ids: list.map((o) => o.id), sign: true, encrypt: true, reason: "", error: "" };
+    D = { kind: "export", ids: list.map((o) => o.id), reason: "", error: "" };
     renderReview({ focus: true });
   }
   const exportLabel = (n) => (n === 1 ? "Exportă 1 obiect" : `Exportă ${plural(n, "obiect", "obiecte")}`);
@@ -926,11 +922,7 @@
       return `<tr><td>${i + 1}</td><td>${objCell(o)}</td><td>v${o[HERE].v}</td><td>${n ? esc(refCount(n)) : '<span class="e-permits-workplace__dash">—</span>'}</td></tr>`;
     }).join("");
     const none = "Niciun obiect ales nu se poate exporta.";
-    const protect = [
-      A().renderCheckOption?.({ label: "Semnează fișierul (îl protejează de modificări)", checked: D.sign, attrs: 'data-sync-protect="sign"' }) || "",
-      A().renderCheckOption?.({ label: "Criptează fișierul", checked: D.encrypt, attrs: 'data-sync-protect="encrypt"' }) || ""
-    ].join("");
-    const meta = ["Se descarcă la confirmare", D.sign ? "Semnat" : "Nesemnat", D.encrypt ? `Criptat pentru ${TG}` : "Necriptat"];
+    const meta = ["Se descarcă la confirmare", `Pentru ${TG}`];
     const body = `
       <div class="e-permits-case-form e-permits-sync-review">
         <p class="e-permits-case-form__lead"><strong>${esc(list.length === 1 ? `1 obiect: ${list[0].type} · ${list[0].name}` : plural(list.length, "obiect ales", "obiecte alese"))}.</strong> Un singur fișier conține versiunea publicată din ${ENV_LABEL[HERE]} a fiecărui obiect. ${esc(TG)} nu se schimbă până nu imporți fișierul acolo.</p>
@@ -941,7 +933,6 @@
         ${excluded.length ? A().renderNotice?.("warning", `<strong>${esc(excluded.length === 1 ? "1 obiect nu intră în fișier" : `${plural(excluded.length, "obiect nu intră", "obiecte nu intră")} în fișier`)}.</strong> Se exportă doar versiunile publicate și validate.${excluded.map((o) => `<span class="e-permits-sync-skipped__item"><strong>${esc(o.name)}</strong> · ${esc(blockReason(o))}</span>`).join("")}`, { className: "e-permits-sync-skipped-note" }) || "" : ""}
         ${items.length ? `<div class="e-permits-sync-review__plan">
           <h3 class="e-permits-sync-review__label">Fișier de export</h3>
-          <div class="e-permits-sync-protect">${protect}</div>
           ${fileCardHtml(fileName(HERE, nowIso(), nextPkgId()), meta)}
         </div>` : ""}
         ${reasonFieldHtml("Motiv", "Ajunge în fișier și în jurnalul de audit.")}
@@ -965,8 +956,8 @@
     const at = nowIso();
     const pkgId = nextPkgId();
     const file = fileName(HERE, at, pkgId);
-    download(file, packageOf({ packageId: pkgId, source: HERE, at, user: me.name, signed: D.sign, encrypted: D.encrypt, items: items.map((o) => ({ id: o.id, type: o.type, name: o.name, v: o[HERE].v, references: refsOf(o.id, HERE).map(({ kind, label }) => ({ kind, label })) })) }));
-    logTrail({ action: "EXPORT", pkg: pkgId, what: namesOf(items.map((o) => `${o.type} · ${o.name} v${o[HERE].v}`)), meta: `pentru ${ENV_LABEL[NEXT[HERE]]} · ${D.sign ? "semnat" : "nesemnat"}, ${D.encrypt ? "criptat" : "necriptat"}`, why: String(D.reason).trim() });
+    download(file, packageOf({ packageId: pkgId, source: HERE, at, user: me.name, items: items.map((o) => ({ id: o.id, type: o.type, name: o.name, v: o[HERE].v, references: refsOf(o.id, HERE).map(({ kind, label }) => ({ kind, label })) })) }));
+    logTrail({ action: "EXPORT", pkg: pkgId, what: namesOf(items.map((o) => `${o.type} · ${o.name} v${o[HERE].v}`)), meta: `pentru ${ENV_LABEL[NEXT[HERE]]}`, why: String(D.reason).trim() });
     const n = items.length;
     D = null;
     G().closeModal?.();
@@ -978,7 +969,7 @@
   /* ---------------------------------------------------------------- import (target = this environment) */
   /* import-steps-v1: ONE dialog whose content swaps by step — „Încarcă” (drop zone only) → loading (the picker's uploading
      card, footer off) → „Verifică importul”. A blocking check keeps step 1: the card in its error state + the field error,
-     the four checks (the failed one red, the rest „Neverificat”) and „Detalii tehnice” (closed, copy) */
+     the two checks (the failed one red, the rest „Neverificat”) and „Detalii tehnice” (closed, copy) */
   const P = { file: "", size: 0, error: "", checks: null, details: null, open: false, over: false, loading: false };
   const CHECK_MS = 1200;
   function openImport() {
@@ -992,8 +983,8 @@
     renderImport();
     if (!demo.has("verificare")) setTimeout(() => readPackage(text, name), CHECK_MS); /* sync-imp-01b holds the loading step */
   }
-  const CHECK_NAMES = ["Format", "Proveniență", "Semnătură", "Criptare"];
-  /* the four separate checks, in order; the first blocking one stops the rest („Neverificat”) */
+  const CHECK_NAMES = ["Format", "Proveniență"];
+  /* the two separate checks (Semnătură + Criptare removed, PO A. Pascalov 2026-12-07), in order; the first blocking one stops the rest („Neverificat”) */
   function verify(pkg) {
     const out = [];
     let error = "";
@@ -1008,28 +999,13 @@
       if (src !== PREV[HERE]) { add("danger", `Vine din ${pkg.sourceEnvironment || "alt mediu"}`); stop(`Fișierul vine din ${pkg.sourceEnvironment || "alt mediu"}. ${ENV_LABEL[HERE]} acceptă doar fișiere exportate din ${ENV_LABEL[PREV[HERE]]}: obiectele avansează DEV → STAGING → PROD.`); }
       else add("success", `Vine din ${ENV_LABEL[src]}, mediul anterior`);
     }
-    let sig = "none";
-    if (!error) {
-      const { checksum, signature, encryption, ...body } = pkg;
-      void encryption;
-      if (!signature) add("warning", "Semnătură lipsă");
-      else if (checksum?.value === digest(body) && signature.value === digest({ packageId: body.packageId, sum: checksum.value }).slice(0, 64)) { sig = "valid"; add("success", "Semnătură validă"); }
-      else { sig = "invalid"; add("danger", "Semnătură invalidă"); stop("Semnătura nu este validă: fișierul a fost modificat după export. Importul este refuzat; exportă fișierul din nou."); }
-    }
-    let enc = "none";
-    if (!error) {
-      if (!pkg.encryption) add("neutral", "Necriptat");
-      else if (String(pkg.encryption.for).toLowerCase() === HERE) { enc = "ok"; add("success", `Decriptat cu cheia ${ENV_LABEL[HERE]}`); }
-      else { add("danger", `Nu se poate decripta cu cheia ${ENV_LABEL[HERE]}`); stop(`Fișierul este criptat pentru ${pkg.encryption.for}, nu se poate decripta cu cheia ${ENV_LABEL[HERE]}.`); }
-    }
-    while (out.length < 4) add("neutral", "Neverificat");
-    return { checks: out.map(([tone, label], i) => [CHECK_NAMES[i], tag(label, tone)]), error, sig, enc, src };
+    while (out.length < CHECK_NAMES.length) add("neutral", "Neverificat");
+    return { checks: out.map(([tone, label], i) => [CHECK_NAMES[i], tag(label, tone)]), error, src };
   }
-  function techRows(pkg, res) {
+  function techRows(pkg) {
     const sum = pkg?.checksum?.value ? `${pkg.checksum.value.slice(0, 16)}…` : "—";
     return [["Fișier", P.file], ["ID fișier", pkg?.packageId || "—"], ["Mediu sursă", pkg?.sourceEnvironment || "—"], ["Mediul acesta", ENV_LABEL[HERE]],
-      ["Versiune format", `${pkg?.schema ?? "—"} · acceptată ${SCHEMA}`], ["Semnătură", pkg?.signature ? `${pkg.signature.alg}, ${res.sig === "invalid" ? "nu corespunde" : "verificată"}` : "lipsă"],
-      ["Criptare", pkg?.encryption ? `${pkg.encryption.alg}, pentru ${pkg.encryption.for}` : "fără"], ["Sumă de control", sum]];
+      ["Versiune format", `${pkg?.schema ?? "—"} · acceptată ${SCHEMA}`], ["Sumă de control", sum]];
   }
   function readPackage(text, name) {
     Object.assign(P, { file: name, size: text.length, error: "", checks: null, details: null, open: false, loading: false });
@@ -1037,7 +1013,7 @@
     let pkg = null;
     try { pkg = JSON.parse(text); } catch { pkg = null; }
     const res = verify(pkg);
-    if (res.error) { P.error = res.error; P.checks = res.checks; P.details = techRows(pkg, res); renderImport(); return; }
+    if (res.error) { P.error = res.error; P.checks = res.checks; P.details = techRows(pkg); renderImport(); return; }
     D = { kind: "import", pkg, res, file: name, size: text.length, reason: "", error: "" };
     renderReview({ focus: true });
   }
@@ -1130,7 +1106,6 @@
       <div class="e-permits-case-form e-permits-sync-review">
         ${fileCardHtml(D.file, meta, { actionHtml: change })}
         ${checksHtml(res.checks)}
-        ${res.sig === "none" ? A().renderNotice?.("warning", `<strong>Fișierul nu este semnat.</strong> O modificare făcută după export nu poate fi detectată. Îl poți importa; verifică de la cine l-ai primit.`) || "" : ""}
         <div class="e-permits-sync-review__plan">
           <h3 class="e-permits-sync-review__label">Ce se importă (${rows.length})</h3>
           ${table}
@@ -1144,9 +1119,9 @@
   /* the import itself: one draft per object + one PROMOTE in this environment's trail (also the demo seed) */
   function applyImport(pkg, res, reason) {
     const rows = importRows(pkg);
-    rows.forEach((r) => { T.drafts[HERE][r.o.id] = { v: r.x.v, from: res.src, pkg: pkg.packageId, sig: res.sig, refs: r.refs.map((ref) => ({ ...ref, value: "" })) }; });
+    rows.forEach((r) => { T.drafts[HERE][r.o.id] = { v: r.x.v, from: res.src, pkg: pkg.packageId, refs: r.refs.map((ref) => ({ ...ref, value: "" })) }; });
     const rollback = rows.some((r) => r.here && r.x.v < r.here.v);
-    logTrail({ action: "PROMOTE", pkg: pkg.packageId, rollback, what: namesOf(rows.map((r) => `${r.o.type} · ${r.o.name} v${r.x.v}`)), meta: `din ${pkg.sourceEnvironment} · ${res.sig === "valid" ? "semnătură validă" : "nesemnat"} · ${res.enc === "ok" ? "decriptat" : "necriptat"} · ${plural(rows.length, "schiță", "schițe")}`, why: reason });
+    logTrail({ action: "PROMOTE", pkg: pkg.packageId, rollback, what: namesOf(rows.map((r) => `${r.o.type} · ${r.o.name} v${r.x.v}`)), meta: `din ${pkg.sourceEnvironment} · ${plural(rows.length, "schiță", "schițe")}`, why: reason });
     return rows.length;
   }
   function confirmImport() {
@@ -1216,7 +1191,7 @@
     const body = `
       <div class="e-permits-case-form e-permits-sync-review">
         <p class="e-permits-case-form__lead"><strong>${esc(`${o.type} · ${o.name}`)}.</strong> ${esc(here ? `Schița v${d.v} devine versiunea publicată în ${ENV_LABEL[HERE]}; v${here.v} rămâne în istoric.` : `Schița v${d.v} devine prima versiune publicată în ${ENV_LABEL[HERE]}.`)}</p>
-        ${rowsHtml([["Vine din", `${ENV_LABEL[d.from]}, fișierul ${d.pkg}`], ["Semnătură", d.sig === "valid" ? "validă" : "lipsă"], ["Atribuiri", d.refs.length ? `${d.refs.length} din ${d.refs.length} setate` : "nu are"]])}
+        ${rowsHtml([["Vine din", `${ENV_LABEL[d.from]}, fișierul ${d.pkg}`], ["Atribuiri", d.refs.length ? `${d.refs.length} din ${d.refs.length} setate` : "nu are"]])}
         ${reasonFieldHtml("Motiv", "Se înregistrează în istoricul versiunii.")}
         ${whoHtml("PUBLISH")}
       </div>`;
@@ -1312,22 +1287,18 @@
       const el = event.target;
       if (!(el instanceof Element)) return;
       if (el.matches("[data-sync-import-file]") && el.files?.[0]) { const file = el.files[0]; el.value = ""; file.text().then((text) => startCheck(text, file.name)); return; }
-      if (el.matches("[data-sync-protect]") && D?.kind === "export") { D[el.dataset.syncProtect] = el.checked; renderReview(); document.querySelector(`#case-action-modal [data-sync-protect="${el.dataset.syncProtect}"]`)?.focus({ preventScroll: true }); return; }
       if (el.matches("select[data-sync-asg]") && D?.kind === "assign") { const i = Number(el.dataset.syncAsg); D.values[i] = el.value; renderReview(); document.querySelector(`#sync-asg-${i}`)?.focus({ preventScroll: true }); }
     });
   }
-  /* demo files (sync-imp-*): ok = DEV → STAGING signed + encrypted, mixed arrivals · unsigned · tampered (signed, edited
-     after export) · pdf. In PROD the same DEV file = wrong source environment */
+  /* demo files (sync-imp-*): ok = DEV → STAGING, mixed arrivals · format = an older format version (schema 3, the Format
+     check blocks) · pdf. In PROD the same DEV file = wrong source environment */
   function demoFile(kind) {
     const base = { packageId: "PKG-0150", source: "dev", at: "2026-12-02T10:40", user: "Ion Rusu" };
     const items = (list) => list.map(([id, v]) => { const o = objOf(id); return { id, type: o?.type || "Formular", name: o?.name || id, v, references: refsOf(id, "dev").map(({ kind: k, label }) => ({ kind: k, label })) }; });
     const name = fileName("dev", base.at, base.packageId);
     if (kind === "pdf") return { name: name.replace(".json", ".pdf"), text: "%PDF-1.7" };
     const all = items([["FRM-0012", 7], ["PRC-0009", 9], ["CNT-0003", 2], ["SET-0006", 2]]);
-    if (kind === "unsigned") return { name, text: JSON.stringify(packageOf({ ...base, items: all.slice(0, 2), signed: false, encrypted: false })) };
-    const p = packageOf({ ...base, items: all });
-    if (kind === "tampered") p.objects[0].v = 8; /* edited after export → the signature no longer matches */
-    return { name, text: JSON.stringify(p) };
+    return { name, text: JSON.stringify(packageOf({ ...base, items: all, ...(kind === "format" ? { schema: SCHEMA - 1 } : {}) })) };
   }
   /* demo switch ?sincronizare=pachet,ciorna: STAGING already holds the PKG-0150 drafts (the assignment / publish states) */
   if (PKG && demo.has("ciorna") && HERE === "staging") {

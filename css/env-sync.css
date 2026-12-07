@@ -561,13 +561,6 @@ body .e-permits-sync-rows.e-permits-sync-rows .e-permits-dosar-profil__row:last-
   flex-wrap: nowrap;
 }
 
-/* export: the two protection options (library check options) stacked, 8 apart, above the file card (16) */
-.e-permits-sync-protect {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-8, 8px);
-}
-
 /* the assignments dialog: one FO field per source reference, 24 apart (form rhythm) */
 .e-permits-sync-asg {
   display: flex;
