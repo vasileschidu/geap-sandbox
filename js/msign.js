@@ -9,8 +9,8 @@
    the library primary „Semnează” (no MSign badge inside MSign). New parts (components.md › „MSign web — sign uploaded documents”): middle-truncated file
    name, signature list on a document card, verification code + timer, numbered checklist, XML preview box.
 
-   Layout (msign-v8, 2026-12-07): the FO filing flow frame — FO stepper rail on the left (1 Documente · 2 Semnare · 3 Gata),
-   content on the right; ≤ 860 the FO mobile step bar. (v6–v7: a top step strip over the slim centred column.) Step 1 „Documente” = upload hero (empty) / GEAP document cards +
+   Layout (msign-v6, 2026-12-04): 2 steps in the slim centred FO column, the drawer step strip (2 steps) left on its edge,
+   no divider; phones = the FO mobile step bar. Step 1 „Documente” = upload hero (empty) / GEAP document cards +
    „Adaugă documente” + „Continuă”. Step 2 „Semnare” = one summary row („3 documente · 6,4 MB”, names, „Modifică” → step
    1, documents kept) + „Cum semnezi?” (3 duotone tiles; phones only the mobile signature) + the chosen method's part
    inline + „Semnează” (library primary). After sending, the waiting block (code + 5:00 / MoldSign Desktop) replaces tiles +
@@ -763,8 +763,8 @@
   const onPage = onStep2;
   const screenOf = (sc) => (sc === "done" ? screenDone : sc === "expired" ? screenExpired : sc === "upload" ? screenDocs : screenSign);
 
-  /* msign-v8: the FO filing flow frame — the FO request stepper as the left rail (≤ 860 hidden by the FO CSS); phones = the
-     FO mobile step bar „Pasul n din 3”. (v6–v7: the drawer step strip on top of the slim column.) Kept (not title-only) because step 2 has a way back („Modifică”) and the strip
+  /* the drawer step strip (renderStepStrip markup 1:1) with 2 steps, left in the slim column, no divider; phones = the
+     FO mobile step bar „Pasul n din 2”. Kept (not title-only) because step 2 has a way back („Modifică”) and the strip
      says there is one more step after the documents. Integration (no step 1) and result / expired: no strip. */
   /* the library number circles (icons tried and rejected, 2026-12-04): 1 Documente · 2 Semnare · 3 Gata; a completed
      step = the check; the result shows the strip with „Gata” current */
@@ -775,22 +775,19 @@
     stepperEl.hidden = !cur;
     progressEl.hidden = !cur;
     if (!cur) return;
-    /* the FO request stepper (renderStepperFromSchema markup 1:1): current = is-active band, done = is-completed check;
-       only a completed step you can go back to is a control (role=button), the others aria-disabled */
-    stepperEl.querySelector("[data-ms-stepper-list]").innerHTML = STEPS.map((label, i) => {
-      const n = i + 1, active = n === cur, done = n < cur;
-      const back = done && n === 1 && !locked() && S.screen !== "done";
-      return `<li class="e-permits-fo-stepper__item${active ? " is-active" : ""}${done ? " is-completed" : ""}"${active ? ' aria-current="step"' : ""}>
-          <span class="e-permits-fo-stepper__connector" aria-hidden="true"></span>
-          <span class="e-permits-fo-stepper__row" ${back ? `role="button" tabindex="0" data-ms-go="upload" aria-label="Deschide pasul ${n}: ${esc(label)} (completat)"` : 'aria-disabled="true"'}>
-            <span class="e-permits-fo-stepper__number">
-              <span class="e-permits-fo-stepper__number-text">${n}</span>
-              <svg class="icon e-permits-fo-stepper__check" width="16" height="16" aria-hidden="true"><use href="${SPRITE}#icon-checkmark-small"></use></svg>
-            </span>
-            <span class="e-permits-fo-stepper__label">${esc(label)}</span>
-          </span>
+    stepperEl.innerHTML = `
+    <ol class="e-permits-steps-strip__list">
+      ${STEPS.map((label, i) => {
+        const n = i + 1, active = n === cur, done = n < cur;
+        const state = active ? "current" : done ? "completed" : "incomplete";
+        const back = done && n === 1 && !locked() && S.screen !== "done";
+        const inner = `<span class="e-permits-steps-strip__circle">${done ? icon("checkmark-small", 16) : n}</span><span class="e-permits-steps-strip__label">${esc(label)}</span>`;
+        return `<li class="e-permits-steps-strip__step is-${state}"${active ? ' aria-current="step"' : ""}>
+          ${i ? '<span class="e-permits-steps-strip__line" aria-hidden="true"></span>' : ""}
+          ${back ? `<button class="e-permits-steps-strip__cell" type="button" data-ms-go="upload" aria-label="Pasul ${n}: ${esc(label)} (completat)">${inner}</button>` : `<span class="e-permits-steps-strip__cell">${inner}</span>`}
         </li>`;
-    }).join("");
+      }).join("")}
+    </ol>`;
     progressEl.querySelector("[data-ms-progress-label]").textContent = STEPS[cur - 1];
     progressEl.querySelector("[data-ms-progress-count]").textContent = `Pasul ${cur} din ${STEPS.length}`;
     progressEl.style.setProperty("--fo-mobile-progress-current", String(cur));
@@ -1008,10 +1005,6 @@
   }
 
   /* ------------------------------------------------------------------------------------------------ events */
-  /* the rail's completed step is a span role=button (FO stepper markup): Enter / Space activate it */
-  stepperEl.addEventListener("keydown", (e) => {
-    if ((e.key === "Enter" || e.key === " ") && e.target.matches('[role="button"][data-ms-go]')) { e.preventDefault(); e.target.click(); }
-  });
   document.addEventListener("click", (e) => {
     /* footer buttons are injected after js/modal.js bound its [data-close] triggers */
     if (e.target.closest("[data-ms-dialog-footer] [data-close]")) { closeDialog(); return; }
