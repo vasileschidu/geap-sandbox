@@ -3772,8 +3772,9 @@
       const esc = escapeFrontOfficeHtml;
       const filedNr = (step.summary?.rows || []).find((row) => row.label === "Numărul dosarului")?.value || "";
       const solicitariHref = step.returnHref || frontOfficeSolicitariUrl({ depus: filedNr });
-      if (step.lead) step = { ...step, lead: { ...step.lead, href: solicitariHref } };
-      if (step.action) step = { ...step, action: { ...step.action, label: "Mergi la Solicitările mele", href: solicitariHref } };
+      if (step.lead) step = { ...step, lead: { ...step.lead, href: step.lead.href || solicitariHref } };
+      /* keep = the step names its own destination (dig-fo-v1: the digitization goes to „Acte permisive”, US-415 AC-20) */
+      if (step.action && !step.action.keep) step = { ...step, action: { ...step.action, label: "Mergi la Solicitările mele", href: solicitariHref } };
 
       /* guest (FOD #54850): the case number and the certificate go to the e-mail typed in */
       const lead = step.guest
@@ -4450,6 +4451,8 @@
           /* `subjectsAdd` = own identities listed before the base ones (118: the airport, its default subject) */
           schema = { ...base, ...schema, steps: (base.steps || []).map((step) => own.get(Number(step.index)) || step), subjects: [...(schema.subjectsAdd || []), ...(schema.subjects || base.subjects || [])] };
         }
+        /* dig-fo-v1 (BA 2026-12-07): the holder's acts «În validare» / «Nevalidat» (digitization requests) join the acts data */
+        if (schema?.intent) window.GEAPDigitalizare?.injectActs?.(schema.intent);
         if (schema) applyFrontOfficeSchema(schema);
         return schema || null;
       } catch (error) {
@@ -7065,15 +7068,19 @@
       const service = frontOfficeDig.service;
       const v = frontOfficeDig.values;
       const nr = frontOfficeDig.nr;
-      const href = digCabinetUrl({ view: "solicitari", digitalizat: nr, "dig-serviciu": service.codes[0], "dig-tip": v.tip, "dig-numar": v.numar, "dig-subdiviziune": v.subdiviziune || service.subdivisions[0] }, "#dosar/d-dig-nou");
+      /* dig-fo-v1 (BA 2026-12-07, US-415 flow 8 / AC-20): the Confirmare step takes the holder to EVO Cabinet „Acte permisive”,
+         where the act stands first with «În validare» (post-processes available); the request itself = „Solicitările mele” (AC-19) */
+      const back = { digitalizat: nr, "dig-serviciu": service.codes[0], "dig-tip": v.tip, "dig-numar": v.numar, "dig-subdiviziune": v.subdiviziune || service.subdivisions[0], "dig-emitere": v.dataEmiterii, "dig-valabil": v.valabilPana };
+      const href = digCabinetUrl(back);
+      const requestHref = digCabinetUrl({ ...back, view: "solicitari" }, "#dosar/d-dig-nou");
       body.innerHTML = '<div class="e-permits-fo-finish"><div class="e-permits-fo-finish__body" data-fo-dig-finish></div></div>';
       renderFrontOfficeStep7FromSchema({ steps: [{
         id: "finish",
         title: "Dosarul a fost depus cu succes.",
-        returnHref: href,
-        lead: { text: `Cererea de digitalizare nr. ${nr} a fost transmisă autorității emitente. O urmărești în EVO Cabinet →`, link: "Solicitările mele" },
-        action: { label: "Mergi la Solicitările mele", href },
-        tracker: [{ label: "Depusă", state: "done" }, { label: "Examinare", state: "todo" }, { label: "Înscriere în registru", state: "todo" }],
+        returnHref: requestHref,
+        lead: { text: `Cererea de digitalizare nr. ${nr} a fost transmisă autorității emitente. Actul apare în „Actele mele permisive” cu statusul „În validare”, vizibil doar ție; cererea o urmărești în`, link: "Solicitările mele", href: requestHref },
+        action: { label: "Mergi la Actele permisive", href, keep: true },
+        tracker: [{ label: "Depusă", state: "done" }, { label: "În validare", state: "current" }, { label: "Înscriere în registru", state: "todo" }],
         summary: { rows: [
           { label: "Numărul dosarului", value: nr, copy: true },
           ...DG.summaryRows(service, v).map(([label, value]) => ({ label, value })),
@@ -7082,8 +7089,8 @@
         ] },
         timeline: { title: "Statutul dosarului", items: [
           { title: "Cerere depusă", text: "Semnată prin MSign", state: "done" },
-          { title: "Examinare", text: "Autoritatea verifică actul după copia scanată", state: "todo" },
-          { title: "Înscriere în registru", text: "La confirmare, actul apare în „Actele mele permisive”; primești notificarea prin MNotify", state: "todo" }
+          { title: "În validare", text: "Autoritatea verifică actul după copia scanată. Între timp poți iniția pe act postprocesele permise; se examinează după decizie", state: "todo" },
+          { title: "Înscriere în registru", text: "La confirmare, actul devine „Valabil” și se înscrie în Registrul actelor permisive; primești notificarea prin MNotify", state: "todo" }
         ] }
       }] }, { target: body.querySelector("[data-fo-dig-finish]"), titleId: "fo-dig-title" });
     }
@@ -7429,8 +7436,11 @@
     function renderPostprocessStep2(ctx = frontOfficePostprocess) {
       const panel = document.querySelector("[data-fo-step-panel='2']");
       if (!panel || !ctx) return;
+      /* dig-fo-v1 (US-417 AC-11 / AC-13): a post-process on an act «În validare» is linked to the digitization dossier */
+      const digNr = window.GEAPDigitalizare?.linkedNrOf?.(ctx.act) || "";
       panel.innerHTML = `
         <header class="e-permits-fo-form__header">${requestHeaderHtml({ id: "fo-request-step-2-title", title: "Detalii solicitare" })}</header>
+        ${digNr ? postprocessNoteHtml(`Actul este în validare. Solicitarea se leagă de dosarul de digitalizare ${digNr} și se examinează după decizia autorității asupra digitalizării.`, { icon: "icon-time-filled", attrs: "data-fo-pp-dig-note" }) : ""}
         ${postprocessStep2BodyHtml(ctx)}
         ${postprocessFooterHtml(2)}`;
       initFrontOfficeDynamicControls(panel);

@@ -150,7 +150,7 @@
     else if (!event.shiftKey && (document.activeElement === last || !inside)) { event.preventDefault(); first.focus(); }
   }
 
-  function open({ title = "", subtitle = "", text = "", consequence = "", tone = "warning", facts: factList = [], destructive = Boolean(consequence), primaryLabel = "Începe", href = "", newTab = false, onStart = null, onCancel = null, trigger = null } = {}) {
+  function open({ title = "", subtitle = "", text = "", note = "", consequence = "", tone = "warning", facts: factList = [], destructive = Boolean(consequence), primaryLabel = "Începe", href = "", newTab = false, onStart = null, onCancel = null, trigger = null } = {}) {
     const el = overlay();
     el.querySelector("[data-start-dialog-title]").textContent = title;
     const sub = el.querySelector("[data-start-dialog-subtitle]");
@@ -162,8 +162,17 @@
           <div class="banner__content"><p class="banner__text">${esc(consequence)}</p></div>
         </div>`
       : (text ? `<p class="e-permits-start-dialog__text">${esc(text)}</p>` : "");
+    /* note = an extra info notice under the lead (dig-fo-v1: the post-process on an act «În validare» is linked to the
+       digitization dossier and waits for its decision) */
+    const noteHtml = note
+      ? `<div class="message message--subtle banner--info" role="note">
+          <span class="banner__icon">${icon(NOTICE_ICON.info)}</span>
+          <div class="banner__content"><p class="banner__text">${esc(note)}</p></div>
+        </div>`
+      : "";
     el.querySelector("[data-start-dialog-body]").innerHTML = `
       ${lead}
+      ${noteHtml}
       ${factList.length ? `<ul class="e-permits-start-dialog__facts" aria-label="Pe scurt">${factList.map((f) => `<li class="e-permits-start-dialog__fact"><span class="status-tag status-tag--neutral is-subtle">${icon(f.icon)}<span>${esc(f.text)}</span></span></li>`).join("")}</ul>` : ""}`;
     const primaryClass = `btn ${destructive ? "btn-destructive" : "btn-primary"} btn-rounded`;
     /* start-dialog-v8 (user 2026-10-29): from EVO Cabinet the form opens in a NEW tab (another app; Cabinet stays) =
@@ -204,12 +213,13 @@
   /* a citizen post-process (FO #intent, EVO Cabinet) from data/acte-permisive.json › intent: pp = postProcesses[id] (+ id) —
      sentence = pp.summary, consequence = pp.consequence (consequential); service = services[code]: fee = fees[id] (none
      = „Fără taxă”), term = terms[id] working days; signing = MSign (US-55: mandatory for the holder) */
-  function citizenPostprocess({ pp, service = {}, act = {}, href = "", newTab = false, onStart = null, trigger = null }) {
+  function citizenPostprocess({ pp, service = {}, act = {}, href = "", newTab = false, onStart = null, trigger = null, note = "" }) {
     const consequential = pp.kind === "consequential";
     return open({
       title: titleFor(pp.label),
       subtitle: act.name || "",
       text: pp.summary || summaryFor(pp.label),
+      note,
       consequence: consequential ? pp.consequence || consequenceFor(pp.label) : "",
       tone: toneFor(pp.id || pp.label),
       facts: facts({ fee: Number(service.fees?.[pp.id]) || 0, term: Number(service.terms?.[pp.id]) || "", sign: "Semnare MSign" }),

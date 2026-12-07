@@ -7118,6 +7118,8 @@
     const sign = async (h) => { await toSign(h); await h.click("[data-fo-dig-sign]"); await h.find("[data-fo-dig-finish] h1"); await h.wait(300); };
     /* Cabinet */
     const settle = async (h) => { await h.find("[data-sm-profile] [data-cab-profile-header]"); await h.wait(400); };
+    /* dig-fo-v1: the FO Confirmare's return to „Acte permisive” (renderFrontOfficeDigFinish) */
+    const DIG_BACK = { view: "acte", digitalizat: "GEAP-2026-009-04893", ["dig-serviciu"]: "09", ["dig-tip"]: "Autorizație sanitară de funcționare", ["dig-numar"]: "ASF-0315/2020", ["dig-subdiviziune"]: "CSP Chișinău", ["dig-emitere"]: "2020-05-18", ["dig-valabil"]: "2026-12-17" };
     /* Ghișeu */
     const READY = "#gh-start-modal.is-active [data-gh-panel], #gh-start-modal.is-active .e-permits-empty, #gh-request-modal.is-active [data-gh-panel]";
     const gh = (run, params) => ({ flow: "back-office", as: GH, hash: "#ghiseu/nou", params, ready: READY, run: async (h) => { await h.wait(300); if (run) await run(h); } });
@@ -7223,7 +7225,28 @@
       "dig-36": prof(OK, SPEC),
       "dig-36a": { flow: "back-office", as: SPEC, hash: "#registru/reg-acte/act-dig-001/generale", ready: "#reg-panel .e-permits-dosar-profil__section, #reg-panel .e-permits-empty", run: async (h) => { await h.wait(400); } },
       "dig-37": prof(NO, SPEC),
-      "dig-38": prof(EXAM, "ansp-specialist-balti")
+      "dig-38": prof(EXAM, "ansp-specialist-balti"),
+      /* dig-fo-v1 (BA 2026-12-07: US-415 flow 8 / AC-19…21, US-417 AC-10 / AC-11 / AC-13 / AC-23 / AC-24) — FO + EVO Cabinet after the
+         submission: 01 Confirmare → „Mergi la Actele permisive” · 02 back in Cabinet = toast + the act «În validare» first ·
+         02a its „Postprocese ⌄” (the «În validare» set) · 03 the start dialog = the linked-dossier note · 04 the act profile ·
+         04a with a linked Reperfectare waiting · 05 the list: «În validare» + «Nevalidat» + the confirmed act · 06 «Nevalidat»
+         profile (reason, „Depune o cerere nouă”, no post-processes) · 07 the FO post-process on the act «În validare» (linked
+         note) · 08 the linked request waiting · 08a the digitization request with its linked dossier · 09 the linked request
+         ended by «Respingere» · 10 the linked request continuing after the confirmation · 11 phone list */
+      "dig-fo-01": fo("09", sign),
+      "dig-fo-02": { page: CAB, params: DIG_BACK, ready: "[data-cab-card]", run: async (h) => { await h.find(".toast"); await h.wait(400); } },
+      "dig-fo-02a": { page: CAB, params: DIG_BACK, ready: "[data-cab-card]", run: async (h) => { await h.wait(500); await clearToasts(h); await h.click('[data-cab-card="act-dig-nou"] [data-cab-menu-trigger]'); await h.wait(300); } },
+      "dig-fo-03": { page: CAB, params: DIG_BACK, ready: "[data-cab-card]", run: async (h) => { await h.wait(500); await clearToasts(h); await h.click('[data-cab-card="act-dig-nou"] [data-cab-menu-trigger]'); await h.wait(200); await h.click('[data-cab-card="act-dig-nou"] [data-cab-pp="reperfectare"]'); await h.find(".modal-overlay.is-active"); await h.wait(400); } },
+      "dig-fo-04": { page: CAB, params: { act: "act-dig-validare", ["dig-cerere"]: "depusa" }, ready: "#cab-act-title", run: async (h) => { await h.wait(400); } },
+      "dig-fo-04a": { page: CAB, params: { act: "act-dig-validare", ["dig-cerere"]: "depusa", ["dig-legat"]: "1" }, ready: "#cab-act-title", run: async (h) => { await h.wait(400); } },
+      "dig-fo-05": { page: CAB, params: { view: "acte", ["dig-cerere"]: "toate", ["dig-legat"]: "1" }, ready: "[data-cab-card]", run: async (h) => { await h.wait(400); await cabFind(h, "act-dig-validare"); } },
+      "dig-fo-06": { page: CAB, params: { act: "act-dig-nevalidat", ["dig-cerere"]: "respinsa", ["dig-legat"]: "1" }, ready: "#cab-act-title", run: async (h) => { await h.wait(400); } },
+      "dig-fo-07": { page: PP_FO, flow: "full", params: { pp: "reperfectare", act: "act-dig-validare", ["dig-cerere"]: "depusa" }, hash: "#request-step-2", ready: "body[data-fo-postprocess] [data-fo-step-panel]:not([hidden]) h1", run: async (h) => { await clearToasts(h); await h.wait(300); } },
+      "dig-fo-08": smDosar("d-dig-pp", settle, { ["dig-cerere"]: "depusa", ["dig-legat"]: "1" }),
+      "dig-fo-08a": smDosar("d-dig-depusa", settle, { ["dig-cerere"]: "depusa", ["dig-legat"]: "1" }),
+      "dig-fo-09": smDosar("d-dig-pp-respins", settle, { ["dig-cerere"]: "respinsa", ["dig-legat"]: "1" }),
+      "dig-fo-10": smDosar("d-dig-pp-confirmat", settle, { ["dig-cerere"]: "confirmata", ["dig-legat"]: "1" }),
+      "dig-fo-11": { page: CAB, params: { view: "acte", ["dig-cerere"]: "toate", ["dig-legat"]: "1" }, ready: "[data-cab-card]", run: async (h) => { await h.wait(400); await cabFind(h, "act-dig-nevalidat"); } }
     };
   }
 

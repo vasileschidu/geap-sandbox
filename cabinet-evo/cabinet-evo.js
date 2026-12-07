@@ -14,6 +14,9 @@
     expirat: "danger",
     retras: "danger",
     anulat: "danger",
+    /* dig-fo-v1 (BA 2026-12-07, Feature 97576): the act of a digitization request — visible only to the holder */
+    "in-validare": "info",
+    nevalidat: "danger",
   };
   /* the BO renderTag markup (Tag · Small) — every status / result tag in the Cabinet */
   const tagHtml = (label, tone = "neutral", extra = "") =>
@@ -113,6 +116,8 @@
     if (params.get("as")) next.set("as", params.get("as"));
     /* the demo scenario (pps-…) stays on while the user moves around the cabinet */
     if (params.get("pps")) next.set("pps", params.get("pps"));
+    /* dig-fo-v1: the digitization demo (the act «În validare» / «Nevalidat», the linked request, the FO return) too */
+    ["dig-cerere", "dig-legat", "dig-permisa", "digitalizat", "dig-serviciu", "dig-tip", "dig-numar", "dig-subdiviziune", "dig-emitere", "dig-valabil"].forEach((key) => { if (params.get(key)) next.set(key, params.get(key)); });
     /* the new shell stays on while the user moves around (cab2) */
     if (SHELL2) next.set("shell", "2");
     if (!AUTH) next.set("auth", "0");
@@ -250,8 +255,9 @@
      „Descarcă actul (MDocs)” = the profile's „Vezi act permisiv” → Descarcă) is gone. */
   function cardMarkup(permit) {
     const tacit = Boolean(permit.tacit || state.actProfiles[permit.id]?.tacitApprovalDate) && permit.status === "valabil";
-    const validity = permit.status === "expirat" ? `expirat la ${longDate(permit.validUntil)}` : `valabil până la ${longDate(permit.validUntil)}`;
-    const pending = permit.pending ? { title: `${permit.pendingLabel} în curs`, text: `· dosar ${permit.pending.dossier}. Poți iniția un alt postproces după finalizarea acestuia.` } : null;
+    const validity = validityText(permit);
+    const pending = permit.pending ? { title: `${permit.pendingLabel} în curs`, text: `· dosar ${permit.pending.dossier}. ${permit.status === "in-validare" ? "Se examinează după decizia asupra digitalizării actului." : "Poți iniția un alt postproces după finalizarea acestuia."}` } : null;
+    const dig = !pending ? permit.digNotice : null;
     return window.GEAPActRow.html({
       id: permit.id,
       name: permit.title,
@@ -277,13 +283,20 @@
       tagHtml: actStatusTagHtml(permit, tacit),
       triggerAttrs: "data-cab-menu-trigger",
       itemAttrs: (pp) => `data-cab-pp="${escape(pp.id)}" data-cab-act="${escape(permit.id)}"`,
-      pendingTitle: pending ? pending.title : "",
-      pendingText: pending ? pending.text : permit.paper ? PAPER_TEXT : "",
-      noticeTone: pending ? "warning" : "info",
-      noticeIcon: pending ? "icon-time" : "icon-circle-info-filled",
+      pendingTitle: pending ? pending.title : dig ? dig.title : "",
+      pendingText: pending ? pending.text : dig ? dig.text : permit.paper ? PAPER_TEXT : "",
+      noticeTone: pending ? "warning" : dig ? dig.tone : "info",
+      noticeIcon: pending ? "icon-time" : dig ? dig.icon : "icon-circle-info-filled",
       noticeLocks: Boolean(pending),
       hideEmptyAction: true,
     });
+  }
+
+  /* the row's date slot: an act «În validare» shows the declared validity, a «Nevalidat» one the rejection date (dig-fo-v1) */
+  function validityText(permit) {
+    if (permit.status === "nevalidat") return permit.digitization?.decided ? `digitalizare respinsă la ${longDate(permit.digitization.decided)}` : "digitalizare respinsă";
+    if (!permit.validUntil) return "fără termen de valabilitate";
+    return permit.status === "expirat" ? `expirat la ${longDate(permit.validUntil)}` : `valabil până la ${longDate(permit.validUntil)}`;
   }
 
   function visiblePermits() {
@@ -294,7 +307,7 @@
      Solicitările mele control (js/sort-sheet.js: the desktop menu „Sortează după” / „Ordine”, the phone sort sheet
      with „Aplică”) with the act's keys. A key starts in its natural order, a new order keeps the key; every sort
      goes back to page 1 and is announced. Ties keep the newest act first. */
-  const ACT_STATUS_ORDER = ["valabil", "suspendat", "expirat", "retras", "anulat"];
+  const ACT_STATUS_ORDER = ["valabil", "in-validare", "suspendat", "expirat", "retras", "anulat", "nevalidat"];
   const AZ = { asc: { label: "A → Z", name: "De la A la Z" }, desc: { label: "Z → A", name: "De la Z la A" } };
   const SORT_KEYS = [
     { key: "issued", label: "Data emiterii", def: "desc", dirs: { desc: { label: "Cele mai noi" }, asc: { label: "Cele mai vechi" } } },
@@ -321,7 +334,9 @@
     })[key];
     /* „Cele mai apropiate”: running acts first (an act that no longer runs is not „the next to expire”) */
     const ended = (permit) => (key === "valid" && dir === "asc" && (!["valabil", "suspendat"].includes(permit.status) || value(permit) < state.today) ? 1 : 0);
-    return [...list].sort((a, b) => cmp(ended(a), ended(b)) || sign * cmp(value(a), value(b)) || -cmp(issued(a), issued(b)));
+    /* dig-fo-v1 (US-415 AC-20): the act just filed for digitization (the FO return) leads the list, whatever the sort */
+    const fresh = (permit) => (permit.justFiled ? 0 : 1);
+    return [...list].sort((a, b) => cmp(fresh(a), fresh(b)) || cmp(ended(a), ended(b)) || sign * cmp(value(a), value(b)) || -cmp(issued(a), issued(b)));
   }
   const sortNow = () => {
     const [key, dir] = state.sort.split("-");
@@ -637,6 +652,9 @@
     /* demo only (?acte=multe): the subject's acts + numbered copies, so the list paginates (> 10) */
     /* dig-v1 (US-417 AC-11 / AC-18): a paper act is listed only once its digitization is confirmed — then as a digitized act */
     const DG = window.GEAPDigitalizare;
+    /* dig-fo-v1 (BA 2026-12-07, US-415 AC-20 / AC-21): the act of a digitization request is the holder's from the submission —
+       «În validare» (its post-processes), «Nevalidat» after a rejection (blocked) */
+    DG?.injectActs?.(config, subjectId);
     const own = (config.acts?.[subjectId] || []).map((act) => (DG ? DG.holderAct(act) : act)).filter(Boolean).map(withScenario);
     const source = params.get("acte") === "multe"
       ? [...own, ...own.flatMap((act, round) => [1, 2].map((n) => ({ ...act, id: `${act.id}-${n}`, number: `${act.number}/${n}`, name: act.name.replace(/,/, ` ${n + 1},`), pending: null, ...(round + n) % 3 ? {} : { status: "expirat", statusLabel: "Expirat" } })))]
@@ -651,6 +669,12 @@
       let notice = null;
       if (act.paper) notice = { tone: "info", icon: "icon-circle-info-filled", text: PAPER_TEXT };
       else if (act.pending) notice = { tone: "warning", icon: "icon-time", text: PENDING_TEXT(pendingLabel, act.pending.dossier) };
+      /* dig-fo-v1: the row notice of a digitization act (one line under the row, as the pending one) */
+      const digNotice = act.status === "in-validare"
+        ? { tone: "info", icon: "icon-time", title: "Digitalizarea este în examinare", text: `· dosar ${act.digitization?.nr || ""}. Postprocesele pe care le inițiezi acum se examinează după decizia autorității.` }
+        : act.status === "nevalidat"
+          ? { tone: "error", icon: "icon-circle-error-filled", title: "Digitalizarea a fost respinsă.", text: "Pe acest act nu poți iniția postprocese. Poți depune o cerere nouă de digitalizare." }
+          : null;
       return {
         ...act,
         geap: true,
@@ -664,11 +688,12 @@
         serviceCode: act.service,
         authority: [service.authority, act.subdivision].filter(Boolean).join(" · "),
         dossier: act.number,
-        date: act.status === "expirat" ? `expirat la ${longDate(act.validUntil)}` : `valabil până la ${longDate(act.validUntil)}`,
+        date: validityText(act),
         dateIcon: "icon-calendar",
         postProcesses,
         pendingLabel,
         notice,
+        digNotice,
       };
     });
     const subject = (data.frontOfficeFlows?.[0]?.subjects || []).find((item) => item.id === subjectId);
@@ -758,7 +783,10 @@
      data/acte-permisive.json; Suspendare / Retragere / Anulare show their consequence notice instead (the old consequence modal is
      gone — never two dialogs). „Începe” = the FO request steps (no draft yet); Anulează / × / Esc → back on the trigger */
   function confirmPostprocess(act, pp, trigger = null) {
-    window.GEAPStartDialog.citizenPostprocess({ pp, service: act.service || {}, href: foUrl(act, pp), newTab: true, trigger, act: { name: act.place || act.title } });
+    /* dig-fo-v1 (US-417 AC-11 / AC-13): on an act «În validare» the new dossier is linked to the digitization dossier */
+    const digNr = window.GEAPDigitalizare?.linkedNrOf?.(act) || "";
+    const note = digNr ? `Actul este în validare. Solicitarea se leagă de dosarul de digitalizare ${digNr} și se examinează după decizia autorității.` : "";
+    window.GEAPStartDialog.citizenPostprocess({ pp, service: act.service || {}, href: foUrl(act, pp), newTab: true, trigger, act: { name: act.place || act.title }, note });
   }
 
   /* the act alert's „Depune contestație” (a status changed by the authority, in the appeal term) — the same dialog,
@@ -820,6 +848,9 @@
     if (act.status === "retras") return profile.withdrawalDate ? ["Retras la", date(profile.withdrawalDate)] : null;
     if (act.status === "anulat") return profile.cancellationDate ? ["Anulat la", date(profile.cancellationDate)] : null;
     if (act.status === "expirat") return act.validUntil ? ["A expirat la", date(act.validUntil)] : null;
+    /* dig-fo-v1: «Nevalidat» = the rejection date; «În validare» = the validity declared on the paper act (no countdown) */
+    if (act.status === "nevalidat") return act.digitization?.decided ? ["Respins la", date(act.digitization.decided)] : null;
+    if (act.status === "in-validare") return act.validUntil ? ["Valabil până la", date(act.validUntil)] : ["Valabilitate", "nelimitată"];
     /* Valabil — US-161 AC-24: an act without an end date has no „Valabil până la” */
     if (!act.validUntil) return ["Valabilitate", "nelimitată"];
     const left = daysLeftOf(act);
@@ -899,6 +930,8 @@
     return done.find((dosar) => dosar.actNr === act.number) || done.find((dosar) => dosar.id === state.dosarByAct[act.id]) || null;
   }
   const requestHref = (id) => cabUrl("solicitari", {}, `#dosar/${id}`);
+  /* dig-fo-v1: the digitization request an act «În validare» / «Nevalidat» was born from */
+  const digRequestOf = (act) => (act.digitization ? { id: act.digitization.requestId, nr: act.digitization.nr, submitted: act.digitization.filed } : null);
   /* act-profile-url-v1 (2026-10-22, user: „act permisiv profile should have a unique URL”): an act profile =
      ?act=<act id> on the current address (view, perspective ?as= and demo parameters kept, the demo ?state= dropped)
      — static hosting, no server rewrite. Opening from the list PUSHES it, Back pops it (the list keeps its search /
@@ -958,6 +991,28 @@
     const newRequest = () => alertLinkBtn("btn-primary", cabUrl("catalog", {}, `#serviciu/${act.serviceCode}`), "Solicitare nouă");
     /* „Vezi solicitarea” (text button next to the primary, outlined when alone) + the primary last */
     const pair = (primary, requestId) => `${seeRequest(requestId, !primary)}${primary}`;
+    /* dig-fo-v1 (BA 2026-12-07; US-417 AC-10 / AC-13 / AC-23 / AC-24): the act of a digitization request */
+    const dig = digRequestOf(act);
+    if (act.status === "in-validare") {
+      const waiting = act.pending ? ` ${escape(act.pendingLabel)} (dosar ${escape(act.pending.dossier)}) așteaptă decizia.` : " Postprocesele pe care le inițiezi acum se examinează după decizie.";
+      return {
+        tone: ACT_TONE["in-validare"], icon: "icon-time-filled",
+        title: "Actul este în validare",
+        text: `Autoritatea verifică copia scanată a actului. Până la decizie, actul îl vezi doar tu.${waiting}`,
+        actions: "", /* „Vezi solicitarea” = the header's primary */
+      };
+    }
+    if (act.status === "nevalidat") {
+      const on = act.digitization?.decided ? ` pe ${escape(longDate(act.digitization.decided))}` : "";
+      const query = new URLSearchParams({ flow: "full", solicitant: SUBJECT, digitalizare: act.serviceCode || "1" });
+      const again = `<a class="btn btn-primary btn-md btn-rounded" href="${escape(`${FO_URL}?${query.toString()}#digitalizare`)}"${newTabAttrs("Depune o cerere nouă")} data-cab-alert-digitize><span>Depune o cerere nouă</span>${icon("icon-external-link")}</a>`;
+      return {
+        tone: ACT_TONE.nevalidat, icon: "icon-circle-error-filled",
+        title: `Digitalizarea a fost respinsă${on}`,
+        text: `Motivul: ${escape(act.digitization?.reason || "—")} Pe acest act nu poți iniția postprocese.`,
+        actions: again,
+      };
+    }
     if (act.pending) {
       const id = state.dosarIdByNr[act.pending.dossier];
       /* pps-… (US-24 AC-01, US-19 AC-06): the post-process in progress waits for information from the holder → the
@@ -1066,14 +1121,25 @@
     if (profile.tacitApprovalDate) {
       events.push(happened(isoOf(profile.tacitApprovalDate), "Aprobare tacită", "done", { detail: "Autoritatea nu a emis o decizie în termen." }));
     }
-    events.push(happened(isoOf(act.issued), act.paper ? "Act emis pe hârtie" : "Act emis", "done", authority));
+    /* dig-fo-v1: the digitization request, its examination or its rejection (the issuing request of a paper act is not GEAP's) */
+    const dig = digRequestOf(act);
+    if (dig) {
+      /* the examination in progress sits above its own submission (same moment; the sort keeps the push order) */
+      if (act.status === "in-validare") events.push({ at: dig.submitted || isoOf(act.issued), type: "Digitalizare în examinare", status: "În curs", ...authority, detail: "Autoritatea verifică copia scanată a actului." });
+      if (dig.submitted) events.push(happened(dig.submitted, "Cerere de digitalizare depusă", "done", { detailHtml: ref(dig) }));
+      if (act.status === "nevalidat" && act.digitization.decided) events.push(happened(act.digitization.decided, "Digitalizare respinsă", "rejected", { ...authority, detail: act.digitization.reason || "" }));
+    }
+    events.push(happened(isoOf(act.issued), act.paper || dig ? "Act emis pe hârtie" : "Act emis", "done", authority));
     const covered = new Set();
     if (!act.paper) {
-      dossiersOf(act).filter((dosar) => dosar !== issuing && dosar.pp).forEach((dosar) => {
+      dossiersOf(act).filter((dosar) => dosar !== issuing && dosar.pp && dosar.pp !== "digitalizare").forEach((dosar) => {
         if (dosar.status === "finalizat" && dosar.result === "aprobat" && PP_EVENT[dosar.pp]) {
           const [label, state] = PP_EVENT[dosar.pp];
           covered.add(dosar.pp);
           events.push(happened(isoOf(dosar.finalized), label, state, { ...authority, detailHtml: sentence(whoOf(dosar.initiatedBy), ref(dosar)) }));
+        } else if (dosar.linkedDig?.state === "respins" && dosar.finalized) {
+          /* dig-fo-v1 (US-417 AC-24): the linked post-process ended with «Respingere» */
+          events.push(happened(isoOf(dosar.finalized), `${dosar.tip} respinsă`, "rejected", { ...authority, detailHtml: sentence("Digitalizarea actului a fost respinsă", ref(dosar)) }));
         } else if (["derulare", "info", "achitare"].includes(dosar.status)) {
           events.push({ at: dosar.submitted, type: `${dosar.tip} în examinare`, status: "În curs", ...authority, detailHtml: ref(dosar) });
         }
@@ -1131,10 +1197,13 @@
     const statusDate = actHeaderDate(act);
     /* the header's action row (cabinet-header-v1; under the title since header-actions-below-v1, library Medium 40), in
        priority order (primary · Vezi solicitarea · Postprocese; max 2 visible — header-max-two-v1); what does not fit goes into a trailing „⋯” (fitActActions) */
+    /* dig-fo-v1: an act «În validare» / «Nevalidat» has no GEAP act document yet — its primary is the digitization request */
+    const dig = digRequestOf(act);
     const actions = [
-      `<button class="btn btn-primary btn-md" type="button" aria-haspopup="dialog" data-cab-view-act="${escape(act.id)}"><span>Vezi act permisiv</span></button>` /* label only, no eye (user 2026-10-23, request-act-modal-link-v1) */,
+      dig ? `<a class="btn btn-primary btn-md" href="${escape(requestHref(dig.id))}" data-cab-see-dosar><span>Vezi solicitarea</span></a>`
+        : `<button class="btn btn-primary btn-md" type="button" aria-haspopup="dialog" data-cab-view-act="${escape(act.id)}"><span>Vezi act permisiv</span></button>` /* label only, no eye (user 2026-10-23, request-act-modal-link-v1) */,
       /* header-max-two-v1: in order of importance — Vezi solicitarea before Postprocese (→ „⋯”); same tab, no external icon (act-alert-card-v2: request profiles have real URLs, Back returns to the act) */
-      issuing ? `<a class="btn btn-neutral btn-md" href="${escape(requestHref(issuing.id))}" data-cab-see-dosar data-cab-act-action="request"><span>Vezi solicitarea</span></a>` : "",
+      issuing && !dig ? `<a class="btn btn-neutral btn-md" href="${escape(requestHref(issuing.id))}" data-cab-see-dosar data-cab-act-action="request"><span>Vezi solicitarea</span></a>` : "",
       act.postProcesses.length ? `
         <div class="e-permits-fo-intent-act__action" data-cab-act-action="postprocese">
           <button class="btn btn-neutral btn-md" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="cab-detail-menu" aria-label="Postprocese pentru ${escape(act.label || "")}" data-cab-menu-trigger ${act.pending ? 'disabled aria-describedby="cab-act-notice"' : ""}><span>Postprocese</span>${icon("icon-chevron-bottom")}</button>
@@ -1150,7 +1219,7 @@
     ].filter(Boolean).join("");
     /* Detalii act — what the header does not say. „Valabil până la” lives in the header for Valabil / Expirat
        (as the status date) and here for the other statuses; the status date of Retras / Anulat is the header's. */
-    const dossierNr = issuing?.nr || profile.dossierNr || "";
+    const dossierNr = dig?.nr || issuing?.nr || profile.dossierNr || "";
     const validFrom = act.validFrom && isoOf(act.validFrom) !== isoOf(act.issued) ? act.validFrom : "";
     const details = [
       dossierNr ? detailRow("Numărul dosarului electronic", copyValueHtml(dossierNr, `Copiază numărul dosarului ${dossierNr}`)) : "",
@@ -1159,8 +1228,10 @@
       detailRow("Data emiterii", escape(longDate(act.issued))),
       /* dig-v1 (US-417 AC-15): an act entered from its paper copy says so */
       act.digitized ? detailRow("Sursa înregistrării", escape(act.source)) : "",
+      /* dig-fo-v1: not in the Registrul actelor permisive until the confirmation (US-415 AC-20) */
+      dig ? detailRow("Registrul actelor permisive", escape(act.status === "nevalidat" ? "Neînscris: digitalizarea a fost respinsă" : "Se înscrie la confirmarea digitalizării")) : "",
       validFrom ? detailRow("Valabil din", escape(longDate(validFrom))) : "",
-      !["valabil", "expirat"].includes(act.status) && act.validUntil ? detailRow("Valabil până la", escape(longDate(act.validUntil))) : "",
+      !["valabil", "expirat", "in-validare"].includes(act.status) && act.validUntil ? detailRow("Valabil până la", escape(longDate(act.validUntil))) : "",
       act.status === "suspendat" && profile.suspensionDate ? detailRow("Data suspendării", escape(longDate(profile.suspensionDate))) : "",
     ];
     const link = (href, text) => `<a class="e-permits-dosar-profil__link" href="${escape(href)}">${escape(text)}</a>`;
@@ -1911,13 +1982,21 @@
       state.perspective = sm.perspectives?.[SUBJECT] ? { ...sm.perspectives[SUBJECT], dosare: (sm.perspectives[SUBJECT].dosare || []).map(withScenario) } : null;
       state.today = sm.today || state.today;
       state.appealDays = sm.appealDays || state.appealDays;
-      (state.perspective?.dosare || []).forEach((dosar) => {
+      /* dig-fo-v1: the digitization requests + their linked post-processes (js/digitalizare.js demo, never seed rows) */
+      const digRows = SUBJECT === "pj-global-trader" ? (window.GEAPDigitalizare?.demoRequests?.(state.today) || []) : [];
+      [...(state.perspective?.dosare || []), ...digRows].forEach((dosar) => {
         state.dosarIdByNr[dosar.nr] = dosar.id;
         if (dosar.actId) (state.dossiersByAct[dosar.actId] ||= []).push(dosar);
       });
     } catch { /* the act profile simply has no link */ }
     if (state.restriction) state.permits = [];
     digitizeLink();
+    /* dig-fo-v1 (US-415 AC-17 / AC-20, success-on-return = toast): back from the FO digitization request — the act
+       «În validare» leads the list */
+    if (VIEW === "acte" && params.get("digitalizat") && !params.get("act") && state.permits.some((p) => p.justFiled)) {
+      window.setTimeout(() => window.GEAPToast?.show({ type: "success", key: "cab-dig-filed",
+        message: `Dosarul a fost depus cu succes. Actul ${params.get("dig-numar") || ""} apare primul în listă, cu statusul „În validare”.` }), 300);
+    }
 
     if (data.user && els.name && els.role) {
       els.name.textContent = data.user.name;

@@ -74,7 +74,7 @@
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-  const ACT_ROW_TONE = { valabil: "success", suspendat: "accent", expirat: "neutral", anulat: "danger", retras: "danger", respins: "danger" };
+  const ACT_ROW_TONE = { valabil: "success", suspendat: "accent", expirat: "neutral", anulat: "danger", retras: "danger", respins: "danger", "in-validare": "brand", nevalidat: "danger" };
 
   /* „Aprobare tacită” = the status tag of a VALABIL act approved tacitly (tacit-tag-v1): one tag, never „Valabil” +
      „Aprobare tacită”; any other status shows its own tag only (the tacit approval stays in the details / Istoric) */

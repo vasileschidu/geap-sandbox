@@ -143,7 +143,8 @@
      NEGATIVE decision — the request refused, or the authority's own suspension / withdrawal / annulment of the act
      (Feature 90818) — inside the appeal term; never on an approved request (issued act, a duplicate, the holder's own
      withdrawal, a resumed validity), even when that act was withdrawn later */
-  const canAppeal = (dosar) => { const st = appealState(dosar); return st.show && !st.reason; };
+  /* dig-fo-v1: a post-process ended because its act's digitization was rejected (US-417 AC-24) has no appeal of its own */
+  const canAppeal = (dosar) => { if (dosar.noAppeal) return false; const st = appealState(dosar); return st.show && !st.reason; };
   /* AC-11: the appeal of this request is in processing (the decision has at most one) */
   const appealPending = (dosar) => appealState(dosar).pending || "";
   const authorityLabel = (dosar) => [serviceOf(dosar).authority, dosar.subdivision].filter(Boolean).join(" · ");
@@ -302,7 +303,7 @@
       items.push({ action: "act", label: "Profilul actului", href: cabUrl("acte", { act: dosar.actId }), newTab: true });
     }
     /* dig-v1: a digitization ends without a signed decision — nothing to download */
-    if (dosar.status === "finalizat" && dosar.result === "respins" && !dosar.digitalizare) items.push({ action: "download", kind: "decizie", icon: "icon-export", label: "Descarcă decizia" });
+    if (dosar.status === "finalizat" && dosar.result === "respins" && !dosar.digitalizare && !dosar.linkedDig) items.push({ action: "download", kind: "decizie", icon: "icon-export", label: "Descarcă decizia" });
     if (canAppeal(dosar)) items.push({ action: "appeal", icon: "icon-judge-gavel", label: "Depune contestație", href: foUrl(dosar, "appeal") });
     /* con-v1 (AC-11): blocked = the disabled item + its reason (as a blocked „Retrage cererea”) */
     else if (appealPending(dosar)) items.push({ action: "appeal", icon: "icon-judge-gavel", label: "Depune contestație", reason: appealState(dosar).reason });
@@ -817,6 +818,9 @@
           : notice("warning", "icon-warning-filled", `Achită ${escape(money(dosar.payment?.amount))} până la ${date(dosar.payment?.due)}`, `După achitare, examinarea continuă automat${live(dosar)}.`,
             `<button class="btn btn-primary btn-md btn-rounded" type="button" data-sm-action="pay" data-sm-id="${escape(dosar.id)}">${icon("icon-credit-card")}<span>Achită ${escape(money(dosar.payment?.amount))}</span></button>`);
       case "derulare": {
+        /* dig-fo-v1 (US-417 AC-11 / AC-13): a post-process on an act «În validare» waits for the digitization decision */
+        if (dosar.linkedDig?.state === "asteapta") return notice("info", "icon-time-filled", "Așteaptă decizia asupra digitalizării actului", `Solicitarea este legată de dosarul de digitalizare ${escape(dosar.linkedDig.nr)}. După confirmare, autoritatea o examinează pe actul „Valabil”; nu trebuie să faci nimic acum.`);
+        if (dosar.digitalizare && dosar.linked?.length) return notice("info", "icon-time-filled", dosar.examTerm ? `Răspuns până la ${date(dosar.examTerm)}` : "Cererea este în examinare", `Autoritatea verifică copia scanată; actul are statusul „În validare”. ${dosar.linked.length === 1 ? "Solicitarea legată se examinează" : "Solicitările legate se examinează"} după decizie.`);
         if (dosar.tacit) return notice("info", "icon-circle-info-filled", `Termenul de examinare a expirat pe ${date(dosar.examTerm)}`, "Solicitarea se consideră aprobată tacit; poți desfășura activitatea conform legii.");
         const lead = dosar.examTerm ? `Răspuns până la ${date(dosar.examTerm)}` : "Solicitarea este în examinare";
         /* US-24 AC-03: the suplinire term passed, the BO reactivated the examination · US-24 AC-20 / US-28 AC-04: sent */
@@ -827,6 +831,8 @@
       case "finalizat": {
         /* con-v1 (US-418 AC-10 / AC-11): the appeal filed = its own dossier; this request keeps its status */
         /* dig-v1 (US-417 AC-18 / AC-22): the result of a digitization request — the reason, or the act in „Actele mele permisive” */
+        /* dig-fo-v1 (US-417 AC-24): the linked post-process of a rejected digitization ends only with «Respingere» */
+        if (dosar.linkedDig?.state === "respins") return notice("danger", "icon-circle-error-filled", "Solicitarea a fost respinsă", escape(dosar.decision?.reason || ""));
         if (dosar.digitalizare) return dosar.result === "respins"
           ? notice("danger", "icon-circle-error-filled", "Digitalizarea a fost respinsă", `Motivul respingerii: ${escape(dosar.decision?.reason || "—")}`)
           : notice("success", "icon-circle-checkmark-filled", `Actul a fost înscris în Registrul actelor permisive pe ${date(dosar.finalized)}`, "Îl găsești în „Actele mele permisive”, cu termenul de valabilitate de pe actul de hârtie.");
@@ -1037,6 +1043,8 @@
      The status notice in the trajectory card only explains. Never the same action twice. */
   /* a link that opens another page in a NEW tab (request-act-modal-link-v1: „Profilul actului”) — label + trailing external
      icon (no leading icon), name „<label> (se deschide într-o filă nouă)” (C.newTabAttrs) */
+  /* dig-fo-v1: a read-only link to another request of the holder (same page, its profile) */
+  const dossierLink = (id, nr, tip = "") => `<span><a class="e-permits-dosar-profil__link" href="${escape(C.cabUrl("solicitari", {}, `#dosar/${id}`))}" data-sm-linked="${escape(id)}">${escape(nr)}</a>${tip ? ` <span class="cab-detail__muted">· ${escape(tip)}</span>` : ""}</span>`;
   const newTabLink = (variant, href, label, attrs = "") => `<a class="btn ${variant} btn-md" href="${escape(href)}"${C.newTabAttrs(label)} ${attrs}><span>${escape(label)}</span>${icon("icon-external-link")}</a>`;
   function headerActions(dosar) {
     const buttons = [];
@@ -1056,7 +1064,7 @@
         if (dosar.actId) buttons.push(newTabLink("btn-neutral", cabUrl("acte", { act: dosar.actId }), "Profilul actului", 'data-sm-action="act"'));
         /* dig-v1 (US-417 AC-21): no decision document; after a rejection a new request for the same act */
         if (dosar.digitalizare && dosar.result === "respins") buttons.push(newTabLink("btn-secondary", foUrl(dosar, "digitize"), "Depune o cerere nouă", 'data-sm-action="new-request"'));
-        else if (dosar.result === "respins" || dosar.decisionOnly) buttons.push(download("decizie", "Descarcă decizia"));
+        else if ((dosar.result === "respins" && !dosar.linkedDig) || dosar.decisionOnly) buttons.push(download("decizie", "Descarcă decizia")); /* dig-fo-v1: a linked request ended by the rejected digitization has no decision document */
         break;
       case "retras":
         /* US-413 AC-21: a new request for the same service is still possible (the FO in a new tab, as „Depune contestație”) */
@@ -1414,6 +1422,9 @@
       row("Subdiviziunea de procesare", escape(dosar.subdivision)),
       dosar.actNr ? row("Nr. actului generat", copyValue(dosar.actNr, `Copiază numărul actului ${dosar.actNr}`)) : "",
       dosar.prevActNr ? row("Nr. actului anterior", escape(dosar.prevActNr)) : "",
+      /* dig-fo-v1 (US-417 AC-11, read-only, as the Contestație link of US-420): the digitization dossier ↔ its linked post-processes */
+      dosar.linkedDig ? row("Dosarul de digitalizare", dossierLink(dosar.linkedDig.id, dosar.linkedDig.nr)) : "",
+      dosar.linked?.length ? row(dosar.linked.length === 1 ? "Dosar legat" : "Dosare legate", dosar.linked.map((item) => dossierLink(item.id, item.nr, item.tip)).join("<br>")) : "",
     ]));
 
     /* US-161 AC-11 / US-19 AC-17: a request filed by a representative shows him apart from the holder (with the
@@ -1930,7 +1941,7 @@
     const digNr = params.get("digitalizat");
     if (digNr && !state.dosare.some((dosar) => dosar.nr === digNr)) {
       state.dosare.unshift(normalize({ id: "d-dig-nou", nr: digNr, service: params.get("dig-serviciu") || "09", tip: "Digitalizare", pp: "digitalizare", object: "",
-        subdivision: params.get("dig-subdiviziune") || "CSP Chișinău", status: "derulare", submitted: `${TODAY}T14:20`, examTerm: addWorkdays(TODAY, 10), justAdded: true,
+        subdivision: params.get("dig-subdiviziune") || "CSP Chișinău", status: "derulare", submitted: `${TODAY}T14:20`, examTerm: addWorkdays(TODAY, 10), justAdded: true, actId: "act-dig-nou",
         digitalizare: { numar: params.get("dig-numar") || "", tip: params.get("dig-tip") || "" } }));
       state.toast = `Dosarul a fost depus cu succes. Cererea de digitalizare ${digNr} este prima în listă, cu statutul „În derulare”.`;
     }

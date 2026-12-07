@@ -318,13 +318,17 @@
     const mode = cabinetMode();
     const out = [];
     if (mode === "depusa" || mode === "toate") out.push({ id: "d-dig-depusa", nr: "GEAP-2026-009-04902", service: "09", tip: TYPE, pp: "digitalizare", object: "Cofetăria „Bomboana”, mun. Chișinău",
-      subdivision: "CSP Chișinău", status: "derulare", submitted: "2026-07-02T09:40", examTerm: addDays(today, 6), digitalizare: { numar: "ASF-0315/2020", tip: "Autorizație sanitară de funcționare" } });
+      subdivision: "CSP Chișinău", status: "derulare", submitted: "2026-07-02T09:40", examTerm: addDays(today, 6), actId: "act-dig-validare",
+      linked: linked() ? [{ id: LINKED.depusa.id, nr: LINKED.depusa.nr, tip: "Reperfectare" }] : [], digitalizare: { numar: "ASF-0315/2020", tip: "Autorizație sanitară de funcționare" } });
     if (mode === "respinsa" || mode === "toate") out.push({ id: "d-dig-respinsa", nr: "GEAP-2026-009-04873", service: "09", tip: TYPE, pp: "digitalizare", object: "",
       subdivision: "CSP Bălți", status: "finalizat", result: "respins", submitted: "2026-06-19T11:30", examTerm: "2026-07-04", finalized: "2026-06-27",
-      decision: { nr: "", signedBy: "Elena Caragia", reason: SEED[4].reason }, digitalizare: { numar: "112/2018", tip: "Autorizație sanitară de funcționare", rejected: true } });
+      decision: { nr: "", signedBy: "Elena Caragia", reason: SEED[4].reason }, actId: "act-dig-nevalidat",
+      linked: linked() ? [{ id: LINKED.respinsa.id, nr: LINKED.respinsa.nr, tip: "Reperfectare" }] : [], digitalizare: { numar: "112/2018", tip: "Autorizație sanitară de funcționare", rejected: true } });
     if (mode === "confirmata" || mode === "toate") out.push({ id: "d-dig-confirmata", nr: "GEAP-2026-009-04861", service: "09", tip: TYPE, pp: "digitalizare", object: "Cofetăria „Dulce”, mun. Chișinău",
       subdivision: "CSP Chișinău", status: "finalizat", result: "aprobat", submitted: "2026-06-24T10:12", examTerm: "2026-07-09", finalized: "2026-07-03", actId: CONFIRMED_PAPER,
+      linked: linked() ? [{ id: LINKED.confirmata.id, nr: LINKED.confirmata.nr, tip: "Reperfectare" }] : [],
       digitalizare: { numar: "AS-2019-0412", tip: "Autorizație sanitară de funcționare" } });
+    linkedRequests(mode).forEach((r) => out.push(r));
     return out;
   }
   /* US-417 AC-11 (PO 2026-11-26): a paper act is NOT the holder's act in EVO Cabinet / FO until the BO confirms its
@@ -337,6 +341,80 @@
     return { ...act, paper: false, digitized: true, source: SOURCE };
   }
 
+  /* ---------------------------------------------------------------- the act «În validare» / «Nevalidat» (dig-fo-v1)
+     BA 2026-12-07 (Feature 97576 flow 4/5/7, US-415 AC-20 / AC-21, US-417 AC-10 / AC-11 / AC-13 / AC-23 / AC-24): at the
+     submission the act appears ONLY in the holder's EVO Cabinet „Acte permisive” with the status «În validare»; the holder
+     can start on it the post-processes configured for that status (US-221 «Acțiuni asupra actului permisiv»; demo = the
+     list below, filtered by the service's own «allows»), their dossiers are linked read-only to the digitization dossier
+     and wait for its decision. Confirmation → «Valabil» (act-cofetaria, dig-cerere=confirmata); rejection → «Nevalidat»,
+     blocked (no post-process), the linked dossiers end only with «Respingere». The acts are added to the FO / Cabinet acts
+     data (injectActs) — never seed rows. Demo: dig-cerere=depusa|respinsa|toate · dig-legat=1 (a linked Reperfectare) ·
+     the FO return ?digitalizat=<nr>&dig-numar=…&dig-emitere=…&dig-valabil=… (the new act, first in the list) */
+  const VALIDARE = "in-validare";
+  const NEVALIDAT = "nevalidat";
+  const STATUS_LABEL = { [VALIDARE]: "În validare", [NEVALIDAT]: "Nevalidat" };
+  const VALIDATION_PPS = ["reperfectare", "prelungire", "suspendare", "retragere"];
+  const HOLDER = "pj-global-trader";
+  const linked = () => params.get("dig-legat") === "1";
+  const ddmmyyyy = (v) => { const iso = isoOf(v); return iso ? iso.split("-").reverse().join(".") : ""; };
+  const LINKED = {
+    depusa: { id: "d-dig-pp", nr: "GEAP-2026-009-04911", submitted: "2026-07-05T15:20" },
+    respinsa: { id: "d-dig-pp-respins", nr: "GEAP-2026-009-04879", submitted: "2026-06-22T10:05", finalized: "2026-06-27" },
+    confirmata: { id: "d-dig-pp-confirmat", nr: "GEAP-2026-009-04866", submitted: "2026-06-28T09:15" }
+  };
+  /* the holder's acts born from a digitization request (FO acts shape: data/acte-permisive.json › intent.acts) */
+  function holderActs(subjectId = HOLDER) {
+    if (subjectId !== HOLDER) return [];
+    const mode = cabinetMode();
+    const out = [];
+    const nr = params.get("digitalizat");
+    if (nr) {
+      const svc = serviceOf(params.get("dig-serviciu") || "09") || SERVICES[0];
+      out.push({ id: "act-dig-nou", service: svc.codes[0], name: "", number: params.get("dig-numar") || "—", status: VALIDARE, statusLabel: STATUS_LABEL[VALIDARE],
+        issued: ddmmyyyy(params.get("dig-emitere")) || "", validUntil: ddmmyyyy(params.get("dig-valabil")) || "", subdivision: params.get("dig-subdiviziune") || svc.subdivisions[0],
+        justFiled: true, digitization: { requestId: "d-dig-nou", nr, filed: "2026-10-12T14:20" /* = Solicitările mele TODAY */, type: params.get("dig-tip") || "" } });
+    }
+    if (mode === "depusa" || mode === "toate") out.push({ id: "act-dig-validare", service: "09", name: "Cofetăria „Bomboana”, mun. Chișinău", number: "ASF-0315/2020",
+      status: VALIDARE, statusLabel: STATUS_LABEL[VALIDARE], issued: "18.05.2020", validUntil: "17.12.2026", subdivision: "CSP Chișinău",
+      digitization: { requestId: "d-dig-depusa", nr: "GEAP-2026-009-04902", filed: "2026-07-02T09:40", type: "Autorizație sanitară de funcționare" },
+      ...(linked() ? { pending: { type: "reperfectare", dossier: LINKED.depusa.nr, since: ddmmyyyy(LINKED.depusa.submitted) } } : {}) });
+    if (mode === "respinsa" || mode === "toate") out.push({ id: "act-dig-nevalidat", service: "09", name: "", number: "112/2018",
+      status: NEVALIDAT, statusLabel: STATUS_LABEL[NEVALIDAT], issued: "10.04.2018", validUntil: "", subdivision: "CSP Bălți",
+      digitization: { requestId: "d-dig-respinsa", nr: "GEAP-2026-009-04873", filed: "2026-06-19T11:30", decided: "2026-06-27", reason: SEED[4].reason, type: "Autorizație sanitară de funcționare" } });
+    return out;
+  }
+  /* the FO / Cabinet acts data gets the acts above + the post-processes of «În validare» (none on «Nevalidat») — idempotent */
+  function injectActs(config, subjectId = HOLDER) {
+    if (!config) return config;
+    config.availability = config.availability || {};
+    if (!config.availability[VALIDARE]) config.availability[VALIDARE] = VALIDATION_PPS.slice();
+    if (!config.availability[NEVALIDAT]) config.availability[NEVALIDAT] = [];
+    config.acts = config.acts || {};
+    const list = (config.acts[subjectId] = config.acts[subjectId] || []);
+    holderActs(subjectId).forEach((act) => { if (!list.some((a) => a.id === act.id)) list.unshift(act); });
+    return config;
+  }
+  const isValidation = (act) => act?.status === VALIDARE;
+  const isRejected = (act) => act?.status === NEVALIDAT;
+  /* the digitization dossier a post-process on this act is linked to (US-417 AC-11) — „” when none */
+  const linkedNrOf = (act) => (isValidation(act) ? act.digitization?.nr || "" : "");
+  /* the linked Reperfectare in „Solicitările mele” (dig-legat=1): waiting (depusa), ended by «Respingere» (respinsa),
+     continuing on the act «Valabil» (confirmata) */
+  function linkedRequests(mode = cabinetMode()) {
+    if (!linked()) return [];
+    const out = [];
+    const base = { service: "09", tip: "Reperfectare", pp: "reperfectare" };
+    if (mode === "depusa" || mode === "toate") out.push({ ...base, ...LINKED.depusa, object: "Cofetăria „Bomboana”, mun. Chișinău", subdivision: "CSP Chișinău", status: "derulare",
+      actId: "act-dig-validare", prevActNr: "ASF-0315/2020", linkedDig: { id: "d-dig-depusa", nr: "GEAP-2026-009-04902", state: "asteapta" } });
+    if (mode === "respinsa" || mode === "toate") out.push({ ...base, ...LINKED.respinsa, object: "", subdivision: "CSP Bălți", status: "finalizat", result: "respins",
+      actId: "act-dig-nevalidat", prevActNr: "112/2018", noAppeal: true,
+      decision: { nr: "", signedBy: "Elena Caragia", reason: "Digitalizarea actului 112/2018 a fost respinsă, iar actul are statusul „Nevalidat”. Solicitarea legată de dosarul de digitalizare se încheie prin respingere." },
+      linkedDig: { id: "d-dig-respinsa", nr: "GEAP-2026-009-04873", state: "respins" } });
+    if (mode === "confirmata" || mode === "toate") out.push({ ...base, ...LINKED.confirmata, object: "Cofetăria „Dulce”, mun. Chișinău", subdivision: "CSP Chișinău", status: "derulare",
+      examTerm: "2026-10-20", actId: CONFIRMED_PAPER, prevActNr: "AS-2019-0412", linkedDig: { id: "d-dig-confirmata", nr: "GEAP-2026-009-04861", state: "confirmat" } });
+    return out;
+  }
+
   /* the shell may have built its dossiers before this deferred module ran: decorate them now (idempotent) */
   const early = window.GEAPShellApi?.dossierStore?.();
   if (early?.runtimeRows) decorate(early.runtimeRows);
@@ -344,6 +422,7 @@
   window.GEAPDigitalizare = {
     REQUIRED, DATE_ERROR, SOURCE, PROCESS, TYPE, ACTION, SERVICES, DOCS, KEYS,
     serviceOf, allowed, seedAllowed, allowedServices, fields, validate, summaryRows, longDate, isoOf, newNumber,
-    attach, inRap, isDigitized, decorate, isDig, rowOf, deniedFor, documents, cardsHtml, onDecision, demoRequests, holderAct, SEED, SEED_ACT
+    attach, inRap, isDigitized, decorate, isDig, rowOf, deniedFor, documents, cardsHtml, onDecision, demoRequests, holderAct, SEED, SEED_ACT,
+    VALIDARE, NEVALIDAT, STATUS_LABEL, holderActs, injectActs, isValidation, isRejected, linkedNrOf, linkedRequests
   };
 })();
