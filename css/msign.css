@@ -372,14 +372,14 @@
    the step content follows 24 below the current-step band */
 .ms-steps.e-permits-steps-strip {
   border-bottom: 0;
-  padding-block: var(--spacing-16, 16px) var(--spacing-0, 0px);
+  padding-block: var(--spacing-32, 32px) var(--spacing-0, 0px);
   padding-inline: max(var(--fo-page-gutter, 24px), calc((100% - var(--fo-form-width, 756px)) / 2));
 }
 
 /* v7r (user: „fill the steps, more gap to the content”): the strip spans the slim column — each step after the first
-   grows and its connector line stretches; the content follows 40 below (was 24) */
+   grows and its connector line stretches; the strip sits 32 under the header border, the content 16 below it (v7u) */
 .ms-steps .e-permits-steps-strip__list {
-  margin-bottom: var(--spacing-40, 40px);
+  margin-bottom: var(--spacing-16, 16px);
 }
 
 .ms-steps .e-permits-steps-strip__step:not(:first-child) {
