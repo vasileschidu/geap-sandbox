@@ -910,6 +910,11 @@
   min-width: 0;
 }
 
+/* v9g (user): the halo is concentric with the tile — its radius = tile radius + outset (20 + 8), an even ring */
+.ms-method-wrap.e-permits-hover-surface::before {
+  border-radius: calc(var(--border-radius-20, 20px) + var(--hover-surface-outset, 0px));
+}
+
 .ms-method.e-permits-fo-delivery-option:hover {
   background: var(--color-background-base-default, #fff);
 }
