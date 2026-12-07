@@ -23,7 +23,7 @@
                          1 already signed, 3 signatures, one INVALID) · ms-01d mixed errors (Continuă disabled + why) ·
                          ms-01e more than 10 documents · ms-01f network error · ms-01h „Semnături existente” dialog ·
                          ms-01g dragging files over the page
-     Step 2 Semnare      ms-02a summary (folder card: 3 documents) + tiles, none chosen · ms-02g one document · ms-02h ten documents (names clamp to 2 lines) · ms-02i the folder open (every card) · ms-02b USB token chosen (= certificates being searched) · ms-02c phone: only
+     Step 2 Semnare      ms-02a summary (card stack of 3) + tiles, none chosen · ms-02g one document · ms-02h ten documents (stack) · ms-02i the stack open · ms-02b USB token chosen (= certificates being searched) · ms-02c phone: only
                          mobile signature, open · ms-02d integration PDF preview · ms-02e integration XML preview ·
                          ms-02f „Nu ai semnătură electronică?” dialog
        mobile form       ms-a1a form · ms-a1b field errors · ms-a1c sending · ms-a1d no mobile signature ·
@@ -582,33 +582,19 @@
     }
     /* „Editează” = the documented review-step action (text-neutral Small + pen, never a blue „Modifică”) */
     const edit = locked() ? "" : `<button class="btn btn-text-neutral btn-sm ms-doc__action" type="button" aria-label="Editează documentele" data-ms-go="upload">${icon("edit", 16)}<span>Editează</span></button>`;
-    if (n === 1) return `<section class="ms-section" aria-label="Documentul de semnat">${docCard(docs[0], { removable: false, sigs: true, action: edit })}</section>`;
-    /* several = ONE folder-like summary (msign-v7p, user 2026-12-07; WeTransfer / Gmail attachments / DocuSign envelope):
-       multi-sheet icon · „3 documente · 5,4 MB” · the names joined with commas, clamped to 2 lines (long names cut in the
-       middle as text, the full names for screen readers) · one aggregated signature line only if any · „Editează”;
-       „Vezi toate ⌄” opens the GEAP cards (staggered in, „N semnături” per card), „Restrânge” folds them back */
+    const card = (d, k) => docCard(d, { removable: false, sigs: true, action: k === 0 ? edit : "" });
+    if (n === 1) return `<section class="ms-section" aria-label="Documentul de semnat">${card(docs[0], 0)}</section>`;
+    /* several = an iOS-style notification stack: the first GEAP card on top, 1–2 faded narrower layers peeking under it,
+       „+N documente · Vezi toate”; open = every card, staggered in; „Restrânge” folds it back */
     const open = S.stackOpen;
-    const total = docs.reduce((a, d) => a + (d.size || 0), 0);
-    const shortName = (nm) => (nm.length > 40 ? `${nm.slice(0, 26)}…${nm.slice(-12)}` : nm);
-    const signedN = docs.filter((d) => d.status === "signed").length;
-    const badN = docs.reduce((a, d) => a + invalidCount(d), 0);
-    const sigLine = [
-      signedN ? `<span class="e-permits-fo-doc-meta__part">${esc(signedN === 1 ? "1 semnat deja" : `${signedN} semnate deja`)}</span>` : "",
-      badN ? `<span class="e-permits-fo-doc-meta__part ms-sigs-invalid">${esc(plural(badN, "semnătură invalidă", "semnături invalide"))}</span>` : ""
-    ].join("");
-    const editBtn = locked() ? "" : edit.replace("ms-doc__action", "ms-doc__action ms-folder__action");
-    const toggle = `<button class="btn btn-text-neutral btn-sm ms-cardstack__toggle" type="button" aria-expanded="${open ? "true" : "false"}" aria-controls="ms-stack-list" data-ms-stack>${open ? "Restrânge" : "Vezi toate"}${icon(open ? "chevron-top" : "chevron-bottom", 16)}</button>`;
+    const layers = Math.min(n - 1, 2);
+    const toggle = `<button class="btn btn-text-neutral btn-sm ms-cardstack__toggle" type="button" aria-expanded="${open ? "true" : "false"}" aria-controls="ms-stack-list" data-ms-stack>${open ? "Restrânge" : `+${esc(plural(n - 1, "document", "documente"))} · Vezi toate`}${icon(open ? "chevron-top" : "chevron-bottom", 16)}</button>`;
     return `<section class="ms-section ms-cardstack${open ? " is-open" : ""}${S.stackAnim ? " is-animating" : ""}" aria-label="Documentele de semnat (${n})">
-        <div class="ms-folder">
-          ${icon("copy", 24, "ms-folder__icon")}
-          <div class="ms-folder__body">
-            <p class="ms-folder__title"><span>${esc(plural(n, "document", "documente"))}</span><span class="ms-folder__size">· ${esc(sizeLabel(total))}</span></p>
-            ${open ? "" : `<p class="ms-folder__names"><span aria-hidden="true">${esc(docs.map((d) => shortName(d.name)).join(", "))}</span><span class="sr-only">${esc(docs.map((d) => d.name).join(", "))}</span></p>`}
-            ${!open && sigLine ? `<div class="e-permits-fo-lib-item__meta e-permits-fo-doc-meta ms-folder__sigs"><span class="e-permits-fo-doc-meta__line">${sigLine}</span></div>` : ""}
-          </div>
-          ${editBtn}
+        <div class="ms-cardstack__deck ms-cardstack__deck--${open ? "open" : layers}" id="ms-stack-list">
+          ${open
+            ? `<div class="ms-docs">${docs.map((d, k) => `<div class="ms-cardstack__item">${card(d, k)}</div>`).join("")}</div>`
+            : `<div class="ms-cardstack__top">${card(docs[0], 0)}</div>${Array.from({ length: layers }, (_, i) => `<span class="ms-cardstack__peek ms-cardstack__peek--${i + 1}" aria-hidden="true" data-ms-stack></span>`).join("")}`}
         </div>
-        ${open ? `<div class="ms-docs" id="ms-stack-list">${docs.map((d, k) => `<div class="ms-cardstack__item">${docCard(d, { removable: false, sigs: true })}</div>`).join("")}</div>` : `<div id="ms-stack-list" hidden></div>`}
         ${toggle}
       </section>`;
   }
