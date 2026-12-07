@@ -454,6 +454,27 @@
   text-decoration: none;
 }
 
+/* msign-v9j (user 2026-12-07): the dossier trajectory (css/trajectory.css 1:1) on the column's width, 32 under the header */
+.ms-trajectory {
+  box-sizing: border-box;
+  padding-block: var(--spacing-32, 32px) var(--spacing-0, 0px);
+  padding-inline: max(var(--fo-page-gutter, 24px), calc((100% - var(--fo-form-width, 756px)) / 2));
+  width: 100%;
+}
+
+@media (max-width: 1023px) {
+  .ms-trajectory {
+    padding-inline: max(var(--spacing-0, 0px), calc((100% - var(--fo-form-width, 756px)) / 2));
+  }
+}
+
+@media (max-width: 760px) {
+  .ms-trajectory {
+    display: none;
+  }
+}
+
+.ms-trajectory[hidden],
 .ms-steps[hidden],
 .e-permits-fo-mobile-progress[hidden] {
   display: none;
@@ -1663,12 +1684,15 @@
 .ms-ill__stop-violet { stop-color: var(--purple-400, #b287fb); }
 
 .ms-ill__sig-main {
-  /* ONE continuous gesture (user, v9f ≈ 0.7 s): linear, constant pen speed = (path 517 + bits 96 units) / 700 ms ≈
-     0.876 u/ms → stroke 517 / 0.876 = 590 ms; the 0/1 trail then follows at the same speed (5.4 units = 6.2 ms per digit) */
-  animation: ms-sign-draw 590ms linear var(--motion-duration-fast, 150ms) backwards;
+  /* ONE continuous gesture (user, v9f ≈ 0.7 s): linear, constant pen speed over the whole path (590 ms), then the 0/1 trail.
+     v9j (user 2026-12-07): variable stroke — the path is cut into 31 pieces, the first 30 taper from narrow to 8 over the
+     first 24 % (stroke-width attribute per piece); each piece draws its own share of the 590 ms (--ms-seg-l) after the
+     pieces before it (--ms-seg-o), so the pen still moves at one speed */
+  animation: ms-sign-draw calc(590ms * var(--ms-seg-l, 1)) linear calc(var(--motion-duration-fast, 150ms) + 590ms * var(--ms-seg-o, 0)) backwards;
+  fill: none;
   stroke-dasharray: 1;
   stroke-linecap: round;
-  stroke-width: var(--spacing-8, 8px); /* user 2026-12-07: a bit bolder (was 6) */
+  stroke-linejoin: round;
 }
 
 .ms-ill__bits {
