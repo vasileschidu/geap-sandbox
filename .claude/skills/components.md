@@ -377,7 +377,7 @@ but this doc previously described it wrongly, see the entry.
 | Table export button — one format (2026-10-23) | the BO toolbar `button.btn.btn-neutral.btn-sm.btn-icon-only[data-workplace-export]` (`icon-export`); a registry with ONE format names it in the label / tooltip through `view.exportLabel` (shell sets `aria-label`, default „Exportă”) and the click calls the registry's `exportRows(rows)` — **no format menu / format choice** when only one format exists. BO list exports = CSV only (user decision gh-01e, ghiseu-autosave-csv-v1). **Export dialog (export-modal-csv-v1, user 2026-10-23: „still show the modal — it has nice info about personal data”)**: a list with personal data confirms in the library `#case-action-modal` (Ghișeu `openModal({ kind: "export" })`): title „Exportă dosarele”, subtitle „N înregistrări · filtrele aplicate și coloanele afișate”, body = lead `p.e-permits-passport__lead` „Fișierul se descarcă în format CSV.” + `renderInfoNote` „Lista conține date cu caracter personal: exportul se înregistrează în Jurnalul de audit.”, footer `.modal-buttons` „Anulează” (`btn-neutral btn-rounded`) + „Exportă CSV” (`btn-primary btn-rounded`, `icon-export` 20) — Medium 40 desktop / 48 phones (dialog-footer.css). Focus: × first (library), Tab trapped, Esc / Anulează / × return focus to the toolbar button. Confirm → `dosare-noi.csv` (BOM + `;`) + success toast „Am exportat N înregistrări în dosare-noi.csv.” (the audit sentence lives in the dialog, not the toast). Demo: gh-01e tooltip, gh-01e2 dialog, gh-01e1 after „Exportă CSV” | `js/e-permits-shell.js` (workplace toolbar) · `openExport()` / `exportCsv()` in `js/ghiseu.js` | app |
 | Loading state | `GEAPEmptyState.render({ loading: true })` → brand spinner in the empty-state icon circle | `js/empty-state.js` | product |
 | **MSign web — sign uploaded documents** (msign-upload-v1 → msign-v7 2 steps + Gata, 2026-12-04, spec docs/msign/MSign-MUD-alignment.md) — standalone page, first of kind for MSign | `msign.html` = FO page frame (topline, brand bar `a.ms-brand`, `.e-permits-fo-request.ms-flow` › step strip `nav.ms-steps` (1 Documente · 2 Semnare · 3 Gata number circles, left, no divider; phones FO mobile step bar) › `.ms-layout` › slim `.e-permits-fo-form` › panel gap 24) + library `.footer`. Step 1 „Documente”: upload hero `.ms-hero-panel` / GEAP doc cards + `.ms-add-row` + „Continuă”. Step 2 „Semnare”: summary row `.ms-doc-summary` (1 doc = GEAP card; several = `.ms-cardstack`: ONE summary card `.ms-doc--summary` on top (GEAP doc card surface: `assets/icons/folder-documents.svg` lead, „3 documente · 5,4 MB”, file names row `.ms-doc__names` = doc meta tokens 12/20 tertiary clamped to 2 lines, „Editează” right) over 1–2 faded layers + „Vezi toate”; open = summary stays as header, the document cards (no „Editează”) come in under it, „Restrânge”; mouse toggle restores focus without ring (`focusVisible: e.detail === 0`)) or integration card + preview → „Alege metoda de semnare” tiles `.ms-methods` + inline part `.ms-method-panel` → FO step footer with the library primary „Semnează” (no badge inside MSign); waiting `.ms-wait` (A2 `.ms-code` + `.ms-timer`, B4) replaces tiles + action; errors `.ms-problem` inline; result screen with `.ms-done-check`. Reused 1:1: GEAP doc card + FO_DOC_SIGNED_TAG, FO option cards (tiles, certificates), FO fields, phone = the FO full-flow phone field (`.e-permits-fo-phone--editable`, flag + code list MD +373 / RO / UA, behaviour replicated in msign.js; the library `.phone-field` renders wrong and is not used; demo accepts any non-empty IDNP / phone), Small tags, notices, library modal („Semnături existente” timeline, „Nu ai semnătură…”, leave), `GEAPEmptyState`, library primary „Semnează”. Main menu (msign-v7y, msign.gov.md „Semnează electronic” current · „Verifică semnătura” · „Informații”, the last two inert `data-ms-noop`) = the EVO header nav reused 1:1: `nav.ms-nav` > `a.evo-header__nav-item` (css/evo-header.css; current `aria-current="page"`, hover / focus-visible from the EVO rules; `--evo-header-line` / `--evo-header-focus` set on `.ms-page`) right of the brand; phones (≤ 760): `.ms-nav__burger` (`.evo-header__action`) opens the EVO full-screen panel `div.evo-header__panel.ms-menu` (brand + × , rows `.evo-header__panel-title` 48, current brand blue; outside the header so it is above the sticky step bar; Esc / × / link closes, focus trapped). New parts: `.ms-name` (middle cut), `.ms-code`/`.ms-timer`, `.ms-checklist`, `.ms-xml`, `.ms-fields`, signing animation `.ms-doc--signing` (`.ms-sign-icon` + `.ms-sign-stroke`, `.ms-sign-tags`, motion tokens, reduced motion = instant) | `msign.html`, `js/msign.js`, `css/msign.css`; section „MSign web — sign uploaded documents”; demo `msign.html?state=ms-01a…ms-e19`, `ms-anim` (ids at the top of js/msign.js) | page-app |
-| **MSign signing modal** (msign-v9a, 2026-12-07) — non-closable library modal + document carousel + per-document code | `#ms-sign.modal-overlay.ms-sign-overlay > .modal.modal--md.ms-sign-modal` (NO `.modal-close`; opened by js/msign.js `renderSignModal`, never js/modal.js: Esc swallowed in capture, scrim click stopped, Tab trapped, page siblings `inert`; phones = full-screen sheet, top 0, radius 0) · header `.modal--header-title#ms-sign-title` + `.ms-sign-sub` · body `.ms-sign-body` (gap 16, children never shrink) = `.ms-sign-progress` (count + shared `.e-permits-meter` brand) · `.ms-car` carousel (`__track` + `--ms-car-i`, `__card.is-done/current/pending/error/signed`, badge `.ms-car__num` 24 ring / `.ms-success-check` 24; `.ms-car--single` = one full-width card) · `.ms-code2` (label · `__timer` clock tertiary · `__box` white 1px r12 H3 digits · `__hint`) · notices · `.ms-sign-wait` · footer = library `.modal--footer > .modal-buttons` only in exits (`data-ms-sign-back` „Înapoi la metode” + `data-ms-retry-sign`); success = `.ms-sign-done__hero` (green `.ms-success-check` 48 = assets/icons/success-check.svg, inlined) · prototype-only test strip `.ms-sim` (`data-ms-sim`) under the dialog | js/msign.js › signing modal | app |
+| **MSign signing modal** (msign-v9a → v9c, 2026-12-07) — non-closable library modal, one document graphic + per-document code as the hero | `#ms-sign.modal-overlay.ms-sign-overlay > .modal.modal--md.ms-sign-modal` (NO `.modal-close`; opened by js/msign.js `renderSignModal`, never js/modal.js: Esc swallowed in capture, scrim click stopped, Tab trapped, page siblings `inert`; phones = full-screen sheet) · `.ms-sign-head` (`.ms-sign-doc` icon 48 + `__badge` spinner / `.ms-success-check` / error, `__stroke` signature draw; `__count` + `__name`) · `.ms-code2` (`__digits` > `__digit` brand tiles · `__timer`) · `.ms-sign-lines` (`__main` + `.ms-sign-quiet`) · exits = library `.modal--footer` („Înapoi la metode” + „Încearcă din nou”) · success `.ms-sign-done__hero` (green check 48 = assets/icons/success-check.svg, inlined) · prototype test strip `.ms-sim` (`data-ms-sim`) · document viewer `#ms-doc-viewer` = FO `#fo-certificate-modal` 1:1, opened by the FO stretched name button | js/msign.js › signing modal | app |
 | Bottom Sheet | `.bottom-sheet` + `__overlay/__panel/__handle/__header/__content` | `bottom-sheet.html` | library |
 | Filter trigger = library chip with button radius (2026-10-21, filter-chip-v1) | `button.chip.e-permits-filter-trigger` (+ `--sm` in the GEAP BO registries = 40 / r8 since trigger-40-v1, 2026-11-13 — same as the search and the „Listă / Calendar” switch; was 36 / r6) > `.chip__icon` (filter icon, rest AND active) + `.chip__label` + `.chip__badge` (the chip's numbered badge, 16); `.is-selected` = black when ≥ 1 value is applied; `aria-expanded` + `aria-controls`, name „Filtre, 3 aplicate”. Radius = the library Button of that size at EVERY width (8 at 40, also `--sm`; 8 on phones = Large 48 — never round, phone-toolbar-v2). Phones (≤760): the same element as an ICON-ONLY square 48 `.e-permits-filter-trigger--icon` (label hidden, name „Filtre” / „Filtre, N aplicate”, badge on the top-right corner). Every „Filtre” / „Filtru” / „Filtrare” trigger (BO desktop label = „Filtrare”, never „Filtrare avansată” — user 2026-10-26, filtrare-label-v1): Cabinet acts + requests, RAP, eKYC, BO registries, passport lists. The toolbar „Sortează” is the same chip (`+ e-permits-sort-trigger`, leading `.chip__icon` icon-sort + label, no chevron = Filtre's anatomy, never selected; phones icon-only; sort-chip-v1 / sort-chip-icon-v1) | `css/facet-filter.css` („Filter trigger”), `js/facet-filter.js` (`markTrigger`); demo sm-01 (rest) · sm-01v / 01x / 01y (1 / 3 / 7 applied, bar closed) · ek-04o (12) · sm-01a / dos-05d / rap-01d (active + open); section „Advanced filter › Filter trigger” | app |
 
@@ -10978,34 +10978,53 @@ FO column (`.e-permits-fo-form` in `.ms-layout`) holds, top to bottom, panel gap
   goes straight to the result. No confetti.
 - The MSign badge in the step footer keeps its library width (`width: var(--badge-button-width)`).
 
-**Signing modal (msign-v9a, user 2026-12-07: „a nice modal that cannot be closed, code one by one, a carousel of the
-documents”).** Replaces the inline waiting block, the in-page doc list while waiting and the in-page signing animation.
-On „Semnează” (mobile: after „Se trimite cererea…”; token / card: at once) the library modal `#ms-sign` opens over the
-unchanged page (view = the step before sending, page `inert`). It cannot be closed: no ×, Esc and scrim do nothing, focus
-trapped (title focused on open / mode change). Modes:
-- **a2 phone** — title „Confirmă (fiecare document) pe telefon”, subtitle phone number (nowrap); several documents =
-  „Documentul 2 din 5” + overall meter + carousel (cards 200 wide, gap 12, edge fade; current centred + brand border +
-  `--drop-shadow-200`; done = green check, pending opacity 0.48 + grey number); one document = one full-width card, no
-  counter. Code (EVO App V2 WEB-05b): „Codul pentru documentul k din n” · „Expiră în 4:52” (clock, tertiary, red ≤ 60 s) ·
-  white bordered r12 box with the 4 digits (H3, gap 16) · „Verifică dacă pe telefon apare același cod. Dacă e altul,
-  nu introduce PIN-ul.” Each document has its own code and its own 5:00; on confirmation the track slides
-  (`--motion-duration-slow`, standard) and the next code's digits come in (stagger 50). All-or-nothing info notice
-  (n > 1) · spinner line + „Nu închide pagina până la final.” Offline / last minute = warning notice; offline adds the
-  footer „Înapoi la metode”.
-- **b4 MoldSign Desktop** — loading empty state + PIN notice + all-or-nothing („Dacă anulezi în MoldSign Desktop…”).
+**Signing modal (msign-v9a → v9c, user 2026-12-07: „a nice modal that cannot be closed, code one by one”; v9c „too much
+is going on — the accent is the code”, hierarchy of the live msign.gov.md page).** Replaces the inline waiting block
+and the in-page signing animation. On „Semnează” (mobile: after „Se trimite cererea…”; token / card: at once) the
+library modal `#ms-sign` (`.modal--md`, no `.modal-close`) opens over the unchanged page (view = the step before
+sending, page `inert`). It cannot be closed: Esc and scrim do nothing, focus trapped, the title takes focus on open /
+mode change without a visible ring (v9b). Body gap 24, top 24. Modes:
+- **a2 phone** — title „Confirmă pe telefon” + subtitle phone (nowrap) · ONE graphic `.ms-sign-head`: document icon 48
+  (`.ms-sign-doc`: uploads grey `document-uploaded`, integration blue `document-generated`) + corner badge
+  `.ms-sign-doc__badge` (24, white ring, overlaps by 8: brand spinner while waiting · green check · red error) ·
+  „Documentul 2 din 5” (tertiary 14, only n > 1) + name (14 medium, one line, ellipsis + tooltip) · the CODE as the
+  hero `.ms-code2__digits` = one tile per digit (`.ms-code2__digit` brand-secondary fill, brand H1 numerals, Onest
+  tabular, 64×72 desktop / 56×64 phones, radius 16, gap 12) · „Codul expiră în 4:52” (clock 16, tertiary, red ≤ 60 s) ·
+  `.ms-sign-lines` = one instruction line (secondary) + one quiet line `.ms-sign-quiet` („Se semnează toate documentele
+  sau niciunul. Nu închide pagina până la final.”). Offline / last minute = ONE warning notice; offline adds the footer
+  „Înapoi la metode”. Each document has its own code and its own 5:00.
+- **Confirm animation** (test strip „Telefon: Confirmă”, `phoneConfirm`): `is-signing` — the msign-v5 signature
+  stroke `.ms-sign-doc__stroke` draws over the icon (600) and the green check pops in for the loader (250) → 900 →
+  `is-leaving` (head + code up 16 and out, 300, ease-exit) → the next document `is-entering` from below (300,
+  ease-enter), digits fade in (stagger 50), timer back to 5:00. Last document → success. Reduced motion: instant swaps.
+  Demo `ms-a2i` holds the signing moment.
+- **b4 MoldSign Desktop** — same graphic (spinner badge) + „3 documente” / the name · one lead line (PIN where) · one
+  quiet line (MSign never asks for the PIN · all or nothing · don't close).
 - **fail** (refused / timeout / cancelled / failed; `cert` stays inline under the certificates) — title from FAIL,
-  notice, carousel with the failed document (red ring) for the phone, footer „Înapoi la metode” (closes → method part,
-  data kept) + primary „Încearcă din nou” (dialog stays open: new codes from document 1 / MoldSign again).
-- **signing = success** (EVO WEB-04): green check 48 (`assets/icons/success-check.svg`, inlined because an external
-  `<use>` symbol does not paint; disc = currentColor positive + top-light gradient, tick white, pops + draws), „Documentele
-  au fost semnate” + „Poți descărca documentele semnate.”, full meter, every card signed; after 1800 ms → result screen.
+  phone failures show the graphic with the red badge + the refused document, one notice, footer „Înapoi la metode”
+  (closes → method part, data kept) + primary „Încearcă din nou” (dialog stays: new codes from document 1 / MoldSign).
+- **signing = success** (EVO WEB-04): green check 48 (`assets/icons/success-check.svg`, inlined — an external `<use>`
+  symbol does not paint; disc currentColor positive + top-light gradient, tick white, pops + draws), „Documentele au
+  fost semnate” + one line; after 1800 ms → result screen.
 - **Prototype test strip** `.ms-sim` (outside `.modal`, inside the overlay; warning-secondary dashed; phones = bottom
   band): „Telefon: Confirmă” · „Refuză” · „Expiră timpul” · „Fără conexiune / Revine conexiunea”; MoldSign: „Semnează”
-  · „Anulează în MoldSign” · „Eroare la semnare”. No auto-advance; the timer still counts and times out at 0:00. To be
-  restyled to the EVO onboarding test marker.
-Demo: ms-a2a (one) · ms-a2b (2 din 5) · ms-a2c (last minute) · ms-a2f (offline) · ms-a2d (refused, one) · ms-a2e (timed
-out) · ms-11a (refused 3 din 5) · ms-a2g / ms-a2h (success, held) · ms-b4a · ms-b4b · ms-11b · ms-anim (confirm → success
-→ result). Reduced motion: no slide / digit / pop animations, same moments.
+  · „Anulează în MoldSign” · „Eroare la semnare”. No auto-advance; the timer still counts and times out at 0:00.
+Demo: ms-a2a · ms-a2b · ms-a2c · ms-a2f · ms-a2i (confirm moment) · ms-a2d · ms-a2e · ms-11a · ms-a2g / ms-a2h (success)
+· ms-b4a · ms-b4b · ms-11b · ms-anim.
+
+**Open a document from its card (v9c) = the FO doc-name-open-v1 1:1:** the card title is `button.link.link-strict
+.link-sm.link-no-underline.stretched-link.e-permits-fo-lib-item__title.e-permits-fo-doc-name` („Deschide <name>”,
+`aria-haspopup=dialog`, `data-ms-view`) → whole card = hit area with the FO card hover (doc-card-hover-v1); ×, actions
+and „3 semnături” (`.ms-sigs-link` z-index 2) stay above. Viewer `#ms-doc-viewer` = the FO `#fo-certificate-modal`
+markup (`.modal--lg.e-permits-detail-modal--doc`, A4 page = foDocPageHtml markup + `GEAPDocPreview.signatureHtml` when
+signed, footer Închide · Descarcă). On step 1, step-2 single / open stack, integration and result cards (not
+uploading / error cards). Demo ms-01i, ms-10e.
+
+**Step-2 summary card (v9c):** unchanged look (grey card + shadow, grey layers; a white + border version was tried and
+reverted the same day); toggle „Vezi toate (n)” / „Restrânge”; „Editează” stays the text-neutral Small.
+
+**Earlier signatures, invalid row (v9c, user):** title „Semnătură nevalidă” in danger text (red marker kept, no tag),
+stamp „<name> · <date, time>” (+ organisation as a second stamp line); card meta „1 nevalidă” / „2 nevalide”.
 
 | Screen | Built from | Notes |
 |---|---|---|

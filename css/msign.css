@@ -1147,157 +1147,6 @@
   margin: var(--spacing-4, 4px) 0 0;
 }
 
-/* ---- „Documentul 2 din 5” + the overall bar (shared meter) ---- */
-.ms-sign-progress {
-  align-items: center;
-  display: flex;
-  gap: var(--spacing-12, 12px);
-}
-
-.ms-sign-progress__count {
-  color: var(--color-text-base-secondary, #383838);
-  flex: none;
-  font-size: var(--font-size-fs-14, 14px);
-  line-height: var(--line-height-lh-20, 20px);
-  margin: 0;
-}
-
-.ms-sign-progress__count strong {
-  color: var(--color-text-base-default, #121212);
-  font-weight: var(--font-weight-fw-semibold, 600);
-}
-
-.ms-sign-progress__fill {
-  transition: width var(--motion-duration-slow, 500ms) var(--motion-ease-standard, ease-out);
-}
-
-/* ---- document carousel: compact cards on a track; the current card centred + raised ---- */
-.ms-car {
-  --ms-car-w: calc(var(--spacing-40, 40px) * 5);
-  --ms-car-gap: var(--spacing-12, 12px);
-  margin: 0 calc(var(--ms-sign-inset) * -1);
-  -webkit-mask-image: linear-gradient(90deg, transparent, var(--black, black) var(--spacing-40, 40px), var(--black, black) calc(100% - var(--spacing-40, 40px)), transparent);
-  mask-image: linear-gradient(90deg, transparent, var(--black, black) var(--spacing-40, 40px), var(--black, black) calc(100% - var(--spacing-40, 40px)), transparent);
-  overflow: hidden;
-  padding: var(--spacing-8, 8px) 0 var(--spacing-12, 12px);
-}
-
-.ms-car__track,
-.ms-car--single {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.ms-car__track {
-  display: flex;
-  gap: var(--ms-car-gap);
-  margin-left: calc(50% - var(--ms-car-w) / 2);
-  transform: translateX(calc(var(--ms-car-i, 0) * (var(--ms-car-w) + var(--ms-car-gap)) * -1));
-  width: max-content;
-}
-
-.ms-car__track.is-sliding {
-  transition: transform var(--motion-duration-slow, 500ms) var(--motion-ease-standard, ease-out);
-}
-
-.ms-car__card {
-  background: var(--color-background-base-default, #fff);
-  border: var(--border-width-1, 1px) solid var(--color-border-base-default, #d9d9d9);
-  border-radius: var(--border-radius-16, 16px);
-  box-sizing: border-box;
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  gap: var(--spacing-4, 4px);
-  min-width: 0;
-  padding: var(--spacing-16, 16px);
-  transition: opacity var(--motion-duration-base, 300ms) var(--motion-ease-standard, ease-out), border-color var(--motion-duration-base, 300ms) var(--motion-ease-standard, ease-out), box-shadow var(--motion-duration-base, 300ms) var(--motion-ease-standard, ease-out);
-  width: var(--ms-car-w);
-}
-
-.ms-car--single .ms-car__card {
-  width: 100%;
-}
-
-.ms-car__card.is-current {
-  border-color: var(--color-border-brand-default, #0058d2);
-  box-shadow: var(--drop-shadow-200);
-}
-
-.ms-car__card.is-error {
-  border-color: var(--color-border-danger-default, #d92d20);
-}
-
-.ms-car__card.is-pending {
-  opacity: 0.48;
-}
-
-.ms-car__top {
-  align-items: center;
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: var(--spacing-4, 4px);
-}
-
-.ms-car__icon {
-  display: block;
-  flex: none;
-}
-
-/* state badges = the step-strip circle language (24, ring 1.5): pending grey · current brand · error red; done = check */
-.ms-car__num {
-  align-items: center;
-  border: var(--border-width-1-5, 1.5px) solid var(--color-border-base-secondary, #b2b2b2);
-  border-radius: var(--border-radius-full, 999px);
-  box-sizing: border-box;
-  color: var(--color-text-disabled-default, #b2b2b2);
-  display: inline-flex;
-  font-size: var(--font-size-fs-12, 12px);
-  font-weight: var(--font-weight-fw-medium, 500);
-  height: var(--spacing-24, 24px);
-  justify-content: center;
-  line-height: var(--line-height-lh-16, 16px);
-  width: var(--spacing-24, 24px);
-}
-
-.ms-car__card.is-current .ms-car__num {
-  border-color: var(--color-border-brand-default, #0058d2);
-  color: var(--color-text-brand-default, #0058d2);
-}
-
-.ms-car__card.is-error .ms-car__num {
-  border-color: var(--color-border-danger-default, #d92d20);
-  color: var(--color-text-danger-default, #d92d20);
-}
-
-.ms-success-check {
-  color: var(--color-icon-positive-default, #039855);
-  display: block;
-  flex: none;
-}
-
-.ms-car__check {
-  height: var(--spacing-24, 24px);
-  width: var(--spacing-24, 24px);
-}
-
-.ms-car__name {
-  color: var(--color-text-base-default, #121212);
-  font-size: var(--font-size-fs-14, 14px);
-  font-weight: var(--font-weight-fw-medium, 500);
-  line-height: var(--line-height-lh-20, 20px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ms-car__meta {
-  color: var(--color-text-base-secondary, #383838);
-  font-size: var(--font-size-fs-12, 12px);
-  line-height: var(--line-height-lh-16, 16px);
-}
-
 /* ---- the code (EVO WEB-05b): label · timer line · white bordered box · how to check ---- */
 .ms-code2 {
   align-items: center;
@@ -1309,13 +1158,6 @@
 
 .ms-code2 > p {
   margin: 0;
-}
-
-.ms-code2__label {
-  color: var(--color-text-base-default, #121212);
-  font-size: var(--font-size-fs-16, 16px);
-  font-weight: var(--font-weight-fw-semibold, 600);
-  line-height: var(--line-height-lh-24, 24px);
 }
 
 .ms-code2__timer {
@@ -1336,69 +1178,26 @@
   color: var(--color-text-danger-default, #d92d20);
 }
 
-.ms-code2__box {
-  background: var(--color-background-base-default, #fff);
-  border: var(--border-width-1, 1px) solid var(--color-border-base-default, #d9d9d9);
-  border-radius: var(--border-radius-12, 12px);
-  color: var(--color-text-base-default, #121212);
+.ms-code2__digits {
+  display: flex;
+  gap: var(--spacing-12, 12px);
+  justify-content: center;
+}
+
+/* one tile per digit: brand subtle fill, brand numerals (Onest, never monospace) */
+.ms-code2__digit {
+  align-items: center;
+  background: var(--color-background-brand-secondary, #e6eefb);
+  border-radius: var(--border-radius-16, 16px);
+  color: var(--color-text-brand-default, #0058d2);
   display: inline-flex;
-  font-size: var(--type-heading-h3-font-size, 32px);
+  font-size: var(--type-heading-h1-font-size, 48px);
   font-variant-numeric: tabular-nums;
   font-weight: var(--font-weight-fw-semibold, 600);
-  gap: var(--spacing-16, 16px);
-  line-height: var(--type-heading-h3-line-height, 40px);
-  padding: var(--spacing-12, 12px) var(--spacing-32, 32px);
-}
-
-.ms-code2__box > span[aria-hidden] {
-  display: inline-block;
-}
-
-/* the next document's code comes in digit by digit (one-shot class) */
-.ms-code2__box.is-switching > span[aria-hidden] {
-  animation: ms-code-in var(--motion-duration-base, 300ms) var(--motion-ease-enter, ease-out) backwards;
-}
-
-.ms-code2__box.is-switching > span:nth-child(3) { animation-delay: var(--motion-stagger, 50ms); }
-.ms-code2__box.is-switching > span:nth-child(4) { animation-delay: calc(var(--motion-stagger, 50ms) * 2); }
-.ms-code2__box.is-switching > span:nth-child(5) { animation-delay: calc(var(--motion-stagger, 50ms) * 3); }
-
-@keyframes ms-code-in {
-  from { opacity: 0; transform: translateY(var(--spacing-8, 8px)); }
-}
-
-.ms-code2__hint {
-  color: var(--color-text-base-secondary, #383838);
-  font-size: var(--font-size-fs-14, 14px);
-  line-height: var(--line-height-lh-20, 20px);
-  max-width: calc(var(--spacing-40, 40px) * 10);
-}
-
-/* ---- waiting line + „Nu închide pagina” ---- */
-.ms-sign-wait {
-  align-items: flex-start;
-  color: var(--color-text-base-default, #121212);
-  display: flex;
-  font-size: var(--font-size-fs-14, 14px);
-  gap: var(--spacing-8, 8px);
-  line-height: var(--line-height-lh-20, 20px);
-  margin: 0;
-}
-
-.ms-sign-wait > .spinner {
-  flex: none;
-  margin-top: var(--spacing-2, 2px);
-}
-
-.ms-sign-wait__keep {
-  color: var(--color-text-base-tertiary, #757575);
-  display: block;
-}
-
-.ms-sign-keep {
-  font-size: var(--font-size-fs-14, 14px);
-  line-height: var(--line-height-lh-20, 20px);
-  margin: 0;
+  height: var(--spacing-72, 72px);
+  justify-content: center;
+  line-height: var(--type-heading-h1-line-height, 56px);
+  width: var(--spacing-64, 64px);
 }
 
 /* ---- success moment (EVO WEB-04): green check 48 · title · one line ---- */
@@ -1434,10 +1233,6 @@
   color: var(--color-text-base-secondary, #383838);
   font-size: var(--font-size-fs-16, 16px);
   line-height: var(--line-height-lh-24, 24px);
-}
-
-.ms-sign-done .ms-car__card {
-  animation: ms-sign-pop var(--motion-duration-close, 250ms) var(--motion-ease-enter, ease-out) var(--motion-duration-fast, 150ms) backwards;
 }
 
 /* ---- PROTOTYPE ONLY: test strip under the dialog (the reviewer plays the phone / MoldSign Desktop). One prefix
@@ -1489,10 +1284,9 @@
     padding-right: var(--modal-phone-inset, 16px);
   }
 
-  .ms-sign-progress__count,
-  .ms-sign-wait,
-  .ms-sign-keep,
-  .ms-code2__hint,
+  .ms-sign-head__count,
+  .ms-sign-head__name,
+  .ms-sign-lead,
   .ms-code2__timer {
     font-size: var(--font-size-fs-16, 16px);
     line-height: var(--line-height-lh-24, 24px);
@@ -1507,15 +1301,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ms-car__track.is-sliding,
-  .ms-car__card,
-  .ms-sign-progress__fill {
-    transition: none;
-  }
-
-  .ms-code2__box.is-switching > span[aria-hidden],
-  .ms-sign-done__check,
-  .ms-sign-done .ms-car__card {
+  .ms-sign-done__check {
     animation: none;
   }
 }
@@ -1544,34 +1330,296 @@
   white-space: nowrap;
 }
 
-/* one document = just its card, full width, no track / fade */
-.ms-car.ms-car--single {
-  margin: 0;
-  -webkit-mask-image: none;
-  mask-image: none;
-  overflow: visible;
-  padding: 0;
-}
-
 .ms-sim__label {
   flex-basis: 100%;
 }
 
-.ms-car--single .ms-car__card {
-  column-gap: var(--spacing-12, 12px);
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  row-gap: var(--spacing-4, 4px);
-}
-
-.ms-car--single .ms-car__top {
-  align-self: start;
-  grid-row: span 2;
-  margin: 0;
-}
 
 /* v9b — the dialog title takes programmatic focus (open / mode change) without a visible ring; rings stay on controls */
 .ms-sign-modal #ms-sign-title:focus,
 .ms-sign-modal #ms-sign-title:focus-visible {
   outline: none;
+}
+
+/* v9c — instructions: one line in body text + the quiet „don't close” line */
+.ms-sign-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8, 8px);
+  text-align: center;
+}
+
+.ms-sign-lines__main {
+  color: var(--color-text-base-secondary, #383838);
+  font-size: var(--font-size-fs-14, 14px);
+  line-height: var(--line-height-lh-20, 20px);
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .ms-sign-lines__main {
+    font-size: var(--font-size-fs-16, 16px);
+    line-height: var(--line-height-lh-24, 24px);
+  }
+
+  .ms-code2__digit {
+    height: var(--spacing-64, 64px);
+    width: var(--spacing-56, 56px);
+  }
+}
+
+/* ---- v9c: ONE document graphic (icon 48 + corner badge) + quiet count / name; the code is the hero ---- */
+.ms-sign-modal > .ms-sign-body {
+  gap: var(--spacing-24, 24px);
+  padding-top: var(--spacing-24, 24px);
+}
+
+.ms-sign-head {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16, 16px);
+  min-width: 0;
+  text-align: center;
+}
+
+.ms-sign-head__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8, 8px);
+  max-width: 100%;
+  min-width: 0;
+}
+
+.ms-sign-head__text > p {
+  margin: 0;
+}
+
+.ms-sign-head__count {
+  color: var(--color-text-base-tertiary, #757575);
+  font-size: var(--font-size-fs-14, 14px);
+  line-height: var(--line-height-lh-20, 20px);
+}
+
+.ms-sign-head__name {
+  color: var(--color-text-base-secondary, #383838);
+  font-size: var(--font-size-fs-14, 14px);
+  font-weight: var(--font-weight-fw-medium, 500);
+  line-height: var(--line-height-lh-20, 20px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ms-sign-doc {
+  display: block;
+  flex: none;
+  height: var(--spacing-48, 48px);
+  position: relative;
+  width: var(--spacing-48, 48px);
+}
+
+.ms-sign-doc__icon {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+/* the badge overlaps the bottom-right corner; the white ring separates it from the icon */
+.ms-sign-doc__badge {
+  align-items: center;
+  background: var(--color-background-base-default, #fff);
+  border-radius: var(--border-radius-full, 999px);
+  bottom: calc(var(--spacing-8, 8px) * -1);
+  box-shadow: 0 0 0 var(--border-width-2, 2px) var(--color-background-base-default, #fff);
+  display: inline-flex;
+  height: var(--spacing-24, 24px);
+  justify-content: center;
+  position: absolute;
+  right: calc(var(--spacing-8, 8px) * -1);
+  width: var(--spacing-24, 24px);
+}
+
+.ms-sign-doc__check {
+  height: var(--spacing-24, 24px);
+  width: var(--spacing-24, 24px);
+}
+
+.ms-sign-doc__error {
+  color: var(--color-icon-danger-default, #d92d20);
+  display: inline-flex;
+}
+
+/* phone confirmed: the msign-v5 signature stroke draws over the document, then the check pops in for the loader */
+.ms-sign-doc__stroke {
+  fill: none;
+  height: calc(100% + var(--spacing-8, 8px));
+  left: calc(var(--spacing-4, 4px) * -1);
+  overflow: visible;
+  position: absolute;
+  stroke: var(--color-icon-brand-default, #0058d2);
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: var(--border-width-2, 2px);
+  top: calc(var(--spacing-4, 4px) * -1);
+  width: calc(100% + var(--spacing-8, 8px));
+  animation: ms-sign-draw calc(var(--motion-duration-base, 300ms) * 2) var(--motion-ease-standard, ease-out) backwards;
+}
+
+.ms-sign-doc.is-signing .ms-sign-doc__check {
+  animation: ms-sign-pop var(--motion-duration-close, 250ms) var(--motion-ease-enter, ease-out) calc(var(--motion-duration-base, 300ms) * 2) backwards;
+}
+
+/* then the document + its code leave upwards and the next one comes in from below (one-shot classes) */
+.ms-sign-head.is-leaving,
+.ms-sign-head.is-leaving ~ .ms-code2 {
+  animation: ms-sign-leave var(--motion-duration-base, 300ms) var(--motion-ease-exit, ease-in) forwards;
+}
+
+.ms-sign-head.is-entering {
+  animation: ms-sign-enter var(--motion-duration-base, 300ms) var(--motion-ease-enter, ease-out) backwards;
+}
+
+@keyframes ms-sign-leave {
+  to { opacity: 0; transform: translateY(calc(var(--spacing-16, 16px) * -1)); }
+}
+
+@keyframes ms-sign-enter {
+  from { opacity: 0; transform: translateY(var(--spacing-16, 16px)); }
+}
+
+.ms-sign-lead {
+  color: var(--color-text-base-default, #121212);
+  font-size: var(--font-size-fs-16, 16px);
+  line-height: var(--line-height-lh-24, 24px);
+  margin: 0;
+  text-align: center;
+}
+
+.ms-sign-quiet {
+  color: var(--color-text-base-tertiary, #757575);
+  font-size: var(--font-size-fs-12, 12px);
+  line-height: var(--line-height-lh-16, 16px);
+  margin: 0;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .ms-sign-quiet {
+    font-size: var(--font-size-fs-14, 14px);
+    line-height: var(--line-height-lh-20, 20px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-sign-doc__stroke,
+  .ms-sign-doc.is-signing .ms-sign-doc__check,
+  .ms-sign-head.is-leaving,
+  .ms-sign-head.is-leaving ~ .ms-code2,
+  .ms-sign-head.is-entering,
+  .ms-code2.is-entering .ms-code2__digit,
+  .ms-code2.is-entering .ms-code2__timer {
+    animation: none;
+  }
+}
+
+.ms-success-check {
+  color: var(--color-icon-positive-default, #039855);
+  display: block;
+  flex: none;
+}
+
+/* v9c — cards open the document (FO doc-card-hover-v1): the „3 semnături” link sits above the card's stretched name */
+.ms-doc:has(.ms-sigs-link) .e-permits-fo-lib-item__meta {
+  pointer-events: none; /* the meta text still opens the card (falls through to the stretched name) */
+  position: relative;
+  z-index: 2;
+}
+
+.ms-doc .ms-sigs-link {
+  pointer-events: auto;
+}
+
+/* v9c — an invalid earlier signature: the title says it, in danger text (the red marker stays; no tag) */
+.ms-dialog-body .e-permits-timeline__item--danger .e-permits-timeline__title {
+  color: var(--color-text-danger-default, #d92d20);
+}
+
+/* ---- v9c — EVO web card (WEB-05b 44115:1580 / WEB-04 44070:9737): white card, padding 48, radius 24, centred ---- */
+.ms-sign-overlay > .ms-sign-modal {
+  border-radius: var(--border-radius-24, 24px);
+}
+
+.ms-sign-modal > .ms-sign-body,
+.ms-sign-modal--done > .ms-sign-body {
+  gap: var(--spacing-24, 24px);
+  max-height: calc(100vh - var(--spacing-48, 48px) * 4);
+  padding: var(--spacing-48, 48px);
+  text-align: center;
+}
+
+.ms-sign-modal > .ms-sign-body:has(+ .modal--footer) {
+  padding-bottom: var(--spacing-24, 24px);
+}
+
+.ms-sign-modal > .modal--footer {
+  padding: 0 var(--spacing-48, 48px) var(--spacing-48, 48px);
+}
+
+.ms-sign-modal > .modal--footer > .modal-buttons {
+  justify-content: center;
+}
+
+.ms-sign-titles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8, 8px);
+}
+
+.ms-sign-titles > * {
+  margin: 0;
+}
+
+.ms-sign-title {
+  color: var(--color-text-base-default, #121212);
+  font-size: var(--font-size-fs-24, 24px);
+  font-weight: var(--font-weight-fw-semibold, 600);
+  line-height: var(--line-height-lh-32, 32px);
+}
+
+.ms-sign-title:focus,
+.ms-sign-title:focus-visible {
+  outline: none;
+}
+
+.ms-sign-sub {
+  color: var(--color-text-base-secondary, #383838);
+  font-size: var(--font-size-fs-14, 14px);
+  line-height: var(--line-height-lh-20, 20px);
+}
+
+@media (max-width: 760px) {
+  /* phones: the full-screen sheet keeps the sheet padding and the 20/32 title */
+  .modal-overlay > .modal.ms-sign-modal > .ms-sign-body {
+    max-height: none;
+    padding: var(--modal-phone-inset, 16px) var(--modal-phone-inset, 16px) var(--spacing-24, 24px);
+  }
+
+  .modal-overlay > .modal.ms-sign-modal > .modal--footer {
+    padding: var(--spacing-12, 12px) var(--modal-phone-inset, 16px) var(--modal-phone-foot, 16px);
+  }
+
+  .ms-sign-overlay > .ms-sign-modal {
+    border-radius: 0;
+  }
+
+  .ms-sign-title {
+    font-size: var(--font-size-fs-20, 20px);
+  }
+
+  .ms-sign-sub {
+    font-size: var(--font-size-fs-16, 16px);
+    line-height: var(--line-height-lh-24, 24px);
+  }
 }

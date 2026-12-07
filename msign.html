@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="css/dialog-footer.css?v=drawer-footer-md-v1">
   <link rel="stylesheet" href="css/motion.css?v=motion-v1">
   <link rel="stylesheet" href="css/evo-header.css?v=msign-v7y">
-  <link rel="stylesheet" href="css/msign.css?v=msign-v9b">
+  <link rel="stylesheet" href="css/msign.css?v=msign-v9c">
   <link rel="stylesheet" href="css/modal-phone.css?v=baseline-v2">
   <script src="js/tag.js?v=audit-fix-v5"></script>
   <script src="js/empty-state.js?v=empty-inline-v3"></script>
@@ -37,7 +37,7 @@
   <script src="js/icon-tooltip.js?v=tooltip-edge-v1" defer></script>
   <script src="js/doc-preview.js?v=doc-meta-flat-v1" defer></script>
   <script src="js/event-timeline.js?v=aud-263-v2" defer></script>
-  <script src="js/msign.js?v=msign-v9b" defer></script>
+  <script src="js/msign.js?v=msign-v9c" defer></script>
 </head>
 <body class="e-permits-front-office-page is-fo-request-mode ms-page" data-demo-flow="full">
   <!-- phones: the EVO header's full-screen menu (evo-header__panel); outside the header so it sits above the sticky step bar -->
@@ -156,6 +156,23 @@
         </div>
       </div>
     </footer>
+  </div>
+
+  <!-- v9c document viewer = the FO #fo-certificate-modal 1:1 (doc-name-open-v1: A4 page + signature card, Închide · Descarcă) -->
+  <div class="modal-overlay" id="ms-doc-viewer" aria-hidden="true">
+    <div class="modal modal--lg e-permits-detail-modal e-permits-detail-modal--doc" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="ms-doc-viewer-title">
+      <button type="button" class="modal-close" data-close aria-label="Închide">
+        <span class="d-inline-flex"><svg class="icon small" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-cross-large"></use></svg></span>
+      </button>
+      <div class="modal--header"><h2 class="modal--header-title" id="ms-doc-viewer-title" data-ms-viewer-title></h2></div>
+      <div class="modal-content" data-ms-viewer-body></div>
+      <div class="modal--footer">
+        <div class="modal-buttons">
+          <button class="btn btn-neutral btn-rounded" type="button" data-close>Închide</button>
+          <button class="btn btn-primary btn-rounded" type="button" data-ms-viewer-download><svg class="icon small" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-export"></use></svg><span>Descarcă</span></button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- dialogs: the library modal (js/modal.js), content filled by js/msign.js -->
