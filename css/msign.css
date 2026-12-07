@@ -368,33 +368,22 @@
   flex-direction: column;
 }
 
-/* the drawer step strip (renderStepStrip markup + its CSS 1:1), LEFT on the slim column's edge, no divider under it;
-   the step content follows 24 below the current-step band */
-.ms-steps.e-permits-steps-strip {
-  border-bottom: 0;
-  padding-block: var(--spacing-16, 16px) var(--spacing-0, 0px);
-  padding-inline: max(var(--fo-page-gutter, 24px), calc((100% - var(--fo-form-width, 756px)) / 2));
+/* msign-v8: the FO filing flow frame — `.e-permits-fo-request__inner` = FO rail (`.e-permits-fo-request__sidebar` +
+   `.e-permits-fo-stepper`, FO widths and stickiness 1:1) + the FO form column; ≤ 860 the FO CSS hides the rail and shows
+   the FO mobile step bar. No rail (integration, expired) = the column alone. */
+/* the MSign header is not sticky (the FO one is, 152 high): the rail sticks to the top of the viewport, not 152 under it */
+.ms-rail.e-permits-fo-request__sidebar {
+  top: var(--spacing-0, 0px);
 }
 
-.ms-steps .e-permits-steps-strip__list {
-  margin-bottom: var(--spacing-0, 0px);
-}
-
-/* a completed step you can't go back to (while waiting / signing) is plain text, no underline */
-.ms-steps .e-permits-steps-strip__step.is-completed span.e-permits-steps-strip__cell .e-permits-steps-strip__label {
+/* a completed step you can't go back to (result, while waiting / signing) is plain text: no link underline */
+.ms-rail .e-permits-fo-stepper__item.is-completed .e-permits-fo-stepper__row[aria-disabled="true"] .e-permits-fo-stepper__label {
   text-decoration: none;
 }
 
-.ms-steps[hidden],
+.ms-rail[hidden],
 .e-permits-fo-mobile-progress[hidden] {
   display: none;
-}
-
-/* ≤ 1023 the FO frame pads the whole section 24 and the column 0: the strip follows the slim column */
-@media (max-width: 1023px) {
-  .ms-steps.e-permits-steps-strip {
-    padding-inline: max(var(--spacing-0, 0px), calc((100% - var(--fo-form-width, 756px)) / 2));
-  }
 }
 
 /* step 2: the documents of step 1. One = the GEAP card (+ „Editează”). Several = ONE folder-like summary card
@@ -518,10 +507,6 @@
   align-self: center;
 }
 
-.ms-flow .ms-layout {
-  max-width: var(--layout-wide-max, 1280px);
-  flex-basis: var(--layout-wide-max, 1280px);
-}
 
 /* ---- step 1 upload hero (msign-v4): a soft grey rounded panel (base-secondary, radius 20, padding 48 / 40; phones 24)
    with the centred hero inside — icon disc (white on grey), title, lead, the big brand pill button, limits + desktop
@@ -968,10 +953,6 @@
 
 /* ---- phones (≤ 760): fields 48 · 16/24 come from css/field-sizes.css; code a step smaller ---- */
 @media (max-width: 760px) {
-  .ms-steps.e-permits-steps-strip {
-    display: none;
-  }
-
   .ms-hero-panel {
     padding: var(--spacing-24, 24px);
   }
