@@ -409,8 +409,9 @@
   }
   /* demo (2026-12-07): any non-empty IDNP and phone go through — only „required” is checked */
   const a1Ok = () => !!S.a1.idnp && !!phoneDigits(S.a1.phone);
-  /* phone field = the FO full-flow field (.e-permits-fo-phone, flag + code list), Moldova +373 by default */
-  const PHONE_CODES = [{ flag: "🇲🇩", code: "+373" }, { flag: "🇷🇴", code: "+40" }, { flag: "🇺🇦", code: "+380" }];
+  /* phone field = the FO full-flow field (.e-permits-fo-phone) with a FIXED 🇲🇩 +373 prefix (v8g, user: only Moldovan
+     numbers can sign with mobile signature — no code list, no chevron) */
+  const PHONE_CODES = [{ flag: "🇲🇩", code: "+373" }]; /* Moldova only: mobile signature = Moldovan SIM */
   const codeOf = () => PHONE_CODES.find((c) => c.code === S.a1.country) || PHONE_CODES[0];
   const dialOf = () => codeOf().code;
   /* as you type, same mask as the FO field: +373 = „69 123 456” (8 digits max, pasted „+37369123456” / „069123456”
@@ -465,15 +466,8 @@
           <div class="e-permits-fo-field">
             <label for="ms-phone">Număr de telefon <span class="e-permits-fo-required" aria-label="obligatoriu">${icon("asterisk", 12)}</span></label>
             <div class="e-permits-fo-phone e-permits-fo-phone--editable${phoneErr ? " is-error" : ""}${a.loading ? " is-disabled" : ""}" data-ms-phone-code>
-              <button class="e-permits-fo-phone__prefix e-permits-fo-phone__prefix--select" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="ms-phone-code-list" aria-label="Cod țară"${dis} data-ms-phone-button>
-                <span aria-hidden="true">${cc.flag}</span>
-                <span>${cc.code}</span>
-                ${icon("chevron-bottom", 16)}
-              </button>
+              <label class="e-permits-fo-phone__prefix" for="ms-phone"><span aria-hidden="true">🇲🇩</span><span>+373</span></label>
               <input id="ms-phone" type="tel" inputmode="tel" placeholder="60 999 999" autocomplete="tel-national" value="${esc(a.phone)}" aria-required="true"${phoneErr ? ' aria-invalid="true" aria-describedby="ms-phone-error"' : ' aria-describedby="ms-phone-hint"'}${dis} data-ms-a1="phone">
-              <ul class="e-permits-fo-phone__code-list" id="ms-phone-code-list" role="listbox" aria-label="Cod țară" hidden>
-                ${PHONE_CODES.map((c) => `<li class="e-permits-fo-phone__code-option${c.code === cc.code ? " is-selected" : ""}" role="option" aria-selected="${c.code === cc.code}" data-code="${c.code}" tabindex="-1">${c.flag} ${c.code}</li>`).join("")}
-              </ul>
             </div>
             ${phoneErr ? fieldErr("ms-phone", phoneErr) : '<p class="e-permits-fo-field__hint" id="ms-phone-hint">Numărul cartelei SIM cu semnătura mobilă</p>'}
           </div>
@@ -1153,35 +1147,6 @@
       picked?.focus({ preventScroll: true });
     }
   });
-  /* phone code list (same behaviour as the FO field: toggle, pick, Esc / outside click closes, arrows move) */
-  const phoneList = () => panel.querySelector("#ms-phone-code-list");
-  const phoneOpen = (on) => {
-    const list = phoneList(); if (!list) return;
-    const btn = panel.querySelector("[data-ms-phone-button]");
-    list.hidden = !on;
-    panel.querySelector("[data-ms-phone-code]")?.classList.toggle("is-code-open", on);
-    btn?.setAttribute("aria-expanded", String(on));
-    if (on) { const sel = list.querySelector(".is-selected") || list.firstElementChild; list.querySelectorAll(".is-active").forEach((n) => n.classList.remove("is-active")); sel?.classList.add("is-active"); }
-  };
-  const phonePick = (opt) => {
-    S.a1.country = opt.dataset.code;
-    S.a1.phone = fmtPhone(S.a1.phone, S.a1.country);
-    render();
-    panel.querySelector("[data-ms-phone-button]")?.focus();
-  };
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest?.("[data-ms-phone-button]");
-    if (btn) { phoneOpen(btn.getAttribute("aria-expanded") !== "true"); return; }
-    const opt = e.target.closest?.("#ms-phone-code-list .e-permits-fo-phone__code-option");
-    if (opt) { phonePick(opt); return; }
-    if (!e.target.closest?.("[data-ms-phone-code]")) phoneOpen(false);
-  });
-  document.addEventListener("mouseover", (e) => {
-    const opt = e.target.closest?.("#ms-phone-code-list .e-permits-fo-phone__code-option");
-    if (!opt) return;
-    opt.parentElement.querySelectorAll(".is-active").forEach((n) => n.classList.remove("is-active"));
-    opt.classList.add("is-active");
-  });
   document.addEventListener("keydown", (e) => {
     const num = e.target.closest?.("#ms-phone");
     /* backspace right after a space removes the digit before it */
@@ -1193,17 +1158,6 @@
       num.dispatchEvent(new Event("input", { bubbles: true }));
       return;
     }
-    const btn = e.target.closest?.("[data-ms-phone-button]");
-    if (!btn) return;
-    const list = phoneList(); const opts = [...list.children];
-    let i = Math.max(0, opts.findIndex((o) => o.classList.contains("is-active")));
-    if (e.key === "Escape") { phoneOpen(false); return; }
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      e.preventDefault();
-      if (list.hidden) { phoneOpen(true); return; }
-      opts[i].classList.remove("is-active"); i = (i + (e.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length; opts[i].classList.add("is-active");
-    }
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (list.hidden) phoneOpen(true); else phonePick(opts[i]); }
   });
   document.addEventListener("input", (e) => {
     const f = e.target.dataset?.msA1;
