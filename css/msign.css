@@ -1569,3 +1569,9 @@
   grid-row: span 2;
   margin: 0;
 }
+
+/* v9b — the dialog title takes programmatic focus (open / mode change) without a visible ring; rings stay on controls */
+.ms-sign-modal #ms-sign-title:focus,
+.ms-sign-modal #ms-sign-title:focus-visible {
+  outline: none;
+}
