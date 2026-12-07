@@ -1002,24 +1002,11 @@
      a completed step = the check; the result shows the strip with „Descarcă” current */
   const STEPS = ["Încarcă", "Semnează", "Descarcă"];
   const stepOf = () => (S.screen === "expired" || (S.integration && S.screen !== "done") ? 0 : S.screen === "upload" ? 1 : S.screen === "done" ? 3 : 2);
-  /* msign-v9j (user 2026-12-07): default = the dossier trajectory (GEAPTrajectory horizontal — icon over label, js/trajectory.js
-     1:1) above the column; ?stepper=strip keeps the horizontal step strip */
-  const STRIP = new URLSearchParams(location.search).get("stepper") === "strip";
-  const trajEl = root.querySelector("[data-ms-trajectory]");
-  function renderTrajectory(cur) {
-    trajEl.innerHTML = window.GEAPTrajectory.html({
-      steps: STEPS.map((label, i) => ({ label, state: i + 1 < cur || cur === STEPS.length ? "done" : i + 1 === cur ? "current" : "todo" })),
-      layout: "horizontal",
-      label: "Pașii semnării",
-    });
-  }
   function renderStepper() {
     const cur = stepOf();
-    stepperEl.hidden = !cur || !STRIP;
-    trajEl.hidden = !cur || STRIP || !window.GEAPTrajectory;
+    stepperEl.hidden = !cur;
     progressEl.hidden = !cur;
     if (!cur) return;
-    if (!trajEl.hidden) renderTrajectory(cur);
     stepperEl.innerHTML = `
     <ol class="e-permits-steps-strip__list">
       ${STEPS.map((label, i) => {
