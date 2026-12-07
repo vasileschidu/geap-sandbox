@@ -5136,7 +5136,8 @@
     const K = "[data-registry-kind='arhivare']", KC = "[data-registry-kind='arhivare-candidati']", KD = "[data-registry-kind='reg-dosare']";
     const ready = (k) => `${k} tr[data-workplace-row], ${k} .e-permits-empty:not(:has(.spinner))`;
     const list = (run, params, as = ADMIN) => ({ flow: "back-office", as, hash: "#arhivare", ...(params ? { params } : {}), ready: ready(K), delay: 900, run });
-    const cands = (run, params, as = ADMIN) => ({ flow: "back-office", as, hash: "#arhivare-candidati", ...(params ? { params } : {}), ready: ready(KC), delay: 900, run });
+    /* arh-bo-v2 (PO 2026-12-07): the candidates live in the BackOffice — the Supervizor's „Registre” group, not the admin menu */
+    const cands = (run, params, as = SUP) => ({ flow: "back-office", as, hash: "#arhivare-candidati", ...(params ? { params } : {}), ready: ready(KC), delay: 900, run });
     const denied = (as, params, hash = "#arhivare") => ({ flow: "back-office", as, hash, ...(params ? { params } : {}), ready: ".e-permits-empty", delay: 900 });
     const dos = (run, params, as = ADMIN) => ({ flow: "back-office", as, hash: "#reg-dosare", ...(params ? { params } : {}), ready: ready(KD), delay: 900, run });
     const card = (id, tab = "detalii", run, params, as = ADMIN) => ({ flow: "back-office", as, hash: `#registru/reg-dosare/${id}/${tab}`, ...(params ? { params } : {}), ready: "#reg-panel .e-permits-dosar-profil__section, #reg-panel .e-permits-empty", delay: 900, run });
@@ -5187,6 +5188,8 @@
       "arh-02": denied(SPEC),
       "arh-02a": denied(LOCAL),
       "arh-02b": denied(SPEC, undefined, "#arhivare-candidati"),
+      /* arh-bo-v2: the Administrator central no longer has „Candidați la nimicire” (BackOffice only) */
+      "arh-02c": denied(ADMIN, undefined, "#arhivare-candidati"),
       /* US-396 — create: empty, required errors, cascade + conditional fields, bad numbers, Act permisiv, duplicate, saved */
       "arh-03": list(create),
       "arh-03a": list(seq(create, save)),

@@ -723,13 +723,6 @@
               "label": "Arhivare și păstrare",
               "iconAsset": "assets/icons/page-text-lock.svg",
               "shellView": "arhivare-registry"
-            },
-            {
-              "id": "arhivare-candidati",
-              "label": "Candidați la nimicire",
-              "iconAsset": "assets/icons/page-text-lock.svg",
-              "shellView": "arhivare-candidati-registry",
-              "hidden": true
             }
           ]
         }

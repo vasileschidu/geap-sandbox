@@ -4,12 +4,15 @@
    the session's changes live in localStorage `e-permits-arhivare-v2` (a demo link starts clean).
 
    NO new engine, no new component:
-     · PLACEMENT (arh-bo-v1, 2026-11-25, PO): the POLICIES stay in the Admin Portal — Setări › „Arhivare și păstrare” = the
-       registry `arhivare` (nav `arhivare`), list only, no tabs. The CANDIDATES and the destruction procedure live in the
-       BackOffice — „Candidați la nimicire” = its own registry (`arhivare-candidati`), a visible item of the „Registre” group
-       injected by the chained `GEAPShellNavHook` (after „Registru Dosare”); access as Permisiuni: Administrator central,
-       Administrator local only when granted (`?arhivare=acordat`), everyone else = the boxed lock empty state „Nu ai acces la
-       această secțiune.” (audit line names the screen);
+     · PLACEMENT (arh-bo-v2, 2026-12-07, PO A. Pascalov: „politicile în Admin Portal, candidații și procedura de nimicire
+       în BackOffice”): the POLICIES stay in the Admin Portal — Setări › „Arhivare și păstrare” = the registry `arhivare`
+       (nav `arhivare`), list only, no tabs; access Administrator central, Administrator local only when granted
+       (`?arhivare=acordat`). The CANDIDATES and the destruction procedure (Șterge / Respinge) live in the BackOffice only —
+       „Candidați la nimicire” = its own registry (`arhivare-candidati`), an item of the BO „Registre” group right after
+       „Registru Dosare”, injected by the chained `GEAPShellNavHook` for the roles holding the register's archive right
+       (`CAND_ROLES`, demo: Supervizor — the same role that archives / restores in Registru Dosare); never in an admin
+       menu. Everyone else (admins included) = the boxed lock empty state „Nu ai acces la această secțiune.” (audit line
+       names the screen);
      · policy create / edit = the ONE drawer (sections „Domeniu de aplicare” · „Arhivare” · „Păstrare”; durations = the
        value group with a trailing unit `.e-permits-doc-val` + `__mode--end`); activate / deactivate = askConfirm;
      · candidates: row checkboxes (only Anunțat + „Necesită aprobare” = Da, shell `rowSelectable`), the selection bar
@@ -54,6 +57,7 @@
   const NAV_C = "arhivare-candidati";
   const TITLE = "Arhivare și păstrare";
   const TITLE_C = "Candidați la nimicire";
+  const DENIED_C = "Ecranul «Candidați la nimicire» este disponibil în BackOffice utilizatorilor care au dreptul de a decide nimicirea înregistrărilor arhivate.";
   const STORE_KEY = "e-permits-arhivare-v2"; /* v2 = arh-pub-v1 (versions, drafts) */
   /* AC texts, word for word */
   const T = {
@@ -92,9 +96,12 @@
   const params = new URLSearchParams(window.location.search);
   const demo = new Set(String(params.get("arhivare") || "").split(",").map((s) => s.trim()).filter(Boolean));
   const grantedTo = (roleId) => roleId === "central-admin" || (roleId === "local-admin" && demo.has("acordat"));
+  /* arh-bo-v2: the candidates + destruction procedure = BackOffice roles with the register's archive right (no admin) */
+  const CAND_ROLES = ["supervisor"];
+  const grantedC = (roleId) => CAND_ROLES.includes(roleId);
   function who() {
     const a = A().currentAssignment?.() || {};
-    return { roleId: a.roleId || "", has: grantedTo(a.roleId), name: A().currentUserName?.() || "Anastasia Cojocaru", role: a.roleLabel || "Administrator central" };
+    return { roleId: a.roleId || "", has: grantedTo(a.roleId), hasC: grantedC(a.roleId), name: A().currentUserName?.() || "Anastasia Cojocaru", role: a.roleLabel || "Administrator central" };
   }
   /* the register rights „Arhivează” / „Restaurează” (Feature 94523, per role — demo: Administrator central + Supervizor) */
   const RIGHT_ROLES = ["central-admin", "supervisor"];
@@ -397,13 +404,13 @@
       views: {
         [KIND_C]: {
           title: TITLE_C,
-          selectable: me.has,
+          selectable: me.hasC,
           searchPlaceholder: "Caută după nr. dosar sau serviciu",
-          columns: [...C_COLS.map(([key]) => key), ...(me.has ? ["actiuni"] : [])],
+          columns: [...C_COLS.map(([key]) => key), ...(me.hasC ? ["actiuni"] : [])],
           toolbarLabel: "Filtrare candidați la nimicire"
         }
       },
-      runtimeRows: S.data && me.has ? candidates().map(candRow) : []
+      runtimeRows: S.data && me.hasC ? candidates().map(candRow) : []
     };
   }
   const candMenu = (row) => {
@@ -448,7 +455,7 @@
       }
     },
     emptyHtml: ({ query, filtered }) => {
-      if (!who().has) return E()?.render({ title: T.denied, text: "Tabul este disponibil utilizatorilor cu permisiunea de gestionare a politicilor de arhivare și păstrare.", icon: "lock" });
+      if (!who().hasC) return E()?.render({ title: T.denied, text: DENIED_C, icon: "lock" });
       if (!S.data) return E()?.render({ title: "Se încarcă candidații…", loading: true });
       if (query || filtered) return E()?.noResults?.(T.noMatch, { text: "Caută după numărul dosarului sau serviciu ori schimbă filtrele.", actionHtml: filtered ? '<button class="btn btn-neutral btn-sm" type="button" data-filter-clear-all>Șterge filtrele</button>' : "" });
       return E()?.render({ title: T.noCandidates, text: "Procedura automată «Nimicirea înregistrărilor arhivate» anunță zilnic înregistrările al căror termen de păstrare a expirat.", icon: "checkmark-large" });
@@ -486,7 +493,7 @@
     ensureChrome();
     const reg = document.querySelector("[data-workplace]");
     const bar = reg?.querySelector("[data-arh-selection]");
-    const on = reg?.dataset.registryKind === KIND_C && who().has;
+    const on = reg?.dataset.registryKind === KIND_C && who().hasC;
     const n = on ? selectedRows().length : 0;
     window.GEAPSelectionBar?.set(bar, { count: n, text: n === 1 ? "1 candidat selectat" : plural(n, "candidat selectat", "candidați selectați") });
     syncSavedChrome();
@@ -499,7 +506,7 @@
     reg.dataset.arhObserved = "1";
     new MutationObserver(() => {
       const k = reg.dataset.registryKind;
-      if (k === KIND || k === KIND_C) load().then(() => { if (!A().workplaceState?.rows?.length && who().has && (k === KIND ? policies() : candidates()).length) refreshList(k); else queueChrome(); });
+      if (k === KIND || k === KIND_C) load().then(() => { if (!A().workplaceState?.rows?.length && (k === KIND ? who().has && policies().length : who().hasC && candidates().length)) refreshList(k); else queueChrome(); });
       else queueChrome();
     }).observe(reg, { attributes: true, attributeFilter: ["data-registry-kind", "hidden"] });
     const tbody = reg.querySelector("[data-workplace-rows]");
@@ -528,7 +535,7 @@
     return `<ul class="e-permits-arh-list" role="list">${rows.map((r) => `<li class="e-permits-arh-list__item"><span class="e-permits-arh-list__main">${esc(r.dosar)} · ${esc(r.tip)}</span><span class="e-permits-arh-list__meta">${esc(`${r.actiune} · ${longDate(r.planificat)}`)}</span></li>`).join("")}</ul>`;
   }
   function askCandidates(kind, ids) {
-    if (!who().has) { A().showShellToast?.(T.forbidden, "error"); return; }
+    if (!who().hasC) { A().showShellToast?.(T.forbidden, "error"); return; }
     const rows = candidates().map(candRow).filter((r) => ids.includes(r.id) && selectable(r));
     if (!rows.length) return;
     pendingCand = { kind, ids: rows.map((r) => r.id) };
@@ -1942,8 +1949,8 @@
   function showDenied(nav = NAV) {
     const name = nav === NAV_C ? TITLE_C : TITLE;
     document.querySelectorAll("[data-nav-item].is-active").forEach((link) => { link.classList.remove("is-active"); link.removeAttribute("aria-current"); });
-    G().showPage?.(name, E()?.render({ title: T.denied, text: `Ecranul «${name}» este disponibil Administratorului central și utilizatorilor cărora li s-a acordat permisiunea de gestionare a politicilor de arhivare și păstrare.`, icon: "lock" }) || T.denied);
-    audit(`Acces ecran ${name}`, `Acces refuzat: rolul nu are permisiunea de gestionare a politicilor de arhivare și păstrare${nav === NAV_C ? " și a candidaților la nimicire" : ""}.`, "Ecran", nav, "Refuzat");
+    G().showPage?.(name, E()?.render({ title: T.denied, text: nav === NAV_C ? DENIED_C : `Ecranul «${name}» este disponibil Administratorului central și utilizatorilor cărora li s-a acordat permisiunea de gestionare a politicilor de arhivare și păstrare.`, icon: "lock" }) || T.denied);
+    audit(`Acces ecran ${name}`, `Acces refuzat: ${nav === NAV_C ? "rolul nu are dreptul de a decide nimicirea înregistrărilor arhivate" : "rolul nu are permisiunea de gestionare a politicilor de arhivare și păstrare"}.`, "Ecran", nav, "Refuzat");
   }
   window.GEAPShellRoutes = window.GEAPShellRoutes || [];
   window.GEAPShellRoutes.push((h) => {
@@ -1951,7 +1958,7 @@
     if (!m) return false;
     load().then(() => {
       const nav = document.querySelector(`[data-nav-item][data-nav-id="${m[1]}"]`);
-      if (!nav || !who().has) { showDenied(m[1]); return; }
+      if (!nav || !(m[1] === NAV_C ? who().hasC : who().has)) { showDenied(m[1]); return; }
       nav.click();
       A().setActiveNav?.(m[1]);
       if (m[1] === NAV && m[2]) setTimeout(() => openDrawer(m[2] === "nou" ? "create" : "edit", m[2] === "nou" ? null : decodeURIComponent(m[2])), 300);
@@ -1963,8 +1970,10 @@
     if (prev?.arhWrapped) return;
     const hook = (profileKey, groups) => {
       const out = prev ? prev(profileKey, groups) : groups;
-      if (grantedTo(profileKey === "central-admin" || profileKey === "local-admin" ? profileKey : "")) return withCandidates(out);
-      return (out || []).map((g) => ({ ...g, items: (g.items || []).filter((i) => i.id !== NAV && i.id !== NAV_C) })).filter((g) => g.items.length);
+      /* policies = Admin Portal (granted admins); candidates = BackOffice roles only (arh-bo-v2) */
+      const keepPolicies = grantedTo(profileKey === "central-admin" || profileKey === "local-admin" ? profileKey : "");
+      const trimmed = (out || []).map((g) => ({ ...g, items: (g.items || []).filter((i) => i.id !== NAV_C && (keepPolicies || i.id !== NAV)) })).filter((g) => g.items.length);
+      return grantedC(profileKey) ? withCandidates(trimmed) : trimmed;
     };
     const withCandidates = (groups) => (groups || []).map((g) => {
       if (g.label !== "Registre" || (g.items || []).some((i) => i.id === NAV_C)) return g;
