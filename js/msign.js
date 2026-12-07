@@ -763,7 +763,7 @@
   };
   /* v9e (user): the signature REPLACES the loader in one spot on the sheet — waiting = the brand loader there; confirm =
      the loader fades and the signature draws in its place (never both at once) */
-  const LOADER = '<span class="ms-ill__loader"><span class="spinner spinner--medium spinner--brand" aria-hidden="true"></span></span>';
+  const LOADER = '<span class="ms-ill__loader"><span class="spinner spinner--small spinner--brand" aria-hidden="true"></span></span>';
   /* v9e (user): ONE pending stack — front = the document being signed (file name = tooltip), layers = still to sign,
      „2 din 5” quiet under it. After „Semnat” the front sheet moves up and fades out, the next one comes forward. */
   function illustrationHtml(k, { phase = "", status = "wait" } = {}) {
@@ -774,7 +774,14 @@
     const behind = Math.min(n - i - 1, 2);
     const signing = phase === "signing" || phase === "leaving";
     const st = signing ? null : ILL_STATUS[status];
-    const statusLine = (x) => `<span class="ms-ill__status ms-ill__status--${x.cls}">${x.icon}<span>${esc(x.label)}</span></span>`;
+    /* v9f (user): the sheet's bottom row = ONE fixed-height slot, everything inside absolutely layered (nothing reflows):
+       status LEFT (icon cell: loader → morphs into the green check; label: „Se așteaptă semnătura” → crossfades to
+       „Semnat”), the signature spot RIGHT (empty while waiting, the signature draws there on confirm) */
+    const slot = (x, signing = false) => {
+      const iconCell = `<span class="ms-ill__icon">${x.loader ? LOADER : x.icon}${signing ? `<span class="ms-ill__check">${ILL_STATUS.signed.icon}</span>` : ""}</span>`;
+      const labels = `<span class="ms-ill__label"><span class="ms-ill__text ms-ill__text--${x.cls}">${esc(x.label)}</span>${signing ? `<span class="ms-ill__text ms-ill__text--signed">${esc(ILL_STATUS.signed.label)}</span>` : ""}</span>`;
+      return `<span class="ms-ill__slot"><span class="ms-ill__state">${iconCell}${labels}</span>${signing ? SIG_SVG : ""}</span>`;
+    };
     const lines = SKELETON.map((row) => `<span class="ms-ill__row">${row.map((w) => `<span class="ms-ill__bar ms-ill__bar--${w}"></span>`).join("")}</span>`).join("");
     const label = `${n > 1 ? `Documentul ${i + 1} din ${n} · ` : ""}${d.name}`;
     return `<div class="ms-ill${phase ? ` is-${phase}` : ""}" role="img" aria-label="${esc(`${label}. ${signing ? "Semnat" : st.label}.`)}">
@@ -783,13 +790,12 @@
           const b = behind - j;
           /* signing: the next sheet already carries its waiting content (hidden) so it can rise into the front spot */
           return b === 1 && signing
-            ? `<span class="ms-ill__sheet ms-ill__sheet--back-1 ms-ill__sheet--next" aria-hidden="true"><span class="ms-ill__lines">${lines}</span><span class="ms-ill__mark">${LOADER}</span><span class="ms-ill__foot">${statusLine(ILL_STATUS.wait)}</span></span>`
+            ? `<span class="ms-ill__sheet ms-ill__sheet--back-1 ms-ill__sheet--next" aria-hidden="true"><span class="ms-ill__lines">${lines}</span>${slot(ILL_STATUS.wait)}</span>`
             : `<span class="ms-ill__sheet ms-ill__sheet--back-${b}" aria-hidden="true"></span>`;
         }).join("")}
         <span class="ms-ill__sheet ms-ill__sheet--front" aria-hidden="true" data-tooltip-text="${esc(d.name)}">
           <span class="ms-ill__lines">${lines}</span>
-          ${signing || st.loader ? `<span class="ms-ill__mark">${LOADER}${signing ? SIG_SVG : ""}</span>` : ""}
-          <span class="ms-ill__foot">${signing ? `<span class="ms-ill__swap">${statusLine(ILL_STATUS.wait)}${statusLine(ILL_STATUS.signed)}</span>` : statusLine(st)}</span>
+          ${slot(signing ? ILL_STATUS.wait : st, signing)}
         </span>
         ${n > 1 ? `<span class="ms-ill__count" aria-hidden="true">Documentul ${i + 1} din ${n}</span>` : ""}
       </div>`;
@@ -810,7 +816,7 @@
       : `<span class="ms-code2__digit" aria-hidden="true">${esc(c)}</span>`;
     return `<div class="ms-code2${low ? " is-low" : ""}${entering ? " is-entering" : ""}${prev ? " is-rolling" : ""}">
         <p class="ms-code2__digits"><span class="sr-only">Codul de verificare: ${code.split("").join(" ")}</span>${code.split("").map(tile).join("")}</p>
-        <p class="ms-code2__timer" role="timer" aria-live="off"><span class="ms-code2__clock">${RING}<span>Expiră în <strong data-ms-clock>${clock(a.left)}</strong></span></span></p>
+        <p class="ms-code2__timer" role="timer" aria-live="off"><span class="ms-code2__clock">${RING}<span>Codul expiră în <strong data-ms-clock>${clock(a.left)}</strong></span></span></p>
       </div>`;
   }
   /* v9e (EVO app countdown): a 20px ring, grey track + brand arc that depletes from 12 o'clock over the code's 5:00;
@@ -1100,7 +1106,7 @@
   /* the phone confirmed the current document (v9c): the signature draws over the document and the check replaces the
      loader (900) → the document leaves upwards (300) → the next one comes in from below with its loader, new code and
      a fresh 5:00. Last document → the success moment. Reduced motion: instant swaps. Timings mirror css/msign.css. */
-  const SIGN_DRAW = 1800; /* loader out 150 · ONE pen gesture 1200 (stroke 1012 + bits, constant speed) · „Semnat” 1400–1650 · pause 150 (css/msign.css v9e) */
+  const SIGN_DRAW = 1350; /* loader out 150 · ONE pen gesture 700 (stroke 590 + bits, constant speed) · „Semnat” 950–1200 · pause 150 (css/msign.css v9f) */
   const SIGN_LEAVE = 520; /* the sheet slides right + turns 7° + fades 360; the next one comes forward 200 → 500 */
   function phoneConfirm() {
     const n = signable().length;

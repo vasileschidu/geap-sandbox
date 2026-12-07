@@ -10989,20 +10989,25 @@ mode change without a visible ring (v9b). Body gap 24, top 24. Modes:
      lower 180 shows, a mask fades the top to white. Colours / radius / shadow = the step-2 card stack through shared
      custom properties on `.ms-cardstack, .ms-ill` (`--ms-stack-top-bg/-radius/-shadow`, `--ms-stack-peek-bg/-radius/
      -1-opacity/-2-opacity`) — front = the top card, back layers = the peeks (8 lower, 12 narrower per side); no border.
-     Front = skeleton bars (`--color-border-base-default`), `__mark` with the brand loader, status „Se așteaptă
+     Bottom row (v9f) = ONE fixed 48 slot `.ms-ill__slot`, all absolute: status LEFT `__state` (`__icon` 16 = loader →
+     morphs into the green check `__check` · `__label` = „Se așteaptă semnătura” → crossfades to green „Semnat”), the
+     signature spot RIGHT (`__sig`, empty while waiting) — measured: no bar moves on confirm.
+     Front = skeleton bars (`--color-border-base-default`; v9f: rows = the front sheet's text column (`--ms-sheet-w` − 48), the column clips — bars never
+     reflow on the modal entrance or the next sheet's width animation; the dialog enters with opacity + translate 8, no
+     scale), `__mark` with the brand loader, status „Se așteaptă
      semnătura”; the file name = the front sheet's tooltip; „Documentul 2 din 5” quiet 12/16 under the stack (n > 1).
   2. Title „Confirmă semnătura pe telefon” + ONE secondary line „Introdu PIN-ul pe telefon doar dacă vezi același cod.”
   3. The CODE hero `.ms-code2__digits` (brand-secondary tiles 64×72 / 56×64 phones, radius 16, gap 12).
   4. 16 below, only the countdown: `__clock` (nowrap) = `.ms-ring`
      (20, stroke 2.5, grey track + brand arc from 12 o'clock, depletes over 5:00 via `--ms-ring-p` set per second,
-     `.is-refill` 400 on a new code) + „Expiră în” (secondary) **3:27** (text default); ≤ 60 s ring + time warning.
+     `.is-refill` 400 on a new code) + „Codul expiră în” (secondary) **3:27** (text default); ≤ 60 s ring + time warning.
   Offline / last minute add ONE warning notice. The all-or-nothing rule is NOT in the modal: step 2 shows
   `.ms-allnote` „Se semnează toate documentele sau niciunul.” above „Semnează” (n > 1). No „Nu închide pagina” (the
   modal cannot be closed).
-- **Confirm animation** (`phoneConfirm`, `SIGN_DRAW` 1800 + `SIGN_LEAVE` 520): `is-signing` = the loader fades (150),
+- **Confirm animation** (`phoneConfirm`, `SIGN_DRAW` 1350 + `SIGN_LEAVE` 520): `is-signing` = the loader fades (150),
   the EVO-WEB signature (`assets/images/msign-signature-stroke.svg`, inlined; gradient defs once per illustration in
-  `.ms-ill__defs`, never display:none) draws in the SAME spot as ONE linear gesture at constant pen speed (path 517 + trail 96 units in 1200: stroke 1012,
-  then each 0/1 digit 10.6 apart, only the last eases out), green „Semnat” at 1400, pause 150 → `is-leaving` is ADDED as a class (no re-render — the signature stays): the sheet
+  `.ms-ill__defs`, never display:none) draws in the SAME spot as ONE linear gesture at constant pen speed (v9f: path 517 + trail 96 units in 700: stroke 590,
+  then each 0/1 digit 6.2 apart, only the last eases out), green „Semnat” at 950, pause 150 → `is-leaving` is ADDED as a class (no re-render — the signature stays): the sheet
   slides right 120, turns 7° and fades (360, ease-in); from 200 the next sheet (`--next`, rendered with its waiting
   content hidden) rises from the back-1 layer into the front spot (300, cubic-bezier(.22,.61,.36,1)), back-2 steps to back-1 →
   re-render with the same geometry, the code tiles roll like an odometer (old up and out, new up in, 350, stagger 60)
