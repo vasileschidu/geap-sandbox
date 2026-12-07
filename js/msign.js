@@ -360,7 +360,6 @@
   const footer = (left, right) => `<footer class="e-permits-fo-form__footer e-permits-fo-form__footer--actions-only ms-footer-actions">
       <div class="e-permits-fo-form__actions${left ? " e-permits-fo-form__actions--with-draft" : ""}">${left || ""}<div class="e-permits-fo-form__actions-primary">${right || ""}</div></div>
     </footer>`;
-  const methodLine = () => (S.method ? `Semnezi cu ${esc(METHODS[S.method].short)}.` : "");
 
   /* ------------------------------------------------------------------------------------------------ screens */
   /* method tiles: the FO option card (radio variant) as a tile — duotone icon 48 on top, title, one line; 3 equal
@@ -680,9 +679,12 @@
     } else if (sc === "b3") primary = next("Verifică din nou", "data-ms-search-again", { iconId: "rotate-arrow" });
     else if (sc === "b2" || isFail) primary = msignBtn("Semnează", "data-ms-next=b2", why || (S.b.selected ? "" : "Alege un certificat."));
     else primary = msignBtn("Semnează", "data-ms-next=none", why || (sc === "b1" ? "Așteaptă să găsim certificatele." : "Alege cum semnezi."));
+    /* v9e (user): the all-or-nothing rule is read BEFORE confirming — one quiet line above „Semnează” (n > 1) */
+    const allNote = signable().length > 1 && !isFail ? '<p class="ms-allnote">Se semnează toate documentele sau niciunul.</p>' : "";
     return `${isFail ? failHtml() : ""}
       ${methodsHtml()}
       ${part}
+      ${allNote}
       ${footer("", primary)}`;
   }
 
@@ -742,25 +744,54 @@
      once in the overlay (#ms-success-light) */
   const successCheck = (cls) => `<svg class="ms-success-check ${cls}" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="24" fill="currentColor"/><circle cx="24" cy="24" r="24" fill="url(#ms-success-light)"/><path class="ms-success-check__tick" d="M15.5 24.5l6 6 11-12" pathLength="1"/></svg>`;
 
-  /* v9d (user: „the EXACT document-card stack of step 2, without the folder card”): the top card = the real CURRENT
-     document (GEAP card, its state as a Small tag), 1–2 layers peek under it for the documents still to sign (the stack
-     shrinks by one per document). Phone confirm: the card turns into the signing variant (msign-v5 stroke + „Se
-     semnează…” → „Semnat electronic”), slides up and fades, the next card rises from the stack. Not clickable inside
-     the dialog (no viewer over a dialog that cannot close). */
-  function stackHtml(k, { phase = "", tagHtml = "" } = {}) {
+  /* v9e (user, EVO-WEB 3.0 „Card” 23111:59892): the modal illustration = a light-grey tile with stacked paper sheets —
+     the front sheet = the current document (skeleton text lines + a status line at its bottom), 1–2 sheets behind it
+     offset up-left = the documents still to sign, a neutral Small tag under it („Documentul 2 din 5 · name”). Phone
+     confirm: the EVO-WEB signature (23111:59882, assets/images/msign-signature-stroke.svg, inlined) draws across the
+     sheet, the status turns green „Semnat”, the sheet slides out to the right, the next one comes forward. */
+  const SKELETON = [[30, 20, 36], [14, 40, 24], [18, 14, 16, 34], [36, 18, 26], [16, 24, 30, 20], [28, 44], [40]];
+  /* EVO-WEB 23111:59882 (updated): hand stroke + a 0/1 data trail (outlined glyphs — an illustration, not text) */
+  const SIG_DEFS = `<svg class="ms-ill__defs" aria-hidden="true" focusable="false"><defs><linearGradient id="ms-sig-g" x1="263.957" y1="53.1435" x2="97.5313" y2="53.1435" gradientUnits="userSpaceOnUse"><stop class="ms-ill__stop-violet"/><stop class="ms-ill__stop-brand" offset="1"/></linearGradient><path id="ms-sig-b0" d="M305.7 78.09C305.274 78.09 304.905 78.009 304.593 77.847C304.281 77.685 304.038 77.457 303.864 77.163C303.696 76.869 303.612 76.524 303.612 76.128V73.302C303.612 72.906 303.696 72.561 303.864 72.267C304.038 71.973 304.281 71.745 304.593 71.583C304.905 71.421 305.274 71.34 305.7 71.34C306.132 71.34 306.501 71.421 306.807 71.583C307.119 71.745 307.359 71.973 307.527 72.267C307.701 72.561 307.788 72.906 307.788 73.302V76.128C307.788 76.524 307.701 76.869 307.527 77.163C307.359 77.457 307.119 77.685 306.807 77.847C306.495 78.009 306.126 78.09 305.7 78.09ZM305.7 77.118C306.012 77.118 306.261 77.028 306.447 76.848C306.633 76.668 306.726 76.428 306.726 76.128V73.302C306.726 73.002 306.633 72.762 306.447 72.582C306.261 72.402 306.012 72.312 305.7 72.312C305.388 72.312 305.139 72.402 304.953 72.582C304.767 72.762 304.674 73.002 304.674 73.302V76.128C304.674 76.428 304.767 76.668 304.953 76.848C305.139 77.028 305.388 77.118 305.7 77.118ZM305.7 75.3C305.526 75.3 305.382 75.243 305.268 75.129C305.16 75.015 305.106 74.868 305.106 74.688C305.106 74.508 305.16 74.364 305.268 74.256C305.376 74.148 305.52 74.094 305.7 74.094C305.88 74.094 306.024 74.148 306.132 74.256C306.24 74.364 306.294 74.508 306.294 74.688C306.294 74.868 306.24 75.015 306.132 75.129C306.024 75.243 305.88 75.3 305.7 75.3Z"/><path id="ms-sig-b1" d="M309.152 78V77.01H310.862V72.429L309.143 73.707V72.519L310.655 71.43H311.987V77.01H313.364V78H309.152Z" transform="translate(-5.531 0)"/></defs></svg>`;
+  const SIG_SVG = `<svg class="ms-ill__sig" viewBox="100 0 304 96" fill="none" focusable="false" aria-hidden="true"><path class="ms-ill__sig-main" pathLength="1" d="M105.5 75C195.695 75 222.572 9.64988 202.899 5.31251C175.406 -0.748814 148.251 83.2959 178.385 89.6544C205.979 95.4767 273.905 26.622 254.702 21.4767C235.5 16.3313 193.675 80.8369 242.768 80.8369C267 80.8369 269 74.7325 305 74.7325" stroke="url(#ms-sig-g)"/><g class="ms-ill__bits"><use href="#ms-sig-b0" x="0.000"/><use href="#ms-sig-b1" x="5.396"/><use href="#ms-sig-b0" x="10.793"/><use href="#ms-sig-b1" x="16.189"/><use href="#ms-sig-b0" x="21.586"/><use href="#ms-sig-b1" x="26.982"/><use href="#ms-sig-b1" x="32.379"/><use href="#ms-sig-b0" x="37.775"/><use href="#ms-sig-b1" x="43.172"/><use href="#ms-sig-b0" x="48.569"/><use href="#ms-sig-b1" x="53.965"/><use href="#ms-sig-b1" x="59.361"/><use href="#ms-sig-b0" x="64.758"/><use href="#ms-sig-b1" x="70.154"/><use href="#ms-sig-b0" x="75.551"/><use href="#ms-sig-b1" x="80.947"/><use href="#ms-sig-b0" x="86.344"/><use href="#ms-sig-b1" x="91.740"/></g></svg>`;
+
+  const ILL_STATUS = {
+    wait: { cls: "wait", label: "Se așteaptă semnătura", icon: "", loader: true },
+    desktop: { cls: "wait", label: "Se semnează în MoldSign Desktop", icon: "", loader: true },
+    signed: { cls: "signed", label: "Semnat", icon: icon("circle-checkmark-filled", 16) },
+    refused: { cls: "error", label: "Refuzat", icon: icon("circle-error-filled", 16) },
+    timeout: { cls: "warning", label: "Neconfirmat", icon: icon("warning-filled", 16) }
+  };
+  /* v9e (user): the signature REPLACES the loader in one spot on the sheet — waiting = the brand loader there; confirm =
+     the loader fades and the signature draws in its place (never both at once) */
+  const LOADER = '<span class="ms-ill__loader"><span class="spinner spinner--medium spinner--brand" aria-hidden="true"></span></span>';
+  /* v9e (user): ONE pending stack — front = the document being signed (file name = tooltip), layers = still to sign,
+     „2 din 5” quiet under it. After „Semnat” the front sheet moves up and fades out, the next one comes forward. */
+  function illustrationHtml(k, { phase = "", status = "wait" } = {}) {
     const docs = signable();
     const n = docs.length;
     const i = Math.min(k, n - 1);
     const d = docs[i];
-    const layers = Math.min(n - i - 1, 2);
+    const behind = Math.min(n - i - 1, 2);
     const signing = phase === "signing" || phase === "leaving";
-    const card = signing ? docCard(d, { removable: false, signing: true }) : docCard(d, { removable: false, open: false, meta: [...fileMeta(d), tagHtml].filter(Boolean) });
-    return `<div class="ms-cardstack ms-cardstack--modal${phase ? ` is-${phase}` : ""}">
-        ${n > 1 ? `<p class="ms-sign-count">Documentul ${i + 1} din ${n}</p>` : ""}
-        <div class="ms-cardstack__deck ms-cardstack__deck--${layers}">
-          <div class="ms-cardstack__top">${card}</div>
-          ${Array.from({ length: layers }, (_, j) => `<span class="ms-cardstack__peek ms-cardstack__peek--${j + 1}" aria-hidden="true"></span>`).join("")}
-        </div>
+    const st = signing ? null : ILL_STATUS[status];
+    const statusLine = (x) => `<span class="ms-ill__status ms-ill__status--${x.cls}">${x.icon}<span>${esc(x.label)}</span></span>`;
+    const lines = SKELETON.map((row) => `<span class="ms-ill__row">${row.map((w) => `<span class="ms-ill__bar ms-ill__bar--${w}"></span>`).join("")}</span>`).join("");
+    const label = `${n > 1 ? `Documentul ${i + 1} din ${n} · ` : ""}${d.name}`;
+    return `<div class="ms-ill${phase ? ` is-${phase}` : ""}" role="img" aria-label="${esc(`${label}. ${signing ? "Semnat" : st.label}.`)}">
+        ${SIG_DEFS}
+        ${Array.from({ length: behind }, (_, j) => {
+          const b = behind - j;
+          /* signing: the next sheet already carries its waiting content (hidden) so it can rise into the front spot */
+          return b === 1 && signing
+            ? `<span class="ms-ill__sheet ms-ill__sheet--back-1 ms-ill__sheet--next" aria-hidden="true"><span class="ms-ill__lines">${lines}</span><span class="ms-ill__mark">${LOADER}</span><span class="ms-ill__foot">${statusLine(ILL_STATUS.wait)}</span></span>`
+            : `<span class="ms-ill__sheet ms-ill__sheet--back-${b}" aria-hidden="true"></span>`;
+        }).join("")}
+        <span class="ms-ill__sheet ms-ill__sheet--front" aria-hidden="true" data-tooltip-text="${esc(d.name)}">
+          <span class="ms-ill__lines">${lines}</span>
+          ${signing || st.loader ? `<span class="ms-ill__mark">${LOADER}${signing ? SIG_SVG : ""}</span>` : ""}
+          <span class="ms-ill__foot">${signing ? `<span class="ms-ill__swap">${statusLine(ILL_STATUS.wait)}${statusLine(ILL_STATUS.signed)}</span>` : statusLine(st)}</span>
+        </span>
+        ${n > 1 ? `<span class="ms-ill__count" aria-hidden="true">Documentul ${i + 1} din ${n}</span>` : ""}
       </div>`;
   }
   /* the code = the focal element (v9c, user: live msign.gov.md hierarchy — title · code · one waiting indicator ·
@@ -770,30 +801,45 @@
     const a = S.a2;
     const low = a.left <= 60;
     const code = codeAt(a.index);
-    return `<div class="ms-code2${low ? " is-low" : ""}${a.phase === "entering" ? " is-entering" : ""}">
-        <p class="ms-code2__digits"><span class="sr-only">Codul de verificare: ${code.split("").join(" ")}</span>${code.split("").map((c) => `<span class="ms-code2__digit" aria-hidden="true">${esc(c)}</span>`).join("")}</p>
-        <p class="ms-code2__timer" role="timer" aria-live="off">${icon("time", 16)}<span>Codul expiră în <strong data-ms-clock>${clock(a.left)}</strong></span></p>
+    const entering = a.phase === "entering";
+    const prev = entering && a.index > 0 ? codeAt(a.index - 1) : "";
+    /* v9e: a new code rolls in — each tile: the old digit slides up and out, the new one slides up in (odometer),
+       staggered 60, 350 each, + a short brand-tint pulse; reduced motion = instant swap + the pulse */
+    const tile = (c, j) => prev
+      ? `<span class="ms-code2__digit" aria-hidden="true"><span class="ms-code2__roll"><span>${esc(prev[j] || "")}</span><span>${esc(c)}</span></span></span>`
+      : `<span class="ms-code2__digit" aria-hidden="true">${esc(c)}</span>`;
+    return `<div class="ms-code2${low ? " is-low" : ""}${entering ? " is-entering" : ""}${prev ? " is-rolling" : ""}">
+        <p class="ms-code2__digits"><span class="sr-only">Codul de verificare: ${code.split("").join(" ")}</span>${code.split("").map(tile).join("")}</p>
+        <p class="ms-code2__timer" role="timer" aria-live="off"><span class="ms-code2__clock">${RING}<span>Expiră în <strong data-ms-clock>${clock(a.left)}</strong></span></span></p>
       </div>`;
   }
-  const quiet = (text) => `<p class="ms-sign-quiet">${text}</p>`;
+  /* v9e (EVO app countdown): a 20px ring, grey track + brand arc that depletes from 12 o'clock over the code's 5:00;
+     the last 60 s arc + time turn warning; it refills with a short ease when the next document's code arrives */
+  const RING = `<span class="ms-ring" aria-hidden="true" data-ms-ring><svg class="ms-ring__svg" viewBox="0 0 20 20" focusable="false"><circle class="ms-ring__track" cx="10" cy="10" r="8.75"/><circle class="ms-ring__arc" cx="10" cy="10" r="8.75" pathLength="1"/></svg></span>`;
+  const ringPart = () => Math.max(0, Math.min(1, S.a2.left / VALID_SECONDS)).toFixed(4);
+  function syncRing(refill) {
+    const ring = sm.querySelector("[data-ms-ring]");
+    if (!ring) return;
+    if (!refill) { ring.style.setProperty("--ms-ring-p", ringPart()); return; }
+    ring.style.setProperty("--ms-ring-p", "0");
+    ring.classList.add("is-refill");
+    void ring.getBoundingClientRect();
+    ring.style.setProperty("--ms-ring-p", ringPart());
+    later(() => ring.classList.remove("is-refill"), 450);
+  }
   /* EVO web card (WEB-05b / WEB-04, user): everything centred in the content — icon · title (+ one line) · code · lines */
   const modalHead = (title, sub = "") => `<div class="ms-sign-titles"><h2 class="ms-sign-title" id="ms-sign-title" tabindex="-1">${esc(title)}</h2>${sub ? `<p class="ms-sign-sub">${sub}</p>` : ""}</div>`;
-  const allOrNothing = (n) => (n > 1 ? "Se semnează toate documentele sau niciunul. " : "");
 
   function modalA2() {
     const n = signable().length;
     const a = S.a2;
     const i = Math.min(a.index, n - 1);
     return `<div class="modal-content ms-sign-body">
-        ${modalHead("Confirmă pe telefon", `Ți-am trimis cererea pe telefonul <span class="ms-sign-sub__nowrap">${esc(prettyPhone())}</span>.`)}
-        ${stackHtml(i, { phase: a.phase || "", tagHtml: tag("Se confirmă acum", "brand") })}
+        ${illustrationHtml(i, { phase: a.phase || "" })}
+        ${modalHead("Confirmă semnătura pe telefon", "Introdu PIN-ul pe telefon doar dacă vezi același cod.")}
         ${a.offline ? notice("warning", "<strong>Conexiunea s-a întrerupt.</strong> Verificăm din nou automat. Nu închide pagina.", { role: "status" }) : ""}
         ${a.left <= 60 && !a.offline ? notice("warning", "<strong>Mai ai mai puțin de un minut.</strong> Confirmă pe telefon înainte să expire codul.") : ""}
         ${codeHtml()}
-        <div class="ms-sign-lines">
-          <p class="ms-sign-lines__main">Verifică dacă pe telefon apare același cod, apoi introdu PIN-ul. Dacă e alt cod, nu introduce PIN-ul.</p>
-          ${quiet(`${allOrNothing(n)}Nu închide pagina până la final.`)}
-        </div>
       </div>
       ${a.offline ? `<div class="modal--footer"><div class="modal-buttons"><button class="btn btn-neutral btn-rounded" type="button" data-ms-sign-back>Înapoi la metode</button></div></div>` : ""}`;
   }
@@ -801,10 +847,9 @@
     const n = signable().length;
     const card = S.method === "card";
     return `<div class="modal-content ms-sign-body">
-        ${modalHead("Continuă în MoldSign Desktop", `${methodLine()} Am deschis cererea de semnare acolo.`)}
-        ${stackHtml(0, { tagHtml: tag("Se semnează în MoldSign", "brand") })}
-        <p class="ms-sign-lead">${card ? "Introdu în MoldSign Desktop PIN-ul de semnare primit odată cu buletinul de identitate." : "Introdu în MoldSign Desktop PIN-ul tokenului."}</p>
-        ${quiet(`MSign nu îți cere niciodată PIN-ul. ${n > 1 ? "Se semnează toate documentele sau niciunul. " : ""}Nu închide pagina până la final.`)}
+        ${illustrationHtml(0, { status: "desktop" })}
+        ${modalHead("Continuă în MoldSign Desktop")}
+        <p class="ms-sign-lead">${card ? "Introdu acolo PIN-ul de semnare primit odată cu buletinul." : "Introdu acolo PIN-ul tokenului."}</p>
       </div>`;
   }
   function modalFail() {
@@ -812,8 +857,8 @@
     const n = signable().length;
     const phone = S.method === "mobile" && (S.fail.reason === "refused" || S.fail.reason === "timeout");
     return `<div class="modal-content ms-sign-body">
+        ${phone ? illustrationHtml(S.fail.index, { status: S.fail.reason === "timeout" ? "timeout" : "refused" }) : ""}
         ${modalHead(f.title)}
-        ${phone ? stackHtml(S.fail.index, { tagHtml: tag(S.fail.reason === "timeout" ? "Neconfirmat" : "Refuzat", S.fail.reason === "timeout" ? "warning" : "danger") }) : ""}
         ${notice(S.fail.reason === "timeout" ? "warning" : "error", `${f.msg(n, S.fail.index)} ${n === 1 ? "Documentul tău este păstrat." : "Documentele tale sunt păstrate."}`, { role: "alert" })}
       </div>
       <div class="modal--footer"><div class="modal-buttons">
@@ -880,6 +925,8 @@
     const sim = simHtml(mode);
     smSim.innerHTML = sim;
     smSim.hidden = !sim;
+    sm.style.setProperty("--ms-sim-h", sim ? `${Math.ceil(smSim.getBoundingClientRect().height)}px` : "0px");
+    syncRing(S.a2.phase === "entering" && S.a2.index > 0);
     if (S.a2.phase === "entering") S.a2.phase = null; /* one-shot: the next document came in */
     if (!wasOpen) {
       sm.classList.add("is-active");
@@ -894,7 +941,6 @@
     return false;
   }
 
-  const prettyPhone = () => { const d = phoneDigits(S.a1.phone) || "69123456"; return `${dialOf()} ${d.slice(0, 2)} ${d.slice(2, 5)} ${d.slice(5)}`; };
 
   function screenDone() {
     const docs = signable();
@@ -1038,6 +1084,7 @@
       S.a2.left -= 1;
       const el = sm.querySelector("[data-ms-clock]");
       if (el) el.textContent = clock(S.a2.left);
+      syncRing(false);
       if (S.a2.left === 60) { announce("Mai ai un minut ca să confirmi pe telefon."); render(); }
       /* the code of the CURRENT document expires (v9a: one code + 5:00 per document) */
       if (S.a2.left <= 0) { window.clearInterval(S.tick); S.fail = { reason: "timeout", index: S.a2.index }; announce("Timpul a expirat. Niciun document nu a fost semnat."); go("fail"); }
@@ -1053,8 +1100,8 @@
   /* the phone confirmed the current document (v9c): the signature draws over the document and the check replaces the
      loader (900) → the document leaves upwards (300) → the next one comes in from below with its loader, new code and
      a fresh 5:00. Last document → the success moment. Reduced motion: instant swaps. Timings mirror css/msign.css. */
-  const SIGN_DRAW = 900;
-  const SIGN_LEAVE = 300;
+  const SIGN_DRAW = 1800; /* loader out 150 · ONE pen gesture 1200 (stroke 1012 + bits, constant speed) · „Semnat” 1400–1650 · pause 150 (css/msign.css v9e) */
+  const SIGN_LEAVE = 520; /* the sheet slides right + turns 7° + fades 360; the next one comes forward 200 → 500 */
   function phoneConfirm() {
     const n = signable().length;
     if (S.a2.offline || S.a2.phase === "signing" || S.a2.phase === "leaving") return;
@@ -1065,7 +1112,7 @@
       S.a2.index = done + 1;
       S.a2.left = VALID_SECONDS;
       S.a2.phase = reducedMotion() ? null : "entering";
-      announce(`Codul pentru documentul ${done + 2}: ${codeAt(done + 1).split("").join(" ")}.`);
+      announce(`Cod nou pentru documentul ${done + 2} din ${n}: ${codeAt(done + 1).split("").join(" ")}.`);
       render();
       startTimer();
     };
@@ -1076,8 +1123,10 @@
     later(() => {
       if (S.screen !== "a2") return;
       if (last) { S.a2.phase = null; finish(); return; }
+      /* leaving = a class on the same illustration (no re-render, the drawn signature stays): the sheet moves up, the
+         next one rises from the stack into the front spot (css/msign.css v9e) */
       S.a2.phase = "leaving";
-      render();
+      sm.querySelector(".ms-ill")?.classList.add("is-leaving");
       later(() => { if (S.screen === "a2") next(); }, SIGN_LEAVE);
     }, SIGN_DRAW);
   }

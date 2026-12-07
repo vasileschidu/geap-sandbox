@@ -471,6 +471,18 @@
    no content), then „+N documente · Vezi toate” (text-neutral Small + chevron, aria-expanded); open = every card,
    staggered in (stagger 50, close 250, ease-enter, fill backwards), „Restrânge” folds it back. Reduced motion: no
    animation. */
+/* one set of stack values for the step-2 card stack AND the signing-modal sheets (v9e, user: they must look alike) */
+.ms-cardstack,
+.ms-ill {
+  --ms-stack-top-bg: var(--color-background-base-secondary, #f5f5f5);
+  --ms-stack-top-radius: var(--border-radius-12, 12px);
+  --ms-stack-top-shadow: var(--drop-shadow-100);
+  --ms-stack-peek-bg: var(--color-background-base-tertiary, #f1f1f1);
+  --ms-stack-peek-radius: var(--border-radius-8, 8px);
+  --ms-stack-peek-1-opacity: 0.85;
+  --ms-stack-peek-2-opacity: 0.45;
+}
+
 .ms-cardstack {
   gap: var(--spacing-8, 8px);
 }
@@ -494,7 +506,7 @@
 
 /* the top card lifts a little off the layers (dropdown-level shadow), like a notification stack */
 .ms-cardstack__deck:not(.ms-cardstack__deck--open) .ms-cardstack__top > .ms-doc {
-  box-shadow: var(--drop-shadow-100);
+  box-shadow: var(--ms-stack-top-shadow);
 }
 
 /* open: the summary stays as the header, the document cards sit under it */
@@ -528,8 +540,8 @@
 }
 
 .ms-cardstack__peek {
-  background: var(--color-background-base-tertiary, #f1f1f1);
-  border-radius: var(--border-radius-8, 8px);
+  background: var(--ms-stack-peek-bg);
+  border-radius: var(--ms-stack-peek-radius);
   cursor: pointer;
   position: absolute;
   transition: background-color var(--motion-duration-fast, 150ms) var(--motion-ease-standard, ease);
@@ -538,7 +550,7 @@
 .ms-cardstack__peek--1 {
   bottom: var(--spacing-8, 8px);
   inset-inline: var(--spacing-12, 12px);
-  opacity: 0.85;
+  opacity: var(--ms-stack-peek-1-opacity);
   top: var(--spacing-16, 16px);
   z-index: 1;
 }
@@ -550,7 +562,7 @@
 .ms-cardstack__peek--2 {
   bottom: 0;
   inset-inline: var(--spacing-24, 24px);
-  opacity: 0.45;
+  opacity: var(--ms-stack-peek-2-opacity);
   top: var(--spacing-24, 24px);
   z-index: 0;
 }
@@ -1152,7 +1164,7 @@
   align-items: center;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-8, 8px);
+  gap: var(--spacing-16, 16px); /* v9e (user): the timer breathes 16 under the tiles */
   text-align: center;
 }
 
@@ -1162,7 +1174,7 @@
 
 .ms-code2__timer {
   align-items: center;
-  color: var(--color-text-base-tertiary, #757575);
+  color: var(--color-text-base-secondary, #383838);
   display: inline-flex;
   font-size: var(--font-size-fs-14, 14px);
   gap: var(--spacing-6, 6px);
@@ -1170,12 +1182,13 @@
 }
 
 .ms-code2__timer strong {
+  color: var(--color-text-base-default, #1a1a1a);
   font-variant-numeric: tabular-nums;
   font-weight: var(--font-weight-fw-medium, 500);
 }
 
-.ms-code2.is-low .ms-code2__timer {
-  color: var(--color-text-danger-default, #d92d20);
+.ms-code2.is-low .ms-code2__timer strong {
+  color: var(--color-text-warning-default, #b54708);
 }
 
 .ms-code2__digits {
@@ -1284,7 +1297,6 @@
     padding-right: var(--modal-phone-inset, 16px);
   }
 
-  .ms-sign-count,
   .ms-sign-lead,
   .ms-code2__timer {
     font-size: var(--font-size-fs-16, 16px);
@@ -1329,9 +1341,6 @@
   white-space: nowrap;
 }
 
-.ms-sim__label {
-  flex-basis: 100%;
-}
 
 
 /* v9b — the dialog title takes programmatic focus (open / mode change) without a visible ring; rings stay on controls */
@@ -1391,9 +1400,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ms-cardstack--modal.is-leaving .ms-cardstack__top,
-  .ms-cardstack--modal.is-leaving ~ .ms-code2,
-  .ms-cardstack--modal.is-entering .ms-cardstack__top,
   .ms-code2.is-entering .ms-code2__digit,
   .ms-code2.is-entering .ms-code2__timer {
     animation: none;
@@ -1500,51 +1506,492 @@
   }
 }
 
-/* ---- v9d: the step-2 card stack inside the signing modal (top = the current document, layers = still to sign) ---- */
-.ms-cardstack--modal {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-8, 8px);
+
+/* ---- v9e — illustration (EVO-WEB 3.0 „Card” 23111:59892): grey tile · stacked paper sheets · status · file tag ---- */
+.ms-ill {
+  /* one stack, centred; the sheet is A4 (width × 1.414), only its lower --ms-sheet-h shows */
+  --ms-sheet-w: min(calc(var(--spacing-40, 40px) * 8.75), calc(100% - var(--spacing-48, 48px)));
+  --ms-sheet-h: calc(var(--spacing-40, 40px) * 4.5);
+  --ms-sheet-x: calc(50% - var(--ms-sheet-w) / 2);
+  /* v9e (user try): no grey tile — the stack sits on the white modal, the sheets are the grey; only the lower part of an
+     A4 page shows, its top fades out to the modal white */
+  height: calc(var(--ms-sheet-h) + var(--spacing-16, 16px));
+  -webkit-mask-image: linear-gradient(to bottom, transparent, var(--color-background-base-default, #fff) 40%);
+  mask-image: linear-gradient(to bottom, transparent, var(--color-background-base-default, #fff) 40%);
+  overflow: hidden;
+  position: relative;
   text-align: left;
 }
 
-.ms-sign-count {
+.ms-ill__sheet {
+  aspect-ratio: 1 / 1.414; /* A4 */
+  background: var(--ms-stack-peek-bg);
+  border-radius: var(--ms-stack-peek-radius);
+  bottom: calc(100% - var(--ms-sheet-h));
+  box-sizing: border-box;
+  left: var(--ms-sheet-x);
+  position: absolute;
+  width: var(--ms-sheet-w);
+}
+
+/* v9e (user): the documents still to sign sit close behind like the step-2 card stack (.ms-cardstack__peek: each
+   layer peeks 8 lower, 12 narrower per side, centred, same fill / radius / opacity); no border, no shadow */
+.ms-ill__sheet--back-1 {
+  bottom: calc(100% - var(--ms-sheet-h) - var(--spacing-8, 8px));
+  left: calc(var(--ms-sheet-x) + var(--spacing-12, 12px));
+  opacity: var(--ms-stack-peek-1-opacity);
+  width: calc(var(--ms-sheet-w) - var(--spacing-24, 24px));
+}
+
+.ms-ill__sheet--back-2 {
+  bottom: calc(100% - var(--ms-sheet-h) - var(--spacing-16, 16px));
+  left: calc(var(--ms-sheet-x) + var(--spacing-24, 24px));
+  opacity: var(--ms-stack-peek-2-opacity);
+  width: calc(var(--ms-sheet-w) - var(--spacing-48, 48px));
+}
+
+/* front = the step-2 stack's top card (fill + radius + shadow) */
+.ms-ill__sheet--front {
+  background: var(--ms-stack-top-bg);
+  border-radius: var(--ms-stack-top-radius);
+  box-shadow: var(--ms-stack-top-shadow);
+  z-index: 1;
+}
+
+.ms-ill__sheet--front,
+.ms-ill__sheet--next {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-48, 48px); /* the loader / signature spot sits between the last lines and the status */
+  justify-content: flex-end;
+  padding: var(--spacing-16, 16px) var(--spacing-24, 24px);
+}
+
+/* the next sheet carries its waiting content hidden until it rises */
+.ms-ill__sheet--next > * {
+  opacity: 0;
+}
+
+.ms-ill__lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-12, 12px);
+}
+
+.ms-ill__row {
+  display: flex;
+  gap: var(--spacing-8, 8px);
+}
+
+.ms-ill__bar {
+  background: var(--color-border-base-default, #d9d9d9); /* reads clearly on the grey front sheet */
+  border-radius: var(--border-radius-full, 999px);
+  display: block;
+  height: var(--spacing-6, 6px);
+}
+
+.ms-ill__bar--14 { width: 14%; }
+.ms-ill__bar--16 { width: 16%; }
+.ms-ill__bar--18 { width: 18%; }
+.ms-ill__bar--20 { width: 20%; }
+.ms-ill__bar--24 { width: 24%; }
+.ms-ill__bar--26 { width: 26%; }
+.ms-ill__bar--28 { width: 28%; }
+.ms-ill__bar--30 { width: 30%; }
+.ms-ill__bar--34 { width: 34%; }
+.ms-ill__bar--36 { width: 36%; }
+.ms-ill__bar--40 { width: 40%; }
+.ms-ill__bar--44 { width: 44%; }
+
+.ms-ill__foot {
+  display: grid;
+}
+
+.ms-ill__swap {
+  display: grid;
+}
+
+.ms-ill__swap > * {
+  grid-area: 1 / 1;
+}
+
+.ms-ill__status {
+  align-items: center;
+  display: inline-flex;
+  font-size: var(--font-size-fs-12, 12px);
+  font-weight: var(--font-weight-fw-semibold, 600);
+  gap: var(--spacing-6, 6px);
+  line-height: var(--line-height-lh-16, 16px);
+}
+
+.ms-ill__status .icon,
+.ms-ill__status .spinner {
+  flex: none;
+}
+
+.ms-ill__status--wait { color: var(--color-text-brand-default, #0058d2); }
+.ms-ill__status--signed { color: var(--color-text-positive-default, #039855); }
+.ms-ill__status--error { color: var(--color-text-danger-default, #d92d20); }
+.ms-ill__status--warning { color: var(--color-text-warning-default, #b54708); }
+
+/* „2 din 5” — quiet, centred under the stack (the file name is the front sheet's tooltip) */
+.ms-ill:has(.ms-ill__count) {
+  height: calc(var(--ms-sheet-h) + var(--spacing-32, 32px) + var(--line-height-lh-16, 16px));
+}
+
+.ms-ill__count {
+  color: var(--color-text-base-tertiary, #757575);
+  font-size: var(--font-size-fs-12, 12px);
+  left: 0;
+  line-height: var(--line-height-lh-16, 16px);
+  position: absolute;
+  right: 0;
+  text-align: center;
+  top: calc(var(--ms-sheet-h) + var(--spacing-32, 32px));
+}
+
+/* one spot on the sheet: waiting = the brand loader; confirm = the loader fades, the signature draws in its place,
+   then the 0/1 trail reveals left → right (EVO-WEB 23111:59882) */
+.ms-ill__mark {
+  align-items: flex-end;
+  bottom: calc(var(--spacing-32, 32px) + var(--spacing-8, 8px));
+  display: flex;
+  height: var(--spacing-48, 48px);
+  left: var(--spacing-24, 24px);
+  position: absolute;
+  right: var(--spacing-24, 24px);
+}
+
+.ms-ill__loader {
+  display: inline-flex;
+}
+
+.ms-ill__sig {
+  bottom: 0;
+  height: 100%;
+  left: 0;
+  max-width: 100%;
+  width: auto;
+  overflow: visible;
+  position: absolute;
+}
+
+.ms-ill__stop-brand { stop-color: var(--color-icon-brand-default, #0058d2); }
+.ms-ill__stop-violet { stop-color: var(--purple-400, #b287fb); }
+
+.ms-ill__sig-main {
+  /* ONE continuous gesture (user): linear, constant pen speed = (path 517 + bits 96 units) / 1200 ms ≈ 0.511 u/ms →
+     stroke 517 / 0.511 = 1012 ms; the 0/1 trail then follows at the same speed (5.4 units = 10.6 ms per digit) */
+  animation: ms-sign-draw 1012ms linear var(--motion-duration-fast, 150ms) backwards;
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+  stroke-width: var(--spacing-6, 6px);
+}
+
+.ms-ill__bits {
+  fill: var(--purple-400, #b287fb);
+}
+
+.ms-ill__bits > use {
+  animation: ms-ill-bit 40ms linear calc(1162ms + var(--ms-bit-i, 0) * 10.6ms) backwards;
+}
+
+.ms-ill__bits > use:nth-child(1) { --ms-bit-i: 0; }
+.ms-ill__bits > use:nth-child(2) { --ms-bit-i: 1; }
+.ms-ill__bits > use:nth-child(3) { --ms-bit-i: 2; }
+.ms-ill__bits > use:nth-child(4) { --ms-bit-i: 3; }
+.ms-ill__bits > use:nth-child(5) { --ms-bit-i: 4; }
+.ms-ill__bits > use:nth-child(6) { --ms-bit-i: 5; }
+.ms-ill__bits > use:nth-child(7) { --ms-bit-i: 6; }
+.ms-ill__bits > use:nth-child(8) { --ms-bit-i: 7; }
+.ms-ill__bits > use:nth-child(9) { --ms-bit-i: 8; }
+.ms-ill__bits > use:nth-child(10) { --ms-bit-i: 9; }
+.ms-ill__bits > use:nth-child(11) { --ms-bit-i: 10; }
+.ms-ill__bits > use:nth-child(12) { --ms-bit-i: 11; }
+.ms-ill__bits > use:nth-child(13) { --ms-bit-i: 12; }
+.ms-ill__bits > use:nth-child(14) { --ms-bit-i: 13; }
+.ms-ill__bits > use:nth-child(15) { --ms-bit-i: 14; }
+.ms-ill__bits > use:nth-child(16) { --ms-bit-i: 15; }
+.ms-ill__bits > use:nth-child(17) { --ms-bit-i: 16; }
+.ms-ill__bits > use:nth-child(18) { --ms-bit-i: 17; animation-duration: 120ms; animation-timing-function: var(--motion-ease-enter, ease-out); } /* only the last digit eases out */
+
+.ms-ill.is-signing .ms-ill__sheet--front .ms-ill__loader {
+  animation: ms-ill-out var(--motion-duration-fast, 150ms) var(--motion-ease-exit, ease-in) forwards;
+}
+
+
+@keyframes ms-ill-bit {
+  from { opacity: 0; }
+}
+
+/* status: „Se așteaptă semnătura” fades, the green „Semnat” pops once the signature is drawn (900) */
+.ms-ill.is-signing .ms-ill__swap > :first-child {
+  animation: ms-ill-out var(--motion-duration-fast, 150ms) var(--motion-ease-exit, ease-in) 1250ms forwards;
+}
+
+.ms-ill.is-signing .ms-ill__swap > :last-child {
+  animation: ms-sign-pop var(--motion-duration-close, 250ms) var(--motion-ease-enter, ease-out) 1400ms backwards;
+}
+
+
+/* hand-over (user): after a 150 pause the signed sheet slides out to the RIGHT, turns 7° clockwise and fades (360,
+   ease-in — the first right-slide + 20%); from 200 the next sheet comes forward from the back-1 layer into the front
+   spot (300), its content fades in; back-2 steps to back-1. Then a re-render with the same geometry, the tiles roll. */
+.ms-ill {
+  --ms-ease-calm: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.ms-ill.is-leaving .ms-ill__sheet--front {
+  animation: ms-ill-leave 360ms var(--motion-ease-exit, ease-in) forwards;
+}
+
+.ms-ill.is-leaving .ms-ill__sheet--next {
+  animation: ms-ill-rise 300ms var(--ms-ease-calm) 200ms forwards;
+}
+
+.ms-ill.is-leaving .ms-ill__sheet--next > * {
+  animation: ms-ill-in 200ms var(--ms-ease-calm) 300ms forwards;
+}
+
+.ms-ill.is-leaving .ms-ill__sheet--back-2 {
+  animation: ms-ill-step 300ms var(--ms-ease-calm) 200ms forwards;
+}
+
+.ms-ill.is-leaving .ms-ill__count,
+.ms-ill.is-leaving ~ .ms-code2 .ms-code2__timer {
+  animation: ms-ill-out 250ms var(--ms-ease-calm) forwards;
+}
+
+.ms-ill.is-entering .ms-ill__sheet--back-2,
+.ms-ill.is-entering .ms-ill__count {
+  animation: ms-code-in 300ms var(--ms-ease-calm) backwards;
+}
+
+@keyframes ms-ill-out {
+  to { opacity: 0; }
+}
+
+@keyframes ms-ill-in {
+  to { opacity: 1; }
+}
+
+@keyframes ms-ill-leave {
+  to { opacity: 0; transform: translateX(calc(var(--spacing-40, 40px) * 3)) rotate(7deg); }
+}
+
+/* the gradient defs stay paintable (display:none would drop the gradient) */
+.ms-ill__defs {
+  height: 0;
+  position: absolute;
+  width: 0;
+}
+
+@keyframes ms-ill-rise {
+  to {
+    background: var(--ms-stack-top-bg);
+    border-radius: var(--ms-stack-top-radius);
+    bottom: calc(100% - var(--ms-sheet-h));
+    box-shadow: var(--ms-stack-top-shadow);
+    left: var(--ms-sheet-x);
+    opacity: 1;
+    width: var(--ms-sheet-w);
+  }
+}
+
+@keyframes ms-ill-step {
+  to {
+    bottom: calc(100% - var(--ms-sheet-h) - var(--spacing-8, 8px));
+    left: calc(var(--ms-sheet-x) + var(--spacing-12, 12px));
+    opacity: var(--ms-stack-peek-1-opacity);
+    width: calc(var(--ms-sheet-w) - var(--spacing-24, 24px));
+  }
+}
+
+/* ---- v9e — a new code rolls in: odometer per tile (old up and out, new up in), stagger 60, 350 each, brand pulse ---- */
+.ms-code2__digit {
+  overflow: hidden;
+  position: relative;
+}
+
+.ms-code2__roll {
+  display: flex;
+  flex-direction: column;
+  height: 200%;
+  left: 0;
+  position: absolute;
+  top: 0;
+  transform: translateY(-50%);
+  width: 100%;
+}
+
+.ms-code2__roll > span {
+  align-items: center;
+  display: flex;
+  flex: 1 1 0;
+  justify-content: center;
+}
+
+.ms-code2.is-rolling .ms-code2__digit {
+  animation: ms-tile-pulse calc(var(--motion-duration-base, 300ms) * 2) var(--motion-ease-standard, ease-out) calc(var(--ms-digit-i, 0) * 60ms) backwards;
+}
+
+.ms-code2.is-rolling .ms-code2__roll {
+  animation: ms-tile-roll 350ms var(--motion-ease-standard, ease-out) calc(var(--motion-duration-fast, 150ms) + var(--ms-digit-i, 0) * 60ms) backwards;
+}
+
+.ms-code2__digits > .ms-code2__digit:nth-child(2) { --ms-digit-i: 0; }
+.ms-code2__digits > .ms-code2__digit:nth-child(3) { --ms-digit-i: 1; }
+.ms-code2__digits > .ms-code2__digit:nth-child(4) { --ms-digit-i: 2; }
+.ms-code2__digits > .ms-code2__digit:nth-child(5) { --ms-digit-i: 3; }
+
+/* the rolling tiles replace the plain digit fade */
+.ms-code2.is-rolling .ms-code2__digit {
+  opacity: 1;
+}
+
+@keyframes ms-tile-roll {
+  from { transform: translateY(0); }
+}
+
+@keyframes ms-tile-pulse {
+  from { background: var(--color-background-brand-secondary-active, #a3c3ef); }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-ill__sig-main,
+  .ms-ill__bits > use,
+  .ms-ill.is-signing .ms-ill__sheet--front .ms-ill__loader,
+  .ms-ill.is-signing .ms-ill__swap > *,
+  .ms-ill.is-leaving .ms-ill__sheet--front,
+  .ms-ill.is-leaving .ms-ill__sheet--next,
+  .ms-ill.is-leaving .ms-ill__sheet--next > *,
+  .ms-ill.is-leaving .ms-ill__sheet--back-2,
+  .ms-ill.is-leaving .ms-ill__count,
+  .ms-ill.is-entering .ms-ill__sheet--back-2,
+  .ms-ill.is-entering .ms-ill__count,
+  .ms-code2.is-rolling .ms-code2__roll {
+    animation: none;
+  }
+
+  .ms-ill.is-signing .ms-ill__swap > :first-child,
+  .ms-ill.is-signing .ms-ill__sheet--front .ms-ill__loader {
+    opacity: 0;
+  }
+}
+
+/* ---- v9e — countdown ring (EVO app): 20 · stroke 2.5 · grey track + brand arc depleting from 12 o'clock ---- */
+.ms-ring {
+  display: inline-flex;
+  flex: none;
+  height: var(--spacing-20, 20px);
+  width: var(--spacing-20, 20px);
+}
+
+.ms-ring__svg {
+  height: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
+  width: 100%;
+}
+
+.ms-ring__svg circle {
+  fill: none;
+  stroke-width: calc(var(--border-width-1-5, 1.5px) + var(--border-width-1, 1px));
+}
+
+.ms-ring__track {
+  stroke: var(--color-border-base-default, #d9d9d9);
+}
+
+.ms-ring__arc {
+  stroke: var(--color-icon-brand-default, #0058d2);
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--ms-ring-p, 1));
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear, stroke var(--motion-duration-base, 300ms) var(--motion-ease-standard, ease-out);
+}
+
+.ms-ring.is-refill .ms-ring__arc {
+  transition: stroke-dashoffset 400ms var(--motion-ease-enter, ease-out);
+}
+
+.ms-code2.is-low .ms-ring__arc {
+  stroke: var(--color-icon-warning-default, #dc6803);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-ring__arc,
+  .ms-ring.is-refill .ms-ring__arc {
+    transition: none;
+  }
+}
+
+/* ---- v9e — the prototype test strip floats fixed at the bottom of the viewport, over the scrim, the dialog stays centred ---- */
+.ms-sign-overlay > .ms-sim {
+  bottom: var(--spacing-16, 16px);
+  box-shadow: var(--drop-shadow-100);
+  flex-wrap: nowrap;
+  left: 50%;
+  max-width: calc(100vw - var(--spacing-32, 32px));
+  position: fixed;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  width: max-content;
+  z-index: 2;
+}
+
+.ms-sign-overlay > .ms-sim .ms-sim__label {
+  padding-right: var(--spacing-4, 4px);
+}
+
+@media (max-width: 760px) {
+  /* phones: fixed at the bottom too, over the sheet (whose content keeps clear of it); may wrap to two rows */
+  body .modal-overlay.ms-sign-overlay.is-active {
+    padding-bottom: var(--ms-sim-h, 0px);
+  }
+
+  .ms-sign-overlay > .ms-sim {
+    border-radius: 0;
+    border-width: var(--border-width-1, 1px) 0 0;
+    bottom: 0;
+    box-shadow: none;
+    flex-wrap: wrap;
+    left: 0;
+    max-width: none;
+    transform: none;
+    white-space: normal;
+    width: 100%;
+  }
+
+}
+
+/* v9e — step 2: the all-or-nothing rule, one quiet line right above „Semnează” (n > 1) */
+.ms-allnote {
   color: var(--color-text-base-tertiary, #757575);
   font-size: var(--font-size-fs-14, 14px);
   line-height: var(--line-height-lh-20, 20px);
   margin: 0;
-  text-align: center;
+  text-align: right;
 }
 
-/* inside the dialog the layers are only depth, not a control */
-.ms-cardstack--modal .ms-cardstack__peek,
-.ms-cardstack--modal .ms-cardstack__peek:hover {
-  background: var(--color-background-base-tertiary, #f1f1f1);
-  cursor: default;
+@media (max-width: 760px) {
+  .ms-allnote {
+    font-size: var(--font-size-fs-16, 16px);
+    line-height: var(--line-height-lh-24, 24px);
+    text-align: left;
+  }
 }
 
-/* confirmed → the signed card slides up and fades; the next one rises from the stack underneath */
-.ms-cardstack--modal.is-leaving .ms-cardstack__top {
-  animation: ms-stack-leave var(--motion-duration-base, 300ms) var(--motion-ease-exit, ease-in) forwards;
+/* v9e — under the code only the countdown: ring + „Expiră în 3:27” as one unit */
+.ms-code2 > p.ms-code2__timer {
+  display: block;
 }
 
-.ms-cardstack--modal.is-leaving ~ .ms-code2 {
-  animation: ms-stack-fade var(--motion-duration-base, 300ms) var(--motion-ease-exit, ease-in) forwards;
-}
-
-.ms-cardstack--modal.is-entering .ms-cardstack__top {
-  animation: ms-stack-reveal calc(var(--motion-duration-base, 300ms) + var(--motion-stagger, 50ms)) var(--motion-ease-enter, ease-out) backwards;
-  transform-origin: 50% 100%;
-}
-
-@keyframes ms-stack-leave {
-  to { opacity: 0; transform: translateY(calc(var(--spacing-24, 24px) * -1)); }
-}
-
-@keyframes ms-stack-fade {
-  to { opacity: 0; }
-}
-
-@keyframes ms-stack-reveal {
-  from { opacity: 0.4; transform: translateY(var(--spacing-12, 12px)) scale(0.96); }
+.ms-code2__clock {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--spacing-6, 6px);
+  vertical-align: bottom;
+  white-space: nowrap;
 }
