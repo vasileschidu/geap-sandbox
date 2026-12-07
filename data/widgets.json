@@ -48,7 +48,7 @@
         ] },
         { "at": "2026-10-08T11:30:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Publicarea widget-ului", "detail": "Versiunea 2 · Ordinea ca în sursa de date și praguri de culoare la 10 dosare." },
         { "at": "2026-09-15T09:05:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Publicarea widget-ului", "detail": "Versiunea 1 · Widget nou pentru tabloul de bord al directorilor." },
-        { "at": "2026-09-14T10:20:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Crearea widget-ului", "detail": "Ciornă · Global · Registru Dosare · Bare" }
+        { "at": "2026-09-14T10:20:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Crearea widget-ului", "detail": "Schiță · Global · Registru Dosare · Bare" }
       ]
     },
     {
@@ -79,7 +79,7 @@
       "history": [
         { "at": "2026-10-20T10:15:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Publicarea widget-ului", "detail": "Versiunea 2 · Grupare pe luni în loc de săptămâni." },
         { "at": "2026-10-02T08:40:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Publicarea widget-ului", "detail": "Versiunea 1 · KPI „Cereri procesate în termen” pe luni, cu linia țintei." },
-        { "at": "2026-10-01T09:00:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Crearea widget-ului", "detail": "Ciornă · Global · Registru Dosare · Bare · KPI T-01" }
+        { "at": "2026-10-01T09:00:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Crearea widget-ului", "detail": "Schiță · Global · Registru Dosare · Bare · KPI T-01" }
       ]
     },
     {
@@ -99,7 +99,7 @@
       ],
       "history": [
         { "at": "2026-10-06T09:12:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Publicarea widget-ului", "detail": "Versiunea 1 · Dosarele întârziate, pe servicii." },
-        { "at": "2026-10-05T14:00:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Crearea widget-ului", "detail": "Ciornă · Global · Registru Dosare · Bare suprapuse" }
+        { "at": "2026-10-05T14:00:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Crearea widget-ului", "detail": "Schiță · Global · Registru Dosare · Bare suprapuse" }
       ]
     },
     {
@@ -119,11 +119,11 @@
       ],
       "history": [
         { "at": "2026-10-09T11:40:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Publicarea widget-ului", "detail": "Versiunea 1 · Harta de căldură a depunerilor." },
-        { "at": "2026-10-09T11:00:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Crearea widget-ului", "detail": "Ciornă · Global · Registru Dosare · Hartă de căldură" }
+        { "at": "2026-10-09T11:00:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Crearea widget-ului", "detail": "Schiță · Global · Registru Dosare · Hartă de căldură" }
       ]
     },
     {
-      "id": "WGT-0005", "level": "Global", "status": "Ciornă",
+      "id": "WGT-0005", "level": "Global", "status": "Schiță",
       "createdAt": "2026-11-04T16:05:00", "createdBy": "Anastasia Cojocaru", "updatedAt": "2026-11-05T09:20:00", "updatedBy": "Anastasia Cojocaru",
       "config": {
         "titles": { "ro": "Durata medie de procesare", "ru": "", "en": "" },
@@ -137,7 +137,7 @@
       "versions": [],
       "history": [
         { "at": "2026-11-05T09:20:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Modificarea widget-ului", "detail": "Perioada de comparație: — → Aceeași perioadă a anului precedent" },
-        { "at": "2026-11-04T16:05:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Crearea widget-ului", "detail": "Ciornă · Global · Registru Dosare · Linie sau arie" }
+        { "at": "2026-11-04T16:05:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Crearea widget-ului", "detail": "Schiță · Global · Registru Dosare · Linie sau arie" }
       ]
     },
     {
@@ -157,7 +157,7 @@
       ],
       "history": [
         { "at": "2026-10-12T10:30:00", "by": "Victor Lungu", "role": "Utilizator cu permisiunea «Gestionarea widget-urilor» · ANSP", "event": "Publicarea widget-ului", "detail": "Versiunea 1 · Structura pe statut pentru supervizori." },
-        { "at": "2026-10-12T10:00:00", "by": "Victor Lungu", "role": "Utilizator cu permisiunea «Gestionarea widget-urilor» · ANSP", "event": "Crearea widget-ului", "detail": "Ciornă · Autoritate ANSP · Registru Dosare · Sectoare sau inel" }
+        { "at": "2026-10-12T10:00:00", "by": "Victor Lungu", "role": "Utilizator cu permisiunea «Gestionarea widget-urilor» · ANSP", "event": "Crearea widget-ului", "detail": "Schiță · Autoritate ANSP · Registru Dosare · Sectoare sau inel" }
       ]
     },
     {
@@ -198,7 +198,7 @@
         { "at": "2026-11-05T17:02:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Modificarea widget-ului", "detail": "Perioada de comparație: Luna precedentă → Trimestrul precedent" },
         { "at": "2026-10-14T12:20:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Publicarea widget-ului", "detail": "Versiunea 2 · Statutul dosarului ca a doua grupare." },
         { "at": "2026-09-21T09:00:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Publicarea widget-ului", "detail": "Versiunea 1 · Tabel agregat pe servicii." },
-        { "at": "2026-09-20T13:00:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Crearea widget-ului", "detail": "Ciornă · Global · Registru Dosare · Tabel agregat" }
+        { "at": "2026-09-20T13:00:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Crearea widget-ului", "detail": "Schiță · Global · Registru Dosare · Tabel agregat" }
       ]
     },
     {
@@ -218,7 +218,7 @@
       ],
       "history": [
         { "at": "2026-10-16T10:00:00", "by": "Victor Lungu", "role": "Utilizator cu permisiunea «Gestionarea widget-urilor» · ANSP", "event": "Publicarea widget-ului", "detail": "Versiunea 1 · Pâlnia dosarelor pentru director." },
-        { "at": "2026-10-16T09:30:00", "by": "Victor Lungu", "role": "Utilizator cu permisiunea «Gestionarea widget-urilor» · ANSP", "event": "Crearea widget-ului", "detail": "Ciornă · Autoritate ANSP · Registru Dosare · Pâlnie" }
+        { "at": "2026-10-16T09:30:00", "by": "Victor Lungu", "role": "Utilizator cu permisiunea «Gestionarea widget-urilor» · ANSP", "event": "Crearea widget-ului", "detail": "Schiță · Autoritate ANSP · Registru Dosare · Pâlnie" }
       ]
     },
     {
@@ -239,11 +239,11 @@
       "history": [
         { "at": "2026-10-28T11:00:00", "by": "Victor Lungu", "role": "Utilizator cu permisiunea «Gestionarea widget-urilor» · ANSP", "event": "Dezactivat pentru autoritate", "detail": "ANSP" },
         { "at": "2026-10-10T15:30:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Publicarea widget-ului", "detail": "Versiunea 1 · Încasările pe servicii." },
-        { "at": "2026-10-10T15:00:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Crearea widget-ului", "detail": "Ciornă · Global · Registru note de plată · Treemap" }
+        { "at": "2026-10-10T15:00:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Crearea widget-ului", "detail": "Schiță · Global · Registru note de plată · Treemap" }
       ]
     },
     {
-      "id": "WGT-0010", "level": "Autoritate", "authority": "ansp", "status": "Ciornă",
+      "id": "WGT-0010", "level": "Autoritate", "authority": "ansp", "status": "Schiță",
       "createdAt": "2026-11-02T14:10:00", "createdBy": "Victor Lungu", "updatedAt": "2026-11-02T14:40:00", "updatedBy": "Victor Lungu",
       "config": {
         "titles": { "ro": "Durata procesării sub control", "ru": "", "en": "" },
@@ -256,7 +256,7 @@
       },
       "versions": [],
       "history": [
-        { "at": "2026-11-02T14:10:00", "by": "Victor Lungu", "role": "Utilizator cu permisiunea «Gestionarea widget-urilor» · ANSP", "event": "Crearea widget-ului", "detail": "Ciornă · Autoritate ANSP · Registru Dosare · Diagramă de control" }
+        { "at": "2026-11-02T14:10:00", "by": "Victor Lungu", "role": "Utilizator cu permisiunea «Gestionarea widget-urilor» · ANSP", "event": "Crearea widget-ului", "detail": "Schiță · Autoritate ANSP · Registru Dosare · Diagramă de control" }
       ]
     },
     {
@@ -276,7 +276,7 @@
       ],
       "history": [
         { "at": "2026-10-03T10:25:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Publicarea widget-ului", "detail": "Versiunea 1 · Plăcuța KPI V-01." },
-        { "at": "2026-10-03T10:00:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Crearea widget-ului", "detail": "Ciornă · Global · Registru Dosare · Plăcuță simplă · KPI V-01" }
+        { "at": "2026-10-03T10:00:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Crearea widget-ului", "detail": "Schiță · Global · Registru Dosare · Plăcuță simplă · KPI V-01" }
       ]
     },
     {
@@ -296,7 +296,7 @@
       ],
       "history": [
         { "at": "2026-10-21T12:20:00", "by": "Victor Lungu", "role": "Utilizator cu permisiunea «Gestionarea widget-urilor» · ANSP", "event": "Publicarea widget-ului", "detail": "Versiunea 1 · Lista dosarelor suspendate ale serviciului." },
-        { "at": "2026-10-21T12:00:00", "by": "Victor Lungu", "role": "Utilizator cu permisiunea «Gestionarea widget-urilor» · ANSP", "event": "Crearea widget-ului", "detail": "Ciornă · Serviciu 003000118 · Registru Dosare · Tabel cu filtru pe sursa de date" }
+        { "at": "2026-10-21T12:00:00", "by": "Victor Lungu", "role": "Utilizator cu permisiunea «Gestionarea widget-urilor» · ANSP", "event": "Crearea widget-ului", "detail": "Schiță · Serviciu 003000118 · Registru Dosare · Tabel cu filtru pe sursa de date" }
       ]
     },
     {
@@ -317,7 +317,7 @@
       "history": [
         { "at": "2026-10-30T16:00:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Dezactivarea widget-ului", "detail": "Înlocuit de raportul trimestrial." },
         { "at": "2026-08-29T10:00:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Publicarea widget-ului", "detail": "Versiunea 1 · Actele emise pe trimestre." },
-        { "at": "2026-08-28T09:00:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Crearea widget-ului", "detail": "Ciornă · Global · Registrul actelor permisive · Bare" }
+        { "at": "2026-08-28T09:00:00", "by": "Anastasia Cojocaru", "role": "Administrator central", "event": "Crearea widget-ului", "detail": "Schiță · Global · Registrul actelor permisive · Bare" }
       ]
     },
     {
@@ -337,7 +337,7 @@
       ],
       "history": [
         { "at": "2026-10-22T09:15:00", "by": "Mihai Ceban", "role": "Utilizator cu permisiunea «Gestionarea widget-urilor» · ANTA", "event": "Publicarea widget-ului", "detail": "Versiunea 1 · Licențele emise pe luni." },
-        { "at": "2026-10-22T09:00:00", "by": "Mihai Ceban", "role": "Utilizator cu permisiunea «Gestionarea widget-urilor» · ANTA", "event": "Crearea widget-ului", "detail": "Ciornă · Autoritate ANTA · Registrul actelor permisive · Linie sau arie" }
+        { "at": "2026-10-22T09:00:00", "by": "Mihai Ceban", "role": "Utilizator cu permisiunea «Gestionarea widget-urilor» · ANTA", "event": "Crearea widget-ului", "detail": "Schiță · Autoritate ANTA · Registrul actelor permisive · Linie sau arie" }
       ]
     }
   ]

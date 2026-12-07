@@ -7,7 +7,7 @@
    A widget = an aggregated projection of ONE published data source (the KPI sources, window.GEAPKpi): type (11),
    optional KPI from the catalogue, measure + measured column, primary / secondary criterion, date grouping, category
    order, extra filter (the Registre rule builder), comparison period, format + threshold colours, default size,
-   drill-down, visibility area. Lifecycle Ciornă → Publicat (version + 1 at each publication) → Dezactivat (nothing is
+   drill-down, visibility area. Lifecycle Schiță → Publicat (version + 1 at each publication) → Dezactivat (nothing is
    deleted); versions are kept, compared and restored. Levels: Global (Administrator central) · Autoritate · Serviciu
    (an authority widget whose filter fixes one service).
 
@@ -136,7 +136,7 @@
   const SECONDARY = { heatmap: "required", stacked: "optional", line: "optional", aggTable: "optional" };
   const ORDERED = ["bars", "stacked", "pie", "funnel", "aggTable", "rowTable"];
   const DATE_AXIS = ["line", "control"];
-  const STATUS_TONE = { "Ciornă": "neutral", "Publicat": "success", "Dezactivat": "neutral" };
+  const STATUS_TONE = { "Schiță": "neutral", "Publicat": "success", "Dezactivat": "neutral" };
   const EVENTS = {
     create: "Crearea widget-ului", clone: "Clonarea widget-ului", edit: "Modificarea widget-ului", publish: "Publicarea widget-ului",
     rejected: "Publicare respinsă", restore: "Restaurarea unei versiuni", on: "Activarea widget-ului", off: "Dezactivarea widget-ului",
@@ -268,7 +268,7 @@
     if (["sum", "avg"].includes(v.measure)) return fields.filter((f) => NUMERIC.includes(f.type));
     return fields.filter((f) => NUMERIC.includes(f.type) || f.type === "date");
   }
-  /* the errors of one or more steps — the same rules block „Continuă”, „Salvează ciorna” (step 1) and „Publică” */
+  /* the errors of one or more steps — the same rules block „Continuă”, „Salvează schița” (step 1) and „Publică” */
   function validate(v, { steps = [1, 2, 3, 4] } = {}) {
     const e = {};
     if (steps.includes(1)) {
@@ -926,7 +926,7 @@
     searchText: (row) => `${row.id} ${row.titlu} ${fold(row.titlu)}`,
     sortValue: (row, key) => String(SORT[key]?.(row) ?? row[key] ?? ""),
     filterToken: (row, token) => (token === "level:global" ? row.nivel === "Global" : token === "level:authority" ? row.nivel !== "Global" : true),
-    rowClass: (row) => (row.statut === "Publicat" || row.statut === "Ciornă" ? "" : "is-inactive"),
+    rowClass: (row) => (row.statut === "Publicat" || row.statut === "Schiță" ? "" : "is-inactive"),
     renderCell: (row, key) => {
       switch (key) {
         case "id": return window.GEAPObjectId?.listHtml?.(row.id) || esc(row.id);
@@ -987,7 +987,7 @@
       authority: auth,
       objectType: "Widget",
       objectId: w.id,
-      objectVersion: v ? `versiunea ${v}` : "ciornă",
+      objectVersion: v ? `versiunea ${v}` : "schiță",
       related: h.event === EVENTS.publish || h.event === EVENTS.restore ? [{ module: "Tablouri de bord", type: "Ultima versiune publicată, disponibilă pe tablourile de bord", user: "SIA GEAP" }] : []
     };
   };
@@ -1003,7 +1003,7 @@
     if (!canEdit(w)) return;
     const apply = () => {
       if (demo.has("eroare")) { toast(SAVE_FAILED, "error"); return; }
-      w.status = on ? (w.versions.length ? "Publicat" : "Ciornă") : "Dezactivat";
+      w.status = on ? (w.versions.length ? "Publicat" : "Schiță") : "Dezactivat";
       audit(w, on ? "on" : "off");
       toast(on ? `Widget-ul „${w.config.titles.ro}” a fost activat.` : `Widget-ul „${w.config.titles.ro}” a fost dezactivat.`);
       after?.();
@@ -1042,7 +1042,7 @@
      widget-v2 (user: „make it full, as in Notificări › Șabloane”): create and edit on the shared profile page, the
      ntpl editor structure — 1280 column, tabs Configurare · Versiuni · Istoric, `.e-permits-ntpl-content` with the
      settings form (5fr, ≥ 360) and the BIG sticky preview (7fr; Asana / Sentry / Twenty chart editors); under 1100 the
-     preview stacks first. Header: unsaved status · „Salvează” / „Salvează ciorna” · „Publică” · ⋮. A read-only widget
+     preview stacks first. Header: unsaved status · „Salvează” / „Salvează schița” · „Publică” · ⋮. A read-only widget
      (a global one for an authority) = passport blocks + the preview. */
   const P = { id: null, tab: "configurare", isNew: false, from: "", draft: null, base: null, errors: {}, saveError: false, noAccess: demo.has("fara-acces"), refreshing: false, refreshedAt: "", compare: null };
   const TABS = [["configurare", "Configurare"], ["versiuni", "Versiuni"], ["istoric", "Istoric"]];
@@ -1105,7 +1105,7 @@
     const mine = authName(me.authority);
     if (P.isNew) {
       return `
-        <button class="btn btn-secondary btn-sm" type="button" data-wid-save>Salvează ciorna</button>
+        <button class="btn btn-secondary btn-sm" type="button" data-wid-save>Salvează schița</button>
         <button class="btn btn-primary btn-sm" type="button" data-wid-publish>Publică</button>`;
     }
     const d = pageDirty();
@@ -1145,7 +1145,7 @@
     const caret = active && "selectionStart" in active ? [active.selectionStart, active.selectionEnd] : null;
     els.dosarProfilTitleRow.innerHTML = headerTop(w);
     const lv = w ? lastVersion(w) : null;
-    const [statut, tone] = w ? statusOf(w) : ["Ciornă", "neutral"];
+    const [statut, tone] = w ? statusOf(w) : ["Schiță", "neutral"];
     els.dosarProfilSummary.innerHTML = A().renderPageHeaderMeta([
       ["ID", w ? A().renderProfileCopyCode?.(w.id, `Copiază ${w.id}`) || esc(w.id) : "se generează la salvare"],
       ["Tip", esc(typeLabel((P.draft || w.config).type) || "—")],
@@ -1177,7 +1177,7 @@
     const list = w ? [
       P.saveError && U().renderNotice?.("error", esc(SAVE_FAILED), { role: "alert" }),
       w.status === "Dezactivat" && U().renderNotice?.("warning", `<strong>Widget dezactivat.</strong> Nu apare în tablourile de bord și nu poate fi adăugat. Configurația și versiunile se păstrează${canEdit(w) ? "; „Activează” din meniul ⋮ îl readuce" : ""}.`),
-      w.status === "Ciornă" && U().renderInfoNote?.("<strong>Ciornă.</strong> Widget-ul apare la alcătuirea tablourilor de bord după prima publicare."),
+      w.status === "Schiță" && U().renderInfoNote?.("<strong>Schiță.</strong> Widget-ul apare la alcătuirea tablourilor de bord după prima publicare."),
       w.status === "Publicat" && unpublished(w) && U().renderNotice?.("warning", `<strong>Modificări nepublicate.</strong> Utilizatorii BackOffice văd în continuare versiunea ${esc(String(lastVersion(w).version))}.`),
       !me.central && w.level === "Global" && isOffFor(w, me.authority) && U().renderNotice?.("warning", `<strong>Dezactivat pentru ${esc(mine)}.</strong> Widget-ul global nu apare în tablourile de bord ale ${esc(mine)}.`),
       !me.central && w.level === "Global" && P.tab === "configurare" && U().renderInfoNote?.(`Widget global, creat de Administratorul central: îl vezi doar pentru citire. Îl poți clona la nivelul ${esc(mine)} sau îl poți dezactiva pentru ${esc(mine)}.`)
@@ -1250,10 +1250,10 @@
     const problems = publishProblems(v);
     return `
       ${problems.length
-        ? U().renderNotice?.("warning", `<strong>Widget-ul se poate salva ca ciornă, dar nu se poate publica încă.</strong> ${problems.map(esc).join(" ")}`) || ""
+        ? U().renderNotice?.("warning", `<strong>Widget-ul se poate salva ca schiță, dar nu se poate publica încă.</strong> ${problems.map(esc).join(" ")}`) || ""
         : U().renderInfoNote?.("<strong>Combinația este compatibilă și previzualizarea se încarcă fără eroare.</strong> Widget-ul se poate publica.") || ""}
       ${readBlocks(v, { goto })}
-      ${U().renderInfoNote?.(`Widget-ul se salvează la nivelul <strong>${esc(levelOfText(v))}</strong>, în statutul Ciornă. Utilizatorii BackOffice văd doar ultima versiune publicată.`) || ""}`;
+      ${U().renderInfoNote?.(`Widget-ul se salvează la nivelul <strong>${esc(levelOfText(v))}</strong>, în statutul Schiță. Utilizatorii BackOffice văd doar ultima versiune publicată.`) || ""}`;
   }
   function renderCreate({ keep = "" } = {}) {
     if (!P.isNew || !sheet || !P.draft) return;
@@ -1282,7 +1282,7 @@
       <p class="e-permits-cfg2__bar-text" aria-live="polite">${esc(`Pasul ${P.step} din ${STEPS.length} · ${STEPS[P.step - 1]}`)}</p>
       <div class="e-permits-cfg2__bar-actions">
         ${P.step === 1 ? '<button class="btn btn-neutral btn-md" type="button" data-wid-ed-close>Anulează</button>' : '<button class="btn btn-neutral btn-md" type="button" data-wid-prev>Înapoi</button>'}
-        <button class="btn btn-neutral btn-md" type="button" data-wid-save>Salvează ciorna</button>
+        <button class="btn btn-neutral btn-md" type="button" data-wid-save>Salvează schița</button>
         ${P.step < STEPS.length ? '<button class="btn btn-primary btn-md" type="button" data-wid-next>Continuă</button>' : '<button class="btn btn-primary btn-md" type="button" data-wid-publish>Publică</button>'}
       </div>`;
     if (sheetScroller() && keep !== "@top") sheetScroller().scrollTop = scroll;
@@ -1292,7 +1292,7 @@
       if (caret && el && "setSelectionRange" in el) { try { el.setSelectionRange(caret[0], caret[1]); } catch { /* not text */ } }
     }
   }
-  /* forward = every step on the way is checked (the same rules as „Salvează ciorna” / „Publică”); back = free */
+  /* forward = every step on the way is checked (the same rules as „Salvează schița” / „Publică”); back = free */
   function goStep(target) {
     if (target < 1 || target > STEPS.length) return;
     for (let s = P.step; s < target && s <= 4; s += 1) {
@@ -1534,7 +1534,7 @@
     refreshList();
   }
 
-  /* ---- save (US-403 „Salvează ciorna” · US-405 „Salvează”): step „Date” (title + source) is the minimum of a draft */
+  /* ---- save (US-403 „Salvează schița” · US-405 „Salvează”): step „Date” (title + source) is the minimum of a draft */
   const ERROR_SEL = { "titles.ro": "title-ro", source: "source", type: "type", kpi: "kpi", measure: "measure", column: "column", primary: "primary", secondary: "secondary", dateGroup: "dategroup", filter: "rule-col-0", "threshold.value": "threshold", visibility: "visibility" };
   const errorSel = (key) => { const m = /^rule\.(\d+)$/.exec(key); return m ? `#${IDP}-rule-value-${m[1]}` : `#${IDP}-${ERROR_SEL[key] || key}`; };
   function showFirstError(errors) {
@@ -1560,9 +1560,9 @@
     } else {
       const nums = all().map((x) => Number(x.id.split("-")[1]) || 0);
       const id = `WGT-${String((nums.length ? Math.max(...nums) : 0) + 1).padStart(4, "0")}`;
-      w = { id, ...levelOf(P.draft, me), status: "Ciornă", offFor: [], createdAt: nowIso(), createdBy: userName(), updatedAt: nowIso(), updatedBy: userName(), config: clone(P.draft), versions: [], history: [] };
+      w = { id, ...levelOf(P.draft, me), status: "Schiță", offFor: [], createdAt: nowIso(), createdBy: userName(), updatedAt: nowIso(), updatedBy: userName(), config: clone(P.draft), versions: [], history: [] };
       all().push(w);
-      audit(w, P.from ? "clone" : "create", P.from ? `Din ${P.from} · ${levelText(w)}` : `Ciornă · ${levelText(w)} · ${sourceName(w.config.source)}${w.config.type ? ` · ${typeLabel(w.config.type)}` : ""}`);
+      audit(w, P.from ? "clone" : "create", P.from ? `Din ${P.from} · ${levelText(w)}` : `Schiță · ${levelText(w)} · ${sourceName(w.config.source)}${w.config.type ? ` · ${typeLabel(w.config.type)}` : ""}`);
     }
     const wasNew = P.isNew;
     Object.assign(P, { id: w.id, isNew: false, from: "", errors: {}, saveError: false, base: clone(P.draft), compare: null });
@@ -1571,7 +1571,7 @@
     if (!silent) {
       if (wasNew) openProfile(w.id, "configurare");
       else { renderProfile({ keep: "[data-wid-save]" }); A().writeHash?.(`#widget/${w.id}/configurare`, { push: false }); }
-      toast(wasNew ? `Ciorna widget-ului ${w.id} a fost salvată.` : "Modificările au fost salvate.");
+      toast(wasNew ? `Schița widget-ului ${w.id} a fost salvată.` : "Modificările au fost salvate.");
       refreshList();
     }
     return w;

@@ -298,7 +298,7 @@
       /* env-sync-boxed-v1: the BOXED empty state (normal size, never bare), as every list (components.md › Empty state) */
       if (!who().has) return E()?.render({ title: DENIED, icon: "lock" });
       if (query || filtered) return E()?.noResults?.(NO_MATCH, { text: "Caută după denumirea sau tipul obiectului ori schimbă filtrele." });
-      if (PKG) { const t = A().workplaceState?.tabKey; return E()?.render({ title: t === "drafts" ? `Nicio ciornă importată în ${ENV_LABEL[HERE]}.` : t === "blocked" ? "Niciun obiect blocat la export." : `Nu există obiecte în ${ENV_LABEL[HERE]}.`, icon: "checkmark-large" }); }
+      if (PKG) { const t = A().workplaceState?.tabKey; return E()?.render({ title: t === "drafts" ? `Nicio schiță importată în ${ENV_LABEL[HERE]}.` : t === "blocked" ? "Niciun obiect blocat la export." : `Nu există obiecte în ${ENV_LABEL[HERE]}.`, icon: "checkmark-large" }); }
       /* AC-15 — on a pair tab with nothing there, the same calm message for that pair */
       const tab = A().workplaceState?.tabKey;
       return E()?.render({ title: tab === "ds" ? "Nicio divergență între DEV și STAGING." : tab === "sp" ? "Nicio divergență între STAGING și PROD." : EMPTY_ALL, icon: "checkmark-large" });
@@ -647,15 +647,15 @@
   /* ================================================================ Package transfer — PROPOSAL for the PO (env-pkg-v10, 2026-12-02)
      Aligned with the AGE technical concept „MMIP v2 Environment Promotion Pipeline” (DEC-075, GEAP.Wiki): NO link between
      environments — each screen sees ONLY its own environment (?sincronizare=pachet[,dev|,prod]; default STAGING).
-       · list = the objects of THIS environment: Obiect · Tip · Versiune aici · Stare (Publicat / Ciornă importată /
-         Ciornă / Blocat + reason) · actions on an imported draft („Setează atribuirile…”, „Publică aici…”);
+       · list = the objects of THIS environment: Obiect · Tip · Versiune aici · Stare (Publicat / Schiță importată /
+         Schiță / Blocat + reason) · actions on an imported draft („Setează atribuirile…”, „Publică aici…”);
        · forward only DEV → STAGING → PROD: no import in DEV, no export from PROD (menu items aria-disabled + reason);
        · export = published + validated versions only (a draft / failed module gate = locked checkbox + reason, US-351
          style); ONE file with the selected objects; „Semnează” + „Criptează” (checked); Motiv → audit EXPORT here;
        · import (STAGING / PROD) = ONE dialog: Încarcă → Se verifică → Verifică importul: four SEPARATE checks (format ·
          vine din mediul anterior · semnătură validă / lipsă = warning / invalidă = blocks · decriptat / necriptat), per object
-         Nou aici / Versiune mai nouă / Aceeași sau mai veche (reimport / revenire); „Importă ca ciornă”, Motiv → PROMOTE;
-       · the imported version waits as a CIORNĂ: „Setează atribuirile în <ENV>” (source reference → this environment's
+         Nou aici / Versiune mai nouă / Aceeași sau mai veche (reimport / revenire); „Importă ca schiță”, Motiv → PROMOTE;
+       · the imported version waits as a SCHIȚĂ: „Setează atribuirile în <ENV>” (source reference → this environment's
          role / user, nothing stored for other environments) → UPDATE; „Publică aici” (only when all are set) → PUBLISH;
        · Activitate = this environment's audit trail only (Când · Acțiune · Ce · De ce · Cine · Fișier). */
   const SCHEMA = 4;
@@ -700,14 +700,14 @@
         { at: "2026-12-01T16:20", action: "EXPORT", pkg: "PKG-0144", what: "Tarif · Taxa pentru eliberarea autorizației v3", meta: "pentru PROD · semnat, criptat", why: "Revenire la tariful aprobat (v3)", ...ADMIN },
         { at: "2026-11-30T17:20", action: "EXPORT", pkg: "PKG-0149", what: "Formular · Cerere de reperfectare a autorizației v4 și Șablon · Notă de plată v6", meta: "pentru PROD · semnat, criptat", why: "Lansarea de noiembrie, acceptată la testare", ...ADMIN },
         { at: "2026-11-28T15:12", action: "PUBLISH", pkg: "PKG-0147", what: "Șablon · Notă de plată v6", meta: "înlocuiește v5", why: "Rechizitele bancare corectate", ...ADMIN },
-        { at: "2026-11-28T15:10", action: "UPDATE", pkg: "PKG-0147", what: "Atribuiri: Șablon · Notă de plată, ciornă v6", meta: "1 din 1 setate", why: "Atribuirile din STAGING", ...ADMIN },
-        { at: "2026-11-28T14:05", action: "PROMOTE", pkg: "PKG-0147", what: "Formular · Cerere de reperfectare a autorizației v4 și Șablon · Notă de plată v6", meta: "din DEV · semnătură validă · decriptat · 2 ciorne", why: "Lansarea de noiembrie pentru autorizațiile sanitare", ...ADMIN }
+        { at: "2026-11-28T15:10", action: "UPDATE", pkg: "PKG-0147", what: "Atribuiri: Șablon · Notă de plată, schiță v6", meta: "1 din 1 setate", why: "Atribuirile din STAGING", ...ADMIN },
+        { at: "2026-11-28T14:05", action: "PROMOTE", pkg: "PKG-0147", what: "Formular · Cerere de reperfectare a autorizației v4 și Șablon · Notă de plată v6", meta: "din DEV · semnătură validă · decriptat · 2 schițe", why: "Lansarea de noiembrie pentru autorizațiile sanitare", ...ADMIN }
       ],
       prod: [
         { at: "2026-12-01T16:40", action: "PROMOTE", pkg: "PKG-0144", rollback: true, what: "Tarif · Taxa pentru eliberarea autorizației v3", meta: "din STAGING · semnătură validă · decriptat · revenire de la v4", why: "Tariful v4 a fost calculat greșit; revenim la v3", ...ADMIN },
         { at: "2026-12-01T09:20", action: "PUBLISH", pkg: "PKG-0149", what: "Formular · Cerere de reperfectare a autorizației v4", meta: "înlocuiește v3", why: "Lansarea de noiembrie", ...ADMIN },
-        { at: "2026-12-01T09:15", action: "UPDATE", pkg: "PKG-0149", what: "Atribuiri: Șablon · Notă de plată, ciornă v6", meta: "1 din 1 setate", why: "Atribuirile din PROD", ...ADMIN },
-        { at: "2026-11-30T18:02", action: "PROMOTE", pkg: "PKG-0149", what: "Formular · Cerere de reperfectare a autorizației v4 și Șablon · Notă de plată v6", meta: "din STAGING · semnătură validă · decriptat · 2 ciorne", why: "Lansarea de noiembrie, acceptată la testare", ...ADMIN }
+        { at: "2026-12-01T09:15", action: "UPDATE", pkg: "PKG-0149", what: "Atribuiri: Șablon · Notă de plată, schiță v6", meta: "1 din 1 setate", why: "Atribuirile din PROD", ...ADMIN },
+        { at: "2026-11-30T18:02", action: "PROMOTE", pkg: "PKG-0149", what: "Formular · Cerere de reperfectare a autorizației v4 și Șablon · Notă de plată v6", meta: "din STAGING · semnătură validă · decriptat · 2 schițe", why: "Lansarea de noiembrie, acceptată la testare", ...ADMIN }
       ]
     },
     /* PROD: the rollback file PKG-0144 waits as a draft (Tarif v3 over v4) */
@@ -730,8 +730,8 @@
     if (!NEXT[HERE]) return "";
     const here = o[HERE];
     if (!here) return "Nu există o versiune publicată aici";
-    if (here.draft) return "Versiune în ciornă: publică-o înainte de export";
-    if (draftOf(o.id)) return "Are o ciornă importată: publică-o înainte de export";
+    if (here.draft) return "Versiune în schiță: publică-o înainte de export";
+    if (draftOf(o.id)) return "Are o schiță importată: publică-o înainte de export";
     if (o.gate?.pair === (HERE === "dev" ? "ds" : "sp")) return o.gate.message;
     return "";
   }
@@ -742,17 +742,17 @@
   function pkgVersionHtml(o) {
     const here = o[HERE];
     const d = draftOf(o.id);
-    return stackCell(here ? esc(`v${here.v}`) : '<span class="e-permits-workplace__dash">—</span>', d ? `ciornă v${d.v}` : "");
+    return stackCell(here ? esc(`v${here.v}`) : '<span class="e-permits-workplace__dash">—</span>', d ? `schiță v${d.v}` : "");
   }
   function pkgStateHtml(o) {
     const d = draftOf(o.id);
     if (d) {
       const left = unset(d);
       const asg = !d.refs.length ? "fără atribuiri" : left ? `${left} de setat` : "atribuiri setate";
-      return stackCell(tag("Ciornă importată", "brand"), `v${d.v} din ${ENV_LABEL[d.from]} · ${d.pkg} · ${asg}`);
+      return stackCell(tag("Schiță importată", "brand"), `v${d.v} din ${ENV_LABEL[d.from]} · ${d.pkg} · ${asg}`);
     }
     const why = blockReason(o);
-    if (why) return stackCell(tag(o[HERE]?.draft ? "Ciornă" : "Blocat", o[HERE]?.draft ? "neutral" : "warning"), why);
+    if (why) return stackCell(tag(o[HERE]?.draft ? "Schiță" : "Blocat", o[HERE]?.draft ? "neutral" : "warning"), why);
     return tag("Publicat", "success");
   }
   function pkgActionsHtml(o) {
@@ -788,7 +788,7 @@
           ...(canExport ? {} : { selectable: false }),
           tabs: [
             { id: "all", label: "Toate obiectele", filter: "pkg:all" },
-            ...(PREV[HERE] ? [{ id: "drafts", label: "Ciorne importate", filter: "pkg:drafts" }] : []),
+            ...(PREV[HERE] ? [{ id: "drafts", label: "Schițe importate", filter: "pkg:drafts" }] : []),
             ...(canExport ? [{ id: "blocked", label: "Blocate la export", filter: "pkg:blocked" }] : []),
             { divider: true },
             { id: ACT, label: "Activitate", filter: "view:activity", icon: "history", count: false }
@@ -1135,18 +1135,18 @@
           <h3 class="e-permits-sync-review__label">Ce se importă (${rows.length})</h3>
           ${table}
         </div>
-        ${A().renderNotice?.("info", `<strong>Obiectele ajung ca ciorne în ${ENV_LABEL[HERE]}.</strong> Le publici aici după ce setezi atribuirile cu rolurile și utilizatorii din ${ENV_LABEL[HERE]}.`, { icon: "circle-info-filled" }) || ""}
+        ${A().renderNotice?.("info", `<strong>Obiectele ajung ca schițe în ${ENV_LABEL[HERE]}.</strong> Le publici aici după ce setezi atribuirile cu rolurile și utilizatorii din ${ENV_LABEL[HERE]}.`, { icon: "circle-info-filled" }) || ""}
         ${reasonFieldHtml("Motiv", "Se înregistrează la import, în jurnalul acestui mediu.")}
         ${whoHtml("PROMOTE")}
       </div>`;
-    openDialog("Verifică importul", body, "Importă ca ciornă", true, "", focus ? "#sync-reason" : "");
+    openDialog("Verifică importul", body, "Importă ca schiță", true, "", focus ? "#sync-reason" : "");
   }
   /* the import itself: one draft per object + one PROMOTE in this environment's trail (also the demo seed) */
   function applyImport(pkg, res, reason) {
     const rows = importRows(pkg);
     rows.forEach((r) => { T.drafts[HERE][r.o.id] = { v: r.x.v, from: res.src, pkg: pkg.packageId, sig: res.sig, refs: r.refs.map((ref) => ({ ...ref, value: "" })) }; });
     const rollback = rows.some((r) => r.here && r.x.v < r.here.v);
-    logTrail({ action: "PROMOTE", pkg: pkg.packageId, rollback, what: namesOf(rows.map((r) => `${r.o.type} · ${r.o.name} v${r.x.v}`)), meta: `din ${pkg.sourceEnvironment} · ${res.sig === "valid" ? "semnătură validă" : "nesemnat"} · ${res.enc === "ok" ? "decriptat" : "necriptat"} · ${plural(rows.length, "ciornă", "ciorne")}`, why: reason });
+    logTrail({ action: "PROMOTE", pkg: pkg.packageId, rollback, what: namesOf(rows.map((r) => `${r.o.type} · ${r.o.name} v${r.x.v}`)), meta: `din ${pkg.sourceEnvironment} · ${res.sig === "valid" ? "semnătură validă" : "nesemnat"} · ${res.enc === "ok" ? "decriptat" : "necriptat"} · ${plural(rows.length, "schiță", "schițe")}`, why: reason });
     return rows.length;
   }
   function confirmImport() {
@@ -1155,7 +1155,7 @@
     D = null;
     G().closeModal?.();
     refreshList();
-    toast("Fișier importat", `Am importat ${n === 1 ? "1 obiect" : plural(n, "obiect", "obiecte")} ca ciorne în ${ENV_LABEL[HERE]}. Setează atribuirile și publică-le aici.`, { label: "Vezi ciornele", onClick: () => goToTab("drafts") });
+    toast("Fișier importat", `Am importat ${n === 1 ? "1 obiect" : plural(n, "obiect", "obiecte")} ca schițe în ${ENV_LABEL[HERE]}. Setează atribuirile și publică-le aici.`, { label: "Vezi schițele", onClick: () => goToTab("drafts") });
   }
 
   /* ---------------------------------------------------------------- after the import: assignments + publish here */
@@ -1183,7 +1183,7 @@
     const changed = D.values.some((v, i) => v !== (d.refs[i].value || ""));
     const body = `
       <div class="e-permits-case-form e-permits-sync-review">
-        <p class="e-permits-case-form__lead"><strong>${esc(`${o.type} · ${o.name}, ciornă v${d.v}`)}.</strong> Ciorna face trimitere la roluri și utilizatori din ${ENV_LABEL[d.from]}, care nu există aici. Alege corespondentul din ${ENV_LABEL[HERE]} pentru fiecare. Alegerea nu se păstrează pentru alte medii.</p>
+        <p class="e-permits-case-form__lead"><strong>${esc(`${o.type} · ${o.name}, schiță v${d.v}`)}.</strong> Schița face trimitere la roluri și utilizatori din ${ENV_LABEL[d.from]}, care nu există aici. Alege corespondentul din ${ENV_LABEL[HERE]} pentru fiecare. Alegerea nu se păstrează pentru alte medii.</p>
         <p class="e-permits-sync-review__label" data-sync-asg-count>${esc(`${set} din ${d.refs.length} setate`)}</p>
         <div class="e-permits-sync-asg">${fields}</div>
         ${whoHtml("UPDATE")}
@@ -1195,12 +1195,12 @@
     const d = draftOf(D.id);
     d.refs.forEach((r, i) => { r.value = D.values[i] || ""; });
     const set = d.refs.filter((r) => r.value).length;
-    logTrail({ action: "UPDATE", pkg: d.pkg, what: `Atribuiri: ${o.type} · ${o.name}, ciornă v${d.v}`, meta: `${set} din ${d.refs.length} setate`, why: `Atribuirile din ${ENV_LABEL[HERE]}` });
+    logTrail({ action: "UPDATE", pkg: d.pkg, what: `Atribuiri: ${o.type} · ${o.name}, schiță v${d.v}`, meta: `${set} din ${d.refs.length} setate`, why: `Atribuirile din ${ENV_LABEL[HERE]}` });
     const left = d.refs.length - set;
     D = null;
     G().closeModal?.();
     refreshList();
-    toast("Atribuiri salvate", left ? `Mai ai ${left === 1 ? "o atribuire" : plural(left, "atribuire", "atribuiri")} de setat înainte de publicare.` : `Poți publica ciorna v${d.v} în ${ENV_LABEL[HERE]}.`);
+    toast("Atribuiri salvate", left ? `Mai ai ${left === 1 ? "o atribuire" : plural(left, "atribuire", "atribuiri")} de setat înainte de publicare.` : `Poți publica schița v${d.v} în ${ENV_LABEL[HERE]}.`);
   }
   function openPublish(id) {
     const o = objOf(id);
@@ -1215,7 +1215,7 @@
     const here = o[HERE];
     const body = `
       <div class="e-permits-case-form e-permits-sync-review">
-        <p class="e-permits-case-form__lead"><strong>${esc(`${o.type} · ${o.name}`)}.</strong> ${esc(here ? `Ciorna v${d.v} devine versiunea publicată în ${ENV_LABEL[HERE]}; v${here.v} rămâne în istoric.` : `Ciorna v${d.v} devine prima versiune publicată în ${ENV_LABEL[HERE]}.`)}</p>
+        <p class="e-permits-case-form__lead"><strong>${esc(`${o.type} · ${o.name}`)}.</strong> ${esc(here ? `Schița v${d.v} devine versiunea publicată în ${ENV_LABEL[HERE]}; v${here.v} rămâne în istoric.` : `Schița v${d.v} devine prima versiune publicată în ${ENV_LABEL[HERE]}.`)}</p>
         ${rowsHtml([["Vine din", `${ENV_LABEL[d.from]}, fișierul ${d.pkg}`], ["Semnătură", d.sig === "valid" ? "validă" : "lipsă"], ["Atribuiri", d.refs.length ? `${d.refs.length} din ${d.refs.length} setate` : "nu are"]])}
         ${reasonFieldHtml("Motiv", "Se înregistrează în istoricul versiunii.")}
         ${whoHtml("PUBLISH")}

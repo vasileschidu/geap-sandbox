@@ -191,7 +191,7 @@
     if (!r || !R().canEdit(r)) return;
     const apply = () => {
       if (demo.has("eroare")) { toast(SAVE_FAILED, "error"); return; }
-      r.status = on ? (r.versions.length ? "Publicat" : "Ciornă") : "Dezactivat";
+      r.status = on ? (r.versions.length ? "Publicat" : "Schiță") : "Dezactivat";
       R().audit(r, on ? "on" : "off");
       toast(on ? `Raportul „${nameOf(r)}” a fost activat.` : `Raportul „${nameOf(r)}” a fost dezactivat.`);
       refreshAll(r);
@@ -302,7 +302,7 @@
     const add = manage ? `<button class="btn btn-secondary btn-sm" type="button" data-rpt-grant>${icon("plus-large", 16)}<span>Acordă acces</span></button>` : "";
     const note = [
       "Accesul intră în vigoare imediat și nu face parte din versiunea raportului. Un rol fără autoritate are acces în toate autoritățile raportului.",
-      r.status === "Ciornă" ? " Raportul apare în meniul «Rapoarte» al acestor roluri după prima publicare." : "",
+      r.status === "Schiță" ? " Raportul apare în meniul «Rapoarte» al acestor roluri după prima publicare." : "",
       r.status === "Dezactivat" ? " Raportul este dezactivat: nu apare în meniu nici pentru rolurile cu acces." : "",
       !manage ? " Accesul la acest raport îl gestionează Administratorul central." : ""
     ].join("");
@@ -427,7 +427,7 @@
       authority: r.config.authorities.map(R().authName).join(", "),
       objectType: "Raport",
       objectId: r.id,
-      objectVersion: v ? `versiunea ${v}` : "ciornă",
+      objectVersion: v ? `versiunea ${v}` : "schiță",
       related: /^(Publicarea|Restaurarea)/.test(h.event) ? [{ module: "Rapoarte", type: "Ultima versiune publicată, folosită la generarea rapoartelor", user: "SIA GEAP" }] : []
     };
   };

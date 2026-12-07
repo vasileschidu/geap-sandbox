@@ -15,7 +15,7 @@ constructor pe ecran complet cu taburi Coloane / Filtru / Acțiuni.
 Permisiuni (grup „Registre” în Roluri): Vizualizarea registrelor, Crearea, Editarea, Publicarea, Deprecierea, Istoricul
 versiunilor, Restaurarea, Exportul unei versiuni, Gestionarea accesului; „Exportul datelor din registru” = consum BO.
 Copii: US-146 (91178) Creare, US-147 (91179) Listă AdminPortal, US-148 (91180) Editare, US-149 (91181) Configurare,
-US-150 (91182) Publicare + istoric, US-193 (94528) Depreciere/reactivare, US-220 Acces (ciornă).
+US-150 (91182) Publicare + istoric, US-193 (94528) Depreciere/reactivare, US-220 Acces (schiță).
 
 ## Criterii de acceptanță (rezumat)
 - Creare + configurare completă + publicare pe oricare obiect, fără cod.

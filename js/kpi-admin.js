@@ -147,8 +147,8 @@
   const domainOf = (code) => String(code || "").split("-")[0];
   const domainName = (letter) => D().domains.find(([l]) => l === letter)?.[1] || letter;
   const isPlanned = (k) => k.status === "Planificat";
-  /* kpi-publish-v1: a KPI saved as a draft and never published („Salvează ciorna”, as widgets) */
-  const isDraftK = (k) => k.status === "Ciornă";
+  /* kpi-publish-v1: a KPI saved as a draft and never published („Salvează schița”, as widgets) */
+  const isDraftK = (k) => k.status === "Schiță";
   const noCalc = (k) => isPlanned(k) || isDraftK(k);
   const inheritOf = (k, authId) => (authId ? D().inherit[authId]?.[k.id] || null : null);
   const ensureInherit = (k, authId) => {
@@ -828,7 +828,7 @@
   /* ================================================================ LIST (US-400) */
   const STATE = (k, w = who()) => {
     if (isPlanned(k)) return ["Planificat", "warning"];
-    if (isDraftK(k)) return ["Ciornă", "neutral"];
+    if (isDraftK(k)) return ["Schiță", "neutral"];
     if (k.status !== "Activ") return ["Inactiv", "neutral"];
     if (w.local && k.level === "Global" && inheritOf(k, w.authority)?.active === false) return [`Dezactivat în ${authName(w.authority)}`, "neutral"];
     return ["Activ", "success"];
@@ -933,7 +933,7 @@
     searchText: (row) => `${row.oid} ${row.cod} ${row.denumire} ${fold(row.cod)} ${fold(row.denumire)}`,
     sortValue: (row, key) => String(SORT[key]?.(row) ?? row[key] ?? ""),
     filterToken: (row, token) => (token === "level:global" ? row.nivel === "Global" : token === "level:authority" ? row.nivel !== "Global" : true),
-    rowClass: (row) => (row.stareTone === "success" || row.stare === "Ciornă" ? "" : "is-inactive"),
+    rowClass: (row) => (row.stareTone === "success" || row.stare === "Schiță" ? "" : "is-inactive"),
     renderCell: (row, key) => {
       switch (key) {
         case "oid": return window.GEAPObjectId?.listHtml?.(row.oid) || esc(row.oid);
@@ -1004,7 +1004,7 @@
       authority: /· (.+)$/.exec(h.role || "")?.[1] || (k.level === "Global" ? "" : authName(k.authority)),
       objectType: "KPI",
       objectId: k.code,
-      objectVersion: v ? `versiunea ${v}` : "ciornă",
+      objectVersion: v ? `versiunea ${v}` : "schiță",
       related: h.event === EVENTS.publish || h.event === EVENTS.restore ? [{ module: "Calculul KPI", type: "Ultima versiune publicată, folosită la calculul zilnic și în alerte", user: "SIA GEAP" }] : []
     };
   };
@@ -1181,7 +1181,7 @@
       P.saveError && U().renderNotice?.("error", esc(SAVE_FAILED), { role: "alert" }),
       isPlanned(k) && U().renderNotice?.("warning", "<strong>KPI planificat:</strong> datele lui nu sunt încă înregistrate în SIA GEAP. Nu se calculează și nu se poate publica."),
       k.status === "Inactiv" && U().renderNotice?.("warning", "<strong>KPI-ul este inactiv:</strong> nu se calculează și nu generează alerte."),
-      isDraftK(k) && U().renderInfoNote?.("<strong>Ciornă.</strong> KPI-ul se calculează, generează alerte și poate fi adăugat în widget-uri după prima publicare."),
+      isDraftK(k) && U().renderInfoNote?.("<strong>Schiță.</strong> KPI-ul se calculează, generează alerte și poate fi adăugat în widget-uri după prima publicare."),
       !isDraftK(k) && canEdit(k) && unpublished(k) && U().renderNotice?.("warning", `<strong>Modificări nepublicate.</strong> Calculul zilnic și alertele folosesc în continuare versiunea ${esc(String(lastVersion(k).version))}.`),
       w.local && k.level === "Global" && k.status === "Activ" && inheritOf(k, w.authority)?.active === false && U().renderNotice?.("warning", `<strong>KPI-ul este dezactivat pentru ${esc(mine)}:</strong> nu se calculează pentru ${esc(mine)} și nu generează alerte în ${esc(mine)}.`),
       w.local && k.level === "Global" && ["definitie", "tinta"].includes(P.tab) && U().renderInfoNote?.(`KPI global, stabilit de Administratorul central și moștenit de ${esc(mine)}. Valorile globale nu se modifică aici: în tabul „Valori proprii” îl poți dezactiva pentru ${esc(mine)} sau îi poți stabili valori proprii.`)
@@ -1433,7 +1433,7 @@
 
   /* ---- save / discard (US-401) — kpi-publish-v1: „Salvează” keeps the edits as the saved, UNPUBLISHED configuration
      (k.pending); the live KPI (k's own fields) keeps calculating with the published version until „Publică”. A KPI never
-     published (Ciornă) or planned has no live version: its edits are written on it directly. */
+     published (Schiță) or planned has no live version: its edits are written on it directly. */
   function save({ silent = false } = {}) {
     const k = kpiOf(P.id);
     if (!k || !canEdit(k)) return false;
@@ -1913,7 +1913,7 @@
       ], 3)}
       ${U().renderInfoNote?.(`${w.central
         ? "„Publică” creează KPI-ul <strong>activ</strong>, versiunea 1, la nivelul <strong>Global</strong>; este moștenit de toate autoritățile."
-        : `„Publică” creează KPI-ul <strong>activ</strong>, versiunea 1, la nivelul autorității <strong>${esc(authName(w.authority))}</strong>; se aplică doar în ${esc(authName(w.authority))}.`} „Salvează ciorna” îl păstrează nepublicat: nu se calculează până la prima publicare.`) || ""}`, createPreview(), { preview: true });
+        : `„Publică” creează KPI-ul <strong>activ</strong>, versiunea 1, la nivelul autorității <strong>${esc(authName(w.authority))}</strong>; se aplică doar în ${esc(authName(w.authority))}.`} „Salvează schița” îl păstrează nepublicat: nu se calculează până la prima publicare.`) || ""}`, createPreview(), { preview: true });
   }
   function renderCreate({ keep = "" } = {}) {
     if (!C || !sheet) return;
@@ -1937,7 +1937,7 @@
       <p class="e-permits-cfg2__bar-text" aria-live="polite">${esc(`Pasul ${C.step} din ${STEPS.length} · ${STEPS[C.step - 1]}`)}</p>
       <div class="e-permits-cfg2__bar-actions">
         ${C.step === 1 ? '<button class="btn btn-neutral btn-md" type="button" data-kpi-close>Anulează</button>' : '<button class="btn btn-neutral btn-md" type="button" data-kpi-prev>Înapoi</button>'}
-        <button class="btn btn-neutral btn-md" type="button" data-kpi-draft>Salvează ciorna</button>
+        <button class="btn btn-neutral btn-md" type="button" data-kpi-draft>Salvează schița</button>
         ${C.step < STEPS.length ? '<button class="btn btn-primary btn-md" type="button" data-kpi-next>Continuă</button>' : '<button class="btn btn-primary btn-md" type="button" data-kpi-publish>Publică</button>'}
       </div>`;
     if (scroller() && keep !== "@top") scroller().scrollTop = scroll;
@@ -1965,7 +1965,7 @@
     if (scroller()) scroller().scrollTop = 0;
     sheet.querySelector("[data-kpi-publish], [data-kpi-next]")?.focus({ preventScroll: true });
   }
-  /* kpi-publish-v1 — the widget create flow: „Salvează ciorna” (step Identificare is the minimum) creates a Ciornă without
+  /* kpi-publish-v1 — the widget create flow: „Salvează schița” (step Identificare is the minimum) creates a Schiță without
      a version, opened on its profile; „Publică” (last step, steps 1–3 valid) opens the publish dialog and creates it as
      version 1 (createKpi + publishKpi in confirmPublish) */
   function createKpi() {
@@ -1973,7 +1973,7 @@
     const v = C.v;
     const id = `kpi-${v.code.toLowerCase().replace(/[^a-z0-9]+/g, "")}`;
     /* US-327 AC-04 / 11: a new KPI (and a clone) = the next ID of the type, never the source's */
-    const k = { id, objectId: window.GEAPObjectId?.assign?.("KPI") || "", level: w.central ? "Global" : "Autoritate", ...(w.central ? {} : { authority: w.authority }), status: "Ciornă", ...fromDraft(v), code: v.code.trim(), versions: [] };
+    const k = { id, objectId: window.GEAPObjectId?.assign?.("KPI") || "", level: w.central ? "Global" : "Autoritate", ...(w.central ? {} : { authority: w.authority }), status: "Schiță", ...fromDraft(v), code: v.code.trim(), versions: [] };
     if (v.source) {
       const vals = C.check && C.check.key === calcKey(v) ? C.check.values : calcDraft(v);
       k.values = w.central
@@ -1982,7 +1982,7 @@
     }
     allKpis().push(k);
     window.GEAPObjectId?.logAssign?.("KPI", k.objectId, k.names?.ro || "");
-    audit(k, C.from ? "clone" : "create", C.from ? `din ${kpiOf(C.from)?.code || ""} · ${levelText(k)}` : `Ciornă · ${levelText(k)}${k.source ? ` · ${sourceName(k.source)}` : ""} · ${formatLabel(k)}`);
+    audit(k, C.from ? "clone" : "create", C.from ? `din ${kpiOf(C.from)?.code || ""} · ${levelText(k)}` : `Schiță · ${levelText(k)}${k.source ? ` · ${sourceName(k.source)}` : ""} · ${formatLabel(k)}`);
     return k;
   }
   function saveDraftKpi() {
@@ -1992,7 +1992,7 @@
     const k = createKpi();
     closeCreate(true);
     P.draft = null;
-    toast(`Ciorna KPI-ului ${k.code} a fost salvată, cu ID-ul ${window.GEAPObjectId?.nb?.(k.objectId) || k.objectId}.`);
+    toast(`Schița KPI-ului ${k.code} a fost salvată, cu ID-ul ${window.GEAPObjectId?.nb?.(k.objectId) || k.objectId}.`);
     openProfile(k.id, "definitie");
     refreshList();
   }

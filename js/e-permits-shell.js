@@ -12012,9 +12012,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const tpl = dtplTpl(), service = dtplService();
     Object.assign(tpl, { html: dtplState.draft.html, testData: { ...dtplState.draft.testData }, testJson: dtplState.draft.testJson, background: dtplState.draft.background, status: tpl.status === "draft" ? "draft" : "unpublished", editedAt: localIsoNow(), editedBy: currentUserName() });
     dtplState.dirty = false;
-    logServiceEvents(service.code, [{ at: tpl.editedAt, user: tpl.editedBy, type: "Modificare șablon de tipar", status: "Reușit", detail: `${tpl.code} · ciornă` }]);
+    logServiceEvents(service.code, [{ at: tpl.editedAt, user: tpl.editedBy, type: "Modificare șablon de tipar", status: "Reușit", detail: `${tpl.code} · schiță` }]);
     renderDtpl();
-    if (!silent) showShellToast("Salvat ca ciornă. Documentele emise folosesc versiunea publicată până la „Publică în MDocs”.", "success", "Șablon salvat");
+    if (!silent) showShellToast("Salvat ca schiță. Documentele emise folosesc versiunea publicată până la „Publică în MDocs”.", "success", "Șablon salvat");
   };
   const publishDtpl = () => {
     if (dtplState.global) { dtplState.global.onPublish?.(); return; }
@@ -12370,7 +12370,7 @@ document.addEventListener("DOMContentLoaded", () => {
      A classifier is a governed reference list consumed by forms, registers,
      reports and process logic. Two lifecycles, never mixed:
        classifier  draft → published → archived (republish), draft-over-published
-                   keeps a snapshot that "Renunță la ciornă" restores (core/classifiers.js)
+                   keeps a snapshot that "Renunță la schiță" restores (core/classifiers.js)
        value       active / inactive only — never deleted, stays resolvable
      Rights (core/permissions.js): central admin everything; local admin only the
      authority's specific classifiers flagged localAdminManageable; archived = read-only.
@@ -12382,7 +12382,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const CLAS_FAMILY = { national: "Național", "internațional": "Internațional", interoperabilitate: "Interoperabilitate", intern: "Intern GEAP 2.0" };
   const CLAS_SCOPE = { system: ["Sistem", "neutral"], global: ["Global", "brand"], authority: ["Autoritate", "info"], service: ["Serviciu", "neutral"] };
   const CLAS_SOURCE = { intern: "Intern", mconnect: "MConnect", api: "API" };
-  const CLAS_STATUS = { draft: ["Ciornă", "warning"], published: ["Publicat", "success"], archived: ["Arhivat", "neutral"] };
+  const CLAS_STATUS = { draft: ["Schiță", "warning"], published: ["Publicat", "success"], archived: ["Arhivat", "neutral"] };
   const CLAS_AUTHORITY = { ansp: ["ANSP", "Agenția Națională pentru Sănătate Publică"], anta: ["ANTA", "Agenția Națională Transport Auto"], mec: ["MEc", "Ministerul Economiei"] };
   const CLAS_TABS = [["valori", "Valori"], ["coloane", "Coloane"], ["mapare", "Mapare MConnect"], ["dependente", "Hartă dependențe"], ["jurnal", "Jurnal de evenimente"], ["setari", "Setări"]];
   /* fromService: the service code when the classifier was opened from a passport (US-226) */
@@ -12432,7 +12432,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (next === c) next = JSON.parse(JSON.stringify(c));
     const opened = c.status === "published";
     mutate(next);
-    if (opened) clasLog(next, "Ciornă deschisă", `Peste versiunea publicată v${c.versiune}; consumatorii văd încă v${c.versiune}.`);
+    if (opened) clasLog(next, "Schiță deschisă", `Peste versiunea publicată v${c.versiune}; consumatorii văd încă v${c.versiune}.`);
     if (journal) clasLog(next, journal[0], journal[1]);
     return replaceClassifier(next);
   };
@@ -12492,7 +12492,7 @@ document.addEventListener("DOMContentLoaded", () => {
         tabs: [
           { id: "all", label: "Toate", filter: "all" },
           { id: "published", label: "Publicate", filter: "svc:Publicat" },
-          { id: "draft", label: "Ciorne", filter: "svc:Ciornă" },
+          { id: "draft", label: "Schițe", filter: "svc:Schiță" },
           { id: "archived", label: "Arhivate", filter: "svc:Arhivat" }
         ],
         emptyMessage: "Nu există clasificatoare pentru filtrul curent."
@@ -12565,7 +12565,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const clasTabsFor = (c) => CLAS_TABS.filter(([id]) => id !== "mapare" || c.mod === "mconnect" || c.sursa === "api");
 
   /* lifecycle actions follow core.statusActions; the primary one (Publică / Republică)
-     is blue, Șterge ciorna is destructive, the rest neutral */
+     is blue, Șterge schița is destructive, the rest neutral */
   const renderClassifierHeader = (c) => {
     const editable = clasCanEdit(c) || (c.status === "archived" && clasRole().id !== "viewer" && (clasRole().id === "adm-c" || c.localAdminManageable));
     /* US-226 AC-07: from a passport only the values' own actions (publish / discard the values draft) — no archive */
@@ -12580,7 +12580,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }).reverse().join("") : "";
     const sync = c.sursa !== "intern" && clasCanEdit(c) ? `<button class="btn btn-secondary btn-sm" type="button" data-clas-sync><svg class="icon small" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-rotate-arrow"></use></svg><span>Sincronizează</span></button>` : "";
     const caption = c.status === "published" ? `Publicat v${c.versiune} · ${formatLongDate(c.editatLa)} · ${c.editatDe}`
-      : c.status === "draft" ? (c.publishedSnapshot ? `Ciornă peste v${c.publishedSnapshot.versiune} · modificat ${formatLongDate(c.editatLa)}` : `Ciornă nepublicată · ${formatLongDate(c.editatLa)}`)
+      : c.status === "draft" ? (c.publishedSnapshot ? `Schiță peste v${c.publishedSnapshot.versiune} · modificat ${formatLongDate(c.editatLa)}` : `Schiță nepublicată · ${formatLongDate(c.editatLa)}`)
       : `Arhivat · ${formatLongDate(c.editatLa)} · ${c.editatDe}`;
     clasProfileTitle.innerHTML = renderPageHeaderTop({
       back: { label: clasState.fromService ? `${clasState.fromService} · Clasificatoare` : "Clasificatoare", attr: "data-clas-crumb-back" },
@@ -12618,9 +12618,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (c.status === "draft" && c.publishedSnapshot) {
       const ch = clasCore.draftChanges(c);
       const parts = [ch.added && plural(ch.added, "valoare nouă", "valori noi"), ch.changed && plural(ch.changed, "modificată", "modificate"), ch.deactivated && plural(ch.deactivated, "dezactivată", "dezactivate"), ch.structure && "structură modificată"].filter(Boolean);
-      return renderNotice("warning", `<strong>Ciornă nepublicată.</strong> Consumatorii văd încă v${escapeHtml(c.publishedSnapshot.versiune)}${parts.length ? ` · ${parts.join(", ")}` : ""}.`, { className: "e-permits-clas-banner" });
+      return renderNotice("warning", `<strong>Schiță nepublicată.</strong> Consumatorii văd încă v${escapeHtml(c.publishedSnapshot.versiune)}${parts.length ? ` · ${parts.join(", ")}` : ""}.`, { className: "e-permits-clas-banner" });
     }
-    if (c.status === "draft") return renderInfoNote("Ciornă — clasificatorul nu este disponibil consumatorilor până la prima publicare.");
+    if (c.status === "draft") return renderInfoNote("Schiță — clasificatorul nu este disponibil consumatorilor până la prima publicare.");
     return "";
   };
 
@@ -12748,7 +12748,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.setTimeout(() => tr.classList.remove("is-flash"), 1600);
   };
   const clasDraftOpenedToast = (before) => {
-    if (before.status === "published") showShellToast(`S-a deschis o ciornă peste v${before.versiune}. Consumatorii o văd după „Publică”.`, "info", "Ciornă deschisă");
+    if (before.status === "published") showShellToast(`S-a deschis o schiță peste v${before.versiune}. Consumatorii o văd după „Publică”.`, "info", "Schiță deschisă");
   };
 
   /* validate + save one value (drawer). Returns false when it must stay open: field
@@ -12773,10 +12773,10 @@ document.addEventListener("DOMContentLoaded", () => {
         clasEdit(c, (x) => { x.valori = [clean, ...x.valori]; x.nrValori = (x.nrValori || 0) + 1; }, ["Valoare adăugată", `${clean.cod} — ${clean.denRo}`]);
       } else if (e.key !== clean.cod) {
         /* open the draft first, so the published snapshot keeps the old code */
-        if (c.status === "published") { const d = clasCore.beginDraft(c); clasLog(d, "Ciornă deschisă", `Peste versiunea publicată v${c.versiune}; consumatorii văd încă v${c.versiune}.`); replaceClassifier(d); }
+        if (c.status === "published") { const d = clasCore.beginDraft(c); clasLog(d, "Schiță deschisă", `Peste versiunea publicată v${c.versiune}; consumatorii văd încă v${c.versiune}.`); replaceClassifier(d); }
         const r = clasCore.renameValueCode(clasList(), c.id, e.key, clean.cod);
         classifiersStore.list = r.classifiers;
-        r.affected.forEach((id) => clasLog(getClassifier(id), "Referință actualizată", `Cod-părinte ${e.key} → ${clean.cod} în „${c.denumire}”; trecut în ciornă.`));
+        r.affected.forEach((id) => clasLog(getClassifier(id), "Referință actualizată", `Cod-părinte ${e.key} → ${clean.cod} în „${c.denumire}”; trecut în schiță.`));
         clean.codAnterior = e.original.codAnterior || e.key;
         clasEdit(getClassifier(c.id), (x) => { x.valori = x.valori.map((y) => (y.cod === clean.cod || y.cod === e.key ? clean : y)); }, ["Cod redenumit", `${e.key} → ${clean.cod}${r.affected.length ? `; actualizat în ${plural(r.affected.length, "clasificator-copil", "clasificatoare-copil")}` : ""}.`]);
       } else {
@@ -12788,7 +12788,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const children = e.key && e.key !== clean.cod ? clasCore.childrenOf(clasList(), c.id).filter((ch) => (ch.valori || []).some((x) => x.parinte === e.key)) : [];
     if (children.length) {
       const refs = children.reduce((n, ch) => n + ch.valori.filter((x) => x.parinte === e.key).length, 0);
-      askConfirm({ title: `Redenumești codul ${e.key} în ${clean.cod}?`, text: `Codul este folosit de ${plural(refs, "valoare", "valori")} în ${children.map((ch) => `„${ch.denumire}”`).join(", ")}. Referințele se actualizează automat, iar acele clasificatoare trec în ciornă.`, confirmLabel: "Redenumește" }, apply);
+      askConfirm({ title: `Redenumești codul ${e.key} în ${clean.cod}?`, text: `Codul este folosit de ${plural(refs, "valoare", "valori")} în ${children.map((ch) => `„${ch.denumire}”`).join(", ")}. Referințele se actualizează automat, iar acele clasificatoare trec în schiță.`, confirmLabel: "Redenumește" }, apply);
       return true;
     }
     apply();
@@ -12819,7 +12819,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const deleteClasValue = (cod) => {
     const c = getClassifier(clasState.id);
     const v = c.valori.find((x) => x.cod === cod);
-    askConfirm({ title: "Ștergi valoarea?", text: `„${v.cod} — ${v.denRo}” nu a fost publicată niciodată, deci nu e folosită nicăieri. Se șterge din ciornă.`, confirmLabel: "Șterge", destructive: true }, () => {
+    askConfirm({ title: "Ștergi valoarea?", text: `„${v.cod} — ${v.denRo}” nu a fost publicată niciodată, deci nu e folosită nicăieri. Se șterge din schiță.`, confirmLabel: "Șterge", destructive: true }, () => {
       clasEdit(c, (x) => { x.valori = x.valori.filter((y) => y.cod !== cod); x.nrValori = Math.max(0, (x.nrValori || 1) - 1); }, ["Valoare ștearsă", `${v.cod} — ${v.denRo} (nepublicată)`]);
       clasState.selected.delete(cod);
       refreshClassifierViews();
@@ -13037,7 +13037,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     if (action === "arhiveazaClas") {
-      askConfirm({ title: "Arhivezi clasificatorul?", text: `Devine doar-citire: nu mai poate fi modificat, importat sau sincronizat. ${consumersText}${c.status === "draft" ? " Ciorna curentă se abandonează; se arhivează versiunea publicată." : ""}`, confirmLabel: "Arhivează", destructive: true }, () => {
+      askConfirm({ title: "Arhivezi clasificatorul?", text: `Devine doar-citire: nu mai poate fi modificat, importat sau sincronizat. ${consumersText}${c.status === "draft" ? " Schița curentă se abandonează; se arhivează versiunea publicată." : ""}`, confirmLabel: "Arhivează", destructive: true }, () => {
         const arch = clasCore.transition(c, "arhiveazaClas"); clasLog(arch, "Arhivat", `v${arch.versiune} arhivată.`); replaceClassifier(arch);
         refreshClassifierViews(); showShellToast(`„${c.denumire}” este arhivat.`, "info", "Clasificator arhivat");
       });
@@ -13051,17 +13051,17 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     if (action === "renuntaClas") {
-      askConfirm({ title: "Renunți la ciornă?", text: `Modificările nepublicate se pierd; clasificatorul revine la v${c.publishedSnapshot.versiune} publicată.`, confirmLabel: "Renunță la ciornă", destructive: true }, () => {
-        const back = clasCore.transition(c, "renuntaClas"); clasLog(back, "Ciornă abandonată", `Revenit la v${back.versiune}.`); replaceClassifier(back);
-        clasState.draft = null; refreshClassifierViews(); showShellToast("Ciorna a fost abandonată.", "info", "Revenit la versiunea publicată");
+      askConfirm({ title: "Renunți la schiță?", text: `Modificările nepublicate se pierd; clasificatorul revine la v${c.publishedSnapshot.versiune} publicată.`, confirmLabel: "Renunță la schiță", destructive: true }, () => {
+        const back = clasCore.transition(c, "renuntaClas"); clasLog(back, "Schiță abandonată", `Revenit la v${back.versiune}.`); replaceClassifier(back);
+        clasState.draft = null; refreshClassifierViews(); showShellToast("Schița a fost abandonată.", "info", "Revenit la versiunea publicată");
       });
       return;
     }
     if (action === "stergeCiorna") {
-      askConfirm({ title: "Ștergi ciorna?", text: `„${c.denumire}” nu a fost publicat niciodată: se șterge definitiv, cu toate valorile.`, confirmLabel: "Șterge ciorna", destructive: true }, () => {
+      askConfirm({ title: "Ștergi schița?", text: `„${c.denumire}” nu a fost publicat niciodată: se șterge definitiv, cu toate valorile.`, confirmLabel: "Șterge schița", destructive: true }, () => {
         classifiersStore.list = clasList().filter((x) => x.id !== c.id);
         hideClassifierProfile(); clasState.id = null; showClassifiersRegistry(); restorePageHash();
-        showShellToast(`„${c.denumire}” a fost șters.`, "info", "Ciornă ștearsă");
+        showShellToast(`„${c.denumire}” a fost șters.`, "info", "Schiță ștearsă");
       });
     }
   };
@@ -13162,7 +13162,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </div></div>
       </section>`;
     const c0 = getClassifier(clasState.id);
-    clasDrawer.querySelector("[data-clas-drawer-summary]").textContent = c0.status === "published" ? `Salvarea deschide o ciornă peste v${c0.versiune}.` : "Se salvează în ciornă.";
+    clasDrawer.querySelector("[data-clas-drawer-summary]").textContent = c0.status === "published" ? `Salvarea deschide o schiță peste v${c0.versiune}.` : "Se salvează în schiță.";
     clasDrawer.querySelector("[data-clas-drawer-buttons]").innerHTML = `
       <button class="btn btn-neutral btn-rounded" type="button" data-clas-close>Anulează</button>
       ${s.key ? "" : '<button class="btn btn-secondary btn-rounded" type="button" data-clas-value-save="next">Salvează și adaugă alta</button>'}
@@ -13212,7 +13212,7 @@ document.addEventListener("DOMContentLoaded", () => {
      2 Structură      standard columns (locked) + extra columns, ID format, parent, access
      3 Valori         source: Intern (none / CSV checked against step 2 / copy subset)
                       or MConnect / API (link to the source, connection test, mapping)
-     4 Revizuire      summary per step with "Modifică", then "Creează ciorna"
+     4 Revizuire      summary per step with "Modifică", then "Creează schița"
      Visited steps stay clickable; closing with data asks first. */
   const CLAS_CREATE_STEPS = ["Date generale", "Structură", "Valori", "Revizuire"];
   const clasSnake = (label) => clasCore.normName(label).replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
@@ -13400,13 +13400,13 @@ document.addEventListener("DOMContentLoaded", () => {
         ...(!copyFrom && d.sursa !== "intern" ? [["Link la sursă", `<a class="link link-primary link-sm" href="${escapeHtml(d.endpoint.trim())}" target="_blank" rel="noopener">${escapeHtml(d.endpoint.trim())} ↗</a>`], ["Mapare", plural(Object.values(d.mapare).filter(Boolean).length, "coloană mapată", "coloane mapate")]] : []),
         ["Valori inițiale", initial]
       ], { actionHtml: goto(3) })}
-      ${renderInfoNote("Se creează <strong>ciorna v0.1</strong>, invizibilă consumatorilor. O publici din pagina clasificatorului, după ce verifici valorile.")}`;
+      ${renderInfoNote("Se creează <strong>schița v0.1</strong>, invizibilă consumatorilor. O publici din pagina clasificatorului, după ce verifici valorile.")}`;
   };
 
   const renderCreateDrawer = () => {
     const s = clasDrawerState;
     clasDrawer.querySelector("[data-clas-drawer-title]").textContent = "Clasificator nou";
-    clasDrawer.querySelector("[data-clas-drawer-subtitle]").textContent = s.values.denumire.trim() || "Ciornă nouă";
+    clasDrawer.querySelector("[data-clas-drawer-subtitle]").textContent = s.values.denumire.trim() || "Schiță nouă";
     const views = [renderCreateStep1, renderCreateStep2, renderCreateStep3, renderCreateStep4];
     const strip = clasDrawer.querySelector("[data-clas-drawer-steps]");
     strip.hidden = false;
@@ -13415,7 +13415,7 @@ document.addEventListener("DOMContentLoaded", () => {
     clasDrawer.querySelector("[data-clas-drawer-summary]").textContent = `Pasul ${s.step} din ${CLAS_CREATE_STEPS.length} · ${CLAS_CREATE_STEPS[s.step - 1]}`;
     clasDrawer.querySelector("[data-clas-drawer-buttons]").innerHTML = `
       ${s.step === 1 ? '<button class="btn btn-neutral btn-rounded" type="button" data-clas-close>Anulează</button>' : '<button class="btn btn-neutral btn-rounded" type="button" data-clas-create-back>Înapoi</button>'}
-      ${s.step < CLAS_CREATE_STEPS.length ? '<button class="btn btn-primary btn-rounded" type="button" data-clas-create-next>Continuă</button>' : '<button class="btn btn-primary btn-rounded" type="button" data-clas-create-done>Creează ciorna</button>'}`;
+      ${s.step < CLAS_CREATE_STEPS.length ? '<button class="btn btn-primary btn-rounded" type="button" data-clas-create-next>Continuă</button>' : '<button class="btn btn-primary btn-rounded" type="button" data-clas-create-done>Creează schița</button>'}`;
   };
 
   const openCreateWizard = () => {
@@ -13528,7 +13528,7 @@ document.addEventListener("DOMContentLoaded", () => {
     s.dirty = false;
     closeClasDrawer();
     openClassifierProfile(id, "valori");
-    showShellToast(sursa === "intern" ? `„${c.denumire}” este o ciornă${valori.length ? ` cu ${plural(valori.length, "valoare", "valori")}` : ""}. Verifică valorile, apoi publică.` : `„${c.denumire}” este o ciornă. Sincronizează valorile din sursă, apoi publică.`, "success", "Clasificator creat");
+    showShellToast(sursa === "intern" ? `„${c.denumire}” este o schiță${valori.length ? ` cu ${plural(valori.length, "valoare", "valori")}` : ""}. Verifică valorile, apoi publică.` : `„${c.denumire}” este o schiță. Sincronizează valorile din sursă, apoi publică.`, "success", "Clasificator creat");
   };
 
   /* closing a wizard with data asks first */
@@ -13561,7 +13561,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="e-permits-fo-field"><label for="clas-f-label">Denumire${requiredMark()}</label><div class="e-permits-fo-input${s.errors.label ? " is-error" : ""}"><input id="clas-f-label" type="text" value="${escapeHtml(s.label)}" data-clas-f="label" autocomplete="off"></div>${clasFieldError(s.errors, "label")}</div>
       <div class="e-permits-fo-field"><label for="clas-f-tip">Tip${requiredMark()}</label>${renderFoSelectControl({ id: "clas-f-tip", attrs: 'data-clas-f="tip"', optionsHtml: classifiersStore.fieldTypes.fieldTypes.map((t) => `<option value="${escapeHtml(t)}"${s.tip === t ? " selected" : ""}>${escapeHtml(t)}</option>`).join("") })}</div>
       ${s.tip === "Selecție" || s.tip === "Referință clasificator" ? `<div class="e-permits-fo-field"><label for="clas-f-cfg">${s.tip === "Selecție" ? "Opțiuni" : "Clasificator referit"}</label><div class="e-permits-fo-input"><input id="clas-f-cfg" type="text" value="${escapeHtml(s.cfg)}" placeholder="${s.tip === "Selecție" ? "ex. I / II / mun." : "ex. CUATM"}" data-clas-f="cfg" autocomplete="off"></div><p class="e-permits-fo-field__hint">${s.tip === "Selecție" ? "Separă opțiunile cu „/”." : "Numele clasificatorului din care se aleg valorile."}</p></div>` : ""}
-      ${renderInfoNote("Coloana apare în tabelul de valori, pentru fiecare valoare. Modificarea structurii trece clasificatorul în ciornă.")}
+      ${renderInfoNote("Coloana apare în tabelul de valori, pentru fiecare valoare. Modificarea structurii trece clasificatorul în schiță.")}
     </div>`;
   };
   const openFieldModal = (fieldId = null) => {
@@ -13578,7 +13578,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (Object.keys(s.errors).length) { clasModalBody.innerHTML = renderFieldModalBody(); clasModalBody.querySelector("#clas-f-label")?.focus(); return; }
     const key = s.id || clasCore.normName(s.label).replace(/[^a-z0-9]+(.)/g, (_, ch) => ch.toUpperCase()).replace(/[^a-zA-Z0-9]/g, "");
     clasEdit(c, (x) => { const def = { id: key, label: s.label.trim(), tip: s.tip, ...(s.cfg ? { cfg: s.cfg } : {}) }; x.campuriExtra = s.id ? x.campuriExtra.map((y) => (y.id === s.id ? def : y)) : [...(x.campuriExtra || []), def]; }, [s.id ? "Coloană modificată" : "Coloană adăugată", `${s.label.trim()} (${s.tip})`]);
-    closeClasModal(); refreshClassifierViews(); showShellToast("Structura s-a actualizat în ciornă.", "success", "Coloană salvată");
+    closeClasModal(); refreshClassifierViews(); showShellToast("Structura s-a actualizat în schiță.", "success", "Coloană salvată");
   };
 
   const openImportModal = () => {
@@ -13718,9 +13718,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (fr) {
       const c = getClassifier(clasState.id); const f = c.campuriExtra.find((x) => x.id === fr.dataset.clasFieldRemove);
       const used = c.valori.filter((v) => v.extra && v.extra[f.id] != null && v.extra[f.id] !== "").length;
-      askConfirm({ title: "Elimini coloana?", text: `„${f.label}”${used ? ` are date la ${plural(used, "valoare", "valori")}; ele se pierd la publicare` : " nu are date"}. Modificarea trece clasificatorul în ciornă.`, confirmLabel: "Elimină", destructive: true }, () => {
+      askConfirm({ title: "Elimini coloana?", text: `„${f.label}”${used ? ` are date la ${plural(used, "valoare", "valori")}; ele se pierd la publicare` : " nu are date"}. Modificarea trece clasificatorul în schiță.`, confirmLabel: "Elimină", destructive: true }, () => {
         clasEdit(c, (x) => { x.campuriExtra = x.campuriExtra.filter((y) => y.id !== f.id); x.valori.forEach((v) => { if (v.extra) delete v.extra[f.id]; }); x.mapare = (x.mapare || []).filter((m) => m.camp !== f.id); }, ["Coloană eliminată", f.label]);
-        refreshClassifierViews(); showShellToast(`„${f.label}” a fost eliminat din ciornă.`, "info", "Coloană eliminată");
+        refreshClassifierViews(); showShellToast(`„${f.label}” a fost eliminat din schiță.`, "info", "Coloană eliminată");
       });
       return;
     }
@@ -13800,7 +13800,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (cr && cr.tagName !== "SELECT") {
       s.values[cr.dataset.clasCreate] = cr.value;
       if (cr.dataset.clasCreate === "endpoint" && s.test) { s.test = null; clasDrawerBody.querySelectorAll(".message--success").forEach((m) => m.remove()); }
-      if (cr.dataset.clasCreate === "denumire") clasDrawer.querySelector("[data-clas-drawer-subtitle]").textContent = cr.value.trim() || "Ciornă nouă";
+      if (cr.dataset.clasCreate === "denumire") clasDrawer.querySelector("[data-clas-drawer-subtitle]").textContent = cr.value.trim() || "Schiță nouă";
       return;
     }
     const x = event.target.closest("input[data-clas-x]"); if (x) { s.values.extras[Number(x.dataset.index)][x.dataset.clasX] = x.value; return; }

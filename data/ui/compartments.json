@@ -30,7 +30,7 @@
       "icon": "book-open",
       "kind": "clasificatoare",
       "hint": "Valorile clasificatoarelor specifice aferente serviciilor autorității. Structura — câmpuri, mod de gestionare, ierarhie — e definită de Administratorul central (Feature 91424).",
-      "_filterNote": "Feature 91424 scopes the local admin to their own authority's specific classifiers. Concept v0.2 adds draft isolation: a specific classifier in Ciornă is not yet visible to the local admin.",
+      "_filterNote": "Feature 91424 scopes the local admin to their own authority's specific classifiers. Concept v0.2 adds draft isolation: a specific classifier in Schiță is not yet visible to the local admin.",
       "filter": {
         "all": [
           { "field": "categorie", "eq": "specific" },

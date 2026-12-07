@@ -22,7 +22,7 @@
    (components.md › „Every configuration object publishes the same way”), dialogs + diff from js/config-publish.js: a
    policy's own value fields = the PUBLISHED version (the only one the procedures read), `p.pending` = the saved draft,
    `p.versions[].config` = snapshots; „Salvează” keeps the draft, „Publică” = the shared publish dialog (required „Ce s-a
-   schimbat”) → version + 1; create ends with „Salvează ciorna” (Schiță, not applied) / „Publică”; the list's „Versiune”
+   schimbat”) → version + 1; create ends with „Salvează schița” (Schiță, not applied) / „Publică”; the list's „Versiune”
    column + the clickable „Modificări nepublicate” → the shell pending-changes dialog; the edit drawer's tabs Politică ·
    Versiuni (compare, version window, restore with a note) · Istoric; (de)activation applies to the published version.
    UI copy speaks „tu” (Nu ai acces, Confirmi, Continui?, Introdu…).
@@ -161,7 +161,7 @@
       const role = "Administrator central";
       p.history = [];
       p.versions.forEach((v) => p.history.unshift({ at: v.at, by: v.by, role, event: v.nr === 1 ? "Prima publicare" : "Publicare", detail: `Versiunea ${v.version} · ${v.note}` }));
-      if (isDraftP(p)) p.history.unshift({ at: p.modificatLa, by: p.modificatDe, role, event: "Salvare ciornă", detail: "Politica nu a fost publicată încă." });
+      if (isDraftP(p)) p.history.unshift({ at: p.modificatLa, by: p.modificatDe, role, event: "Salvare schiță", detail: "Politica nu a fost publicată încă." });
       if (p.pending) p.history.unshift({ at: p.modificatLa, by: p.modificatDe, role, event: "Salvare modificări", detail: "Modificările așteaptă publicarea." });
       if (p.stare === "Inactiv") p.history.unshift({ at: p.modificatLa, by: p.modificatDe, role, event: "Dezactivare", detail: "Politica nu se mai aplică la evaluările următoare." });
     }
@@ -870,7 +870,7 @@
     st.policies.push(p);
     return p;
   }
-  /* arh-pub-v1: „Salvează ciorna” (create → Schiță, not applied) / „Salvează” (edit → the saved, unpublished draft; the
+  /* arh-pub-v1: „Salvează schița” (create → Schiță, not applied) / „Salvează” (edit → the saved, unpublished draft; the
      published version keeps applying until „Publică”; a Schiță is written directly) */
   function save() {
     const got = collect();
@@ -881,8 +881,8 @@
     let p;
     if (D.mode === "create") {
       p = createPolicy(scope, values, "Schiță");
-      histPush(p, "Salvare ciornă", summary(p));
-      audit("Creare politică", `${policyRef(p)} · ciornă · ${summary(p)}`, "Politică de arhivare", p.id);
+      histPush(p, "Salvare schiță", summary(p));
+      audit("Creare politică", `${policyRef(p)} · schiță · ${summary(p)}`, "Politică de arhivare", p.id);
     } else {
       p = policyOf(D.id);
       const before = summary({ ...p, ...savedCfg(p) });
@@ -1091,7 +1091,7 @@
     const canPub = !edit || changed || isDraftP(p) || unpublished(p);
     foot.innerHTML = `<div class="modal-buttons">
       <button class="btn btn-neutral btn-rounded" type="button" data-arh-close>Anulează</button>
-      <button class="btn ${edit ? "btn-secondary" : "btn-neutral"} btn-rounded" type="button" data-arh-save${edit && !changed ? ' aria-disabled="true" data-tooltip-reason="Nu există modificări de salvat."' : ""}>${edit ? "Salvează" : "Salvează ciorna"}</button>
+      <button class="btn ${edit ? "btn-secondary" : "btn-neutral"} btn-rounded" type="button" data-arh-save${edit && !changed ? ' aria-disabled="true" data-tooltip-reason="Nu există modificări de salvat."' : ""}>${edit ? "Salvează" : "Salvează schița"}</button>
       <button class="btn btn-primary btn-rounded" type="button" data-arh-publish${canPub ? "" : ' aria-disabled="true" data-tooltip-reason="Versiunea publicată este la zi."'}>Publică</button>
     </div>`;
   }

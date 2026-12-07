@@ -744,7 +744,7 @@
    "cod": "Registers.Register.Edit",
    "creat": "2026-06-30",
    "descriere": {
-    "ro": "Modifică structura unui registru în ciornă.",
+    "ro": "Modifică structura unui registru în schiță.",
     "ru": "Изменяет структуру реестра в черновике.",
     "en": "Edits a register's structure in draft."
    },

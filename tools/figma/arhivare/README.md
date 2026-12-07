@@ -179,7 +179,7 @@ Deleted: 3 empty „Sticky placeholder – Container” frames. Instances verifi
   Nivel cells as empty placeholders → put in flow, Nivel cells cloned from „Tip obiect” cells + texts, header chevron-top, zero-height 2334 sticky
   Containers deleted. Nivel in `Table / Pinned column` Start, Table scroll MAX (scrolled to Versiune). arh-01 screen = unscrolled clone (MIN, start
   No shadow, end Shadow). Header / sidebar title „Arhivare și păstrare” (= code; LIB still writes „Politici de arhivare și păstrare”).
-- Drawers: arh-03 / 03c footers Anulează · Salvează ciorna · Publică, arh-04 Anulează · Salvează (Disabled) · Publică, footer right-aligned, body FILL;
+- Drawers: arh-03 / 03c footers Anulează · Salvează schița · Publică, arh-04 Anulează · Salvează (Disabled) · Publică, footer right-aligned, body FILL;
   arh-04 tab strip Politică · Versiuni 3 · Istoric (clone of the arh-15 `Tabs`, Badge on) + Message · subtle Warning „Modificări nepublicate.” (bold lead).
 - `dlg` v2 (stored + this folder): `{heading}`, `{changes:[[title, old, new]]}`, note `bold`, area `hint`, `A.overlay` (dialog overlay over a drawer).
   Dialog-over-drawer screens: clone the drawer screen, 1440 × 900 clip, body clip, + ABSOLUTE `Overlay · dialog` (scrim fills of the drawer overlay,

@@ -5018,7 +5018,7 @@
        dash-v1 2026-11-10; no child stories in Azure — split per the Traceability titles): dsh-01 listă (US-411) ·
        02 fără permisiune · 03 creare + editorul de aranjare (US-410) · 04 editare (US-544) · 05 publicare (US-546) ·
        06 principal / secundar (US-550) · 07 dezactivare / activare, pentru autoritate (US-547) · 08 versiuni +
-       restaurare (US-548) · 09 clonare (US-545) · 10 eliminarea ciornei (US-549) · 11 Istoric, eroare.
+       restaurare (US-548) · 09 clonare (US-545) · 10 eliminarea schiței (US-549) · 11 Istoric, eroare.
        Demo switch tablou=fara-permisiune|gol|eroare */
     ...dshDemoStates(),
 
@@ -5528,7 +5528,7 @@
       "kpi-03f": list(seq(nou, step1, next, step2, verify, async (h) => { (await h.find(`${C} [data-kpi-verify]`)).scrollIntoView({ block: "start" }); await h.wait(200); }), { kpi: "numitor-zero" }),
       "kpi-03g": list(seq(nou, step1, next, step2, verify, next, step3)),
       "kpi-03h": list(seq(nou, step1, next, step2, verify, next, step3, next)),
-      /* kpi-publish-v1: the last step publishes (publish dialog → version 1), „Salvează ciorna” keeps a Ciornă */
+      /* kpi-publish-v1: the last step publishes (publish dialog → version 1), „Salvează schița” keeps a Schiță */
       "kpi-03i": list(seq(nou, step1, next, step2, verify, next, step3, next, async (h) => { await h.click(`${C} [data-kpi-publish]`); await h.fill("#kpi-publish-note", "KPI nou pentru supervizori.", { leave: false }); await h.click("[data-kpi-publish-confirm]"); await h.find("#kpi-panel"); })),
       "kpi-03j": list(seq(nou, step1, next, step2, next, next, async (h) => { await h.click(`${C} [data-kpi-draft]`); }), { kpi: "eroare" }),
       "kpi-03k": list(nou, null, LOCAL),
@@ -5775,7 +5775,7 @@
       "wid-08n": prof("WGT-0005"),
       "wid-08o": prof("WGT-0001", "configurare", null, { widget: "fara-acces" }),
       "wid-08p": prof("WGT-0007", "configurare", async (h) => { await h.click("[data-wid-zoom]"); await h.find("#case-action-modal.is-active .e-permits-wid-card"); }),
-      /* clone (Feature AC: a new Ciornă with another ID) */
+      /* clone (Feature AC: a new Schiță with another ID) */
       "wid-09": list(seq(MENU("WGT-0001"), async (h) => { await h.click('[data-wid-row-clone="WGT-0001"]'); await h.find(`${C} #wid-e-title-ro`); })),
       "wid-09a": list(seq(MENU("WGT-0004"), async (h) => { await h.click('[data-wid-row-clone="WGT-0004"]'); await h.find(`${C} #wid-e-title-ro`); }, async (h) => { await h.click(`${C} [data-wid-goto="4"]`); await h.wait(250); }, at("#wid-e-visibility")), null, AUTH),
       "wid-09b": list(seq(MENU("WGT-0001"), async (h) => { await h.click('[data-wid-row-clone="WGT-0001"]'); await h.find(`${C} #wid-e-title-ro`); }, async (h) => { await h.click(`${C} [data-wid-save]`); })),

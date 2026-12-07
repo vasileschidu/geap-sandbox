@@ -590,13 +590,13 @@
         label: `Versiunea ${v.version}`
       }) || "")
     }));
-    const pendingNote = pending(r) && r.published ? U().renderNotice?.("warning", `<strong>Ciorna are modificări nepublicate</strong> (${esc(r.version)}). La restaurare, ele se pierd.`) || "" : "";
+    const pendingNote = pending(r) && r.published ? U().renderNotice?.("warning", `<strong>Schița are modificări nepublicate</strong> (${esc(r.version)}). La restaurare, ele se pierd.`) || "" : "";
     G().openModal?.({
       kind: "frm-versions",
       title: "Istoric versiuni",
       subtitle: nameOf(r),
       body: `
-        ${U().renderInfoNote?.("Versiunile nu se șterg. „Restaurează” aduce conținutul versiunii în ciornă, ca versiune nouă; o publici apoi din constructor.") || ""}
+        ${U().renderInfoNote?.("Versiunile nu se șterg. „Restaurează” aduce conținutul versiunii în schiță, ca versiune nouă; o publici apoi din constructor.") || ""}
         ${pendingNote}
         ${A().renderStackedList?.("Versiuni publicate", items.length ? [{ label: "", items }] : [], {
           meta: plural(items.length, "versiune", "versiuni"),
@@ -642,7 +642,7 @@
       title: `Restaurare versiune ${v.version}`,
       subtitle: nameOf(r),
       body: `
-        ${U().renderNotice?.(lost ? "warning" : "info", `<strong>Conținutul versiunii ${esc(v.version)} trece în ciornă, ca versiunea ${esc(next)}.</strong> Intră în lucru după ce o publici.${lost ? " Modificările nepublicate din ciornă se pierd." : ""}`) || ""}
+        ${U().renderNotice?.(lost ? "warning" : "info", `<strong>Conținutul versiunii ${esc(v.version)} trece în schiță, ca versiunea ${esc(next)}.</strong> Intră în lucru după ce o publici.${lost ? " Modificările nepublicate din schiță se pierd." : ""}`) || ""}
         ${CP().noteField?.("frm-restore-note", "", { placeholder: "De ce revii la această versiune" }) || ""}`,
       footer: '<div class="modal-buttons"><button class="btn btn-neutral btn-rounded" type="button" data-case-close>Anulează</button><button class="btn btn-primary btn-rounded" type="button" data-frm-restore-confirm>Restaurează</button></div>'
     });
@@ -664,11 +664,11 @@
     r.changed = true;
     r.versions.push({ nr: r.versions.length + 1, version: r.version, type: "Restaurare", ref: v.version, note, at: r.editedAt, by: r.editedBy, snap: snapshot(r) });
     /* US-335 AC-15 */
-    audit(r, "Restaurarea unei versiuni", `Versiunea ${v.version} → ciorna ${r.version} · ${note}`);
+    audit(r, "Restaurarea unei versiuni", `Versiunea ${v.version} → schița ${r.version} · ${note}`);
     G().closeModal?.();
     if (B().isGlobal?.() && current === r.id) B().refreshGlobal?.(builderForm(r));
     refreshList();
-    toast(`Versiunea ${v.version} a fost restaurată în ciornă ca versiunea ${r.version}.`);
+    toast(`Versiunea ${v.version} a fost restaurată în schiță ca versiunea ${r.version}.`);
   }
 
   /* ---- export (US-335 AC-09): service-form-<nume>-v<versiune>.geapcfg.json */
@@ -702,7 +702,7 @@
       title: r ? "Importă versiune" : "Importă formular",
       subtitle: r ? nameOf(r) : "Fișier .geapcfg.json exportat din SIA GEAP",
       body: `
-        ${U().renderInfoNote?.(r ? "Fișierul devine o versiune nouă a acestui formular, în ciornă. O publici apoi din constructor." : "Dacă ID-ul din fișier există, fișierul devine o versiune nouă a acelui formular; altfel se creează un formular global nou, în ciornă.") || ""}
+        ${U().renderInfoNote?.(r ? "Fișierul devine o versiune nouă a acestui formular, în schiță. O publici apoi din constructor." : "Dacă ID-ul din fișier există, fișierul devine o versiune nouă a acelui formular; altfel se creează un formular global nou, în schiță.") || ""}
         <div class="e-permits-clas-import__file">
           <button class="btn btn-secondary btn-sm" type="button" data-frm-import-pick>${icon("upload", 16)}<span>Alege fișierul</span></button>
           <input id="frm-import-file" class="sr-only" type="file" accept=".json,application/json" tabindex="-1" aria-hidden="true" data-frm-import-file>
@@ -730,8 +730,8 @@
     I.parsed = data;
     const r = formOf(data.id);
     const what = r
-      ? `<strong>${esc(data.id)} există:</strong> fișierul devine ciorna ${esc(bump(r.version, "patch"))} a formularului „${esc(nameOf(r))}”, din versiunea ${esc(data.version)} a fișierului.`
-      : `<strong>Formular global nou:</strong> „${esc(nameOf(data.meta))}”, ${esc(plural(countOf(data.schema), "câmp", "câmpuri"))}, în ciornă (ID nou).`;
+      ? `<strong>${esc(data.id)} există:</strong> fișierul devine schița ${esc(bump(r.version, "patch"))} a formularului „${esc(nameOf(r))}”, din versiunea ${esc(data.version)} a fișierului.`
+      : `<strong>Formular global nou:</strong> „${esc(nameOf(data.meta))}”, ${esc(plural(countOf(data.schema), "câmp", "câmpuri"))}, în schiță (ID nou).`;
     renderImport(U().renderNotice?.("info", what) || "");
   }
   function applyImport(button) {
@@ -746,8 +746,8 @@
       r.version = bump(r.version, "patch");
       r.editedAt = nowIso(); r.editedBy = userName(); r.changed = true;
       r.versions.push({ nr: r.versions.length + 1, version: r.version, type: "Import", ref: `v${d.version}`, note: `Importat din ${I.file}.`, at: r.editedAt, by: r.editedBy, snap: snapshot(r) });
-      audit(r, "Importul unei versiuni", `${I.file} → ciorna ${r.version}`);
-      toast(`Fișierul a fost importat ca ciorna ${r.version} a formularului ${r.id}.`);
+      audit(r, "Importul unei versiuni", `${I.file} → schița ${r.version}`);
+      toast(`Fișierul a fost importat ca schița ${r.version} a formularului ${r.id}.`);
       if (B().isGlobal?.() && current === r.id) B().refreshGlobal?.(builderForm(r));
     } else {
       const id = nextId();

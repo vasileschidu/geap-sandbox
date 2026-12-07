@@ -1,14 +1,14 @@
 /* =====================================================================================
    Administrare › Tablouri de bord (dash-v1, 2026-11-10) — Feature 96586 „Configurarea tablourilor de bord” (Epic 96497
    Raportare și analiză). Child stories US-410 Crearea · US-411 Lista · US-544 Editarea · US-545 Clonarea · US-546
-   Publicarea · US-547 Dezactivarea / activarea · US-548 Istoricul versiunilor + restaurarea · US-549 Eliminarea ciornei ·
+   Publicarea · US-547 Dezactivarea / activarea · US-548 Istoricul versiunilor + restaurarea · US-549 Eliminarea schiței ·
    US-550 Setarea tabloului de bord principal — not in Azure yet: built from the Feature text, split per its Traceability.
 
    A dashboard = an ordered list of PUBLISHED widgets (js/widget-admin.js, window.GEAPWidgets: max 24), each with a width
    (O treime · Jumătate · Două treimi · Rând întreg) and a height (Compactă · Înaltă, wid-heights-v1), addressed to one or more roles,
    Principal / Secundar per role. Level (generated): Global = the Administrator central, assigned to authorities (list or
    „Toate autoritățile”) · Autoritate = any other user with «Gestionarea tablourilor de bord», his authority, prefilled.
-   Lifecycle Ciornă → Publicat (version + 1 per publication; restore = a new version) → Dezactivat; a draft can be removed;
+   Lifecycle Schiță → Publicat (version + 1 per publication; restore = a new version) → Dezactivat; a draft can be removed;
    a local user hides a global dashboard only for his authority (`offFor`).
 
    NO new engine — the widget module's code paths (components.md › 0.6 „Every configuration object publishes the same way”):
@@ -16,7 +16,7 @@
        drawn as the Rapoarte stacked list (dsh-stack-list-v1: `stackItem` + `sort`, facets Nivel · Statut · Rol · Tip ·
        Autoritate · Creat de, pager 20) / row ⋮ / CSV / boxed empty states;
      · create = the widget create sheet (`.e-permits-reg-editor--page`, step strip, footer bar Anulează / Înapoi · Salvează
-       ciorna · Continuă / Publică);
+       schița · Continuă / Publică);
      · edit = the profile page (tabs Configurare · Versiuni · Istoric), header Salvează · Publică · ⋮;
      · publish / restore / pending / compare = js/config-publish.js (extracted from widget-admin.js, used by both);
      · cards = `GEAPWidgets.card()` (the widget renderer + its palette), type glyphs = `GEAPWidgetCharts.glyph()`, the
@@ -229,12 +229,12 @@
     if (b) Object.entries(b).forEach(([k, v]) => { if (k.length === 1 && "xywh".includes(k)) el.dataset[`dsh${k.toUpperCase()}`] = v; });
   }
   const rowsText = (n) => (n === ROWS.compact ? "Compactă" : n === ROWS.tall ? "Înaltă" : `${n} rânduri`);
-  const STATUS_TONE = { "Ciornă": "neutral", "Publicat": "success", "Dezactivat": "neutral" };
+  const STATUS_TONE = { "Schiță": "neutral", "Publicat": "success", "Dezactivat": "neutral" };
   const EVENTS = {
     create: "Crearea tabloului de bord", clone: "Clonarea tabloului de bord", edit: "Modificarea tabloului de bord",
     publish: "Publicarea tabloului de bord", rejected: "Publicare respinsă", restore: "Restaurarea unei versiuni",
     off: "Dezactivarea tabloului de bord", on: "Activarea tabloului de bord", authOff: "Dezactivat pentru autoritate",
-    authOn: "Activat pentru autoritate", remove: "Eliminarea ciornei", demote: "Devenit secundar"
+    authOn: "Activat pentru autoritate", remove: "Eliminarea schiței", demote: "Devenit secundar"
   };
   const roleName = (id) => label(ROLES, id) || id;
   const authName = (id) => label(AUTHORITIES, id) || String(id || "").toUpperCase();
@@ -332,8 +332,8 @@
   const canAuth = (d) => { const me = who(); return me.has && !me.central && !!d && d.level === "Global"; };
   /* Feature AC: „Se poate clona doar un tablou de bord publicat” */
   const canClone = (d) => canCreate() && !!d && d.status === "Publicat";
-  /* Feature AC: „Tablourile de bord în statutul Ciornă pot fi eliminate” */
-  const canRemove = (d) => canEdit(d) && d.status === "Ciornă";
+  /* Feature AC: „Tablourile de bord în statutul Schiță pot fi eliminate” */
+  const canRemove = (d) => canEdit(d) && d.status === "Schiță";
 
   /* ---------------------------------------------------------------- the widgets of a dashboard (Feature: published only) */
   const widgetInfo = (id, d = null) => {
@@ -670,10 +670,10 @@
       canAuth(d) && d.status === "Publicat" && (isOffFor(d, me.authority)
         ? { label: `Activează pentru ${mine}`, icon: "rotate-arrow", attrs: `data-dsh-row-auth="${esc(d.id)}"` }
         : { label: `Dezactivează pentru ${mine}`, icon: "pause", attrs: `data-dsh-row-auth="${esc(d.id)}"` }),
-      canEdit(d) && d.status !== "Ciornă" && (d.status === "Dezactivat"
+      canEdit(d) && d.status !== "Schiță" && (d.status === "Dezactivat"
         ? { label: "Activează", icon: "rotate-arrow", attrs: `data-dsh-row-toggle="${esc(d.id)}"` }
         : { label: "Dezactivează", icon: "pause", attrs: `data-dsh-row-toggle="${esc(d.id)}"` }),
-      canRemove(d) && { label: "Elimină ciorna", icon: "delete", attrs: `data-dsh-row-remove="${esc(d.id)}"` }
+      canRemove(d) && { label: "Elimină schița", icon: "delete", attrs: `data-dsh-row-remove="${esc(d.id)}"` }
     ].filter(Boolean);
     if (!items.length) return "";
     const html = U().renderRowActions?.({ menu: items, label: `${d.id} ${nameOf(d)}` }) || "";
@@ -734,7 +734,7 @@
     },
     sortValue: (row, key) => String(SORT[key]?.(row) ?? row[key] ?? ""),
     filterToken: (row, token) => (token === "level:global" ? row.nivel === "Global" : token === "level:authority" ? row.nivel !== "Global" : true),
-    rowClass: (row) => (row.statut === "Publicat" || row.statut === "Ciornă" ? "" : "is-inactive"),
+    rowClass: (row) => (row.statut === "Publicat" || row.statut === "Schiță" ? "" : "is-inactive"),
     renderCell: (row, key) => {
       switch (key) {
         case "id": return window.GEAPObjectId?.listHtml?.(row.id) || esc(row.id);
@@ -787,7 +787,7 @@
   const journalCtx = (d, h) => {
     const auth = /· (ANSP|ANTA|ANSA|AMDM)$/.exec(h.role || "")?.[1] || (d.level === "Global" ? "" : authName(d.authority));
     const v = versionAt(d, h.at);
-    return { module: "BackOffice", authority: auth, objectType: "Tablou de bord", objectId: d.id, objectVersion: v ? `versiunea ${v}` : "ciornă", related: [] };
+    return { module: "BackOffice", authority: auth, objectType: "Tablou de bord", objectId: d.id, objectVersion: v ? `versiunea ${v}` : "schiță", related: [] };
   };
   function audit(d, kind, detail = "", { by = userName(), role = roleLabel() } = {}) {
     const h = { at: nowIso(), by, role, event: EVENTS[kind], detail };
@@ -802,7 +802,7 @@
     const principals = d.config.roles.filter((r) => r.type === "principal").map((r) => roleName(r.role));
     const apply = () => {
       if (demo.has("eroare")) { toast(SAVE_FAILED, "error"); return; }
-      d.status = on ? (d.versions.length ? "Publicat" : "Ciornă") : "Dezactivat";
+      d.status = on ? (d.versions.length ? "Publicat" : "Schiță") : "Dezactivat";
       /* only a published dashboard is principal (Feature AC): deactivating drops its principal roles */
       if (!on && principals.length) [d.config, lastVersion(d)?.config].filter(Boolean).forEach((c) => c.roles.forEach((r) => { r.type = "secundar"; }));
       audit(d, on ? "on" : "off", !on && principals.length ? `Nu mai este principal pentru: ${principals.join(", ")}` : "");
@@ -838,16 +838,16 @@
   function removeDraft(d, after) {
     if (!canRemove(d)) return;
     U().askConfirm?.({
-      title: `Elimini ciorna „${nameOf(d)}”?`,
-      text: `Tabloul de bord ${d.id} nu a fost publicat; ciorna se șterge definitiv. ID-ul nu se refolosește.`,
-      confirmLabel: "Elimină ciorna",
+      title: `Elimini schița „${nameOf(d)}”?`,
+      text: `Tabloul de bord ${d.id} nu a fost publicat; schița se șterge definitiv. ID-ul nu se refolosește.`,
+      confirmLabel: "Elimină schița",
       destructive: true
     }, () => {
       if (demo.has("eroare")) { toast(SAVE_FAILED, "error"); return; }
       audit(d, "remove", `${d.id} · ${nameOf(d)}`);
       D().removed = [...(D().removed || []), d.id];
       D().dashboards = all().filter((x) => x.id !== d.id);
-      toast(`Ciorna „${nameOf(d)}” a fost eliminată.`);
+      toast(`Schița „${nameOf(d)}” a fost eliminată.`);
       after?.();
     });
   }
@@ -910,7 +910,7 @@
     (CP().diffRows?.(P.base, P.draft, (v) => flatRows(v, levelNow())) || []).forEach((c) => { out[c.label] = [c.before, c.after]; });
     return out;
   };
-  /* header: max 2 visible actions (Salvează · Publică) + ⋮ (Clonează · per authority · Dezactivează / Activează · Elimină ciorna) */
+  /* header: max 2 visible actions (Salvează · Publică) + ⋮ (Clonează · per authority · Dezactivează / Activează · Elimină schița) */
   function headerActions(d) {
     const me = who();
     const mine = authName(me.authority);
@@ -921,8 +921,8 @@
       canAuth(d) && d.status === "Publicat" && (isOffFor(d, me.authority)
         ? { label: `Activează pentru ${mine}`, icon: "rotate-arrow", attrs: "data-dsh-auth" }
         : { label: `Dezactivează pentru ${mine}`, icon: "pause", attrs: "data-dsh-auth" }),
-      canEdit(d) && d.status !== "Ciornă" && (d.status === "Dezactivat" ? { label: "Activează", icon: "rotate-arrow", attrs: "data-dsh-toggle" } : { label: "Dezactivează", icon: "pause", attrs: "data-dsh-toggle" }),
-      canRemove(d) && { label: "Elimină ciorna", icon: "delete", attrs: "data-dsh-remove-draft" }
+      canEdit(d) && d.status !== "Schiță" && (d.status === "Dezactivat" ? { label: "Activează", icon: "rotate-arrow", attrs: "data-dsh-toggle" } : { label: "Dezactivează", icon: "pause", attrs: "data-dsh-toggle" }),
+      canRemove(d) && { label: "Elimină schița", icon: "delete", attrs: "data-dsh-remove-draft" }
     ].filter(Boolean);
     return `
       ${editable(d) ? `<button class="btn btn-secondary btn-sm" type="button" data-dsh-save${dirty ? "" : ' aria-disabled="true" data-tooltip-reason="Nu există modificări de salvat."'}>Salvează</button>` : ""}
@@ -987,7 +987,7 @@
     const list = [
       P.saveError && U().renderNotice?.("error", esc(SAVE_FAILED), { role: "alert" }),
       d.status === "Dezactivat" && U().renderNotice?.("warning", `<strong>Tablou de bord dezactivat.</strong> Rolurile nu îl văd în BackOffice. Configurația și versiunile se păstrează${canEdit(d) ? "; „Activează” din meniul ⋮ îl readuce" : ""}.`),
-      d.status === "Ciornă" && U().renderInfoNote?.("<strong>Ciornă.</strong> Rolurile îl văd după prima publicare; o ciornă se poate elimina."),
+      d.status === "Schiță" && U().renderInfoNote?.("<strong>Schiță.</strong> Rolurile îl văd după prima publicare; o schiță se poate elimina."),
       d.status === "Publicat" && unpublished(d) && U().renderNotice?.("warning", `<strong>Modificări nepublicate.</strong> Rolurile văd în continuare versiunea ${esc(String(lastVersion(d).version))}.`),
       !me.central && d.level === "Global" && isOffFor(d, me.authority) && U().renderNotice?.("warning", `<strong>Dezactivat pentru ${esc(mine)}.</strong> Tabloul de bord global nu apare rolurilor din ${esc(mine)}.`),
       !me.central && d.level === "Global" && ["widgeturi", "configurare"].includes(P.tab) && U().renderInfoNote?.(`Tablou de bord global, creat de Administratorul central: îl vezi doar pentru citire. Îl poți clona la nivelul ${esc(mine)} sau îl poți dezactiva pentru ${esc(mine)}.`),
@@ -1045,11 +1045,11 @@
     const problems = publishProblems(v);
     return `
       <div class="e-permits-reg-notices">${problems.length
-        ? U().renderNotice?.("warning", `<strong>Tabloul de bord se poate salva ca ciornă, dar nu se poate publica încă.</strong> ${problems.map(esc).join(" ")}`) || ""
+        ? U().renderNotice?.("warning", `<strong>Tabloul de bord se poate salva ca schiță, dar nu se poate publica încă.</strong> ${problems.map(esc).join(" ")}`) || ""
         : U().renderInfoNote?.("<strong>Tabloul de bord este complet.</strong> Se poate publica.") || ""}</div>
       ${readBlocks(v, levelNow(), { goto })}
       ${section("Widget-uri", layoutHtml(v, null), { meta: `${v.widgets.length}/${MAX_WIDGETS}`, tools: goto(3), card: false, cls: "e-permits-dsh-layout" })}
-      ${U().renderInfoNote?.(`Tabloul de bord se salvează la nivelul <strong>${esc(levelNow() === "Global" ? "Global" : `Autoritate ${authName(who().authority)}`)}</strong>, în statutul Ciornă. Rolurile văd doar ultima versiune publicată.`) || ""}`;
+      ${U().renderInfoNote?.(`Tabloul de bord se salvează la nivelul <strong>${esc(levelNow() === "Global" ? "Global" : `Autoritate ${authName(who().authority)}`)}</strong>, în statutul Schiță. Rolurile văd doar ultima versiune publicată.`) || ""}`;
   }
   /* dsh-content-cap-v1: the editor board — the stored layout (config, base, draft) loses the units no content uses */
   function capEditor() {
@@ -1088,7 +1088,7 @@
       <p class="e-permits-cfg2__bar-text" aria-live="polite">${esc(`Pasul ${P.step} din ${STEPS.length} · ${STEPS[P.step - 1]}`)}</p>
       <div class="e-permits-cfg2__bar-actions">
         ${P.step === 1 ? '<button class="btn btn-neutral btn-md" type="button" data-dsh-ed-close>Anulează</button>' : '<button class="btn btn-neutral btn-md" type="button" data-dsh-prev>Înapoi</button>'}
-        <button class="btn btn-neutral btn-md" type="button" data-dsh-save>Salvează ciorna</button>
+        <button class="btn btn-neutral btn-md" type="button" data-dsh-save>Salvează schița</button>
         ${P.step < STEPS.length ? '<button class="btn btn-primary btn-md" type="button" data-dsh-next>Continuă</button>' : '<button class="btn btn-primary btn-md" type="button" data-dsh-publish>Publică</button>'}
       </div>`;
     if (sheetScroller() && keep !== "@top") sheetScroller().scrollTop = scroll;
@@ -1304,7 +1304,7 @@
     refreshList();
   }
 
-  /* ---- save (US-410 „Salvează ciorna” · US-544 „Salvează”): the Romanian name + the order are the minimum of a draft */
+  /* ---- save (US-410 „Salvează schița” · US-544 „Salvează”): the Romanian name + the order are the minimum of a draft */
   const ERROR_SEL = { "names.ro": "name-ro", order: "order", roles: "roles", authorities: "authorities", widgets: "layout-title" };
   const errorSel = (key) => `#${idpNow()}-${ERROR_SEL[key] || key}`;
   function showFirstError(errors) {
@@ -1332,9 +1332,9 @@
     } else {
       const nums = [...all().map((x) => x.id), ...(D().removed || [])].map((x) => Number(String(x).split("-")[1]) || 0);
       const id = `TDB-${String((nums.length ? Math.max(...nums) : 0) + 1).padStart(4, "0")}`;
-      d = { id, level: me.central ? "Global" : "Autoritate", ...(me.central ? {} : { authority: me.authority }), status: "Ciornă", offFor: [], createdAt: nowIso(), createdBy: userName(), updatedAt: nowIso(), updatedBy: userName(), config: clone(P.draft), versions: [], history: [] };
+      d = { id, level: me.central ? "Global" : "Autoritate", ...(me.central ? {} : { authority: me.authority }), status: "Schiță", offFor: [], createdAt: nowIso(), createdBy: userName(), updatedAt: nowIso(), updatedBy: userName(), config: clone(P.draft), versions: [], history: [] };
       all().push(d);
-      audit(d, P.from ? "clone" : "create", P.from ? `Din ${P.from} · ${levelText(d)}` : `Ciornă · ${levelText(d)}`);
+      audit(d, P.from ? "clone" : "create", P.from ? `Din ${P.from} · ${levelText(d)}` : `Schiță · ${levelText(d)}`);
     }
     const wasNew = P.isNew;
     Object.assign(P, { id: d.id, isNew: false, from: "", errors: {}, saveError: false, base: clone(P.draft), compare: null });
@@ -1342,7 +1342,7 @@
     if (!silent) {
       if (wasNew) openProfile(d.id);
       else { renderProfile({ keep: "[data-dsh-save]" }); A().writeHash?.(`#tablou/${d.id}/${P.tab}`, { push: false }); }
-      toast(wasNew ? `Ciorna tabloului de bord ${d.id} a fost salvată.` : "Modificările au fost salvate.");
+      toast(wasNew ? `Schița tabloului de bord ${d.id} a fost salvată.` : "Modificările au fost salvate.");
       refreshList();
     }
     return d;

@@ -54,8 +54,8 @@
      labelled differently from reverting to a published version. */
   function discardMeta(c) {
     return c.publishedSnapshot
-      ? { label: "Renunță la ciornă", icon: "undo", destructive: false }
-      : { label: "Șterge ciorna", icon: "delete", destructive: true };
+      ? { label: "Renunță la schiță", icon: "undo", destructive: false }
+      : { label: "Șterge schița", icon: "delete", destructive: true };
   }
 
   /* ---- fields ------------------------------------------------------
@@ -185,7 +185,7 @@
      Pure: each takes the classifier and returns a NEW object; journal entries
      are returned separately so the caller decides where to store them.
      Rule (doc §5): editing a published classifier opens a draft over the
-     published snapshot; "Renunță la ciornă" restores that snapshot. */
+     published snapshot; "Renunță la schiță" restores that snapshot. */
   var SNAPSHOT_KEYS = ["valori", "campuriExtra", "parintId", "idFormat", "limitaDenumiri", "denumire", "descriere", "familie", "localAdminManageable", "criticProces", "mapare", "endpoint", "versiune"];
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function snapshotOf(c) {

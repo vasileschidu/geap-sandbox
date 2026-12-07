@@ -16,7 +16,7 @@
      · list = the BO registry (`window.GEAPShellRegistries.rapoarte`, menu `shellView: "rapoarte-registry"`) drawn as the
        shell stacked list (`stackItem`, rpt-stack-list-v1: no grouping), facets Categorie · Nivel · Statut;
      · create = the widget create sheet (sheet-page-v1: `.e-permits-reg-editor--page`, step strip, footer bar
-       „Înapoi / Salvează ciorna / Continuă”), every step form 1fr | live preview 1fr (`.e-permits-ntpl-content--preview`);
+       „Înapoi / Salvează schița / Continuă”), every step form 1fr | live preview 1fr (`.e-permits-ntpl-content--preview`);
      · edit = the profile page (ntpl editor, `.e-permits-editor-wide`), tabs Configurare · Versiuni · Istoric;
      · column builder = the Registre „Coloanele registrului” stacked list (order handle, drag, ↑ ↓, trash), the dictionary =
        the KPI „Dicționarul de date” stacked groups (GEAPKpi.sources / fields = the Registre sources), panels = the ONE drawer;
@@ -126,7 +126,7 @@
   const FIELD_TYPE_LABEL = { text: "Text", enum: "Listă de valori", date: "Dată", number: "Număr", duration: "Durată", amount: "Sumă (MDL)" };
   /* „no-operand” formulas work on the records of a row: per row a value, aggregated by avg / sum */
   const RECORD_AGG = { "f-avg": "avg", "f-count": "sum" };
-  const STATUS_TONE = { "Ciornă": "neutral", "Publicat": "success", "Dezactivat": "neutral" };
+  const STATUS_TONE = { "Schiță": "neutral", "Publicat": "success", "Dezactivat": "neutral" };
   const EVENTS = {
     create: "Crearea raportului", clone: "Clonarea raportului", edit: "Modificarea raportului", formula: "Adăugarea unei formule",
     publish: "Publicarea raportului", rejected: "Publicare respinsă", restore: "Restaurarea unei versiuni", off: "Dezactivarea raportului",
@@ -1245,10 +1245,10 @@
     const problems = publishProblems(v);
     return `
       ${problems.length
-        ? U().renderNotice?.("warning", `<strong>Raportul se poate salva ca ciornă, dar nu se poate publica încă.</strong> ${problems.map(esc).join(" ")}`) || ""
+        ? U().renderNotice?.("warning", `<strong>Raportul se poate salva ca schiță, dar nu se poate publica încă.</strong> ${problems.map(esc).join(" ")}`) || ""
         : U().renderInfoNote?.("<strong>Configurația este completă.</strong> Raportul se poate publica.") || ""}
       ${readBlocks(v, { goto })}
-      ${U().renderInfoNote?.(`Raportul se salvează la nivelul <strong>${esc(levelText(v))}</strong>, în statutul Ciornă. ID-ul se generează la prima salvare.`) || ""}`;
+      ${U().renderInfoNote?.(`Raportul se salvează la nivelul <strong>${esc(levelText(v))}</strong>, în statutul Schiță. ID-ul se generează la prima salvare.`) || ""}`;
   }
 
   /* ================================================================ LIST (US-467) */
@@ -1416,7 +1416,7 @@
   /* ---------------------------------------------------------------- audit (Feature AC: every configuration operation)
      the report's Istoric + the platform's unique Jurnalul de audit (GEAPEventTimeline.log = the US-262 record) */
   const journalEvent = (h) => ({ at: h.at, user: h.by, role: h.role, type: h.event, status: "Reușit", detail: h.detail || "" });
-  const journalCtx = (r) => ({ module: "BackOffice", authority: r.config.authorities.map(authName).join(", "), objectType: "Raport", objectId: r.id, objectVersion: lastVersion(r) ? `versiunea ${lastVersion(r).version}` : "ciornă", related: [] });
+  const journalCtx = (r) => ({ module: "BackOffice", authority: r.config.authorities.map(authName).join(", "), objectType: "Raport", objectId: r.id, objectVersion: lastVersion(r) ? `versiunea ${lastVersion(r).version}` : "schiță", related: [] });
   function audit(r, kind, detail = "") {
     const h = { at: nowIso(), by: userName(), role: roleLabel(), event: EVENTS[kind] || kind, detail };
     r.history.unshift(h);
@@ -1526,7 +1526,7 @@
     const list = [
       P.saveError && U().renderNotice?.("error", esc(SAVE_FAILED), { role: "alert" }),
       r.status === "Dezactivat" && U().renderNotice?.("warning", "<strong>Raport dezactivat.</strong> Nu apare în meniul «Rapoarte» și nu se mai generează. Nimic nu s-a șters: configurația și versiunile se păstrează."),
-      r.status === "Ciornă" && P.tab === "configurare" && U().renderInfoNote?.("<strong>Ciornă.</strong> Raportul apare în meniul «Rapoarte» după prima publicare."),
+      r.status === "Schiță" && P.tab === "configurare" && U().renderInfoNote?.("<strong>Schiță.</strong> Raportul apare în meniul «Rapoarte» după prima publicare."),
       r.status === "Publicat" && unpublished(r) && U().renderNotice?.("warning", `<strong>Modificări nepublicate.</strong> Utilizatorii generează în continuare versiunea ${esc(String(lastVersion(r).version))}.${HOOKS.pending ? ' <button class="btn btn-text-primary btn-sm e-permits-rpt-pending-link" type="button" data-rpt-pending aria-haspopup="dialog">Vezi modificările</button>' : ""}`),
       !canEdit(r) && P.tab === "configurare" && U().renderInfoNote?.(r.config.level === "Global"
         ? "Raport global, creat de Administratorul central: îl vezi doar pentru citire. Îl poți clona ca raport al autorității tale."
@@ -1684,7 +1684,7 @@
       <p class="e-permits-cfg2__bar-text" aria-live="polite">${esc(`Pasul ${P.step} din ${STEPS.length} · ${STEPS[P.step - 1]}`)}</p>
       <div class="e-permits-cfg2__bar-actions">
         ${P.step === 1 ? '<button class="btn btn-neutral btn-md" type="button" data-rpt-ed-close>Anulează</button>' : '<button class="btn btn-neutral btn-md" type="button" data-rpt-prev>Înapoi</button>'}
-        <button class="btn ${last && !pub ? "btn-primary" : "btn-neutral"} btn-md" type="button" data-rpt-save>Salvează ciorna</button>
+        <button class="btn ${last && !pub ? "btn-primary" : "btn-neutral"} btn-md" type="button" data-rpt-save>Salvează schița</button>
         ${last ? pub : '<button class="btn btn-primary btn-md" type="button" data-rpt-next>Continuă</button>'}
       </div>`;
     A().syncStackMetaRows?.(sheet);
@@ -1731,7 +1731,7 @@
   }
   const rerender = (opts) => { if (creating()) renderCreate(opts); else renderProfile(opts); syncColHl(); };
 
-  /* ---------------------------------------------------------------- save (Salvează ciorna / Salvează) */
+  /* ---------------------------------------------------------------- save (Salvează schița / Salvează) */
   const errorSel = (key) => {
     if (/^col\./.test(key)) return `[data-rpt-col="${CSS.escape(key.slice(4))}"]`;
     const m = /^filter\.([^.]+)\.(field|value)$/.exec(key);
@@ -1758,10 +1758,10 @@
     } else {
       const nums = all().map((x) => Number(x.id.split("-")[1]) || 0);
       const id = `RPT-${String((nums.length ? Math.max(...nums) : 0) + 1).padStart(4, "0")}`;
-      r = { id, status: "Ciornă", createdAt: nowIso(), createdBy: userName(), updatedAt: nowIso(), updatedBy: userName(), config: clone(P.draft), versions: [], history: [], grants: [] };
+      r = { id, status: "Schiță", createdAt: nowIso(), createdBy: userName(), updatedAt: nowIso(), updatedBy: userName(), config: clone(P.draft), versions: [], history: [], grants: [] };
       all().push(r);
       if (P.from) audit(r, "clone", `Din ${P.from} · ${levelText(r.config)}`);
-      else audit(r, "create", `Ciornă · ${levelText(r.config)} · ${sourceName(r.config.source)}`);
+      else audit(r, "create", `Schiță · ${levelText(r.config)} · ${sourceName(r.config.source)}`);
     }
     /* Feature: „orice modificare … a formulei se înregistrează în Jurnalul de audit” */
     added.forEach(({ f, added: isNew }) => { if (isNew) { f.origin = r.id; audit(r, "formula", `„${f.names.ro}” · ${f.expr} · ${label(FORMATS, f.format)}`); } });
@@ -1770,7 +1770,7 @@
     Object.assign(P, { id: r.id, isNew: false, from: "", errors: {}, saveError: false, base: clone(P.draft) });
     if (wasNew) { hideSheet(); beforeCreate = null; openProfile(r.id, "configurare"); }
     else { renderProfile({ keep: "[data-rpt-save]" }); A().writeHash?.(`#raport/${r.id}/configurare`, { push: false }); }
-    if (!silent) toast(wasNew ? (wasClone ? `Copia raportului ${wasClone} a fost salvată ca ${r.id}, în statutul Ciornă.` : `Ciorna raportului ${r.id} a fost salvată.`) : "Modificările au fost salvate.");
+    if (!silent) toast(wasNew ? (wasClone ? `Copia raportului ${wasClone} a fost salvată ca ${r.id}, în statutul Schiță.` : `Schița raportului ${r.id} a fost salvată.`) : "Modificările au fost salvate.");
     refreshList();
     return r;
   }

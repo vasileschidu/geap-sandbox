@@ -16,7 +16,7 @@ check("§5 editing a published classifier opens a draft over a snapshot", () => 
   assert.equal(cl.beginDraft(d), d, "a draft stays as it is");
 });
 
-check("§5 Renunță la ciornă restores the published snapshot", () => {
+check("§5 Renunță la schiță restores the published snapshot", () => {
   const d = cl.beginDraft(base());
   d.valori.push({ cod: "3", denRo: "Trei", activ: true });
   const back = cl.transition(d, "renuntaClas");
