@@ -766,11 +766,9 @@
   /* the drawer step strip (renderStepStrip markup 1:1) with 2 steps, left in the slim column, no divider; phones = the
      FO mobile step bar „Pasul n din 2”. Kept (not title-only) because step 2 has a way back („Modifică”) and the strip
      says there is one more step after the documents. Integration (no step 1) and result / expired: no strip. */
-  /* steps (v7v, user 2026-12-07): Încarcă · Semnează · Descarcă, icons in the circles (numbers replaced);
+  /* steps (v7w, user 2026-12-07): Încarcă · Semnează · Descarcă in the library number circles 1 · 2 · 3 (icons tried twice, rejected);
      a completed step = the check; the result shows the strip with „Descarcă” current */
   const STEPS = ["Încarcă", "Semnează", "Descarcă"];
-  /* icons: page-upload · signature · export (the download glyph = arrow into the tray); icon = the circle's colour */
-  const STEP_ICONS = ["page-upload", "signature", "export"];
   const stepOf = () => (S.screen === "expired" || (S.integration && S.screen !== "done") ? 0 : S.screen === "upload" ? 1 : S.screen === "done" ? 3 : 2);
   function renderStepper() {
     const cur = stepOf();
@@ -783,7 +781,7 @@
         const n = i + 1, active = n === cur, done = n < cur;
         const state = active ? "current" : done ? "completed" : "incomplete";
         const back = done && n === 1 && !locked() && S.screen !== "done";
-        const inner = `<span class="e-permits-steps-strip__circle">${(done ? icon("checkmark-small", 16) : icon(STEP_ICONS[i], 20))}</span><span class="e-permits-steps-strip__label">${esc(label)}</span>`;
+        const inner = `<span class="e-permits-steps-strip__circle">${(done ? icon("checkmark-small", 16) : n)}</span><span class="e-permits-steps-strip__label">${esc(label)}</span>`;
         return `<li class="e-permits-steps-strip__step is-${state}"${active ? ' aria-current="step"' : ""}>
           ${i ? '<span class="e-permits-steps-strip__line" aria-hidden="true"></span>' : ""}
           ${back ? `<button class="e-permits-steps-strip__cell" type="button" data-ms-go="upload" aria-label="Pasul ${n}: ${esc(label)} (completat)">${inner}</button>` : `<span class="e-permits-steps-strip__cell">${inner}</span>`}

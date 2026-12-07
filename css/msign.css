@@ -392,22 +392,6 @@
   width: auto;
 }
 
-/* v7t (user: „no circle for icons”): the current / next steps show the bare icon 20 (no ring, no fill), in the step's
-   colour; a completed step keeps the filled check circle */
-.ms-steps .e-permits-steps-strip__step:not(.is-completed) .e-permits-steps-strip__circle {
-  background: transparent;
-  border: 0;
-}
-
-.ms-steps .e-permits-steps-strip__step:not(.is-completed) .e-permits-steps-strip__circle .icon {
-  height: 20px;
-  width: 20px;
-}
-
-.ms-steps .e-permits-steps-strip__step.is-incomplete .e-permits-steps-strip__circle {
-  color: var(--color-icon-base-tertiary, #757575);
-}
-
 /* a completed step you can't go back to (while waiting / signing) is plain text, no underline */
 .ms-steps .e-permits-steps-strip__step.is-completed span.e-permits-steps-strip__cell .e-permits-steps-strip__label {
   text-decoration: none;
