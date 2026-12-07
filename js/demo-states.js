@@ -7438,9 +7438,12 @@
       /* ---- US-431 Modificarea multiplă a statutului actelor (Registrul actelor permisive) + US-324 one act (row ⋮).
          01 bar · 02 dialog filled · 03 warning (one already „Suspendat”) · 04 none eligible · 05 toast + tags ·
          06 no right (direct #bulk/statut-acte) · 06a no right in the register (no checkboxes) · 07 row ⋮ · 08 one act ·
-         09 validation „Câmp obligatoriu.” · 10 the act's Jurnalul evenimentelor after the change */
+         09 validation „Câmp obligatoriu.” · 10 the act's Jurnalul evenimentelor after the change · 02a / 08a „Statut nou” open
+         (status tags in the options; one act without its current status) */
       "bulk-431-01": acte(ADMIN, pick(ACT_OK)),
       "bulk-431-02": acte(ADMIN, seqOf(pick(ACT_OK), barAct("status"), actFill())),
+      "bulk-431-02a": acte(ADMIN, seqOf(pick(ACT_OK), barAct("status"), actFill(), async (h) => { await h.click(`${MODAL} #act-status-new`); await h.find(".e-permits-fo-select__list.is-floating [role='option']"); await h.wait(250); })),
+      "bulk-431-08a": acte(ADMIN, seqOf(async (h) => { await h.click('tr[data-workplace-row="act-035"] [data-stack-menu-trigger]'); await h.wait(250); await h.click('tr[data-workplace-row="act-035"] [data-reg-action="status"]'); await h.find(MODAL); await h.wait(300); await h.click(`${MODAL} #act-status-new`); await h.find(".e-permits-fo-select__list.is-floating [role='option']"); await h.wait(250); })),
       "bulk-431-03": acte(ADMIN, seqOf(pick([...ACT_OK, ...ACT_SUSP]), barAct("status"), actFill(), blur, submit)),
       "bulk-431-04": acte(ADMIN, seqOf(pick(ACT_SUSP), barAct("status"), actFill(), blur, submit)),
       "bulk-431-05": acte(ADMIN, seqOf(pick(ACT_OK), barAct("status"), actFill(), blur, submit, toast)),

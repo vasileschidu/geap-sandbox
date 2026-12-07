@@ -2460,7 +2460,7 @@
     const req = A().requiredMark?.() || "";
     const select = U().renderFoSelectControl?.({
       id: "act-status-new", attrs: "data-act-status-new",
-      optionsHtml: `<option value="" selected>Alege statutul</option>${options.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join("")}`
+      optionsHtml: `<option value="" selected disabled>Alege statutul</option>${options.map((v) => `<option value="${esc(v)}" data-tag-tone="${esc(ACT_TONE[v] || "neutral")}">${esc(v)}</option>`).join("")}`
     }) || "";
     let chosen = "";
     const cfg = {

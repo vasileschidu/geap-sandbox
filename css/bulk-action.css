@@ -53,3 +53,10 @@
 #case-action-modal .e-permits-bulk__section > .e-permits-dosar-profil__section-heading > .e-permits-dosar-profil__section-title {
   padding-block: 0;
 }
+
+/* bulk-table-bottom-v1 (2026-12-07, user): the selected-items table is followed by the action's form fields → a 1px
+   bottom line under its last row, the same token as its top line (rapoarte.css rpt-table-top-v1). An explicit exception
+   to „last row without a divider”, for every bulk dialog (dossiers and acts) */
+.e-permits-workplace__table-wrap.e-permits-bulk__table {
+  border-bottom: var(--border-width-1, 1px) solid var(--color-border-base-default, #d9d9d9);
+}

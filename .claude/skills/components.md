@@ -14088,7 +14088,18 @@ warning „Următoarele acte nu corespund condițiilor acțiunii și nu particip
 selectate nu corespunde condițiilor acțiunii.”. Result: tags updated in the row + the act card (store `actStatus`), one
 „Modificare statut act” event per act in Jurnalul evenimentelor (old → new, reason, user, time, „transmis în RAP”); toast
 success, info for Retras / Anulat. The act card header stays without actions (US-317). Direct `#bulk/statut-acte` without
-the right = „Acces interzis”. Demo bulk-431-01…10.
+the right = „Acces interzis”. Demo bulk-431-01…10 (+ 02a / 08a „Statut nou” open).
+
+**Select · status tags (fo-select-tag-v1, 2026-12-07, user).** The library `renderFoSelectControl` (no new control):
+an `<option data-tag-tone="success|warning|danger|neutral|brand…">` is drawn as its Small status tag
+(`renderTag(text, tone)`) in the open list AND in the closed box; the list item = `.e-permits-fo-select__option--tag`
+(same 40 dropdown item, hover, focus, arrows / Enter / Esc), the selected one marked by the CAEM check on the right
+(the tag keeps its colours). The placeholder stays `value="" disabled` (not listed). Used by „Statut nou” (tones =
+`ACT_TONE`, the registry's). CSS css/dropdown.css, JS `foSelectValueHtml` in js/e-permits-shell.js.
+
+**Bulk table bottom line (bulk-table-bottom-v1, 2026-12-07, user) — exception to „last row no border”.** The bulk dialog
+tables (`.e-permits-bulk__table`: selected items, reasons, result) end with a 1px `--color-border-base-default` line under
+the last row, the same as their top line, so they read apart from the form fields / notes below. Only these tables.
 
 ## Info on demand — block / grid `note` = ⓘ, group rule = line in the open list (fb-caem-v1, 2026-11-20)
 

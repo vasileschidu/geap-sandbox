@@ -293,3 +293,26 @@ a:is(.btn-outline-destructive, .btn-text-destructive):is(:link, :visited, :hover
 a:is(.btn-outline-destructive, .btn-text-destructive):is(:link, :visited, :hover, :focus-visible) :is(.icon, svg) {
   color: var(--color-text-danger-default, #d92d20);
 }
+
+/* fo-select-tag-v1 (2026-12-07, US-431): an option that names a tone (`<option data-tag-tone>`) is drawn as its Small
+   status tag — the tag keeps its own colours, so the selected one is marked by the dropdown's check (the CAEM selected
+   check, right) instead of the brand label colour. Same item size, hover, focus and keyboard as every fo-select item. */
+.e-permits-fo-select__option--tag {
+  align-items: center;
+  display: flex;
+  gap: var(--spacing-8, 8px);
+}
+
+.e-permits-fo-select__option--tag.is-selected::after {
+  background: var(--color-text-brand-default, #0058d2);
+  content: "";
+  flex: 0 0 var(--icon-size-medium, 20px);
+  height: var(--icon-size-medium, 20px);
+  margin-left: auto;
+  mask: url("../assets/icons/checkmark-small.svg") center / var(--icon-size-medium, 20px) var(--icon-size-medium, 20px) no-repeat;
+  width: var(--icon-size-medium, 20px);
+}
+
+.e-permits-fo-select__value .status-tag {
+  vertical-align: middle;
+}

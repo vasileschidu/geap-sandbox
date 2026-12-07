@@ -386,17 +386,25 @@ document.addEventListener("DOMContentLoaded", () => {
      Select   .e-permits-fo-select — the full-flow dropdown. It wraps a hidden
               native <select> that keeps the value and fires "change", so form
               handlers read select.value exactly as before. */
+  /* the text of an option, or its Small tag when the option names a tone (fo-select-tag-v1, components.md › Select · status tags) */
+  const foSelectValueHtml = (option) => {
+    const text = option?.textContent.trim() || "";
+    const tone = option?.value ? option.dataset?.tagTone : "";
+    return tone && text ? renderTag(text, tone) : escapeHtml(text);
+  };
   const renderFoSelectControl = ({ id, attrs = "", optionsHtml, disabled = false, label = "", error = false }) => {
     const probe = document.createElement("select");
     probe.innerHTML = optionsHtml;
     const chosen = probe.querySelector("option[selected]") || probe.options[0];
     const isPlaceholder = !chosen || chosen.value === "";
+    /* fo-select-tag-v1: an <option data-tag-tone="…"> is drawn as its Small status tag (list + box) */
+    const valueHtml = foSelectValueHtml(chosen);
 
     return `
       <div class="e-permits-fo-select${disabled ? " is-disabled" : ""}${error ? " is-error" : ""}" data-fo-native-select>
         <select ${attrs} hidden tabindex="-1"${disabled ? " disabled" : ""}>${optionsHtml}</select>
         <button class="e-permits-fo-select__button" type="button" id="${escapeHtml(id)}" aria-haspopup="listbox" aria-expanded="false"${label ? ` aria-label="${escapeHtml(label)}"` : ""}${disabled ? " disabled" : ""}>
-          <span class="e-permits-fo-select__value${isPlaceholder ? " e-permits-fo-select__value--placeholder" : ""}" data-cell-tooltip>${escapeHtml(chosen?.textContent.trim() || "")}</span>
+          <span class="e-permits-fo-select__value${isPlaceholder ? " e-permits-fo-select__value--placeholder" : ""}" data-cell-tooltip>${valueHtml}</span>
           <svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-chevron-bottom"></use></svg>
         </button>
       </div>
@@ -489,7 +497,12 @@ document.addEventListener("DOMContentLoaded", () => {
       item.setAttribute("aria-selected", String(selected));
       item.tabIndex = -1;
       item.dataset.value = option.value;
-      item.textContent = option.textContent.trim();
+      if (option.value && option.dataset.tagTone) {
+        item.classList.add("e-permits-fo-select__option--tag");
+        item.innerHTML = foSelectValueHtml(option);
+      } else {
+        item.textContent = option.textContent.trim();
+      }
       /* a disabled choice is listed (with its reason in the label) but inert */
       if (option.disabled) {
         item.classList.add("is-disabled");
@@ -514,7 +527,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const { root } = openFoSelect;
     const select = root.querySelector("select");
     const value = root.querySelector(".e-permits-fo-select__value");
-    value.textContent = item.textContent;
+    const chosenOption = [...select.options].find((o) => o.value === item.dataset.value);
+    value.innerHTML = foSelectValueHtml(chosenOption) || escapeHtml(item.textContent);
     /* a long option is truncated in the box: the full text as a tooltip (PO rule) */
     value.setAttribute("data-cell-tooltip", "");
     value.classList.remove("e-permits-fo-select__value--placeholder");
@@ -538,7 +552,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    value.textContent = option.textContent.trim();
+    value.innerHTML = foSelectValueHtml(option);
     value.classList.toggle("e-permits-fo-select__value--placeholder", option.value === "");
   }, true);
 
