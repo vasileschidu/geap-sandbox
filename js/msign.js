@@ -783,7 +783,7 @@
         const n = i + 1, active = n === cur, done = n < cur;
         const state = active ? "current" : done ? "completed" : "incomplete";
         const back = done && n === 1 && !locked() && S.screen !== "done";
-        const inner = `<span class="e-permits-steps-strip__circle">${icon(done ? "checkmark-small" : STEP_ICONS[i], 16)}</span><span class="e-permits-steps-strip__label">${esc(label)}</span>`;
+        const inner = `<span class="e-permits-steps-strip__circle">${(done ? icon("checkmark-small", 16) : icon(STEP_ICONS[i], 20))}</span><span class="e-permits-steps-strip__label">${esc(label)}</span>`;
         return `<li class="e-permits-steps-strip__step is-${state}"${active ? ' aria-current="step"' : ""}>
           ${i ? '<span class="e-permits-steps-strip__line" aria-hidden="true"></span>' : ""}
           ${back ? `<button class="e-permits-steps-strip__cell" type="button" data-ms-go="upload" aria-label="Pasul ${n}: ${esc(label)} (completat)">${inner}</button>` : `<span class="e-permits-steps-strip__cell">${inner}</span>`}
