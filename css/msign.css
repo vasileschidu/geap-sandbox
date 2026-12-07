@@ -1610,57 +1610,51 @@
 .ms-ill__bar--40 { width: 40%; }
 .ms-ill__bar--44 { width: 44%; }
 
-/* v9f — the bottom row: ONE fixed-height slot; status LEFT and signature RIGHT, all absolutely layered (no reflow) */
+/* v9g — the bottom row (v9e look, v9f no-jump): ONE fixed-height slot (signature 48 + 8 + status 16), every variant
+   absolutely layered so nothing above reflows */
 .ms-ill__slot {
   display: block;
   flex: none;
-  height: var(--spacing-48, 48px);
+  height: calc(var(--spacing-48, 48px) + var(--spacing-8, 8px) + var(--line-height-lh-16, 16px));
   position: relative;
 }
 
-.ms-ill__state {
-  align-items: center;
+/* waiting: the loader above its label; a failure: icon + label in one row */
+.ms-ill__wait,
+.ms-ill__done {
   bottom: 0;
   display: flex;
-  gap: var(--spacing-8, 8px);
-  height: var(--spacing-24, 24px);
   left: 0;
   position: absolute;
 }
 
-.ms-ill__icon {
-  flex: none;
-  height: var(--spacing-16, 16px);
-  position: relative;
-  width: var(--spacing-16, 16px);
+.ms-ill__wait {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: var(--spacing-8, 8px);
 }
 
-.ms-ill__icon > * {
-  display: flex;
-  inset: 0;
-  position: absolute;
+.ms-ill__wait--row,
+.ms-ill__done {
+  align-items: center;
+  flex-direction: row;
+  gap: var(--spacing-6, 6px);
 }
 
-.ms-ill__label {
-  display: grid;
+.ms-ill__text {
   font-size: var(--font-size-fs-12, 12px);
   font-weight: var(--font-weight-fw-semibold, 600);
   line-height: var(--line-height-lh-16, 16px);
   white-space: nowrap;
 }
 
-.ms-ill__label > * {
-  grid-area: 1 / 1;
-}
-
-.ms-ill__icon > .icon { color: currentColor; }
 .ms-ill__text--wait { color: var(--color-text-brand-default, #0058d2); }
 .ms-ill__text--signed,
-.ms-ill__check { color: var(--color-icon-positive-default, var(--color-text-positive-default, #039855)); }
+.ms-ill__done { color: var(--color-text-positive-default, #039855); }
 .ms-ill__text--error { color: var(--color-text-danger-default, #d92d20); }
 .ms-ill__text--warning { color: var(--color-text-warning-default, #b54708); }
-.ms-ill__state:has(.ms-ill__text--error) .ms-ill__icon { color: var(--color-icon-danger-default, #d92d20); }
-.ms-ill__state:has(.ms-ill__text--warning) .ms-ill__icon { color: var(--color-icon-warning-default, #dc6803); }
+.ms-ill__wait--row:has(.ms-ill__text--error) { color: var(--color-icon-danger-default, #d92d20); }
+.ms-ill__wait--row:has(.ms-ill__text--warning) { color: var(--color-icon-warning-default, #dc6803); }
 
 /* „2 din 5” — quiet, centred under the stack (the file name is the front sheet's tooltip) */
 .ms-ill:has(.ms-ill__count) {
@@ -1684,12 +1678,12 @@
 }
 
 .ms-ill__sig {
-  bottom: 0;
-  height: 100%;
-  max-width: 60%;
+  bottom: calc(var(--spacing-8, 8px) + var(--line-height-lh-16, 16px)); /* above the status line */
+  height: var(--spacing-48, 48px);
+  left: 0;
+  max-width: 100%;
   overflow: visible;
   position: absolute;
-  right: 0;
   width: auto;
 }
 
@@ -1736,26 +1730,13 @@
   from { opacity: 0; }
 }
 
-/* when the pen reaches the last digit (≈ 850): the loader morphs into the green check (spins out small, the check pops),
-   the label crossfades to the green „Semnat” */
-.ms-ill.is-signing .ms-ill__sheet--front .ms-ill__loader {
-  animation: ms-ill-morph-out var(--motion-duration-fast, 150ms) var(--motion-ease-exit, ease-in) 850ms forwards;
+/* confirm: the loader + label fade (150), the signature draws in their spot (150 → 850), then „✓ Semnat” (950) */
+.ms-ill.is-signing .ms-ill__sheet--front .ms-ill__wait {
+  animation: ms-ill-out var(--motion-duration-fast, 150ms) var(--motion-ease-exit, ease-in) forwards;
 }
 
-.ms-ill.is-signing .ms-ill__check {
+.ms-ill.is-signing .ms-ill__done {
   animation: ms-sign-pop var(--motion-duration-close, 250ms) var(--motion-ease-enter, ease-out) 950ms backwards;
-}
-
-.ms-ill.is-signing .ms-ill__sheet--front .ms-ill__label > :first-child {
-  animation: ms-ill-out var(--motion-duration-fast, 150ms) var(--motion-ease-exit, ease-in) 850ms forwards;
-}
-
-.ms-ill.is-signing .ms-ill__sheet--front .ms-ill__label > :last-child {
-  animation: ms-code-in var(--motion-duration-close, 250ms) var(--motion-ease-enter, ease-out) 950ms backwards;
-}
-
-@keyframes ms-ill-morph-out {
-  to { opacity: 0; transform: scale(0.5) rotate(90deg); }
 }
 
 /* hand-over (user): after a 150 pause the signed sheet slides out to the RIGHT, turns 7° clockwise and fades (360,
@@ -1885,9 +1866,8 @@
 @media (prefers-reduced-motion: reduce) {
   .ms-ill__sig-main,
   .ms-ill__bits > use,
-  .ms-ill.is-signing .ms-ill__sheet--front .ms-ill__loader,
-  .ms-ill.is-signing .ms-ill__check,
-  .ms-ill.is-signing .ms-ill__sheet--front .ms-ill__label > *,
+  .ms-ill.is-signing .ms-ill__sheet--front .ms-ill__wait,
+  .ms-ill.is-signing .ms-ill__done,
   .ms-ill.is-leaving .ms-ill__sheet--front,
   .ms-ill.is-leaving .ms-ill__sheet--next,
   .ms-ill.is-leaving .ms-ill__sheet--next > *,
@@ -1899,8 +1879,7 @@
     animation: none;
   }
 
-  .ms-ill.is-signing .ms-ill__sheet--front .ms-ill__label > :first-child,
-  .ms-ill.is-signing .ms-ill__sheet--front .ms-ill__loader {
+  .ms-ill.is-signing .ms-ill__sheet--front .ms-ill__wait {
     opacity: 0;
   }
 }

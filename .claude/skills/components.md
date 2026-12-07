@@ -10989,9 +10989,9 @@ mode change without a visible ring (v9b). Body gap 24, top 24. Modes:
      lower 180 shows, a mask fades the top to white. Colours / radius / shadow = the step-2 card stack through shared
      custom properties on `.ms-cardstack, .ms-ill` (`--ms-stack-top-bg/-radius/-shadow`, `--ms-stack-peek-bg/-radius/
      -1-opacity/-2-opacity`) — front = the top card, back layers = the peeks (8 lower, 12 narrower per side); no border.
-     Bottom row (v9f) = ONE fixed 48 slot `.ms-ill__slot`, all absolute: status LEFT `__state` (`__icon` 16 = loader →
-     morphs into the green check `__check` · `__label` = „Se așteaptă semnătura” → crossfades to green „Semnat”), the
-     signature spot RIGHT (`__sig`, empty while waiting) — measured: no bar moves on confirm.
+     Bottom row (v9g = the v9e look, v9f no-jump) = ONE fixed slot `.ms-ill__slot` (48 + 8 + 16), all absolute:
+     `__wait` = loader above „Se așteaptă semnătura” (a failure: icon + label row); confirm → `__wait` fades, `__sig`
+     draws in that spot, then `__done` „✓ Semnat” — measured: no bar moves.
      Front = skeleton bars (`--color-border-base-default`; v9f: rows = the front sheet's text column (`--ms-sheet-w` − 48), the column clips — bars never
      reflow on the modal entrance or the next sheet's width animation; the dialog enters with opacity + translate 8, no
      scale), `__mark` with the brand loader, status „Se așteaptă

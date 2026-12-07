@@ -763,7 +763,7 @@
   };
   /* v9e (user): the signature REPLACES the loader in one spot on the sheet — waiting = the brand loader there; confirm =
      the loader fades and the signature draws in its place (never both at once) */
-  const LOADER = '<span class="ms-ill__loader"><span class="spinner spinner--small spinner--brand" aria-hidden="true"></span></span>';
+  const LOADER = '<span class="ms-ill__loader"><span class="spinner spinner--medium spinner--brand" aria-hidden="true"></span></span>';
   /* v9e (user): ONE pending stack — front = the document being signed (file name = tooltip), layers = still to sign,
      „2 din 5” quiet under it. After „Semnat” the front sheet moves up and fades out, the next one comes forward. */
   function illustrationHtml(k, { phase = "", status = "wait" } = {}) {
@@ -774,13 +774,13 @@
     const behind = Math.min(n - i - 1, 2);
     const signing = phase === "signing" || phase === "leaving";
     const st = signing ? null : ILL_STATUS[status];
-    /* v9f (user): the sheet's bottom row = ONE fixed-height slot, everything inside absolutely layered (nothing reflows):
-       status LEFT (icon cell: loader → morphs into the green check; label: „Se așteaptă semnătura” → crossfades to
-       „Semnat”), the signature spot RIGHT (empty while waiting, the signature draws there on confirm) */
+    /* v9g (user: the v9e bottom row, v9f no-jump kept): ONE fixed-height slot, every variant absolutely layered —
+       waiting = loader + „Se așteaptă semnătura” in one spot; confirm = they fade, the signature draws in that same
+       spot, then the green „✓ Semnat” status line */
     const slot = (x, signing = false) => {
-      const iconCell = `<span class="ms-ill__icon">${x.loader ? LOADER : x.icon}${signing ? `<span class="ms-ill__check">${ILL_STATUS.signed.icon}</span>` : ""}</span>`;
-      const labels = `<span class="ms-ill__label"><span class="ms-ill__text ms-ill__text--${x.cls}">${esc(x.label)}</span>${signing ? `<span class="ms-ill__text ms-ill__text--signed">${esc(ILL_STATUS.signed.label)}</span>` : ""}</span>`;
-      return `<span class="ms-ill__slot"><span class="ms-ill__state">${iconCell}${labels}</span>${signing ? SIG_SVG : ""}</span>`;
+      const wait = `<span class="ms-ill__wait${x.loader ? "" : " ms-ill__wait--row"}">${x.loader ? LOADER : x.icon}<span class="ms-ill__text ms-ill__text--${x.cls}">${esc(x.label)}</span></span>`;
+      const done = signing ? `${SIG_SVG}<span class="ms-ill__done">${ILL_STATUS.signed.icon}<span class="ms-ill__text ms-ill__text--signed">${esc(ILL_STATUS.signed.label)}</span></span>` : "";
+      return `<span class="ms-ill__slot">${wait}${done}</span>`;
     };
     const lines = SKELETON.map((row) => `<span class="ms-ill__row">${row.map((w) => `<span class="ms-ill__bar ms-ill__bar--${w}"></span>`).join("")}</span>`).join("");
     const label = `${n > 1 ? `Documentul ${i + 1} din ${n} · ` : ""}${d.name}`;
