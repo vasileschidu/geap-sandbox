@@ -12,7 +12,7 @@
    Layout (msign-v6, 2026-12-04): 2 steps in the slim centred FO column, the drawer step strip (2 steps) left on its edge,
    no divider; phones = the FO mobile step bar. Step 1 „Documente” = upload hero (empty) / GEAP document cards +
    „Adaugă documente” + „Continuă”. Step 2 „Semnare” = one summary row („3 documente · 6,4 MB”, names, „Modifică” → step
-   1, documents kept) + „Cum semnezi?” (3 duotone tiles; phones only the mobile signature) + the chosen method's part
+   1, documents kept) + „Alege metoda de semnare” (3 duotone tiles; phones only the mobile signature) + the chosen method's part
    inline + „Semnează” (library primary). After sending, the waiting block (code + 5:00 / MoldSign Desktop) replaces tiles +
    action and the documents open as a list (A2 per-document status; the „documents becoming signed” animation).
    Errors / refusals = inline notice above the tiles with retry. Integration lands on step 2 with the preview (no
@@ -376,7 +376,7 @@
     }).join("");
     return section("", `
         <div class="ms-section__head">
-          <h2 class="ms-section__title" id="ms-method-title">Cum semnezi?</h2>
+          <h2 class="ms-section__title" id="ms-method-title">Alege metoda de semnare</h2>
           <button class="link link-primary link-md ms-link-btn" type="button" aria-haspopup="dialog" data-ms-nosig>Nu ai semnătură electronică?</button>
         </div>
         <fieldset class="ms-options ms-methods${phone ? " is-single" : ""}">
@@ -400,14 +400,44 @@
     const a = S.a1;
     if (field === "idnp") {
       const v = a.idnp;
-      a.errors.idnp = !v ? "Introdu IDNP-ul." : v.length !== 13 ? "IDNP-ul are 13 cifre." : !idnpValid(v) ? "IDNP-ul nu este valid. Verifică cifrele." : "";
+      a.errors.idnp = !v ? "Introdu IDNP-ul." : "";
     }
     if (field === "phone") {
       const v = phoneDigits(a.phone);
-      a.errors.phone = !v ? "Introdu numărul de telefon." : !/^[67]\d{7}$/.test(v) ? "Introdu un număr mobil valid: 8 cifre după +373, de ex. 69 123 456." : "";
+      a.errors.phone = !v ? "Introdu numărul de telefon." : "";
     }
   }
-  const a1Ok = () => idnpValid(S.a1.idnp) && /^[67]\d{7}$/.test(phoneDigits(S.a1.phone));
+  /* demo (2026-12-07): any non-empty IDNP and phone go through — only „required” is checked */
+  const a1Ok = () => !!S.a1.idnp && !!phoneDigits(S.a1.phone);
+  /* phone field = the FO full-flow field (.e-permits-fo-phone, flag + code list), Moldova +373 by default */
+  const PHONE_CODES = [{ flag: "🇲🇩", code: "+373" }, { flag: "🇷🇴", code: "+40" }, { flag: "🇺🇦", code: "+380" }];
+  const codeOf = () => PHONE_CODES.find((c) => c.code === S.a1.country) || PHONE_CODES[0];
+  const dialOf = () => codeOf().code;
+  /* as you type, same mask as the FO field: +373 = „69 123 456” (8 digits max, pasted „+37369123456” / „069123456”
+     normalised), other codes groups of 3 */
+  const fmtPhone = (raw, code) => {
+    let d = String(raw || "").replace(/\D/g, "");
+    if (code === "+373") {
+      if (d.startsWith("373") && d.length > 8) d = d.slice(3);
+      if (d.startsWith("0") && d.length === 9) d = d.slice(1);
+      d = d.slice(0, 8);
+      return [d.slice(0, 2), d.slice(2, 5), d.slice(5)].filter(Boolean).join(" ");
+    }
+    return d.slice(0, 12).replace(/(\d{3})(?=\d)/g, "$1 ");
+  };
+  const maskPhoneInput = (input) => {
+    const before = input.value;
+    const caret = input.selectionStart ?? before.length;
+    const digitsBefore = before.slice(0, caret).replace(/\D/g, "").length;
+    const out = fmtPhone(before, dialOf());
+    if (out === before) return;
+    const dropped = before.replace(/\D/g, "").length - out.replace(/\D/g, "").length;
+    let target = Math.max(0, digitsBefore - (caret >= before.length ? dropped : 0));
+    input.value = out;
+    let pos = 0;
+    while (target > 0 && pos < out.length) { if (/\d/.test(out[pos])) target -= 1; pos += 1; }
+    if (document.activeElement === input) input.setSelectionRange(pos, pos);
+  };
 
   /* the chosen method's part, full width BELOW the tiles (one open at a time) */
   const panelSection = (title, body) => `<section class="ms-section ms-method-panel" aria-labelledby="ms-panel-title"><h2 class="ms-section__title" id="ms-panel-title" tabindex="-1">${esc(title)}</h2>${body}</section>`;
@@ -418,6 +448,7 @@
     const idnpErr = a.errors.idnp;
     const phoneErr = a.errors.phone;
     const dis = a.loading ? " disabled" : "";
+    const cc = codeOf();
     return panelSection("Datele semnăturii mobile", `
         ${p ? `<div class="ms-problem">${notice(p[0], p[1], { role: "alert" })}${retry}</div>` : ""}
         <div class="ms-fields">
@@ -433,11 +464,18 @@
           </div>
           <div class="e-permits-fo-field">
             <label for="ms-phone">Număr de telefon <span class="e-permits-fo-required" aria-label="obligatoriu">${icon("asterisk", 12)}</span></label>
-            <div class="e-permits-fo-input${phoneErr ? " is-error" : ""}${a.loading ? " is-disabled" : ""}">
-              <label class="e-permits-fo-input__prefix" for="ms-phone" aria-hidden="true">+373</label>
-              <input id="ms-phone" type="tel" inputmode="tel" placeholder="69 123 456" autocomplete="tel-national" value="${esc(a.phone)}" aria-required="true"${phoneErr ? ' aria-invalid="true" aria-describedby="ms-phone-error"' : ' aria-describedby="ms-phone-hint"'}${dis} data-ms-a1="phone">
+            <div class="e-permits-fo-phone e-permits-fo-phone--editable${phoneErr ? " is-error" : ""}${a.loading ? " is-disabled" : ""}" data-ms-phone-code>
+              <button class="e-permits-fo-phone__prefix e-permits-fo-phone__prefix--select" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="ms-phone-code-list" aria-label="Cod țară"${dis} data-ms-phone-button>
+                <span aria-hidden="true">${cc.flag}</span>
+                <span>${cc.code}</span>
+                ${icon("chevron-bottom", 16)}
+              </button>
+              <input id="ms-phone" type="tel" inputmode="tel" placeholder="60 999 999" autocomplete="tel-national" value="${esc(a.phone)}" aria-required="true"${phoneErr ? ' aria-invalid="true" aria-describedby="ms-phone-error"' : ' aria-describedby="ms-phone-hint"'}${dis} data-ms-a1="phone">
+              <ul class="e-permits-fo-phone__code-list" id="ms-phone-code-list" role="listbox" aria-label="Cod țară" hidden>
+                ${PHONE_CODES.map((c) => `<li class="e-permits-fo-phone__code-option${c.code === cc.code ? " is-selected" : ""}" role="option" aria-selected="${c.code === cc.code}" data-code="${c.code}" tabindex="-1">${c.flag} ${c.code}</li>`).join("")}
+              </ul>
             </div>
-            ${phoneErr ? fieldErr("ms-phone", phoneErr) : '<p class="e-permits-fo-field__hint" id="ms-phone-hint">Numărul cartelei SIM cu semnătura mobilă, +373</p>'}
+            ${phoneErr ? fieldErr("ms-phone", phoneErr) : '<p class="e-permits-fo-field__hint" id="ms-phone-hint">Numărul cartelei SIM cu semnătura mobilă</p>'}
           </div>
         </div>
         ${notice("info", "MSign nu îți cere niciodată PIN-ul. Îl introduci doar pe telefon.", { iconId: "lock" })}`);
@@ -507,7 +545,7 @@
 
   /* ------------------------------------------------------------------------------------------------ the 2 steps */
   /* msign-v6 (user: with many documents one page gets too long): step 1 „Documente” = upload + the document list +
-     „Continuă”; step 2 „Semnare” = one summary row of the documents („3 documente · Modifică”) + „Cum semnezi?” + the
+     „Continuă”; step 2 „Semnare” = one summary row of the documents („3 documente · Modifică”) + „Alege metoda de semnare” + the
      chosen method's part inline + „Semnează”; once sent, the waiting block replaces tiles + action and the documents
      open as a list with their per-document state (A2 „2 din 5”, the signing animation). Then the result screen. */
   const waiting = () => ["a2", "b4"].includes(S.screen);
@@ -690,7 +728,7 @@
       </section>
       ${footer("", `<button class="btn btn-neutral" type="button" data-ms-cancel-a2>Anulează</button>`)}`;
   }
-  const prettyPhone = () => { const d = phoneDigits(S.a1.phone) || "69123456"; return `+373 ${d.slice(0, 2)} ${d.slice(2, 5)} ${d.slice(5)}`; };
+  const prettyPhone = () => { const d = phoneDigits(S.a1.phone) || "69123456"; return `${dialOf()} ${d.slice(0, 2)} ${d.slice(2, 5)} ${d.slice(5)}`; };
 
   function waitingB4() {
     const card = S.method === "card";
@@ -1103,10 +1141,63 @@
       picked?.focus({ preventScroll: true });
     }
   });
+  /* phone code list (same behaviour as the FO field: toggle, pick, Esc / outside click closes, arrows move) */
+  const phoneList = () => panel.querySelector("#ms-phone-code-list");
+  const phoneOpen = (on) => {
+    const list = phoneList(); if (!list) return;
+    const btn = panel.querySelector("[data-ms-phone-button]");
+    list.hidden = !on;
+    panel.querySelector("[data-ms-phone-code]")?.classList.toggle("is-code-open", on);
+    btn?.setAttribute("aria-expanded", String(on));
+    if (on) { const sel = list.querySelector(".is-selected") || list.firstElementChild; list.querySelectorAll(".is-active").forEach((n) => n.classList.remove("is-active")); sel?.classList.add("is-active"); }
+  };
+  const phonePick = (opt) => {
+    S.a1.country = opt.dataset.code;
+    S.a1.phone = fmtPhone(S.a1.phone, S.a1.country);
+    render();
+    panel.querySelector("[data-ms-phone-button]")?.focus();
+  };
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest?.("[data-ms-phone-button]");
+    if (btn) { phoneOpen(btn.getAttribute("aria-expanded") !== "true"); return; }
+    const opt = e.target.closest?.("#ms-phone-code-list .e-permits-fo-phone__code-option");
+    if (opt) { phonePick(opt); return; }
+    if (!e.target.closest?.("[data-ms-phone-code]")) phoneOpen(false);
+  });
+  document.addEventListener("mouseover", (e) => {
+    const opt = e.target.closest?.("#ms-phone-code-list .e-permits-fo-phone__code-option");
+    if (!opt) return;
+    opt.parentElement.querySelectorAll(".is-active").forEach((n) => n.classList.remove("is-active"));
+    opt.classList.add("is-active");
+  });
+  document.addEventListener("keydown", (e) => {
+    const num = e.target.closest?.("#ms-phone");
+    /* backspace right after a space removes the digit before it */
+    if (num && e.key === "Backspace" && num.selectionStart === num.selectionEnd && num.selectionStart > 0 && num.value[num.selectionStart - 1] === " ") {
+      e.preventDefault();
+      const at = num.selectionStart;
+      num.value = num.value.slice(0, at - 2) + num.value.slice(at - 1);
+      num.setSelectionRange(at - 2, at - 2);
+      num.dispatchEvent(new Event("input", { bubbles: true }));
+      return;
+    }
+    const btn = e.target.closest?.("[data-ms-phone-button]");
+    if (!btn) return;
+    const list = phoneList(); const opts = [...list.children];
+    let i = Math.max(0, opts.findIndex((o) => o.classList.contains("is-active")));
+    if (e.key === "Escape") { phoneOpen(false); return; }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (list.hidden) { phoneOpen(true); return; }
+      opts[i].classList.remove("is-active"); i = (i + (e.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length; opts[i].classList.add("is-active");
+    }
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (list.hidden) phoneOpen(true); else phonePick(opts[i]); }
+  });
   document.addEventListener("input", (e) => {
     const f = e.target.dataset?.msA1;
     if (!f) return;
     if (f === "idnp") e.target.value = e.target.value.replace(/\D/g, "").slice(0, 13);
+    if (f === "phone") maskPhoneInput(e.target);
     S.a1[f] = e.target.value;
     if (S.a1.errors[f]) a1Check(f);
     const counter = panel.querySelector(".e-permits-fo-field__counter");
