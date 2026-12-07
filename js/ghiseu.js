@@ -3375,7 +3375,10 @@
     const rows = found.slice(0, shown).map((act) => ofcActRowHtml(act)).join("");
     const hint = !S.ofcQuery && found.length > shown ? " Caută după număr, IDNP sau IDNO ca să restrângi lista." : "";
     const more = found.length > OFC_MAX ? `<p class="e-permits-gh-ofc__more">Se afișează ${shown} din ${found.length}.${hint}</p>` : "";
-    const btn = found.length > shown ? `<div class="e-permits-gh-ofc__load-more"><button class="btn btn-text-primary btn-md" type="button" data-gh-ofc-more>Afișează mai multe</button></div>` : "";
+    /* „Afișează mai puține” (2026-12-07, Figma comment A. Pascalov) once more than OFC_MAX rows are shown: back to 20 */
+    const moreBtn = found.length > shown ? `<button class="btn btn-text-primary btn-md" type="button" data-gh-ofc-more>Afișează mai multe</button>` : "";
+    const lessBtn = shown > OFC_MAX ? `<button class="btn btn-text-neutral btn-md" type="button" data-gh-ofc-less>Afișează mai puține</button>` : "";
+    const btn = moreBtn || lessBtn ? `<div class="e-permits-gh-ofc__load-more">${moreBtn}${lessBtn}</div>` : "";
     return `<p class="e-permits-fo-intent__acts-title" id="gh-acts-title">Acte permisive emise de autoritate</p><ul class="e-permits-fo-intent__list">${rows}</ul>${more}${btn}`;
   }
   /* redraws only the results (the fields keep their focus); a ready query / service shows the skeleton first */
@@ -3415,6 +3418,17 @@
     box.innerHTML = ofcResultsHtml();
     const row = box.querySelectorAll(".e-permits-fo-intent__list > li, .e-permits-fo-intent__list > [data-fo-intent-act]")[before];
     if (row) { row.setAttribute("tabindex", "-1"); row.focus({ preventScroll: false }); }
+    const live = S.page.querySelector("[data-gh-acts-live]");
+    if (live) live.textContent = `Se afișează ${S.ofcShown} din ${total}.`;
+  }
+  function ofcLess() {
+    const total = ofcMatching().length;
+    S.ofcShown = OFC_MAX;
+    const box = S.page.querySelector("[data-gh-ofc-results]");
+    box.innerHTML = ofcResultsHtml();
+    const title = box.querySelector("#gh-acts-title");
+    title?.scrollIntoView({ block: "nearest" });
+    box.querySelector("[data-gh-ofc-more]")?.focus({ preventScroll: true });
     const live = S.page.querySelector("[data-gh-acts-live]");
     if (live) live.textContent = `Se afișează ${S.ofcShown} din ${total}.`;
   }
@@ -3976,6 +3990,7 @@
     /* the intent screen: the post-process menus + „Solicitare nouă” (a choice starts the request) */
     if (t.closest("[data-gh-ofc-submit]")) { ofcSearchSubmit(); return; }
     if (t.closest("[data-gh-ofc-more]")) { ofcMore(); return; }
+    if (t.closest("[data-gh-ofc-less]")) { ofcLess(); return; }
     const trigger = t.closest("[data-fo-intent-trigger]");
     if (trigger) { toggleIntentMenu(trigger); return; }
     const ppItem = t.closest("[data-fo-intent-postprocess]");

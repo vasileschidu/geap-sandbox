@@ -636,6 +636,8 @@
 /* „Afișează mai multe” = the library text button under the list (as the phone pager's load-more) */
 .e-permits-gh-ofc__load-more {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-8, 8px);
   padding-top: var(--spacing-8, 8px);
 }
 
