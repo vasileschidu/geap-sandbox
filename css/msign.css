@@ -486,6 +486,12 @@
   align-self: flex-start;
 }
 
+/* an inline disclosure, not a menu trigger: the system-wide „open button keeps the focus ring” rule
+   (`.btn[aria-expanded="true"]`, e-permits-shell.css) does not apply — ring only on keyboard focus */
+.ms-cardstack__toggle.btn[aria-expanded="true"]:not(:focus-visible) {
+  box-shadow: none;
+}
+
 /* only right after „Vezi toate” (later redraws of the page don't replay it) */
 .ms-cardstack.is-animating .ms-cardstack__item {
   animation: ms-stack-in var(--motion-duration-close, 250ms) var(--motion-ease-enter, ease-out) calc(var(--motion-stagger, 50ms) * var(--ms-stack-i, 0)) backwards;
