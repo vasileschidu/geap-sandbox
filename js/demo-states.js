@@ -6325,6 +6325,8 @@
       "sync-imp-04": pkgList(seq(pkgMenu, impOpen, upload("format"), tech)),
       "sync-imp-05": pkgList(seq(pkgMenu, impOpen, upload("ok", ERR)), "pachet,prod"),
       "sync-imp-06": pkgList(seq(pkgMenu, impOpen, upload("ok"), reason("Formularul nou și procesul de avizare, pentru testarea de acceptanță"), confirm)),
+      /* schita-v1: the „Schițe importate” tab (STAGING already holds the PKG-0150 drafts) */
+      "sync-imp-07": pkgList(seq(tab("drafts"), blur), "pachet,ciorna"),
       "sync-asg-01": pkgList(seq(assign("PRC-0009"), async (h) => { await h.choose("#case-action-modal select[data-sync-asg='0']", "Specialist avizare"); await h.wait(250); document.activeElement?.blur?.(); }), "pachet,ciorna"),
       "sync-asg-02": pkgList(seq(assign("PRC-0009"), async (h) => { await h.choose("#case-action-modal select[data-sync-asg='0']", "Specialist avizare"); await h.wait(200); await h.choose("#case-action-modal select[data-sync-asg='1']", "Șef de secție avizare"); await h.wait(200); }, confirm, rowAt("PRC-0009")), "pachet,ciorna"),
       "sync-pub-01": pkgList(publish("FRM-0012"), "pachet,ciorna"),
