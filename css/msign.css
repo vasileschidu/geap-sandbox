@@ -1284,8 +1284,7 @@
     padding-right: var(--modal-phone-inset, 16px);
   }
 
-  .ms-sign-head__count,
-  .ms-sign-head__name,
+  .ms-sign-count,
   .ms-sign-lead,
   .ms-code2__timer {
     font-size: var(--font-size-fs-16, 16px);
@@ -1368,127 +1367,6 @@
   }
 }
 
-/* ---- v9c: ONE document graphic (icon 48 + corner badge) + quiet count / name; the code is the hero ---- */
-.ms-sign-modal > .ms-sign-body {
-  gap: var(--spacing-24, 24px);
-  padding-top: var(--spacing-24, 24px);
-}
-
-.ms-sign-head {
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-16, 16px);
-  min-width: 0;
-  text-align: center;
-}
-
-.ms-sign-head__text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-8, 8px);
-  max-width: 100%;
-  min-width: 0;
-}
-
-.ms-sign-head__text > p {
-  margin: 0;
-}
-
-.ms-sign-head__count {
-  color: var(--color-text-base-tertiary, #757575);
-  font-size: var(--font-size-fs-14, 14px);
-  line-height: var(--line-height-lh-20, 20px);
-}
-
-.ms-sign-head__name {
-  color: var(--color-text-base-secondary, #383838);
-  font-size: var(--font-size-fs-14, 14px);
-  font-weight: var(--font-weight-fw-medium, 500);
-  line-height: var(--line-height-lh-20, 20px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ms-sign-doc {
-  display: block;
-  flex: none;
-  height: var(--spacing-48, 48px);
-  position: relative;
-  width: var(--spacing-48, 48px);
-}
-
-.ms-sign-doc__icon {
-  display: block;
-  height: 100%;
-  width: 100%;
-}
-
-/* the badge overlaps the bottom-right corner; the white ring separates it from the icon */
-.ms-sign-doc__badge {
-  align-items: center;
-  background: var(--color-background-base-default, #fff);
-  border-radius: var(--border-radius-full, 999px);
-  bottom: calc(var(--spacing-8, 8px) * -1);
-  box-shadow: 0 0 0 var(--border-width-2, 2px) var(--color-background-base-default, #fff);
-  display: inline-flex;
-  height: var(--spacing-24, 24px);
-  justify-content: center;
-  position: absolute;
-  right: calc(var(--spacing-8, 8px) * -1);
-  width: var(--spacing-24, 24px);
-}
-
-.ms-sign-doc__check {
-  height: var(--spacing-24, 24px);
-  width: var(--spacing-24, 24px);
-}
-
-.ms-sign-doc__error {
-  color: var(--color-icon-danger-default, #d92d20);
-  display: inline-flex;
-}
-
-/* phone confirmed: the msign-v5 signature stroke draws over the document, then the check pops in for the loader */
-.ms-sign-doc__stroke {
-  fill: none;
-  height: calc(100% + var(--spacing-8, 8px));
-  left: calc(var(--spacing-4, 4px) * -1);
-  overflow: visible;
-  position: absolute;
-  stroke: var(--color-icon-brand-default, #0058d2);
-  stroke-dasharray: 1;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: var(--border-width-2, 2px);
-  top: calc(var(--spacing-4, 4px) * -1);
-  width: calc(100% + var(--spacing-8, 8px));
-  animation: ms-sign-draw calc(var(--motion-duration-base, 300ms) * 2) var(--motion-ease-standard, ease-out) backwards;
-}
-
-.ms-sign-doc.is-signing .ms-sign-doc__check {
-  animation: ms-sign-pop var(--motion-duration-close, 250ms) var(--motion-ease-enter, ease-out) calc(var(--motion-duration-base, 300ms) * 2) backwards;
-}
-
-/* then the document + its code leave upwards and the next one comes in from below (one-shot classes) */
-.ms-sign-head.is-leaving,
-.ms-sign-head.is-leaving ~ .ms-code2 {
-  animation: ms-sign-leave var(--motion-duration-base, 300ms) var(--motion-ease-exit, ease-in) forwards;
-}
-
-.ms-sign-head.is-entering {
-  animation: ms-sign-enter var(--motion-duration-base, 300ms) var(--motion-ease-enter, ease-out) backwards;
-}
-
-@keyframes ms-sign-leave {
-  to { opacity: 0; transform: translateY(calc(var(--spacing-16, 16px) * -1)); }
-}
-
-@keyframes ms-sign-enter {
-  from { opacity: 0; transform: translateY(var(--spacing-16, 16px)); }
-}
-
 .ms-sign-lead {
   color: var(--color-text-base-default, #121212);
   font-size: var(--font-size-fs-16, 16px);
@@ -1513,11 +1391,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ms-sign-doc__stroke,
-  .ms-sign-doc.is-signing .ms-sign-doc__check,
-  .ms-sign-head.is-leaving,
-  .ms-sign-head.is-leaving ~ .ms-code2,
-  .ms-sign-head.is-entering,
+  .ms-cardstack--modal.is-leaving .ms-cardstack__top,
+  .ms-cardstack--modal.is-leaving ~ .ms-code2,
+  .ms-cardstack--modal.is-entering .ms-cardstack__top,
   .ms-code2.is-entering .ms-code2__digit,
   .ms-code2.is-entering .ms-code2__timer {
     animation: none;
@@ -1622,4 +1498,53 @@
     font-size: var(--font-size-fs-16, 16px);
     line-height: var(--line-height-lh-24, 24px);
   }
+}
+
+/* ---- v9d: the step-2 card stack inside the signing modal (top = the current document, layers = still to sign) ---- */
+.ms-cardstack--modal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8, 8px);
+  text-align: left;
+}
+
+.ms-sign-count {
+  color: var(--color-text-base-tertiary, #757575);
+  font-size: var(--font-size-fs-14, 14px);
+  line-height: var(--line-height-lh-20, 20px);
+  margin: 0;
+  text-align: center;
+}
+
+/* inside the dialog the layers are only depth, not a control */
+.ms-cardstack--modal .ms-cardstack__peek,
+.ms-cardstack--modal .ms-cardstack__peek:hover {
+  background: var(--color-background-base-tertiary, #f1f1f1);
+  cursor: default;
+}
+
+/* confirmed → the signed card slides up and fades; the next one rises from the stack underneath */
+.ms-cardstack--modal.is-leaving .ms-cardstack__top {
+  animation: ms-stack-leave var(--motion-duration-base, 300ms) var(--motion-ease-exit, ease-in) forwards;
+}
+
+.ms-cardstack--modal.is-leaving ~ .ms-code2 {
+  animation: ms-stack-fade var(--motion-duration-base, 300ms) var(--motion-ease-exit, ease-in) forwards;
+}
+
+.ms-cardstack--modal.is-entering .ms-cardstack__top {
+  animation: ms-stack-reveal calc(var(--motion-duration-base, 300ms) + var(--motion-stagger, 50ms)) var(--motion-ease-enter, ease-out) backwards;
+  transform-origin: 50% 100%;
+}
+
+@keyframes ms-stack-leave {
+  to { opacity: 0; transform: translateY(calc(var(--spacing-24, 24px) * -1)); }
+}
+
+@keyframes ms-stack-fade {
+  to { opacity: 0; }
+}
+
+@keyframes ms-stack-reveal {
+  from { opacity: 0.4; transform: translateY(var(--spacing-12, 12px)) scale(0.96); }
 }

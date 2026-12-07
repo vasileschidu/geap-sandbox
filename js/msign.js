@@ -267,7 +267,7 @@
   const docNameBtn = (d, name) => `<button class="link link-strict link-sm link-no-underline stretched-link e-permits-fo-lib-item__title e-permits-fo-doc-name" type="button" aria-haspopup="dialog" aria-label="Deschide ${esc(name)}" data-cell-tooltip data-ms-view="${d.id}">${esc(name)}</button>`;
 
   /* the shared document card (Uploaded / Uploading / Error) — FO picker rows 1:1 */
-  function docCard(d, { removable = true, action = "", meta = null, signed = false, sigs = false, signing = false } = {}) {
+  function docCard(d, { removable = true, action = "", meta = null, signed = false, sigs = false, signing = false, open = true } = {}) {
     const removeLabel = d.status === "uploading" ? "Anulează încărcarea" : "Elimină";
     const rm = removable ? removeBtn(d, removeLabel) : "";
     if (d.status === "uploading" || d.status === "validating") {
@@ -330,7 +330,7 @@
         <img class="e-permits-fo-lib-item__icon" src="assets/icons/${signed ? "document-generated" : "document-uploaded"}.svg" width="24" height="24" alt="">
         <div class="e-permits-fo-lib-item__content">
           <div class="e-permits-fo-lib-item__title-row e-permits-fo-doc-title-row">
-            ${docNameBtn(d, name)}
+            ${open ? docNameBtn(d, name) : `<span class="e-permits-fo-lib-item__title" data-cell-tooltip>${esc(name)}</span>`}
             ${isSigned ? `<span class="e-permits-fo-doc-tags">${FO_DOC_SIGNED_TAG}</span>` : ""}
           </div>
           ${metaHtml([...(meta || fileMeta(d)), ...sigParts])}
@@ -742,34 +742,24 @@
      once in the overlay (#ms-success-light) */
   const successCheck = (cls) => `<svg class="ms-success-check ${cls}" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="24" fill="currentColor"/><circle cx="24" cy="24" r="24" fill="url(#ms-success-light)"/><path class="ms-success-check__tick" d="M15.5 24.5l6 6 11-12" pathLength="1"/></svg>`;
 
-  /* v9c (user: „too much is going on — the accent is the code”): ONE graphic on top = the document icon 48 with a badge
-     on its bottom-right corner (white ring): loader while waiting · signature stroke drawn over the icon + the green check
-     once the phone confirms · red error on refusal. Under it, quiet: „Documentul 2 din 5” + the name (1 line + tooltip).
-     Then the code (WEB-05b) as the hero and one hint line. Uploads = grey user-uploaded icon, integration = blue
-     generated icon (Document icon rule). */
-  const SIGN_PATH = "M3.5 17.5c1.6-2.6 2.8-4.4 3.6-4.4 1 0 .2 3.6 1.3 3.6 1 0 2-3.4 3.1-3.4.9 0 .6 2.2 1.5 2.2.8 0 1.6-1.2 2.4-1.2.7 0 1 .9 1.8.9h3.3";
-  function docGraphic(state, many = false) {
-    const src = S.integration ? "document-generated" : "document-uploaded";
-    const badge = state === "done" || state === "signing" ? successCheck("ms-sign-doc__check")
-      : state === "error" ? `<span class="ms-sign-doc__error">${icon("circle-error-filled", 20)}</span>`
-        : '<span class="spinner spinner--small spinner--brand" aria-hidden="true"></span>';
-    return `<span class="ms-sign-doc is-${state}${many ? " ms-sign-doc--many" : ""}" aria-hidden="true">
-        <img class="ms-sign-doc__icon" src="assets/icons/${src}.svg" width="48" height="48" alt="">
-        ${state === "signing" ? `<svg class="ms-sign-doc__stroke" viewBox="0 0 24 24" focusable="false"><path pathLength="1" d="${SIGN_PATH}"/></svg>` : ""}
-        <span class="ms-sign-doc__badge">${badge}</span>
-      </span>`;
-  }
-  /* graphic + „Documentul k din n” + the name (one document = just the name) */
-  function docHead(state, { k = 0, phase = "", titles = "" } = {}) {
+  /* v9d (user: „the EXACT document-card stack of step 2, without the folder card”): the top card = the real CURRENT
+     document (GEAP card, its state as a Small tag), 1–2 layers peek under it for the documents still to sign (the stack
+     shrinks by one per document). Phone confirm: the card turns into the signing variant (msign-v5 stroke + „Se
+     semnează…” → „Semnat electronic”), slides up and fades, the next card rises from the stack. Not clickable inside
+     the dialog (no viewer over a dialog that cannot close). */
+  function stackHtml(k, { phase = "", tagHtml = "" } = {}) {
     const docs = signable();
     const n = docs.length;
-    const d = docs[Math.min(k, n - 1)];
-    return `<div class="ms-sign-head${phase ? ` is-${phase}` : ""}">
-        ${docGraphic(state)}
-        ${titles}
-        <div class="ms-sign-head__text">
-          ${n > 1 ? `<p class="ms-sign-head__count">Documentul ${k + 1} din ${n}</p>` : ""}
-          <p class="ms-sign-head__name" data-cell-tooltip>${esc(d.name)}</p>
+    const i = Math.min(k, n - 1);
+    const d = docs[i];
+    const layers = Math.min(n - i - 1, 2);
+    const signing = phase === "signing" || phase === "leaving";
+    const card = signing ? docCard(d, { removable: false, signing: true }) : docCard(d, { removable: false, open: false, meta: [...fileMeta(d), tagHtml].filter(Boolean) });
+    return `<div class="ms-cardstack ms-cardstack--modal${phase ? ` is-${phase}` : ""}">
+        ${n > 1 ? `<p class="ms-sign-count">Documentul ${i + 1} din ${n}</p>` : ""}
+        <div class="ms-cardstack__deck ms-cardstack__deck--${layers}">
+          <div class="ms-cardstack__top">${card}</div>
+          ${Array.from({ length: layers }, (_, j) => `<span class="ms-cardstack__peek ms-cardstack__peek--${j + 1}" aria-hidden="true"></span>`).join("")}
         </div>
       </div>`;
   }
@@ -794,9 +784,9 @@
     const n = signable().length;
     const a = S.a2;
     const i = Math.min(a.index, n - 1);
-    const state = a.phase === "signing" || a.phase === "leaving" ? "signing" : "wait";
     return `<div class="modal-content ms-sign-body">
-        ${docHead(state, { k: i, phase: a.phase, titles: modalHead("Confirmă pe telefon", `Ți-am trimis cererea pe telefonul <span class="ms-sign-sub__nowrap">${esc(prettyPhone())}</span>.`) })}
+        ${modalHead("Confirmă pe telefon", `Ți-am trimis cererea pe telefonul <span class="ms-sign-sub__nowrap">${esc(prettyPhone())}</span>.`)}
+        ${stackHtml(i, { phase: a.phase || "", tagHtml: tag("Se confirmă acum", "brand") })}
         ${a.offline ? notice("warning", "<strong>Conexiunea s-a întrerupt.</strong> Verificăm din nou automat. Nu închide pagina.", { role: "status" }) : ""}
         ${a.left <= 60 && !a.offline ? notice("warning", "<strong>Mai ai mai puțin de un minut.</strong> Confirmă pe telefon înainte să expire codul.") : ""}
         ${codeHtml()}
@@ -811,13 +801,8 @@
     const n = signable().length;
     const card = S.method === "card";
     return `<div class="modal-content ms-sign-body">
-        <div class="ms-sign-head">
-          ${docGraphic("wait")}
-          ${modalHead("Continuă în MoldSign Desktop", `${methodLine()} Am deschis cererea de semnare acolo.`)}
-          <div class="ms-sign-head__text">
-            ${n > 1 ? `<p class="ms-sign-head__count">${esc(plural(n, "document", "documente"))}</p>` : `<p class="ms-sign-head__name" data-cell-tooltip>${esc(signable()[0].name)}</p>`}
-          </div>
-        </div>
+        ${modalHead("Continuă în MoldSign Desktop", `${methodLine()} Am deschis cererea de semnare acolo.`)}
+        ${stackHtml(0, { tagHtml: tag("Se semnează în MoldSign", "brand") })}
         <p class="ms-sign-lead">${card ? "Introdu în MoldSign Desktop PIN-ul de semnare primit odată cu buletinul de identitate." : "Introdu în MoldSign Desktop PIN-ul tokenului."}</p>
         ${quiet(`MSign nu îți cere niciodată PIN-ul. ${n > 1 ? "Se semnează toate documentele sau niciunul. " : ""}Nu închide pagina până la final.`)}
       </div>`;
@@ -827,7 +812,8 @@
     const n = signable().length;
     const phone = S.method === "mobile" && (S.fail.reason === "refused" || S.fail.reason === "timeout");
     return `<div class="modal-content ms-sign-body">
-        ${phone ? docHead("error", { k: Math.min(S.fail.index, n - 1), titles: modalHead(f.title) }) : modalHead(f.title)}
+        ${modalHead(f.title)}
+        ${phone ? stackHtml(S.fail.index, { tagHtml: tag(S.fail.reason === "timeout" ? "Neconfirmat" : "Refuzat", S.fail.reason === "timeout" ? "warning" : "danger") }) : ""}
         ${notice(S.fail.reason === "timeout" ? "warning" : "error", `${f.msg(n, S.fail.index)} ${n === 1 ? "Documentul tău este păstrat." : "Documentele tale sunt păstrate."}`, { role: "alert" })}
       </div>
       <div class="modal--footer"><div class="modal-buttons">
