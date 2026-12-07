@@ -466,7 +466,7 @@
           <div class="e-permits-fo-field">
             <label for="ms-phone">Număr de telefon <span class="e-permits-fo-required" aria-label="obligatoriu">${icon("asterisk", 12)}</span></label>
             <div class="e-permits-fo-phone e-permits-fo-phone--editable${phoneErr ? " is-error" : ""}${a.loading ? " is-disabled" : ""}" data-ms-phone-code>
-              <label class="e-permits-fo-phone__prefix e-permits-fo-phone__prefix--static" for="ms-phone"><span aria-hidden="true">🇲🇩</span><span>+373</span></label>
+              <span class="e-permits-fo-phone__prefix e-permits-fo-phone__prefix--static"><span aria-hidden="true">🇲🇩</span><span>+373</span></span>
               <input id="ms-phone" type="tel" inputmode="tel" placeholder="60 999 999" autocomplete="tel-national" value="${esc(a.phone)}" aria-required="true"${phoneErr ? ' aria-invalid="true" aria-describedby="ms-phone-error"' : ' aria-describedby="ms-phone-hint"'}${dis} data-ms-a1="phone">
             </div>
             ${phoneErr ? fieldErr("ms-phone", phoneErr) : '<p class="e-permits-fo-field__hint" id="ms-phone-hint">Numărul cartelei SIM cu semnătura mobilă</p>'}
