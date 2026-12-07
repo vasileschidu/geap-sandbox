@@ -19,7 +19,9 @@
       cfg: { key, title, subtitle, lead, items: [{ id, nr, serviciu, … }], columns: [[label, (item) → html]], fieldsHtml,
              noteHtml, size: "lg", bind(root), read(root) → values | null, check(item, values, items) → "" | reason,
              run(item, values) → "" | error, submitLabel, submitIcon, danger, okLabel, successText(n), tone,
-             resultTitle, after(results, values), demoReason }
+             resultTitle, after(results, values), demoReason, resultLink (false = toast without „Vezi rezultatul”),
+             words: { one, many, col, list, selOne, selMany, warning, none, leftOne, leftMany, out, each } — the item noun
+             (default dossiers; bulk-431 acts: „Acte selectate”, „Act”, „Următoarele acte nu corespund …”) }
    3. Every item is processed separately (an error never stops the others) and logged by the host's run (Jurnal + audit).
    Direct calls: #bulk/<slug> → the host list when the role has the right, else „Acces interzis” (hosts give `routes`).
    Demo switches: ?bulk-neeligibil=<id,…> (changed meanwhile → the action's demoReason) · ?bulk-eroare=<id,…> (the
@@ -51,6 +53,13 @@
     noRight: "Dreptul nu este acordat pentru autoritatea dosarului",
     failed: "Eroare tehnică la salvare. Încearcă din nou."
   };
+  /* the object the items are (bulk-431: acts as well as dossiers) — cfg.words overrides any of these */
+  const WORDS = {
+    one: "dosar", many: "dosare", col: "Nr. dosar", list: "Dosare selectate", selOne: "dosar selectat", selMany: "dosare selectate",
+    warning: MSG.warning, none: MSG.none, leftOne: "Un dosar a rămas neschimbat.", leftMany: ["dosar a rămas neschimbat", "dosare au rămas neschimbate"],
+    out: "Dosarele care nu participă", each: "Rezultatul fiecărui dosar"
+  };
+  const words = () => ({ ...WORDS, ...(S?.cfg?.words || {}) });
 
   /* ---------------------------------------------------------------- the dialog */
   const MODAL = "#case-action-modal";
@@ -79,12 +88,13 @@
     </section>`;
   const textCell = (text) => `<span data-cell-tooltip="${esc(text)}">${esc(text || "—")}</span>`;
   /* the selected dossiers: Nr. dosar + the host's columns (default Serviciu) — also used inside the shell's case form */
-  function listHtml(items, { columns = null, title = "Dosare selectate" } = {}) {
+  function listHtml(items, { columns = null, title = "", w = WORDS } = {}) {
     const cols = columns || [["Serviciu", (it) => textCell(it.serviciu)]];
+    const head = title || w.list;
     const rows = items.map((it) => `<tr><td>${nrCell(it)}</td>${cols.map(([, cell]) => `<td>${cell(it)}</td>`).join("")}</tr>`).join("");
-    return section(title, count(items.length, "dosar", "dosare"), table(title, ["Nr. dosar", ...cols.map(([label]) => label)], rows));
+    return section(head, count(items.length, w.one, w.many), table(head, [w.col, ...cols.map(([label]) => label)], rows));
   }
-  const reasonsHtml = (bad) => table("Dosarele care nu participă", ["Nr. dosar", "Motiv"], bad.map(({ it, why }) => `<tr><td>${nrCell(it)}</td><td>${textCell(why)}</td></tr>`).join(""));
+  const reasonsHtml = (bad) => { const w = words(); return table(w.out, [w.col, "Motiv"], bad.map(({ it, why }) => `<tr><td>${nrCell(it)}</td><td>${textCell(why)}</td></tr>`).join("")); };
 
   function render(step) {
     S.step = step;
@@ -92,19 +102,20 @@
     let title = c.title;
     let body = "";
     let footer = "";
+    const w = words();
     if (step === "form") {
       body = `${c.lead ? `<p class="e-permits-passport__lead">${c.lead}</p>` : ""}
-        ${listHtml(c.items, { columns: c.columns })}
+        ${listHtml(c.items, { columns: c.columns, w })}
         ${c.noteHtml || ""}
         ${c.fieldsHtml || ""}`;
       footer = btn("Anulează", "data-case-close") + btn(c.submitLabel, "data-bulk-submit", c.danger ? "btn-destructive" : "btn-primary", c.submitIcon || "");
     } else if (step === "warning") {
-      body = `<p class="e-permits-passport__lead">${esc(MSG.warning)}</p>
+      body = `<p class="e-permits-passport__lead">${esc(w.warning)}</p>
         ${reasonsHtml(S.bad)}
-        ${A().renderInfoNote?.(`Participă la acțiune: <strong>${esc(count(S.ok.length, "dosar", "dosare"))}</strong> din ${esc(count(c.items.length, "dosar selectat", "dosare selectate"))}.`) || ""}`;
+        ${A().renderInfoNote?.(`Participă la acțiune: <strong>${esc(count(S.ok.length, w.one, w.many))}</strong> din ${esc(count(c.items.length, w.selOne, w.selMany))}.`) || ""}`;
       footer = btn("Renunță", "data-bulk-close") + btn("Continuă", "data-bulk-continue", c.danger ? "btn-destructive" : "btn-primary");
     } else if (step === "none") {
-      body = `${A().renderNotice?.("warning", esc(MSG.none), { role: "alert" }) || `<p>${esc(MSG.none)}</p>`}
+      body = `${A().renderNotice?.("warning", esc(w.none), { role: "alert" }) || `<p>${esc(w.none)}</p>`}
         ${reasonsHtml(S.bad)}`;
       footer = btn("Închide", "data-bulk-close");
     } else {
@@ -114,8 +125,8 @@
       const rows = S.results.map(({ it, err }) => `<tr><td>${nrCell(it)}</td><td>${err
         ? `<span class="e-permits-workplace__date-stack"><span>${tag("Eroare", "danger")}</span><span class="e-permits-workplace__date-meta" data-cell-tooltip="${esc(err)}">${esc(err)}</span></span>`
         : tag(c.okLabel, "success")}</td></tr>`).join("");
-      body = `<p class="e-permits-passport__lead">${esc(done ? c.successText(done) : "Nicio operație nu a reușit.")}${failed ? ` ${esc(failed === 1 ? "Un dosar a rămas neschimbat." : `${count(failed, "dosar a rămas neschimbat", "dosare au rămas neschimbate")}.`)}` : ""}</p>
-        ${section("Rezultatul fiecărui dosar", `${done} ${done === 1 ? "reușită" : "reușite"} · ${failed} ${failed === 1 ? "nereușită" : "nereușite"}`, table("Rezultatul fiecărui dosar", ["Nr. dosar", "Rezultat"], rows))}`;
+      body = `<p class="e-permits-passport__lead">${esc(done ? c.successText(done) : "Nicio operație nu a reușit.")}${failed ? ` ${esc(failed === 1 ? w.leftOne : `${count(failed, w.leftMany[0], w.leftMany[1])}.`)}` : ""}</p>
+        ${section(w.each, `${done} ${done === 1 ? "reușită" : "reușite"} · ${failed} ${failed === 1 ? "nereușită" : "nereușite"}`, table(w.each, [w.col, "Rezultat"], rows))}`;
       footer = btn("Închide", "data-bulk-close");
     }
     G().openModal?.({ kind: "bulk", title, subtitle: step === "form" ? c.subtitle || "" : "", body, footer: `<div class="modal-buttons">${footer}</div>` });
@@ -158,7 +169,7 @@
       window.GEAPToast?.show({
         type: c.tone || "success",
         message: c.successText(done),
-        action: { label: "Vezi rezultatul", onClick: () => { S = keep; render("result"); } },
+        action: c.resultLink === false ? undefined : { label: "Vezi rezultatul", onClick: () => { S = keep; render("result"); } },
         key: "bulk-result"
       });
       return;
@@ -206,7 +217,7 @@
     if (!toolbar || !window.GEAPSelectionBar) return;
     hosts().forEach((h) => {
       if (barOf(reg, h.id)) return;
-      toolbar.insertAdjacentHTML("afterend", window.GEAPSelectionBar.html({ label: "Dosare selectate", actionsHtml: "" }).replace("data-selection-bar>", `data-selection-bar data-bulk-bar="${h.id}">`));
+      toolbar.insertAdjacentHTML("afterend", window.GEAPSelectionBar.html({ label: h.label || "Dosare selectate", actionsHtml: "" }).replace("data-selection-bar>", `data-selection-bar data-bulk-bar="${h.id}">`));
     });
   }
   const actionHtml = (a, n) => `<button class="btn ${a.danger ? "btn-destructive" : "btn-neutral"} btn-sm" type="button" data-bulk-action="${esc(a.key)}"${a.reason ? ` aria-disabled="true" data-tooltip-reason="${esc(a.reason)}"` : ""} ${a.attrs || ""}>${a.icon ? icon(a.icon, 16) : ""}<span>${esc(`${a.label} (${n})`)}</span></button>`;

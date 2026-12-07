@@ -209,9 +209,9 @@
    "scope": "Global",
    "category": "Acte permisive",
    "icon": "permission",
-   "version": "v2.0.1",
+   "version": "v2.1.0",
    "status": "Publicat",
-   "publishedAt": "2026-09-30T16:40:00",
+   "publishedAt": "2026-12-07T10:00:00",
    "description": "Actele permisive emise de autoritățile din perimetrul tău: statutul, valabilitatea și lanțul de versiuni.",
    "grants": [
     "central-admin",
@@ -316,6 +316,15 @@
      "label": "Vizualizare detalii",
      "icon": "eye-open",
      "roles": []
+    },
+    {
+     "key": "status",
+     "type": "custom",
+     "control": "ChangePermitStatus",
+     "label": "Modifică statutul",
+     "icon": "refresh",
+     "roles": [],
+     "permission": "Registers.Act.ChangeStatus"
     }
    ],
    "position": 2
@@ -1096,7 +1105,7 @@
     },
     "createdAt": "2026-05-14T10:00:00",
     "createdBy": "Vasile Schidu",
-    "editedAt": "2026-09-30T16:40:00",
+    "editedAt": "2026-12-07T10:00:00",
     "editedBy": "Vasile Schidu",
     "versions": [
      {
@@ -1112,7 +1121,9 @@
         "dosar",
         "tip"
        ],
-       "actions": []
+       "actions": [
+        "status"
+       ]
       }
      },
      {
@@ -1126,7 +1137,9 @@
         "valabil",
         "tip"
        ],
-       "actions": []
+       "actions": [
+        "status"
+       ]
       }
      },
      {
@@ -1139,13 +1152,28 @@
        "columns": [
         "tip"
        ],
-       "actions": []
+       "actions": [
+        "status"
+       ]
       }
      },
      {
       "version": "v2.0.1",
       "at": "2026-09-30T16:40:00",
       "note": "Coloana ascunsă „Tip act”, filtrabilă.",
+      "by": "Vasile Schidu",
+      "type": "Publicare",
+      "drop": {
+       "columns": [],
+       "actions": [
+        "status"
+       ]
+      }
+     },
+     {
+      "version": "v2.1.0",
+      "at": "2026-12-07T10:00:00",
+      "note": "Acțiunea «Modifică statutul» în meniul rândului și pentru actele selectate.",
       "by": "Vasile Schidu",
       "type": "Publicare",
       "drop": {

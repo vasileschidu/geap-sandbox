@@ -7345,6 +7345,15 @@
     const T_STRIKE = ["S-2026-000409", "S-2026-000411"];
     const T_REOPEN = ["S-2026-000412", "S-2026-000415"];
     const tab = (id) => async (h) => { await h.click(`[data-workplace-tab="${id}"]`); await h.wait(300); };
+    /* Registrul actelor permisive (US-431): newest acts — three „Valabil” / „Anulat”, two already „Suspendat” */
+    const ACTE = "[data-registry-kind='reg-acte'] tr[data-workplace-row], [data-registry-kind='reg-acte'] .e-permits-empty";
+    const acte = (as, run, params) => ({ flow: "back-office", as, hash: "#reg-acte", params, ready: ACTE, run });
+    const ACT_OK = ["act-069", "act-035", "act-043"];
+    const ACT_SUSP = ["act-047", "act-045"];
+    const actFill = (status = "Suspendat") => async (h) => {
+      await h.choose(`${MODAL} select[data-act-status-new]`, status);
+      await h.fill(`${MODAL} #act-status-reason`, "Statut stabilit eronat: controlul de verificare a constatat abateri nesoluționate la unitate.", { leave: false });
+    };
     const tick = (ids) => async (h) => { for (const id of ids) { const box = await h.find(`[data-workplace-select-row="${id}"]`); if (!box.checked) { box.click(); await h.wait(200); } } await h.find("[data-bulk-bar]:not([hidden])"); };
 
     return {
@@ -7424,7 +7433,23 @@
       "bulk-430-04": reg(ADMIN, seqOf(pick(PUSH_OK), barAct("push"), submit)),
       "bulk-430-05": reg(ADMIN, seqOf(pick(PUSH_OK), barAct("push"), pushFill(), blur, submit, toast)),
       "bulk-430-06": reg(ADMIN, seqOf(pick([...PUSH_OK, ...PUSH_BAD]), barAct("push"), pushFill(), blur, submit, cont), { ["bulk-alt-flux"]: "D-2026-004575", ["bulk-eroare"]: "D-2026-004526" }),
-      "bulk-430-07": denied(SUP, "transfer")
+      "bulk-430-07": denied(SUP, "transfer"),
+
+      /* ---- US-431 Modificarea multiplă a statutului actelor (Registrul actelor permisive) + US-324 one act (row ⋮).
+         01 bar · 02 dialog filled · 03 warning (one already „Suspendat”) · 04 none eligible · 05 toast + tags ·
+         06 no right (direct #bulk/statut-acte) · 06a no right in the register (no checkboxes) · 07 row ⋮ · 08 one act ·
+         09 validation „Câmp obligatoriu.” · 10 the act's Jurnalul evenimentelor after the change */
+      "bulk-431-01": acte(ADMIN, pick(ACT_OK)),
+      "bulk-431-02": acte(ADMIN, seqOf(pick(ACT_OK), barAct("status"), actFill())),
+      "bulk-431-03": acte(ADMIN, seqOf(pick([...ACT_OK, ...ACT_SUSP]), barAct("status"), actFill(), blur, submit)),
+      "bulk-431-04": acte(ADMIN, seqOf(pick(ACT_SUSP), barAct("status"), actFill(), blur, submit)),
+      "bulk-431-05": acte(ADMIN, seqOf(pick(ACT_OK), barAct("status"), actFill(), blur, submit, toast)),
+      "bulk-431-06": denied(SPEC, "statut-acte"),
+      "bulk-431-06a": acte(SPEC, null),
+      "bulk-431-07": acte(ADMIN, async (h) => { await h.click('tr[data-workplace-row="act-035"] [data-stack-menu-trigger]'); await h.wait(250); }),
+      "bulk-431-08": acte(ADMIN, seqOf(async (h) => { await h.click('tr[data-workplace-row="act-035"] [data-stack-menu-trigger]'); await h.wait(250); await h.click('tr[data-workplace-row="act-035"] [data-reg-action="status"]'); await h.find(MODAL); await h.wait(300); }, actFill())),
+      "bulk-431-09": acte(ADMIN, seqOf(pick(ACT_OK), barAct("status"), submit)),
+      "bulk-431-10": acte(ADMIN, seqOf(pick(ACT_OK), barAct("status"), actFill(), blur, submit, toast, async (h) => { window.location.hash = "#registru/reg-acte/act-035/jurnal"; await h.find("#reg-panel .e-permits-dosar-profil__section, #reg-panel .e-permits-empty"); await h.wait(600); }))
     };
   }
 

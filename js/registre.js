@@ -84,7 +84,7 @@
   function readStore() {
     if (S.store) return S.store;
     try { S.store = JSON.parse(window.localStorage.getItem(STORE_KEY) || "null"); } catch { S.store = null; }
-    S.store = Object.assign({ anon: {}, archived: {}, struck: {}, patches: {}, events: {}, seq: 40 }, S.store || {});
+    S.store = Object.assign({ anon: {}, archived: {}, struck: {}, patches: {}, events: {}, actStatus: {}, seq: 40 }, S.store || {});
     return S.store;
   }
   const writeStore = () => { try { window.localStorage.setItem(STORE_KEY, JSON.stringify(S.store)); } catch { /* private mode: session only */ } };
@@ -98,6 +98,8 @@
         window.GEAPDigitalizare?.attach?.(data);
         S.seedRegisters = data.registers;
         readStore();
+        /* bulk-431 / US-324: a changed act status is re-applied to the act record (row, card, header, RAP view read it) */
+        Object.entries(S.store.actStatus || {}).forEach(([id, status]) => { const a = (data.acts || []).find((x) => x.id === id); if (a) a.status = status; });
         applyCatalog();
         /* the menu follows the catalog (published, granted, not deprecated) — same items as the static menu for the seed */
         A().refreshNav?.();
@@ -284,7 +286,7 @@
           process: /^process/.test(a.type) ? target : undefined,
           danger: Boolean(a.danger || (S.data?.admin?.targets?.controls || []).find((c) => c.id === control)?.danger),
           /* rtr-v1: „Înregistrează retragerea cererii” needs Cases.Case.Withdraw (US-422 AC-01) */
-          permission: a.permission || (control === "PushCase" ? "Cases.Case.Push" : control === "WithdrawCase" ? "Cases.Case.Withdraw" : control === "ReopenCase" ? "Cases.Case.Reopen" : control === "StrikeCase" ? "Cases.Case.Strike" : undefined)
+          permission: a.permission || (control === "PushCase" ? "Cases.Case.Push" : control === "WithdrawCase" ? "Cases.Case.Withdraw" : control === "ReopenCase" ? "Cases.Case.Reopen" : control === "StrikeCase" ? "Cases.Case.Strike" : control === "ChangePermitStatus" ? "Registers.Act.ChangeStatus" : undefined)
         };
       })
     };
@@ -333,14 +335,16 @@
   /* red-rad-v1: reopen / strike = „Redeschide” / „Radiază” (Cases.Case.Reopen / Cases.Case.Strike — Supervizor, Specialist,
      Administrator central); confirm-reopen = Supervizor, Director, Administrator central (implicit); confirm-strike =
      Supervizor, Administrator central (Feature 89940). The director asks neither (the „no right” demo, AC-01). */
+  /* bulk-431 / US-324: „act-status” = Registers.Act.ChangeStatus („Modifică statutul” of an act; the central administrator
+     has it implicitly — the other roles get it in Roluri, none in the seed: the „no right” demo) */
   const PERMS = {
-    "central-admin": ["export", "journal", "push", "withdraw", "reopen", "strike", "confirm-reopen", "confirm-strike"],
+    "central-admin": ["export", "journal", "push", "withdraw", "reopen", "strike", "confirm-reopen", "confirm-strike", "act-status"],
     "local-admin": ["export", "journal"],
     director: ["export", "journal", "confirm-reopen"],
     supervisor: ["export", "withdraw", "reopen", "strike", "confirm-reopen", "confirm-strike"],
     specialist: ["withdraw", "reopen", "strike"]
   };
-  const PERM_KEYS = { "Cases.Case.Push": "push", "Cases.Case.Withdraw": "withdraw", "Cases.Case.Reopen": "reopen", "Cases.Case.Strike": "strike" };
+  const PERM_KEYS = { "Cases.Case.Push": "push", "Cases.Case.Withdraw": "withdraw", "Cases.Case.Reopen": "reopen", "Cases.Case.Strike": "strike", "Registers.Act.ChangeStatus": "act-status" };
   function persona() {
     const a = A().currentAssignment?.() || null;
     const roleId = a?.roleId || "";
@@ -693,7 +697,8 @@
       views: {
         [id]: {
           title: def.name,
-          /* bulk-v1: Registru Dosare gets the row checkboxes when the role may run a bulk action (US-400 / 426 / 428 / 430) */
+          /* bulk-v1: Registru Dosare (US-400 / 426 / 428 / 430) and the acts register (US-431) get the row checkboxes when the
+             role may run a bulk action */
           selectable: bulkActionsFor(def, who).length > 0,
           searchPlaceholder: searchPlaceholder(def, cols),
           columns: [...visible.map((c) => c.key), ...(hasActions ? ["actiuni"] : [])],
@@ -1169,6 +1174,8 @@
   }
   const titleOf = (def, row) => (def.object === "Case" ? row.serviciu : def.object === "Permit" ? row.denumire : def.object === "Invoice" ? "Notă de plată" : row.tip);
   function cardActions(def, row) {
+    /* the act card stays read-only (US-317 AC-10/11): „Modifică statutul” (US-324 AC-03) lives in the register row ⋮ only */
+    if (def.object === "Permit") return "";
     const items = menuItems(def, row, { includeOpen: false });
     const open = actionsFor(def).find((a) => a.type === "open");
     const openBtn = open && def.object === "Case" && !X()?.readOnly?.(row) ? `<button class="btn btn-neutral btn-sm" type="button" data-reg-action="open" data-reg-kind="${esc(def.id)}" data-reg-row="${esc(row.id)}">${esc(open.label)}</button>` : "";
@@ -1928,6 +1935,7 @@
     pending = { kind, rowId, key };
     /* registre-v2: a form / process / control configured in the builder that has no screen of its own in this
        prototype → one confirmation naming the target; the run is logged on the record */
+    if (action.control === "ChangePermitStatus") { openActStatus(def, [row]); return; }
     if (action.type !== "custom" || !["PushCase", "ArchiveRecord", "StrikeCase", "Anonymize", "WithdrawCase"].includes(action.control)) {
       const target = targetLabel(action);
       const verb = { form: "Completezi formularul", "process-start": "Pornești procesul", "process-advance": "Avansezi procesul" }[action.type] || "Rulezi controlul";
@@ -2367,6 +2375,7 @@
   const BULK_LABEL = { ArchiveRecord: "Arhivează", ReopenCase: "Redeschide", PushCase: "Transfer administrativ", StrikeCase: "Radiază" };
   const BULK_SLUG = { ArchiveRecord: "arhivare", ReopenCase: "redeschidere", PushCase: "transfer", StrikeCase: "radiere" };
   function bulkActionsFor(def, who = persona()) {
+    if (def?.id === "reg-acte") return granted(def, who) ? actionsFor(def, who).filter((a) => a.control === "ChangePermitStatus") : [];
     if (!def || def.object !== "Case" || def.id !== "reg-dosare" || !granted(def, who)) return [];
     return actionsFor(def, who).filter((a) => BULK.includes(a.control)).sort((a, b) => BULK.indexOf(a.control) - BULK.indexOf(b.control));
   }
@@ -2401,6 +2410,130 @@
       allowed: () => canBulk(control),
       denied: `Rolul tău nu are dreptul «${BULK_LABEL[control]}» în registrul «Dosare». Dreptul se acordă de Administratorul central, per rol și per autoritate.`
     }))
+  });
+
+  /* ================================================================ bulk-431 / US-324 — „Modifică statutul” of acts
+     ONE dialog „Schimbarea statutului actului” (js/bulk-action.js) for one act (the row ⋮, US-324 AC-03) and for the
+     selected acts (the selection bar, US-431 AC-03): Act · Statut curent of each, „Statut nou” (all five statuses for
+     several acts — US-431 AC-06; without the current one for a single act — US-324 AC-06) + „Motiv”, both required; an
+     act that already has the chosen status does not take part (AC-07). It changes only the status (no dossier, no
+     payment note), goes to RAP and is logged on each act's Jurnalul evenimentelor (US-324 AC-12…14, US-431 AC-13). */
+  const ACT_STATUSES = ["Valabil", "Suspendat", "Expirat", "Retras", "Anulat"];
+  const ACT_SAME = "Actul are deja statutul ales";
+  const ACT_WORDS = {
+    one: "act", many: "acte", col: "Act", list: "Acte selectate", selOne: "act selectat", selMany: "acte selectate",
+    warning: "Următoarele acte nu corespund condițiilor acțiunii și nu participă la acțiune.",
+    none: "Niciunul dintre actele selectate nu corespunde condițiilor acțiunii.",
+    leftOne: "Un act a rămas neschimbat.", leftMany: ["act a rămas neschimbat", "acte au rămas neschimbate"],
+    out: "Actele care nu participă", each: "Rezultatul fiecărui act"
+  };
+  const canActStatus = () => bulkActionsFor(defOf("reg-acte")).length > 0;
+  function applyActStatus(def, row, status, reason) {
+    const s = row.src;
+    const before = row.status;
+    s.status = status;
+    readStore().actStatus[row.id] = status;
+    logEvent(def, row, {
+      user: userName(), role: persona().roleLabel, type: "Modificare statut act", category: "modificare",
+      detail: `Statut: ${before} → ${status}. Motiv: ${reason.replace(/[.\s]+$/, "")}. Statutul nou a fost transmis în RAP.`,
+      changes: [{ field: "Status", before, after: status }]
+    });
+  }
+  function actFieldError(field, message) {
+    if (!field) return;
+    field.querySelector("[data-act-status-error]")?.remove();
+    const control = field.querySelector(".e-permits-fo-select, .e-permits-fo-textarea");
+    const focusable = field.querySelector(".e-permits-fo-select__button, textarea");
+    control?.classList.toggle("is-error", Boolean(message));
+    if (!message) { focusable?.removeAttribute("aria-invalid"); focusable?.removeAttribute("aria-describedby"); return; }
+    const id = `${focusable?.id || "act-status"}-error`;
+    field.insertAdjacentHTML("beforeend", `<span class="message message--inline message--error e-permits-fo-field__error" id="${id}" data-act-status-error>${icon("circle-error-filled")}<span>${esc(message)}</span></span>`);
+    focusable?.setAttribute("aria-invalid", "true");
+    focusable?.setAttribute("aria-describedby", id);
+  }
+  function openActStatus(def, rows) {
+    const B = window.GEAPBulkAction;
+    if (!B || !rows.length) return;
+    if (!canActStatus()) { U().showShellToast?.("Acces interzis: rolul tău nu are permisiunea de modificare a statutului actelor.", "error"); return; }
+    const single = rows.length === 1;
+    const options = single ? ACT_STATUSES.filter((v) => v !== rows[0].src.status) : ACT_STATUSES;
+    const req = A().requiredMark?.() || "";
+    const select = U().renderFoSelectControl?.({
+      id: "act-status-new", attrs: "data-act-status-new",
+      optionsHtml: `<option value="" selected>Alege statutul</option>${options.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join("")}`
+    }) || "";
+    let chosen = "";
+    const cfg = {
+      key: "act-status",
+      title: "Schimbarea statutului actului",
+      /* one act: its name (never its number — components.md › modal header) and „Act selectat” over the one-row table */
+      subtitle: single ? rows[0].denumire : B.count(rows.length, "act selectat", "acte selectate"),
+      lead: single
+        ? "Corectezi un statut stabilit eronat. Se modifică doar statutul actului, nu și datele lui; statutul nou se transmite în RAP."
+        : "Corectezi deodată statutul actelor de mai jos. Statutul nou și motivul se aplică fiecărui act eligibil; se modifică doar statutul, nu și datele actelor, iar statutul nou se transmite în RAP.",
+      words: single ? { ...ACT_WORDS, list: "Act selectat" } : ACT_WORDS,
+      items: rows.map((row) => ({ id: row.id, nr: row.nr, row })),
+      columns: [["Statut curent", (it) => tag(it.row.status, ACT_TONE[it.row.status])]],
+      fieldsHtml: `<div class="e-permits-bulk__fields">
+          <div class="e-permits-fo-field" data-act-status-field>
+            <label for="act-status-new">Statut nou ${req}</label>
+            ${select}
+          </div>
+          ${W()?.reasonFieldHtml({ id: "act-status-reason", label: "Motiv", placeholder: "De ex. actul a fost anulat din greșeală" }) || ""}
+        </div>`,
+      focus: "#act-status-new",
+      bind: (box) => {
+        W()?.bindReason(box);
+        box.querySelector("[data-act-status-new]")?.addEventListener("change", (e) => { if (e.target.value) actFieldError(e.target.closest("[data-act-status-field]"), ""); });
+        box.querySelector("[data-rtr-reason]")?.addEventListener("input", (e) => { if (e.target.value.trim()) actFieldError(e.target.closest("[data-rtr-reason-field]"), ""); });
+      },
+      /* US-324 AC-08: „Câmp obligatoriu.” under each empty required field; the focus goes to the first one */
+      read: (box) => {
+        const sel = box.querySelector("[data-act-status-new]");
+        const text = box.querySelector("[data-rtr-reason]");
+        const status = sel?.value || "";
+        const reason = text?.value.trim() || "";
+        actFieldError(sel?.closest("[data-act-status-field]"), status ? "" : "Câmp obligatoriu.");
+        actFieldError(text?.closest("[data-rtr-reason-field]"), reason ? "" : "Câmp obligatoriu.");
+        if (!status) { box.querySelector("#act-status-new")?.focus(); return null; }
+        if (!reason) { text?.focus(); return null; }
+        chosen = status;
+        /* an ending status (Retras / Anulat) = the neutral info toast (components.md › ending toast) */
+        cfg.tone = ["Retras", "Anulat"].includes(status) ? "info" : "success";
+        return { status, reason };
+      },
+      check: (it, v) => (it.row.src.status === v.status ? ACT_SAME : ""),
+      run: (it, v) => {
+        const row = findRow(def, it.id);
+        if (!row) return "Actul nu mai este în perimetrul tău.";
+        if (row.src.status === v.status) return ACT_SAME;
+        applyActStatus(def, row, v.status, v.reason);
+        return "";
+      },
+      submitLabel: "Salvează",
+      okLabel: "Modificat",
+      successText: (n) => (single ? `Statutul actului a fost modificat în „${chosen}”.` : `Statutul a fost modificat în „${chosen}” pentru ${B.count(n, "act", "acte")}.`),
+      resultLink: !single,
+      resultTitle: "Rezultatul modificării statutului",
+      demoReason: ACT_SAME,
+      after: () => { writeStore(); B.done(); refresh("reg-acte"); }
+    };
+    B.open(cfg);
+  }
+  (window.GEAPBulkHosts = window.GEAPBulkHosts || []).push({
+    id: "reg-acte",
+    label: "Acte selectate",
+    unit: ["act selectat", "acte selectate"],
+    active: (reg) => reg.dataset.registryKind === "reg-acte" && Boolean(S.data),
+    actions: () => {
+      const def = defOf("reg-acte");
+      return bulkActionsFor(def).map((a) => ({ key: a.key, label: a.label, icon: a.icon, run: (rows) => openActStatus(def, rows) }));
+    },
+    routes: [{
+      slug: "statut-acte", list: "#reg-acte", page: "Registrul actelor permisive",
+      allowed: canActStatus,
+      denied: "Rolul tău nu are dreptul «Modifică statutul» în «Registrul actelor permisive». Dreptul (Registers.Act.ChangeStatus) se acordă de Administratorul central, per rol."
+    }]
   });
 
   /* US-430: the bulk transfer — the Push Case form (same fields, same handlers) inside the bulk dialog; the list shows
