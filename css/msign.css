@@ -1105,3 +1105,9 @@
   text-decoration: underline;
   text-underline-offset: var(--spacing-2, 2px);
 }
+
+/* v8h — fixed Moldova prefix: same grey chip as the FO code select, but not a control (no chevron, no hover) */
+.e-permits-fo-phone__prefix--static {
+  background: var(--color-background-base-secondary);
+  cursor: default;
+}
