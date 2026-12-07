@@ -11,7 +11,11 @@
   background: var(--color-background-base-default, #fff);
 }
 
-.ms-page .e-permits-fo-auth__main {
+/* main fills only what the header + footer leave (the FO full-flow rule gave it a whole viewport, so the footer always
+   sat below the fold — user 2026-12-07); fo-auth stays min 100dvh, so a short page still puts the footer at the bottom */
+.ms-page .e-permits-fo-auth__main,
+.e-permits-front-office-page.ms-page[data-demo-flow="full"] .e-permits-fo-auth__main {
+  flex: 1 0 auto;
   min-height: 0;
 }
 
@@ -632,9 +636,11 @@
   align-self: center;
 }
 
+/* the section is a COLUMN (step strip / trajectory, then this row): a flex-basis here is a HEIGHT — 1280 made every page
+   1280 tall and pushed the footer below the fold (user 2026-12-07). Width = the wide cap, height = the content */
 .ms-flow .ms-layout {
+  flex: 0 0 auto;
   max-width: var(--layout-wide-max, 1280px);
-  flex-basis: var(--layout-wide-max, 1280px);
 }
 
 /* ---- step 1 upload hero (msign-v4): a soft grey rounded panel (base-secondary, radius 20, padding 48 / 40; phones 24)
