@@ -53,6 +53,72 @@
   line-height: var(--type-heading-h5-line-height, 26px);
 }
 
+/* main menu (msign.gov.md: Semnează electronic · Verifică semnătura · Informații) = the EVO header nav items
+   (css/evo-header.css › navigation-item: hover grey + line, current = brand 3px underline, focus ring); the EVO
+   variables live on .evo-header, so the page carries them; phones: ☰ + the EVO full-screen panel */
+.ms-page {
+  --evo-header-line: var(--color-border-base-default, #d9d9d9);
+  --evo-header-focus:
+    0 0 0 var(--border-width-2, 2px) var(--color-background-base-default, #fff),
+    0 0 0 calc(var(--border-width-2, 2px) + var(--border-width-3, 3px)) var(--blue-sky-500, #3379db);
+}
+
+.ms-page .e-permits-fo-auth__brandbar-inner {
+  align-self: stretch;
+}
+
+.ms-nav {
+  align-items: stretch;
+  align-self: stretch;
+  display: flex;
+  gap: var(--spacing-6, 6px);
+}
+
+.ms-nav .evo-header__nav-item {
+  height: auto;
+  text-decoration: none;
+}
+
+.ms-nav__burger {
+  display: none;
+}
+
+.ms-menu__list {
+  gap: var(--spacing-0, 0px);
+  padding: var(--spacing-16, 16px) var(--spacing-0, 0px);
+}
+
+.ms-menu__list .evo-header__panel-title {
+  min-height: var(--spacing-48, 48px);
+  padding: var(--spacing-0, 0px) var(--spacing-16, 16px);
+}
+
+.ms-menu__list .evo-header__panel-title[aria-current="page"] {
+  color: var(--color-text-brand-default, #0058d2);
+}
+
+@media (max-width: 760px) {
+  .ms-nav {
+    display: none;
+  }
+
+  .ms-nav__burger {
+    align-self: center;
+    display: inline-flex;
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .ms-page .e-permits-fo-auth__brandbar-inner {
+    align-self: auto;
+  }
+
+  .ms-menu .ms-brand {
+    margin-left: calc(var(--spacing-4, 4px) * -1);
+  }
+}
+
 /* ---- step rhythm (tab-page rhythm): title → 24 → blocks 24 apart; padded children never add a gap on top ---- */
 .ms-flow .e-permits-fo-step-panel {
   gap: var(--spacing-24, 24px);

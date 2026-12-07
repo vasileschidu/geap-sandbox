@@ -26,7 +26,8 @@
   <link rel="stylesheet" href="css/field-sizes.css?v=audit-fix-v1">
   <link rel="stylesheet" href="css/dialog-footer.css?v=drawer-footer-md-v1">
   <link rel="stylesheet" href="css/motion.css?v=motion-v1">
-  <link rel="stylesheet" href="css/msign.css?v=msign-v7x">
+  <link rel="stylesheet" href="css/evo-header.css?v=msign-v7y">
+  <link rel="stylesheet" href="css/msign.css?v=msign-v7y">
   <link rel="stylesheet" href="css/modal-phone.css?v=baseline-v2">
   <script src="js/tag.js?v=audit-fix-v5"></script>
   <script src="js/empty-state.js?v=empty-inline-v3"></script>
@@ -35,9 +36,28 @@
   <script src="js/icon-tooltip.js?v=tooltip-edge-v1" defer></script>
   <script src="js/doc-preview.js?v=doc-meta-flat-v1" defer></script>
   <script src="js/event-timeline.js?v=aud-263-v2" defer></script>
-  <script src="js/msign.js?v=msign-v7w" defer></script>
+  <script src="js/msign.js?v=msign-v7y" defer></script>
 </head>
 <body class="e-permits-front-office-page is-fo-request-mode ms-page" data-demo-flow="full">
+  <!-- phones: the EVO header's full-screen menu (evo-header__panel); outside the header so it sits above the sticky step bar -->
+  <div class="evo-header__panel ms-menu" id="ms-menu" role="dialog" aria-modal="true" aria-label="Meniu" data-ms-menu hidden>
+    <div class="evo-header__panel-top">
+      <a href="msign.html" class="ms-brand" aria-label="MSign — pagina de început" data-ms-noop>
+        <img class="ms-brand__logo" src="assets/logos/m-platforms/m-sign.svg" alt="">
+        <span class="ms-brand__name">MSign</span>
+      </a>
+      <button class="evo-header__action" type="button" aria-label="Închide meniul" data-ms-menu-close><svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-cross-large"></use></svg></button>
+    </div>
+    <div class="evo-header__panel-scroll">
+      <nav class="evo-header__panel-nav" aria-label="Navigare principală">
+        <div class="evo-header__panel-heading ms-menu__list">
+          <a class="evo-header__panel-title" href="msign.html" aria-current="page" data-ms-noop><span>Semnează electronic</span><svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-chevron-right"></use></svg></a>
+          <a class="evo-header__panel-title" href="#" data-ms-noop><span>Verifică semnătura</span><svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-chevron-right"></use></svg></a>
+          <a class="evo-header__panel-title" href="#" data-ms-noop><span>Informații</span><svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-chevron-right"></use></svg></a>
+        </div>
+      </nav>
+    </div>
+  </div>
   <div class="e-permits-fo-auth">
     <header class="e-permits-fo-auth__header">
       <div class="e-permits-fo-auth__topline">
@@ -62,6 +82,13 @@
               <span class="ms-brand__name">MSign</span>
             </a>
           </div>
+          <!-- main menu of msign.gov.md: the EVO header nav (css/evo-header.css › navigation-item); only „Semnează electronic” is part of the prototype -->
+          <nav class="ms-nav" aria-label="Navigare principală">
+            <a class="evo-header__nav-item" href="msign.html" aria-current="page" data-ms-noop><span>Semnează electronic</span></a>
+            <a class="evo-header__nav-item" href="#" data-ms-noop><span>Verifică semnătura</span></a>
+            <a class="evo-header__nav-item" href="#" data-ms-noop><span>Informații</span></a>
+          </nav>
+          <button class="evo-header__action ms-nav__burger" type="button" aria-label="Deschide meniul" aria-haspopup="dialog" aria-expanded="false" aria-controls="ms-menu" data-ms-menu-open><svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-menu"></use></svg></button>
         </div>
       </div>
     </header>

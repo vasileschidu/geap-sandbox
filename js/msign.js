@@ -1005,6 +1005,28 @@
   }
 
   /* ------------------------------------------------------------------------------------------------ events */
+  /* phone main menu (the EVO header's full-screen panel): ☰ opens, × / Esc / a link closes; focus stays inside */
+  const menu = document.querySelector("[data-ms-menu]");
+  const menuOpen = document.querySelector("[data-ms-menu-open]");
+  const setMenu = (open) => {
+    menu.hidden = !open;
+    menuOpen.setAttribute("aria-expanded", String(open));
+    document.documentElement.classList.toggle("is-evo-panel-open", open);
+    if (open) menu.querySelector("[data-ms-menu-close]").focus();
+    else menuOpen.focus();
+  };
+  menuOpen.addEventListener("click", () => setMenu(true));
+  menu.querySelector("[data-ms-menu-close]").addEventListener("click", () => setMenu(false));
+  menu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+  menu.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.stopPropagation(); setMenu(false); return; }
+    if (e.key !== "Tab") return;
+    const items = [...menu.querySelectorAll("a[href], button")];
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
   document.addEventListener("click", (e) => {
     /* footer buttons are injected after js/modal.js bound its [data-close] triggers */
     if (e.target.closest("[data-ms-dialog-footer] [data-close]")) { closeDialog(); return; }
