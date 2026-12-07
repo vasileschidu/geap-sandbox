@@ -363,21 +363,20 @@
 
   /* ------------------------------------------------------------------------------------------------ screens */
   /* method tiles: the FO option card (radio variant) as a tile — duotone icon 48 on top, title, one line; 3 equal
-     columns (stacked when the row is too narrow); phones (user 2026-12-07): all 3 listed — the mobile signature chosen,
-     token + ID card shown but disabled with a Small „Doar pe calculator” tag (the requirement: they can't be used there) */
+     columns (stacked when the row is too narrow); phones: only the mobile signature, already chosen (MS-02: token + ID
+     card hidden in a mobile browser; disabled tiles tried 2026-12-07, back to hidden) */
   function methodsHtml() {
     const phone = isPhone();
-    const keys = ["mobile", "token", "card"];
+    const keys = phone ? ["mobile"] : ["mobile", "token", "card"];
     const sel = phone ? "mobile" : S.method;
     const tiles = keys.map((k) => {
       const m = METHODS[k];
-      const off = phone && k !== "mobile";
-      return `<div class="ms-method-wrap${off ? "" : " e-permits-hover-surface"}"><label class="e-permits-fo-delivery-option e-permits-fo-delivery-option--radio ms-method${sel === k ? " is-selected" : ""}${off ? " is-disabled" : ""}">
-          <input class="e-permits-fo-delivery-option__input" type="radio" name="ms-method" value="${k}"${sel === k ? " checked" : ""}${off ? " disabled" : ""} aria-describedby="ms-method-${k}-line" data-ms-method>
+      return `<div class="ms-method-wrap e-permits-hover-surface"><label class="e-permits-fo-delivery-option e-permits-fo-delivery-option--radio ms-method${sel === k ? " is-selected" : ""}">
+          <input class="e-permits-fo-delivery-option__input" type="radio" name="ms-method" value="${k}"${sel === k ? " checked" : ""} aria-describedby="ms-method-${k}-line" data-ms-method>
           <span class="e-permits-fo-delivery-option__content">
             <span class="ms-method__icon" aria-hidden="true">${methodImg(k, 36)}</span>
             <span class="e-permits-fo-delivery-option__copy">
-              <span class="e-permits-fo-delivery-option__title-row"><span class="e-permits-fo-delivery-option__title">${esc(m.title)}</span>${off ? tag("Doar pe calculator", "neutral") : ""}</span>
+              <span class="e-permits-fo-delivery-option__title-row"><span class="e-permits-fo-delivery-option__title">${esc(m.title)}</span></span>
               <span class="e-permits-fo-delivery-option__description" id="ms-method-${k}-line">${esc(m.line)}</span>
             </span>
           </span>
@@ -389,10 +388,11 @@
           <h2 class="ms-section__title" id="ms-method-title">Alege metoda de semnare</h2>
           <button class="link link-primary link-md ms-link-btn" type="button" aria-haspopup="dialog" data-ms-nosig>Nu ai semnătură electronică?</button>
         </div>
-        <fieldset class="ms-options ms-methods">
+        <fieldset class="ms-options ms-methods${phone ? " is-single" : ""}">
           <legend class="u-visually-hidden">Metoda de semnare</legend>
           ${tiles}
         </fieldset>
+        ${phone ? notice("info", "Pe telefon poți semna doar cu semnătura mobilă. Cu tokenul USB sau cu buletinul semnezi de pe calculator.") : ""}
 `, { id: "ms-method-title" });
   }
 
