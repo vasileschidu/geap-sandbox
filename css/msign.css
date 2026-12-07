@@ -376,8 +376,20 @@
   padding-inline: max(var(--fo-page-gutter, 24px), calc((100% - var(--fo-form-width, 756px)) / 2));
 }
 
+/* v7r (user: „fill the steps, more gap to the content”): the strip spans the slim column — each step after the first
+   grows and its connector line stretches; the content follows 40 below (was 24) */
 .ms-steps .e-permits-steps-strip__list {
-  margin-bottom: var(--spacing-0, 0px);
+  margin-bottom: var(--spacing-40, 40px);
+}
+
+.ms-steps .e-permits-steps-strip__step:not(:first-child) {
+  flex: 1 1 auto;
+}
+
+.ms-steps .e-permits-steps-strip__step:not(:first-child) .e-permits-steps-strip__line {
+  flex: 1 1 auto;
+  min-width: var(--spacing-36, 36px);
+  width: auto;
 }
 
 /* a completed step you can't go back to (while waiting / signing) is plain text, no underline */
