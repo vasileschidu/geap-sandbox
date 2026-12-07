@@ -11021,9 +11021,15 @@ mode change without a visible ring (v9b). Body gap 24, top 24. Modes:
 - **fail** (refused / timeout / cancelled / failed; `cert` stays inline under the certificates) — title from FAIL,
   phone failures show the illustration with status „Refuzat” / „Neconfirmat”, one notice, footer „Înapoi la metode”
   (closes → method part, data kept) + primary „Încearcă din nou” (dialog stays: new codes from document 1 / MoldSign).
-- **signing = success** (EVO WEB-04): green check 48 (`assets/icons/success-check.svg`, inlined — an external `<use>`
-  symbol does not paint; disc currentColor positive + top-light gradient, tick white, pops + draws), „Documentele au
-  fost semnate” + one line; after 1800 ms → result screen.
+- **signing = success** (v9h = EVO App V2 „Card” 44070:9835): the EVO 3D check `assets/images/success-check-3d.png`
+  (`<img>` 120 with its glow, alt="") · 20 · title H2 (32/40; phones H2 Mobile) „Documentele au fost semnate” /
+  „Documentul a fost semnat” · 12 · one secondary line „Poți descărca documentele semnate.”; nothing else; after
+  1800 ms → result screen (whose header shows the same 3D check, its disc on the title's left edge).
+- **Dialog width** 600 on desktop (the EVO web card) for every mode. **Phones (v9h)**: a bottom sheet, not full screen —
+  32 of the dimmed page stays visible, top corners radius 24, height = content up to the viewport − 32, the body
+  scrolls; no ×, no handle, the scrim does nothing. Library notices inside stay left-aligned (`.ms-sign-modal .message`).
+- **Result cards on phones (v9h)**: „Descarcă” / „Reîncearcă” = the library icon-only Large (`btn btn-secondary
+  btn-icon-only`, 48, icon 20, aria-label with the file name) in grid column 3, centred to the name block.
 - **Prototype test strip** `.ms-sim` (outside `.modal`, inside the overlay; warning-secondary dashed; v9e: FIXED 16 from
   the viewport bottom, centred, one row, over the scrim; phones = fixed bottom band, may wrap to 2 rows, the overlay
   pads by its height `--ms-sim-h`): „Telefon: Confirmă” · „Refuză” · „Expiră timpul” · „Fără conexiune / Revine conexiunea”; MoldSign: „Semnează”

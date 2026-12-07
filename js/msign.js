@@ -731,18 +731,13 @@
   sm.setAttribute("aria-hidden", "true");
   sm.innerHTML = `<div class="modal modal--md ms-sign-modal" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="ms-sign-title" data-ms-sign-modal></div>
     <div class="ms-sim" role="group" aria-label="Simulare prototip" data-ms-sim-strip hidden></div>
-    <p class="sr-only" aria-live="polite" data-ms-sign-live></p>
-    <svg class="sr-only" aria-hidden="true" focusable="false"><defs><linearGradient id="ms-success-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="white" stop-opacity="0.28"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient></defs></svg>`;
+    <p class="sr-only" aria-live="polite" data-ms-sign-live></p>`;
   document.body.append(sm);
   const smModal = sm.querySelector("[data-ms-sign-modal]");
   const smSim = sm.querySelector("[data-ms-sim-strip]");
   const smLive = sm.querySelector("[data-ms-sign-live]");
   const smOpen = () => sm.classList.contains("is-active");
 
-  /* green success check (assets/icons/success-check.svg, EVO WEB-04): hero 48 / badge 20 */
-  /* inline copy of the asset (an external <use> of a symbol does not paint in Chrome); the top-light gradient is defined
-     once in the overlay (#ms-success-light) */
-  const successCheck = (cls) => `<svg class="ms-success-check ${cls}" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="24" fill="currentColor"/><circle cx="24" cy="24" r="24" fill="url(#ms-success-light)"/><path class="ms-success-check__tick" d="M15.5 24.5l6 6 11-12" pathLength="1"/></svg>`;
 
   /* v9e (user, EVO-WEB 3.0 „Card” 23111:59892): the modal illustration = a light-grey tile with stacked paper sheets —
      the front sheet = the current document (skeleton text lines + a status line at its bottom), 1–2 sheets behind it
@@ -879,9 +874,9 @@
     return `<h2 class="sr-only" id="ms-sign-title" tabindex="-1">${title}</h2>
       <div class="modal-content ms-sign-body ms-sign-done">
         <div class="ms-sign-done__hero">
-          ${successCheck("ms-sign-done__check")}
+          <img class="ms-sign-done__check" src="assets/images/success-check-3d.png" width="120" height="120" alt="">
           <p class="ms-sign-done__title" aria-hidden="true">${title}</p>
-          <p class="ms-sign-done__text">${n === 1 ? "Poți descărca documentul semnat." : `Ai semnat ${esc(plural(n, "document", "documente"))}. Le poți descărca acum.`}</p>
+          <p class="ms-sign-done__text">${n === 1 ? "Poți descărca documentul semnat." : "Poți descărca documentele semnate."}</p>
         </div>
       </div>`;
   }
@@ -955,12 +950,15 @@
     const cards = docs.map((d) => {
       const failed = D.failed.has(d.id);
       const got = D.downloaded.has(d.id);
-      const btn = `<button class="btn ${failed ? "btn-outline-strict" : "btn-secondary"} btn-sm ms-doc__action" type="button" aria-label="${failed ? "Reîncearcă descărcarea" : "Descarcă"} ${esc(signedName(d.name))}" data-ms-download="${d.id}">${icon(failed ? "rotate-arrow" : "export", 16)}<span>${failed ? "Reîncearcă" : "Descarcă"}</span></button>`;
+      /* v9h (user): phones = the library icon-only Large (48, icon 20) on the right of the card, label in aria-label */
+      const btn = isPhone()
+        ? `<button class="btn ${failed ? "btn-outline-strict" : "btn-secondary"} btn-icon-only ms-doc__action ms-doc__action--icon" type="button" aria-label="${failed ? "Reîncearcă descărcarea" : "Descarcă"} ${esc(signedName(d.name))}" data-ms-download="${d.id}">${icon(failed ? "rotate-arrow" : "export", 20)}</button>`
+        : `<button class="btn ${failed ? "btn-outline-strict" : "btn-secondary"} btn-sm ms-doc__action" type="button" aria-label="${failed ? "Reîncearcă descărcarea" : "Descarcă"} ${esc(signedName(d.name))}" data-ms-download="${d.id}">${icon(failed ? "rotate-arrow" : "export", 16)}<span>${failed ? "Reîncearcă" : "Descarcă"}</span></button>`;
       const card = docCard(d, { removable: false, signed: true, sigs: true, action: btn, meta: fileMeta(d, d.size + 48 * 1024) });
       return failed ? `<div class="e-permits-fo-doc-error ms-doc-wrap">${card.replace("is-uploaded", "is-uploaded is-error")}<span class="message message--inline message--error e-permits-fo-field__error">${icon("circle-error-filled", 20)}<span>Documentul nu s-a descărcat. Reîncearcă.</span></span></div>` : card;
     }).join("");
-    return `<span class="ms-done-check" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path pathLength="1" d="M6.5 12.5l3.7 3.7 7.3-8"/></svg></span>
-      ${header(docs.length === 1 ? "Documentul este semnat" : "Documentele sunt semnate", `Ai semnat ${esc(plural(docs.length, "document", "documente"))} cu ${esc(METHODS[S.method || "mobile"].short)}. ${docs.length === 1 ? "Fișierul este un PDF" : "Fiecare fișier este un PDF"} cu semnătura ta inclusă și are „_semnat” la sfârșitul numelui.`)}
+    return `<img class="ms-done-check" src="assets/images/success-check-3d.png" width="120" height="120" alt="">
+      ${header(docs.length === 1 ? "Documentul este semnat" : "Documentele sunt semnate", `Ai semnat ${esc(plural(docs.length, "document", "documente"))} cu ${esc(METHODS[S.method || "mobile"].short)}.`)}
       ${all ? "" : notice("warning", "<strong>Descarcă documentele acum.</strong> MSign nu le păstrează: după ce pleci de pe pagină, nu le mai poți descărca.", { cls: "ms-keep" })}
       ${D.prompt ? notice("info", "<strong>Browserul poate cere permisiunea să descarce mai multe fișiere.</strong> Alege „Permite”. Dacă nu pornesc toate, descarcă-le pe rând, cu butonul de lângă fiecare.") : ""}
       <section class="ms-section" aria-labelledby="ms-signed-title">
