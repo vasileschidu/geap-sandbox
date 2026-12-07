@@ -1624,26 +1624,33 @@
   position: relative;
 }
 
-/* waiting: the loader above its label; a failure: icon + label in one row */
-.ms-ill__wait,
-.ms-ill__done {
-  bottom: 0;
+/* the loader sits where the signature will draw; the status line (16 high, clipped) holds the label and, on confirm,
+   „✓ Semnat” below it — they roll vertically */
+.ms-ill__spin {
+  bottom: calc(var(--spacing-8, 8px) + var(--line-height-lh-16, 16px));
   display: flex;
   left: 0;
   position: absolute;
 }
 
-.ms-ill__wait {
-  align-items: flex-start;
-  flex-direction: column;
-  gap: var(--spacing-8, 8px);
+.ms-ill__line {
+  bottom: 0;
+  height: var(--line-height-lh-16, 16px);
+  left: 0;
+  overflow: hidden;
+  position: absolute;
+  right: 0;
 }
 
-.ms-ill__wait--row,
+.ms-ill__wait,
 .ms-ill__done {
   align-items: center;
-  flex-direction: row;
+  display: flex;
   gap: var(--spacing-6, 6px);
+  height: 100%;
+  left: 0;
+  position: absolute;
+  top: 0;
 }
 
 .ms-ill__text {
@@ -1658,8 +1665,8 @@
 .ms-ill__done { color: var(--color-text-positive-default, #039855); }
 .ms-ill__text--error { color: var(--color-text-danger-default, #d92d20); }
 .ms-ill__text--warning { color: var(--color-text-warning-default, #b54708); }
-.ms-ill__wait--row:has(.ms-ill__text--error) { color: var(--color-icon-danger-default, #d92d20); }
-.ms-ill__wait--row:has(.ms-ill__text--warning) { color: var(--color-icon-warning-default, #dc6803); }
+.ms-ill__wait:has(.ms-ill__text--error) { color: var(--color-icon-danger-default, #d92d20); }
+.ms-ill__wait:has(.ms-ill__text--warning) { color: var(--color-icon-warning-default, #dc6803); }
 
 /* „2 din 5” — quiet, centred under the stack (the file name is the front sheet's tooltip) */
 .ms-ill:has(.ms-ill__count) {
@@ -1735,13 +1742,26 @@
   from { opacity: 0; }
 }
 
-/* confirm: the loader + label fade (150), the signature draws in their spot (150 → 850), then „✓ Semnat” (950) */
-.ms-ill.is-signing .ms-ill__sheet--front .ms-ill__wait {
+/* confirm: only the loader gives way (150) while the signature draws (150 → 850, trail to ≈ 890); the label stays,
+   then the line rolls — „Se așteaptă semnătura” up + out, green „✓ Semnat” up from below, 300 each, 80 % overlap */
+.ms-ill.is-signing .ms-ill__sheet--front .ms-ill__spin {
   animation: ms-ill-out var(--motion-duration-fast, 150ms) var(--motion-ease-exit, ease-in) forwards;
 }
 
+.ms-ill.is-signing .ms-ill__sheet--front .ms-ill__wait {
+  animation: ms-ill-roll-out 300ms var(--motion-ease-standard, ease-out) 900ms forwards;
+}
+
 .ms-ill.is-signing .ms-ill__done {
-  animation: ms-sign-pop var(--motion-duration-close, 250ms) var(--motion-ease-enter, ease-out) 950ms backwards;
+  animation: ms-ill-roll-in 300ms var(--motion-ease-standard, ease-out) 960ms backwards;
+}
+
+@keyframes ms-ill-roll-out {
+  to { opacity: 0; transform: translateY(-100%); }
+}
+
+@keyframes ms-ill-roll-in {
+  from { opacity: 0; transform: translateY(100%); }
 }
 
 /* hand-over (user): after a 150 pause the signed sheet slides out to the RIGHT, turns 7° clockwise and fades (360,
@@ -1871,6 +1891,7 @@
 @media (prefers-reduced-motion: reduce) {
   .ms-ill__sig-main,
   .ms-ill__bits > use,
+  .ms-ill.is-signing .ms-ill__sheet--front .ms-ill__spin,
   .ms-ill.is-signing .ms-ill__sheet--front .ms-ill__wait,
   .ms-ill.is-signing .ms-ill__done,
   .ms-ill.is-leaving .ms-ill__sheet--front,
@@ -1884,7 +1905,8 @@
     animation: none;
   }
 
-  .ms-ill.is-signing .ms-ill__sheet--front .ms-ill__wait {
+  .ms-ill.is-signing .ms-ill__sheet--front .ms-ill__wait,
+  .ms-ill.is-signing .ms-ill__sheet--front .ms-ill__spin {
     opacity: 0;
   }
 }

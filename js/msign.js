@@ -775,12 +775,12 @@
     const signing = phase === "signing" || phase === "leaving";
     const st = signing ? null : ILL_STATUS[status];
     /* v9g (user: the v9e bottom row, v9f no-jump kept): ONE fixed-height slot, every variant absolutely layered —
-       waiting = loader + „Se așteaptă semnătura” in one spot; confirm = they fade, the signature draws in that same
-       spot, then the green „✓ Semnat” status line */
+       waiting = loader above „Se așteaptă semnătura”; confirm = only the loader gives way, the signature draws in its
+       spot while the text stays; then the status line rolls (old up + out, green „✓ Semnat” up from below) */
     const slot = (x, signing = false) => {
-      const wait = `<span class="ms-ill__wait${x.loader ? "" : " ms-ill__wait--row"}">${x.loader ? LOADER : x.icon}<span class="ms-ill__text ms-ill__text--${x.cls}">${esc(x.label)}</span></span>`;
-      const done = signing ? `${SIG_SVG}<span class="ms-ill__done">${ILL_STATUS.signed.icon}<span class="ms-ill__text ms-ill__text--signed">${esc(ILL_STATUS.signed.label)}</span></span>` : "";
-      return `<span class="ms-ill__slot">${wait}${done}</span>`;
+      const wait = `<span class="ms-ill__wait">${x.loader ? "" : x.icon}<span class="ms-ill__text ms-ill__text--${x.cls}">${esc(x.label)}</span></span>`;
+      const done = signing ? `<span class="ms-ill__done">${ILL_STATUS.signed.icon}<span class="ms-ill__text ms-ill__text--signed">${esc(ILL_STATUS.signed.label)}</span></span>` : "";
+      return `<span class="ms-ill__slot">${x.loader ? `<span class="ms-ill__spin">${LOADER}</span>` : ""}${signing ? SIG_SVG : ""}<span class="ms-ill__line">${wait}${done}</span></span>`;
     };
     const lines = SKELETON.map((row) => `<span class="ms-ill__row">${row.map((w) => `<span class="ms-ill__bar ms-ill__bar--${w}"></span>`).join("")}</span>`).join("");
     const label = `${n > 1 ? `Documentul ${i + 1} din ${n} · ` : ""}${d.name}`;
@@ -1106,7 +1106,7 @@
   /* the phone confirmed the current document (v9c): the signature draws over the document and the check replaces the
      loader (900) → the document leaves upwards (300) → the next one comes in from below with its loader, new code and
      a fresh 5:00. Last document → the success moment. Reduced motion: instant swaps. Timings mirror css/msign.css. */
-  const SIGN_DRAW = 1350; /* loader out 150 · ONE pen gesture 700 (stroke 590 + bits, constant speed) · „Semnat” 950–1200 · pause 150 (css/msign.css v9f) */
+  const SIGN_DRAW = 1400; /* loader out 150 · ONE pen gesture 700 · status rolls to „✓ Semnat” 900–1260 · pause 150 (css/msign.css v9g) */
   const SIGN_LEAVE = 520; /* the sheet slides right + turns 7° + fades 360; the next one comes forward 200 → 500 */
   function phoneConfirm() {
     const n = signable().length;
