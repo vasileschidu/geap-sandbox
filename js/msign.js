@@ -363,19 +363,21 @@
 
   /* ------------------------------------------------------------------------------------------------ screens */
   /* method tiles: the FO option card (radio variant) as a tile — duotone icon 48 on top, title, one line; 3 equal
-     columns (stacked when the row is too narrow); phones: only the mobile signature, already chosen */
+     columns (stacked when the row is too narrow); phones (user 2026-12-07): all 3 listed — the mobile signature chosen,
+     token + ID card shown but disabled with a Small „Doar pe calculator” tag (the requirement: they can't be used there) */
   function methodsHtml() {
     const phone = isPhone();
-    const keys = phone ? ["mobile"] : ["mobile", "token", "card"];
+    const keys = ["mobile", "token", "card"];
     const sel = phone ? "mobile" : S.method;
     const tiles = keys.map((k) => {
       const m = METHODS[k];
-      return `<div class="ms-method-wrap e-permits-hover-surface"><label class="e-permits-fo-delivery-option e-permits-fo-delivery-option--radio ms-method${sel === k ? " is-selected" : ""}">
-          <input class="e-permits-fo-delivery-option__input" type="radio" name="ms-method" value="${k}"${sel === k ? " checked" : ""} aria-describedby="ms-method-${k}-line" data-ms-method>
+      const off = phone && k !== "mobile";
+      return `<div class="ms-method-wrap${off ? "" : " e-permits-hover-surface"}"><label class="e-permits-fo-delivery-option e-permits-fo-delivery-option--radio ms-method${sel === k ? " is-selected" : ""}${off ? " is-disabled" : ""}">
+          <input class="e-permits-fo-delivery-option__input" type="radio" name="ms-method" value="${k}"${sel === k ? " checked" : ""}${off ? " disabled" : ""} aria-describedby="ms-method-${k}-line" data-ms-method>
           <span class="e-permits-fo-delivery-option__content">
             <span class="ms-method__icon" aria-hidden="true">${methodImg(k, 36)}</span>
             <span class="e-permits-fo-delivery-option__copy">
-              <span class="e-permits-fo-delivery-option__title-row"><span class="e-permits-fo-delivery-option__title">${esc(m.title)}</span></span>
+              <span class="e-permits-fo-delivery-option__title-row"><span class="e-permits-fo-delivery-option__title">${esc(m.title)}</span>${off ? tag("Doar pe calculator", "neutral") : ""}</span>
               <span class="e-permits-fo-delivery-option__description" id="ms-method-${k}-line">${esc(m.line)}</span>
             </span>
           </span>
@@ -387,11 +389,10 @@
           <h2 class="ms-section__title" id="ms-method-title">Alege metoda de semnare</h2>
           <button class="link link-primary link-md ms-link-btn" type="button" aria-haspopup="dialog" data-ms-nosig>Nu ai semnătură electronică?</button>
         </div>
-        <fieldset class="ms-options ms-methods${phone ? " is-single" : ""}">
+        <fieldset class="ms-options ms-methods">
           <legend class="u-visually-hidden">Metoda de semnare</legend>
           ${tiles}
         </fieldset>
-        ${phone ? notice("info", "Pe telefon poți semna doar cu semnătura mobilă. Cu tokenul USB sau cu buletinul semnezi de pe calculator.") : ""}
 `, { id: "ms-method-title" });
   }
 
@@ -616,7 +617,10 @@
     const docs = signable();
     const n = docs.length;
     /* „Editează” = the documented review-step action (text-neutral Small + pen, never a blue „Modifică”) */
-    const edit = locked() ? "" : `<button class="btn btn-text-neutral btn-sm ms-doc__action" type="button" aria-label="Editează documentele" data-ms-go="upload">${icon("edit", 16)}<span>Editează</span></button>`;
+    /* phones (user 2026-12-07): icon-only pen on the RIGHT of the name row (as the result card's „Descarcă”) */
+    const edit = locked() ? "" : isPhone()
+      ? `<button class="btn btn-text-neutral btn-icon-only ms-doc__action ms-doc__action--icon" type="button" aria-label="Editează documentele" data-tooltip-hint="Editează" data-ms-go="upload">${icon("edit", 20)}</button>`
+      : `<button class="btn btn-text-neutral btn-sm ms-doc__action" type="button" aria-label="Editează documentele" data-ms-go="upload">${icon("edit", 16)}<span>Editează</span></button>`;
     if (n === 1) return `<section class="ms-section" aria-label="Documentul de semnat">${docCard(docs[0], { removable: false, sigs: true, action: edit })}</section>`;
     /* several = ONE summary card on top (the FO „Date solicitant” card shape: lead folder icon · „3 documente · 5,4 MB” ·
        the names clamped to 2 lines · aggregated signatures · „Editează” on the right) with 1–2 faded layers peeking under it

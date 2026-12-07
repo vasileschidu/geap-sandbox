@@ -446,7 +446,18 @@
   padding-inline: max(var(--fo-page-gutter, 24px), calc((100% - var(--fo-form-width, 756px)) / 2));
 }
 
-/* the steps hug their labels (fill tried v7r, rejected 2026-12-07); the current-step band (cell + 8 halo) sits 32 under the header border and 32 above the title (v7x: 40 top padding −
+/* v9o (user 2026-12-07): the strip FILLS the column — steps 2…n grow and their line stretches between the steps (was: hug) */
+.ms-steps .e-permits-steps-strip__step:not(:first-child) {
+  flex: 1 1 auto;
+}
+
+.ms-steps .e-permits-steps-strip__step:not(:first-child) .e-permits-steps-strip__line {
+  flex: 1 1 auto;
+  min-width: var(--spacing-16, 16px);
+  width: auto;
+}
+
+/* the current-step band (cell + 8 halo) sits 32 under the header border and 32 above the title (v7x: 40 top padding −
    8 halo; 8 margin + the column's 32 − 8 halo) */
 .ms-steps .e-permits-steps-strip__list {
   margin-bottom: var(--spacing-8, 8px);
@@ -1066,8 +1077,32 @@
 
 /* ---- phones (≤ 760): fields 48 · 16/24 come from css/field-sizes.css; code a step smaller ---- */
 @media (max-width: 760px) {
-  .ms-steps.e-permits-steps-strip {
+  /* v9o (user 2026-12-07): phones keep the SAME step strip (filling the width) instead of the FO „Pasul n din 3” bar;
+     the page gutter 16, 24 under the header */
+  .ms-flow .e-permits-fo-mobile-progress {
     display: none;
+  }
+
+  .ms-steps.e-permits-steps-strip {
+    align-self: stretch; /* the FO section centres its children ≤ 860 — the strip spans the width */
+    box-sizing: border-box;
+    padding-block: var(--spacing-24, 24px) var(--spacing-0, 0px);
+    padding-inline: var(--spacing-16, 16px);
+  }
+
+  .ms-steps .e-permits-steps-strip__list,
+  .ms-steps .e-permits-steps-strip__step {
+    gap: var(--spacing-8, 8px);
+  }
+
+  /* 3 labels don't fit 343: only the current step keeps its label; the others = circle only (label stays for screen readers) */
+  .ms-steps .e-permits-steps-strip__step:not(.is-current) .e-permits-steps-strip__label {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
   }
 
   .ms-hero-panel {
@@ -1834,7 +1869,7 @@
 .ms-code2__roll > span {
   align-items: center;
   display: flex;
-  flex: 1 1 0;
+  flex: 1 1 auto;
   justify-content: center;
 }
 
@@ -2059,26 +2094,32 @@
   }
 }
 
-/* v9h (user) — phones: the result card's „Descarcă” = the library icon-only Large (48) on the RIGHT, centred to the
+/* v9h (user) — phones: the result card's „Descarcă” (and, v9o, the summary / document card's „Editează” pen) = the library icon-only Large (48) on the RIGHT, centred to the
    name block; the name keeps its truncation, the card's stretched name link still opens the document */
 @media (max-width: 760px) {
-  .ms-docs .ms-doc.e-permits-fo-file-item:has(> .ms-doc__action--icon) {
+  .ms-doc.e-permits-fo-file-item:has(> .ms-doc__action--icon) {
     align-items: center;
     grid-template-columns: var(--spacing-24, 24px) minmax(0, 1fr) auto;
     grid-template-rows: auto;
   }
 
-  .ms-docs .ms-doc.e-permits-fo-file-item > .ms-doc__action--icon {
+  .ms-doc.e-permits-fo-file-item > .ms-doc__action--icon {
     align-self: center;
     grid-column: 3;
     grid-row: 1;
   }
 
-  .ms-docs .ms-doc.e-permits-fo-file-item:has(> .ms-doc__action--icon) > .e-permits-fo-lib-item__icon {
+  .ms-doc.e-permits-fo-file-item:has(> .ms-doc__action--icon) > .e-permits-fo-lib-item__icon {
     grid-row: 1;
   }
 
-  .ms-docs .ms-doc.e-permits-fo-file-item:has(> .ms-doc__action--icon) > .e-permits-fo-lib-item__content {
+  /* the summary card's content is display: contents (title row 1, names row 2): the pen spans both rows, centred */
+  .ms-doc--summary.e-permits-fo-file-item > .ms-doc__action--icon {
+    grid-row: 1 / span 2;
+    margin-top: var(--spacing-0, 0px);
+  }
+
+  .ms-doc.e-permits-fo-file-item:has(> .ms-doc__action--icon) > .e-permits-fo-lib-item__content {
     grid-column: 2;
     grid-row: 1;
   }
