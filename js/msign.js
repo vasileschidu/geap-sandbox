@@ -620,18 +620,30 @@
     }
     /* „Editează” = the documented review-step action (text-neutral Small + pen, never a blue „Modifică”) */
     const edit = locked() ? "" : `<button class="btn btn-text-neutral btn-sm ms-doc__action" type="button" aria-label="Editează documentele" data-ms-go="upload">${icon("edit", 16)}<span>Editează</span></button>`;
-    const card = (d, k) => docCard(d, { removable: false, sigs: true, action: k === 0 ? edit : "" });
-    if (n === 1) return `<section class="ms-section" aria-label="Documentul de semnat">${card(docs[0], 0)}</section>`;
-    /* several = an iOS-style notification stack: the first GEAP card on top, 1–2 faded narrower layers peeking under it,
-       „+N documente · Vezi toate”; open = every card, staggered in; „Restrânge” folds it back */
+    if (n === 1) return `<section class="ms-section" aria-label="Documentul de semnat">${docCard(docs[0], { removable: false, sigs: true, action: edit })}</section>`;
+    /* several = ONE summary card on top (the FO „Date solicitant” card shape: lead folder icon · „3 documente · 5,4 MB” ·
+       the names clamped to 2 lines · aggregated signatures · „Editează” on the right) with 1–2 faded layers peeking under it
+       and „Vezi toate”; open = the summary stays as the header and the document cards (no „Editează”) come in under it,
+       staggered; „Restrânge” folds it back */
     const open = S.stackOpen;
     const layers = Math.min(n - 1, 2);
-    const toggle = `<button class="btn btn-text-neutral btn-sm ms-cardstack__toggle" type="button" aria-expanded="${open ? "true" : "false"}" aria-controls="ms-stack-list" data-ms-stack>${open ? "Restrânge" : `+${esc(plural(n - 1, "document", "documente"))} · Vezi toate`}${icon(open ? "chevron-top" : "chevron-bottom", 16)}</button>`;
+    const total = docs.reduce((t, d) => t + (d.size || 0), 0);
+    const names = docs.map((d) => d.name).join(", ");
+    const summaryCard = `<div class="e-permits-fo-file-item is-uploaded ms-doc ms-doc--summary">
+        <img class="e-permits-fo-lib-item__icon" src="assets/icons/folder-documents.svg" width="24" height="24" alt="">
+        <div class="e-permits-fo-lib-item__content">
+          <div class="e-permits-fo-lib-item__title-row e-permits-fo-doc-title-row"><span class="e-permits-fo-lib-item__title">${esc(plural(n, "document", "documente"))} · ${esc(sizeLabel(total))}</span></div>
+          <p class="ms-doc__names" data-cell-tooltip>${esc(names)}</p>
+        </div>
+        ${edit}
+      </div>`;
+    const toggle = `<button class="btn btn-text-neutral btn-sm ms-cardstack__toggle" type="button" aria-expanded="${open ? "true" : "false"}" aria-controls="ms-stack-list" data-ms-stack>${open ? "Restrânge" : "Vezi toate"}${icon(open ? "chevron-top" : "chevron-bottom", 16)}</button>`;
     return `<section class="ms-section ms-cardstack${open ? " is-open" : ""}${S.stackAnim ? " is-animating" : ""}" aria-label="Documentele de semnat (${n})">
         <div class="ms-cardstack__deck ms-cardstack__deck--${open ? "open" : layers}" id="ms-stack-list">
+          <div class="ms-cardstack__top">${summaryCard}</div>
           ${open
-            ? `<div class="ms-docs">${docs.map((d, k) => `<div class="ms-cardstack__item">${card(d, k)}</div>`).join("")}</div>`
-            : `<div class="ms-cardstack__top">${card(docs[0], 0)}</div>${Array.from({ length: layers }, (_, i) => `<span class="ms-cardstack__peek ms-cardstack__peek--${i + 1}" aria-hidden="true" data-ms-stack></span>`).join("")}`}
+            ? `<div class="ms-docs">${docs.map((d) => `<div class="ms-cardstack__item">${docCard(d, { removable: false, sigs: true })}</div>`).join("")}</div>`
+            : Array.from({ length: layers }, (_, i) => `<span class="ms-cardstack__peek ms-cardstack__peek--${i + 1}" aria-hidden="true" data-ms-stack></span>`).join("")}
         </div>
         ${toggle}
       </section>`;
@@ -1083,7 +1095,7 @@
     if ("msRestart" in ds) { restart(); return; }
     if ("msOtherMethod" in ds) { S.method = null; S.fail = fresh().fail; go("method"); return; }
     if ("msReplay" in ds) { replayAnim(); return; }
-    if ("msStack" in ds) { S.stackOpen = !S.stackOpen; S.stackAnim = S.stackOpen; render(); S.stackAnim = false; panel.querySelector(".ms-cardstack__toggle")?.focus({ preventScroll: true }); return; }
+    if ("msStack" in ds) { S.stackOpen = !S.stackOpen; S.stackAnim = S.stackOpen; render(); S.stackAnim = false; panel.querySelector(".ms-cardstack__toggle")?.focus({ preventScroll: true, focusVisible: e.detail === 0 }); return; }
     if (ds.msDownload) { const d = signable().find((x) => x.id === ds.msDownload); if (d) { download(d); render(); panel.querySelector(`[data-ms-download="${d.id}"]`)?.focus({ preventScroll: true }); } return; }
     if ("msDownloadAll" in ds || "msLeaveDownload" in ds) {
       if ("msLeaveDownload" in ds) closeDialog();

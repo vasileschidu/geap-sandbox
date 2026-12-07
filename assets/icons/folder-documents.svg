@@ -1,0 +1,24 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- Folder (several documents) — same style as document-generated.svg: blue gradient, soft inner light, 24 box -->
+<path d="M1.5 6.2C1.5 4.43 2.93 3 4.7 3H8.6C9.42 3 10.2 3.36 10.73 3.98L11.55 4.95C11.84 5.29 12.27 5.49 12.72 5.49H19.3C21.07 5.49 22.5 6.92 22.5 8.69V9.2H1.5V6.2Z" fill="#1667D9"/>
+<g filter="url(#folder-documents-inner-shadow)">
+<path d="M1.5 9.4C1.5 8.24 2.44 7.3 3.6 7.3H20.4C21.56 7.3 22.5 8.24 22.5 9.4V17.8C22.5 19.57 21.07 21 19.3 21H4.7C2.93 21 1.5 19.57 1.5 17.8V9.4Z" fill="url(#folder-documents-gradient)"/>
+</g>
+<rect opacity="0.96" x="5.5" y="15.6" width="7" height="1.35" rx="0.49" fill="white"/>
+<defs>
+<filter id="folder-documents-inner-shadow" x="1.5" y="7.3" width="22.05" height="14.5" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="1.05215" dy="0.799422"/>
+<feGaussianBlur stdDeviation="1"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.4 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow"/>
+</filter>
+<linearGradient id="folder-documents-gradient" x1="1.6" y1="7.4" x2="20.5" y2="21.6" gradientUnits="userSpaceOnUse">
+<stop stop-color="#258AFB"/>
+<stop offset="1" stop-color="#1E83F4"/>
+</linearGradient>
+</defs>
+</svg>
