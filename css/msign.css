@@ -1111,3 +1111,461 @@
   background: var(--color-background-base-secondary);
   cursor: default;
 }
+
+/* =====================================================================================================================
+   v9a — signing modal (user 2026-12-07: „a nice modal that cannot be closed, code one by one, a carousel of the
+   documents”). The library modal `.modal-overlay > .modal.modal--md` without `.modal-close`, opened by js/msign.js
+   (Esc / scrim do nothing, focus trapped). Research: Dropbox Sign (compact, no ×), Authenticator (code = hero),
+   Whop / PandaDoc (counter + overall bar + per-file state), Gamma (done check · current ring · pending grey); looks
+   from EVO App V2 Onboarding WEB-05b (code box) + WEB-04 (green success check). components.md › MSign › signing modal.
+   ===================================================================================================================== */
+.ms-sign-overlay {
+  --ms-sign-inset: var(--spacing-20, 20px); /* = the library .modal-content sides */
+  flex-direction: column;
+  gap: var(--spacing-16, 16px);
+}
+
+.ms-sign-modal > .modal--header {
+  padding-right: var(--spacing-20, 20px); /* no × to keep clear of */
+}
+
+.ms-sign-modal > .ms-sign-body {
+  gap: var(--spacing-16, 16px);
+  padding-bottom: var(--spacing-24, 24px);
+}
+
+/* the body scrolls when it is taller than the dialog: its parts never shrink (the carousel clips its own overflow) */
+.ms-sign-body > * {
+  flex-shrink: 0;
+}
+
+.ms-sign-modal--done > .ms-sign-body {
+  padding-top: var(--spacing-32, 32px);
+}
+
+.ms-sign-sub {
+  margin: var(--spacing-4, 4px) 0 0;
+}
+
+/* ---- „Documentul 2 din 5” + the overall bar (shared meter) ---- */
+.ms-sign-progress {
+  align-items: center;
+  display: flex;
+  gap: var(--spacing-12, 12px);
+}
+
+.ms-sign-progress__count {
+  color: var(--color-text-base-secondary, #383838);
+  flex: none;
+  font-size: var(--font-size-fs-14, 14px);
+  line-height: var(--line-height-lh-20, 20px);
+  margin: 0;
+}
+
+.ms-sign-progress__count strong {
+  color: var(--color-text-base-default, #121212);
+  font-weight: var(--font-weight-fw-semibold, 600);
+}
+
+.ms-sign-progress__fill {
+  transition: width var(--motion-duration-slow, 500ms) var(--motion-ease-standard, ease-out);
+}
+
+/* ---- document carousel: compact cards on a track; the current card centred + raised ---- */
+.ms-car {
+  --ms-car-w: calc(var(--spacing-40, 40px) * 5);
+  --ms-car-gap: var(--spacing-12, 12px);
+  margin: 0 calc(var(--ms-sign-inset) * -1);
+  -webkit-mask-image: linear-gradient(90deg, transparent, var(--black, black) var(--spacing-40, 40px), var(--black, black) calc(100% - var(--spacing-40, 40px)), transparent);
+  mask-image: linear-gradient(90deg, transparent, var(--black, black) var(--spacing-40, 40px), var(--black, black) calc(100% - var(--spacing-40, 40px)), transparent);
+  overflow: hidden;
+  padding: var(--spacing-8, 8px) 0 var(--spacing-12, 12px);
+}
+
+.ms-car__track,
+.ms-car--single {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ms-car__track {
+  display: flex;
+  gap: var(--ms-car-gap);
+  margin-left: calc(50% - var(--ms-car-w) / 2);
+  transform: translateX(calc(var(--ms-car-i, 0) * (var(--ms-car-w) + var(--ms-car-gap)) * -1));
+  width: max-content;
+}
+
+.ms-car__track.is-sliding {
+  transition: transform var(--motion-duration-slow, 500ms) var(--motion-ease-standard, ease-out);
+}
+
+.ms-car__card {
+  background: var(--color-background-base-default, #fff);
+  border: var(--border-width-1, 1px) solid var(--color-border-base-default, #d9d9d9);
+  border-radius: var(--border-radius-16, 16px);
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--spacing-4, 4px);
+  min-width: 0;
+  padding: var(--spacing-16, 16px);
+  transition: opacity var(--motion-duration-base, 300ms) var(--motion-ease-standard, ease-out), border-color var(--motion-duration-base, 300ms) var(--motion-ease-standard, ease-out), box-shadow var(--motion-duration-base, 300ms) var(--motion-ease-standard, ease-out);
+  width: var(--ms-car-w);
+}
+
+.ms-car--single .ms-car__card {
+  width: 100%;
+}
+
+.ms-car__card.is-current {
+  border-color: var(--color-border-brand-default, #0058d2);
+  box-shadow: var(--drop-shadow-200);
+}
+
+.ms-car__card.is-error {
+  border-color: var(--color-border-danger-default, #d92d20);
+}
+
+.ms-car__card.is-pending {
+  opacity: 0.48;
+}
+
+.ms-car__top {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-4, 4px);
+}
+
+.ms-car__icon {
+  display: block;
+  flex: none;
+}
+
+/* state badges = the step-strip circle language (24, ring 1.5): pending grey · current brand · error red; done = check */
+.ms-car__num {
+  align-items: center;
+  border: var(--border-width-1-5, 1.5px) solid var(--color-border-base-secondary, #b2b2b2);
+  border-radius: var(--border-radius-full, 999px);
+  box-sizing: border-box;
+  color: var(--color-text-disabled-default, #b2b2b2);
+  display: inline-flex;
+  font-size: var(--font-size-fs-12, 12px);
+  font-weight: var(--font-weight-fw-medium, 500);
+  height: var(--spacing-24, 24px);
+  justify-content: center;
+  line-height: var(--line-height-lh-16, 16px);
+  width: var(--spacing-24, 24px);
+}
+
+.ms-car__card.is-current .ms-car__num {
+  border-color: var(--color-border-brand-default, #0058d2);
+  color: var(--color-text-brand-default, #0058d2);
+}
+
+.ms-car__card.is-error .ms-car__num {
+  border-color: var(--color-border-danger-default, #d92d20);
+  color: var(--color-text-danger-default, #d92d20);
+}
+
+.ms-success-check {
+  color: var(--color-icon-positive-default, #039855);
+  display: block;
+  flex: none;
+}
+
+.ms-car__check {
+  height: var(--spacing-24, 24px);
+  width: var(--spacing-24, 24px);
+}
+
+.ms-car__name {
+  color: var(--color-text-base-default, #121212);
+  font-size: var(--font-size-fs-14, 14px);
+  font-weight: var(--font-weight-fw-medium, 500);
+  line-height: var(--line-height-lh-20, 20px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ms-car__meta {
+  color: var(--color-text-base-secondary, #383838);
+  font-size: var(--font-size-fs-12, 12px);
+  line-height: var(--line-height-lh-16, 16px);
+}
+
+/* ---- the code (EVO WEB-05b): label · timer line · white bordered box · how to check ---- */
+.ms-code2 {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8, 8px);
+  text-align: center;
+}
+
+.ms-code2 > p {
+  margin: 0;
+}
+
+.ms-code2__label {
+  color: var(--color-text-base-default, #121212);
+  font-size: var(--font-size-fs-16, 16px);
+  font-weight: var(--font-weight-fw-semibold, 600);
+  line-height: var(--line-height-lh-24, 24px);
+}
+
+.ms-code2__timer {
+  align-items: center;
+  color: var(--color-text-base-tertiary, #757575);
+  display: inline-flex;
+  font-size: var(--font-size-fs-14, 14px);
+  gap: var(--spacing-6, 6px);
+  line-height: var(--line-height-lh-20, 20px);
+}
+
+.ms-code2__timer strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-fw-medium, 500);
+}
+
+.ms-code2.is-low .ms-code2__timer {
+  color: var(--color-text-danger-default, #d92d20);
+}
+
+.ms-code2__box {
+  background: var(--color-background-base-default, #fff);
+  border: var(--border-width-1, 1px) solid var(--color-border-base-default, #d9d9d9);
+  border-radius: var(--border-radius-12, 12px);
+  color: var(--color-text-base-default, #121212);
+  display: inline-flex;
+  font-size: var(--type-heading-h3-font-size, 32px);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-fw-semibold, 600);
+  gap: var(--spacing-16, 16px);
+  line-height: var(--type-heading-h3-line-height, 40px);
+  padding: var(--spacing-12, 12px) var(--spacing-32, 32px);
+}
+
+.ms-code2__box > span[aria-hidden] {
+  display: inline-block;
+}
+
+/* the next document's code comes in digit by digit (one-shot class) */
+.ms-code2__box.is-switching > span[aria-hidden] {
+  animation: ms-code-in var(--motion-duration-base, 300ms) var(--motion-ease-enter, ease-out) backwards;
+}
+
+.ms-code2__box.is-switching > span:nth-child(3) { animation-delay: var(--motion-stagger, 50ms); }
+.ms-code2__box.is-switching > span:nth-child(4) { animation-delay: calc(var(--motion-stagger, 50ms) * 2); }
+.ms-code2__box.is-switching > span:nth-child(5) { animation-delay: calc(var(--motion-stagger, 50ms) * 3); }
+
+@keyframes ms-code-in {
+  from { opacity: 0; transform: translateY(var(--spacing-8, 8px)); }
+}
+
+.ms-code2__hint {
+  color: var(--color-text-base-secondary, #383838);
+  font-size: var(--font-size-fs-14, 14px);
+  line-height: var(--line-height-lh-20, 20px);
+  max-width: calc(var(--spacing-40, 40px) * 10);
+}
+
+/* ---- waiting line + „Nu închide pagina” ---- */
+.ms-sign-wait {
+  align-items: flex-start;
+  color: var(--color-text-base-default, #121212);
+  display: flex;
+  font-size: var(--font-size-fs-14, 14px);
+  gap: var(--spacing-8, 8px);
+  line-height: var(--line-height-lh-20, 20px);
+  margin: 0;
+}
+
+.ms-sign-wait > .spinner {
+  flex: none;
+  margin-top: var(--spacing-2, 2px);
+}
+
+.ms-sign-wait__keep {
+  color: var(--color-text-base-tertiary, #757575);
+  display: block;
+}
+
+.ms-sign-keep {
+  font-size: var(--font-size-fs-14, 14px);
+  line-height: var(--line-height-lh-20, 20px);
+  margin: 0;
+}
+
+/* ---- success moment (EVO WEB-04): green check 48 · title · one line ---- */
+.ms-sign-done__hero {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8, 8px);
+  text-align: center;
+}
+
+.ms-sign-done__check {
+  animation: ms-sign-pop var(--motion-duration-base, 300ms) var(--motion-ease-enter, ease-out) backwards;
+  border-radius: var(--border-radius-full, 999px);
+  box-shadow: var(--drop-shadow-200);
+  height: var(--spacing-48, 48px);
+  margin-bottom: var(--spacing-8, 8px);
+  width: var(--spacing-48, 48px);
+}
+
+.ms-sign-done__hero > p {
+  margin: 0;
+}
+
+.ms-sign-done__title {
+  color: var(--color-text-base-default, #121212);
+  font-size: var(--font-size-fs-24, 24px);
+  font-weight: var(--font-weight-fw-semibold, 600);
+  line-height: var(--line-height-lh-32, 32px);
+}
+
+.ms-sign-done__text {
+  color: var(--color-text-base-secondary, #383838);
+  font-size: var(--font-size-fs-16, 16px);
+  line-height: var(--line-height-lh-24, 24px);
+}
+
+.ms-sign-done .ms-car__card {
+  animation: ms-sign-pop var(--motion-duration-close, 250ms) var(--motion-ease-enter, ease-out) var(--motion-duration-fast, 150ms) backwards;
+}
+
+/* ---- PROTOTYPE ONLY: test strip under the dialog (the reviewer plays the phone / MoldSign Desktop). One prefix
+   `ms-sim`, to be restyled to the EVO onboarding test marker. Not product UI. ---- */
+.ms-sim {
+  align-items: center;
+  background: var(--color-background-warning-secondary, #fef0c7);
+  border: var(--border-width-1, 1px) dashed var(--color-border-warning-default, #dc6803);
+  border-radius: var(--border-radius-12, 12px);
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-8, 8px);
+  max-width: min(90%, var(--modal-width-md, 590px));
+  padding: var(--spacing-8, 8px) var(--spacing-12, 12px);
+}
+
+.ms-sim[hidden] {
+  display: none;
+}
+
+.ms-sim__label {
+  color: var(--color-text-warning-default, #b54708);
+  font-size: var(--font-size-fs-12, 12px);
+  font-weight: var(--font-weight-fw-semibold, 600);
+  line-height: var(--line-height-lh-16, 16px);
+  text-transform: uppercase;
+}
+
+@media (max-width: 760px) {
+  /* phones: a full-screen sheet (title 20/32, no handle, no ×); the test strip sits under it as its own band */
+  body .modal-overlay.ms-sign-overlay.is-active {
+    --ms-sign-inset: var(--modal-phone-inset, 16px);
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0;
+    justify-content: flex-end;
+    padding: 0;
+  }
+
+  .modal-overlay > .modal.ms-sign-modal.modal--md {
+    border-radius: 0;
+    flex: 1 1 auto;
+    height: auto;
+    max-height: none;
+  }
+
+  .modal-overlay > .modal.ms-sign-modal > .modal--header {
+    padding-right: var(--modal-phone-inset, 16px);
+  }
+
+  .ms-sign-progress__count,
+  .ms-sign-wait,
+  .ms-sign-keep,
+  .ms-code2__hint,
+  .ms-code2__timer {
+    font-size: var(--font-size-fs-16, 16px);
+    line-height: var(--line-height-lh-24, 24px);
+  }
+
+  .ms-sim {
+    border-radius: 0;
+    border-width: var(--border-width-1, 1px) 0 0;
+    max-width: none;
+    padding: var(--spacing-8, 8px) var(--modal-phone-inset, 16px) max(var(--spacing-8, 8px), env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-car__track.is-sliding,
+  .ms-car__card,
+  .ms-sign-progress__fill {
+    transition: none;
+  }
+
+  .ms-code2__box.is-switching > span[aria-hidden],
+  .ms-sign-done__check,
+  .ms-sign-done .ms-car__card {
+    animation: none;
+  }
+}
+
+.ms-success-check__tick {
+  fill: none;
+  stroke: var(--color-icon-base-inverse-default, #fff);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: calc(var(--border-width-1-5, 1.5px) * 2);
+}
+
+/* the hero check draws its tick after the disc pops in */
+.ms-sign-done__check .ms-success-check__tick {
+  animation: ms-sign-draw var(--motion-duration-slow, 500ms) var(--motion-ease-standard, ease-out) var(--motion-duration-fast, 150ms) backwards;
+  stroke-dasharray: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-sign-done__check .ms-success-check__tick {
+    animation: none;
+  }
+}
+
+.ms-sign-sub__nowrap {
+  white-space: nowrap;
+}
+
+/* one document = just its card, full width, no track / fade */
+.ms-car.ms-car--single {
+  margin: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+  overflow: visible;
+  padding: 0;
+}
+
+.ms-sim__label {
+  flex-basis: 100%;
+}
+
+.ms-car--single .ms-car__card {
+  column-gap: var(--spacing-12, 12px);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  row-gap: var(--spacing-4, 4px);
+}
+
+.ms-car--single .ms-car__top {
+  align-self: start;
+  grid-row: span 2;
+  margin: 0;
+}
