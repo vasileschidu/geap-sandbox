@@ -1047,18 +1047,33 @@
   font-weight: var(--font-weight-fw-medium, 500);
 }
 
-/* ---- page footer (library footer): brand + contacts on one row ---- */
+/* ---- page footer (library footer), v9m (user 2026-12-07): ONE row — AGE + Guvern logos left, contacts right (side by
+   side); no brand block, so no divider above the row; then the legal bar ---- */
 .ms-footer .container {
   max-width: var(--fo-page-width, 1248px);
   padding-inline: var(--fo-page-gutter, 24px);
 }
 
-.ms-footer .ms-footer__top {
-  align-items: center;
-  display: flex;
+.ms-footer .footer__container {
+  padding-block: var(--spacing-24, 24px);
+}
+
+.ms-footer .ms-footer__row {
+  border-top: 0;
   flex-wrap: wrap;
   gap: var(--spacing-24, 24px);
-  justify-content: space-between;
+  padding-top: var(--spacing-0, 0px);
+}
+
+.ms-footer .ms-footer__contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-8, 8px) var(--spacing-24, 24px);
+  margin: 0;
+}
+
+.ms-footer .ms-footer__contact li + li {
+  margin-top: var(--spacing-0, 0px);
 }
 
 .ms-footer .ms-footer__bottom {
@@ -1120,13 +1135,6 @@
   .ms-section__head > .btn {
     width: 100%;
   }
-}
-
-/* the library footer gives its logo link no hover (`a:hover:not(.footer__logo)`): the brand name underlines */
-.ms-footer .footer__logo:hover,
-.ms-footer .footer__logo:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: var(--spacing-2, 2px);
 }
 
 /* v8h — fixed Moldova prefix: same grey chip as the FO code select, but not a control (no chevron, no hover) */

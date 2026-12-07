@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="css/motion.css?v=motion-v1">
   <link rel="stylesheet" href="css/evo-header.css?v=msign-v7y">
   <link rel="stylesheet" href="css/trajectory.css?v=phone-fit-v1">
-  <link rel="stylesheet" href="css/msign.css?v=msign-v9k">
+  <link rel="stylesheet" href="css/msign.css?v=msign-v9m">
   <link rel="stylesheet" href="css/modal-phone.css?v=baseline-v2">
   <script src="js/tag.js?v=audit-fix-v5"></script>
   <script src="js/empty-state.js?v=empty-inline-v3"></script>
@@ -39,7 +39,7 @@
   <script src="js/doc-preview.js?v=doc-meta-flat-v1" defer></script>
   <script src="js/event-timeline.js?v=aud-263-v2" defer></script>
   <script src="js/trajectory.js?v=trajectory-phone-even-v1"></script>
-  <script src="js/msign.js?v=msign-v9k" defer></script>
+  <script src="js/msign.js?v=msign-v9m" defer></script>
 </head>
 <body class="e-permits-front-office-page is-fo-request-mode ms-page" data-demo-flow="full">
   <!-- phones: the EVO header's full-screen menu (evo-header__panel); outside the header so it sits above the sticky step bar -->
@@ -100,7 +100,7 @@
       <section class="e-permits-fo-request ms-flow" aria-labelledby="ms-title" data-ms-root>
         <!-- msign-v6: 2 steps (Documente · Semnare) — the step strip left in the slim column; phones: the FO mobile step bar -->
         <nav class="e-permits-steps-strip ms-steps" aria-label="Pașii semnării" data-ms-stepper hidden></nav>
-        <!-- msign-v9k (user 2026-12-07): the dossier trajectory (GEAPTrajectory, horizontal: icon over label) above the column; ?stepper=strip = the old strip -->
+        <!-- msign-v9m (user 2026-12-07): the dossier trajectory (GEAPTrajectory, horizontal: icon over label) above the column; ?stepper=strip = the old strip -->
         <div class="ms-trajectory" data-ms-trajectory hidden></div>
         <div class="e-permits-fo-mobile-progress" aria-hidden="true" data-ms-progress hidden>
           <div class="e-permits-fo-mobile-progress__row">
@@ -125,26 +125,16 @@
     <footer class="footer ms-footer" role="contentinfo">
       <div class="container">
         <div class="footer__container">
-          <div class="footer__top ms-footer__top">
-            <div class="footer__brand">
-              <a href="msign.html" class="footer__logo" data-ms-home>
-                <span class="footer__brand--logo"><img src="assets/logos/m-platforms/m-sign.svg" alt="" width="40" height="40"></span>
-                <span class="footer__brand--details d-flex">
-                  <span class="brand-text">MSign</span>
-                  <span class="brand-description">Serviciul guvernamental de semnătură electronică</span>
-                </span>
-              </a>
-            </div>
-            <ul class="footer__contact">
-              <li><a href="tel:022820000"><span class="d-inline-flex"><svg class="icon medium" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-phone"></use></svg></span>0 (22) 820 000</a></li>
-              <li><a href="mailto:suport@msign.gov.md"><span class="d-inline-flex"><svg class="icon medium" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-envelope"></use></svg></span>suport@msign.gov.md</a></li>
-            </ul>
-          </div>
-          <div class="footer__middle">
+          <!-- v9m (user 2026-12-07): simpler footer — no MSign brand block; AGE + Guvern logos left, contacts on the same row right -->
+          <div class="footer__middle ms-footer__row">
             <div class="footer__logos">
               <a href="#" aria-label="Agenția de Guvernare Electronică" data-ms-noop><img src="assets/logos/age.svg" alt=""></a>
               <a href="#" aria-label="Guvernul Republicii Moldova" data-ms-noop><img src="assets/logos/gov.svg" alt=""></a>
             </div>
+            <ul class="footer__contact ms-footer__contact">
+              <li><a href="tel:022820000"><span class="d-inline-flex"><svg class="icon medium" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-phone"></use></svg></span>0 (22) 820 000</a></li>
+              <li><a href="mailto:suport@msign.gov.md"><span class="d-inline-flex"><svg class="icon medium" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-envelope"></use></svg></span>suport@msign.gov.md</a></li>
+            </ul>
           </div>
         </div>
       </div>
