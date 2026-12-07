@@ -1668,7 +1668,7 @@
   animation: ms-sign-draw 590ms linear var(--motion-duration-fast, 150ms) backwards;
   stroke-dasharray: 1;
   stroke-linecap: round;
-  stroke-width: var(--spacing-6, 6px);
+  stroke-width: var(--spacing-8, 8px); /* user 2026-12-07: a bit bolder (was 6) */
 }
 
 .ms-ill__bits {
@@ -1676,7 +1676,7 @@
 }
 
 .ms-ill__bits > use {
-  animation: ms-ill-bit 30ms linear calc(740ms + var(--ms-bit-i, 0) * 6.2ms) backwards;
+  animation: ms-ill-bit 30ms linear calc(740ms + var(--ms-bit-i, 0) * 9.3ms) backwards; /* 12 digits at 1.5× (8.1 units each) */
 }
 
 .ms-ill__bits > use:nth-child(1) { --ms-bit-i: 0; }
@@ -1690,13 +1690,7 @@
 .ms-ill__bits > use:nth-child(9) { --ms-bit-i: 8; }
 .ms-ill__bits > use:nth-child(10) { --ms-bit-i: 9; }
 .ms-ill__bits > use:nth-child(11) { --ms-bit-i: 10; }
-.ms-ill__bits > use:nth-child(12) { --ms-bit-i: 11; }
-.ms-ill__bits > use:nth-child(13) { --ms-bit-i: 12; }
-.ms-ill__bits > use:nth-child(14) { --ms-bit-i: 13; }
-.ms-ill__bits > use:nth-child(15) { --ms-bit-i: 14; }
-.ms-ill__bits > use:nth-child(16) { --ms-bit-i: 15; }
-.ms-ill__bits > use:nth-child(17) { --ms-bit-i: 16; }
-.ms-ill__bits > use:nth-child(18) { --ms-bit-i: 17; animation-duration: 120ms; animation-timing-function: var(--motion-ease-enter, ease-out); } /* only the last digit eases out */
+.ms-ill__bits > use:nth-child(12) { --ms-bit-i: 11; animation-duration: 120ms; animation-timing-function: var(--motion-ease-enter, ease-out); } /* only the last digit eases out */
 
 @keyframes ms-ill-bit {
   from { opacity: 0; }
