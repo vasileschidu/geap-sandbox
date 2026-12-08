@@ -377,7 +377,7 @@
             <span class="ms-method__icon" aria-hidden="true">${methodImg(k, phone ? 24 : 28)}</span>
             <span class="e-permits-fo-delivery-option__copy">
               <span class="e-permits-fo-delivery-option__title-row"><span class="e-permits-fo-delivery-option__title">${esc(m.title)}</span></span>
-              <span class="e-permits-fo-delivery-option__description" id="ms-method-${k}-line">${esc(m.line)}</span>
+              <span class="e-permits-fo-delivery-option__description" id="ms-method-${k}-line">${esc(phone ? "Pe telefon poți semna doar cu semnătura mobilă." : m.line)}</span>
             </span>
           </span>
           ${phone
@@ -386,14 +386,13 @@
             : '<span class="radio radio--small e-permits-fo-delivery-option__radio" aria-hidden="true"><span class="radio-custom"></span></span>'}
         </label></div>`;
     }).join("");
-    /* phones (user 2026-12-08): the one tile stays (selected), no „Alege metoda de semnare” heading; the blue note hangs
-       under the tile (the trajectory's hanging callout: inset = tile radius, square top corners), then the link */
+    /* phones (user 2026-12-08): the one tile stays (selected, check), no „Alege metoda de semnare” heading; its line says
+       why it is the only one (the hanging note was dropped to save space), then the link */
     if (phone) return `<section class="ms-section ms-methods-phone" aria-label="Metoda de semnare">
         <fieldset class="ms-options ms-methods is-single">
           <legend class="u-visually-hidden">Metoda de semnare</legend>
           ${tiles}
         </fieldset>
-        <div class="ms-method-note">${notice("info", "Pe telefon poți semna doar cu semnătura mobilă.")}</div>
         <button class="link link-primary link-md ms-link-btn" type="button" aria-haspopup="dialog" data-ms-nosig>Nu ai semnătură electronică?</button>
       </section>`;
     return section("", `

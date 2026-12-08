@@ -970,17 +970,6 @@
   display: inline-flex;
 }
 
-/* inset = the tile radius (16) */
-.ms-methods-phone .ms-method-note {
-  margin: 0 var(--spacing-16, 16px);
-}
-
-/* (user 2026-12-08) less padding (8 / 12) and square top corners — doubled class to beat the library .message radius */
-.ms-methods-phone .ms-method-note .message.message--subtle {
-  border-radius: 0 0 var(--border-radius-12, 12px) var(--border-radius-12, 12px);
-  padding: var(--spacing-8, 8px) var(--spacing-12, 12px);
-}
-
 .ms-methods-phone .ms-link-btn {
   align-self: flex-start;
   margin-top: var(--spacing-16, 16px);
