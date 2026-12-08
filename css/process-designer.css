@@ -2677,3 +2677,18 @@
   font-weight: var(--font-weight-fw-semibold, 600);
   line-height: var(--line-height-lh-20, 20px);
 }
+
+/* ---- pd-readonly-v1 (2026-12-08, PO on BO block „02c · Specialist · Fee setting”): the dossier's process opened from the
+   BO profile (`openCase` → `open(id, { readOnly: true })`) = a viewer of the same canvas: no mode switch, version menu,
+   status, edit tools (undo / redo / auto-layout / select · pan), view switch, panel toggle or save footer. Zoom −/+,
+   the zoom menu, fit and the map stay; the canvas pans by dragging (view-only). Current step brand, visited positive,
+   the rest neutral (the case trace above). */
+.e-permits-builder--process.is-read-only :is(.e-permits-pd__modes, .e-permits-pd__version-wrap, .e-permits-pd__status, .e-permits-pd__footer, .e-permits-pd__views),
+.e-permits-builder--process.is-read-only .e-permits-pd__toolbar :is([data-pd-edit-only], [data-pd-panels-toggle]) {
+  display: none;
+}
+
+/* without the mode switch the topbar is title | actions (the × stays at the right edge) */
+.e-permits-builder--process.is-read-only .e-permits-pd__topbar {
+  grid-template-columns: minmax(0, 1fr) auto;
+}

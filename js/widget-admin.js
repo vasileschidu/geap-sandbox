@@ -242,7 +242,9 @@
   }
   const defaultVis = (me = who()) => (me.supervisor ? "subdivision" : "authority");
   /* the data the author previews: his own perimeter (Feature: „îl previzualizează pe date reale, în perimetrul lui”) */
-  const perimeter = (me = who()) => (me.central ? { scope: "all", text: "toate autoritățile" } : me.supervisor ? { scope: "subdivision", text: `${me.subdivision}, ${authName(me.authority)}` } : { scope: "authority", text: authName(me.authority) });
+  /* dsh-role-scope-v1 (Galina, 2026-11-12): the BO dashboard passes the role's own scope (`me.scope` + `me.scopeText`):
+     Specialist = „personal” (his dossiers), Supervizor = the subdivision, Director = the authority */
+  const perimeter = (me = who()) => (me.scope ? { scope: me.scope, text: me.scopeText || "" } : me.central ? { scope: "all", text: "toate autoritățile" } : me.supervisor ? { scope: "subdivision", text: `${me.subdivision}, ${authName(me.authority)}` } : { scope: "authority", text: authName(me.authority) });
 
   /* ================================================================ compatibility + validation (W5) */
   const blankConfig = () => ({
@@ -327,7 +329,7 @@
   }
 
   /* ================================================================ aggregation on the source (US-409) — deterministic mock */
-  const SCALE = { all: 1, authority: 0.42, subdivision: 0.13 };
+  const SCALE = { all: 1, authority: 0.42, subdivision: 0.13, personal: 0.02 };
   function dateLabels(group) {
     const today = new Date(`${(K().calculatedAt?.() || "2026-11-06T06:00:00").slice(0, 10)}T00:00:00`);
     switch (group) {
@@ -348,7 +350,7 @@
     if (f.type === "date") return dateLabels(v.dateGroup || "month").slice(columns ? -6 : 0).map((l) => ({ key: l, label: columns && (v.dateGroup || "month") === "month" ? l.split(" ")[0] : l }));
     let values = f.values || [];
     if (key === "autoritate" && per.scope !== "all") values = values.filter((x) => x === authName(me.authority));
-    if (key === "subdiviziune" && per.scope === "subdivision") values = values.filter((x) => x === me.subdivision);
+    if (key === "subdiviziune" && (per.scope === "subdivision" || per.scope === "personal") && me.subdivision) values = values.filter((x) => x === me.subdivision);
     return values.map((x) => ({ key: x, label: x }));
   }
   function formatOf(v) {
@@ -380,6 +382,9 @@
     const k = kpiOf(v.kpi);
     const filterFactor = (v.filter.rules || []).reduce((acc, r, i) => acc * (0.3 + (hash(`${r.column}${r.op}${r.value}${i}`) % 50) / 100), 1);
     const avgLike = k || ["avg", "min", "max"].includes(v.measure);
+    /* a KPI is computed per authority: a count / amount KPI seen in a narrower scope (subdivision, personal) is scaled down;
+       percentages and durations stay the authority's value */
+    const kMul = (x) => (x === null || x === undefined || !k || !["number", "amount"].includes(k.format) || !["subdivision", "personal"].includes(per.scope) ? x : Math.round(x * (SCALE[per.scope] / SCALE.authority)));
     const val = (seed) => {
       const b = baseValue(v, `${v.source}|${v.measure}|${v.column}|${seed}`);
       return avgLike ? b : Math.max(0, Math.round(b * scale * filterFactor));
@@ -387,7 +392,7 @@
     const kpiVal = (seed, i, n) => {
       const series = K().series?.(k.id, per.scope === "all" ? "all" : me.authority) || [];
       const fromSeries = series.length ? series[Math.max(0, series.length - n + i)]?.value : null;
-      const base = fromSeries ?? K().value?.(k.id)?.cur ?? 0;
+      const base = kMul(fromSeries ?? K().value?.(k.id)?.cur ?? 0);
       const swing = ((hash(seed) % 13) - 6) / 100;
       return k.format === "percent" ? Math.min(100, round1(base * (1 + swing))) : k.format === "number" || k.format === "amount" ? Math.round(base * (1 + swing)) : round1(base * (1 + swing));
     };
@@ -402,7 +407,7 @@
       model.zones = model.target ? [["Favorabil", "success"], ["Avertizare", "warning"], ["Critic", "danger"]] : null;
       /* Feature rev 18: a KPI on any type — its overall value (tables / sectors / heat map … show it next to „Ținta”) */
       model.kpi = true;
-      model.kpiCurrent = K().value?.(k.id, per.scope === "all" ? "all" : me.authority)?.cur ?? null;
+      model.kpiCurrent = kMul(K().value?.(k.id, per.scope === "all" ? "all" : me.authority)?.cur ?? null);
     } else if (v.threshold?.on && v.threshold.value !== "") {
       const th = Number(String(v.threshold.value).replace(",", "."));
       model.tone = (x) => (x >= th ? "success" : v.threshold.below);
@@ -410,8 +415,8 @@
       model.zones = [[`de la ${formatOf(v) === "percent" ? `${nf(th)}%` : show(th)}`, "success"], [`sub ${formatOf(v) === "percent" ? `${nf(th)}%` : show(th)}`, v.threshold.below]];
     }
     if (v.type === "tile") {
-      const cur = k ? (K().value?.(k.id, per.scope === "all" ? "all" : me.authority)?.cur ?? null) : val("tile");
-      const prev = k ? (K().value?.(k.id, per.scope === "all" ? "all" : me.authority)?.prev ?? null) : prevOf(cur, "tile");
+      const cur = k ? kMul(K().value?.(k.id, per.scope === "all" ? "all" : me.authority)?.cur ?? null) : val("tile");
+      const prev = k ? kMul(K().value?.(k.id, per.scope === "all" ? "all" : me.authority)?.prev ?? null) : prevOf(cur, "tile");
       model.fmt = fmtFn(v, 0);
       /* wid-card-v2: compact only (no sparkline); the delta = a Small tag „+4,3%” + the tertiary line „față de … (2.190)” */
       model.height = "compact";

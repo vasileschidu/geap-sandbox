@@ -1442,6 +1442,11 @@
     "dvm-03": dos(SPEC, "eliberat", "documente", {}, async (h) => { await docEye("Cererea depusă", "documente")(h); await h.find("#dosar-detail-modal.is-active [data-doc-viewer-tabs]"); }),
     "dvm-03a": dos(SPEC, "eliberat", "documente", {}, async (h) => { await docEye("Cererea depusă", "documente")(h); await h.click('#dosar-detail-modal [data-doc-viewer-tab="data"]'); await h.find("#dosar-detail-modal .e-permits-doc-viewer--data .e-permits-dosar-profil__section"); }),
     "dvm-03b": dos(SPEC, "eliberat", "documente", {}, async (h) => { await docEye("Cererea depusă", "documente")(h); await h.click('#dosar-detail-modal [data-doc-viewer-tab="data"]'); await h.scroll("#dosar-detail-modal .e-permits-dosar-profil__section-title", "Date tehnice"); }),
+    /* doc-print-v1 + pd-readonly-v1 (2026-12-08, PO comments): „Imprimă” in the shared viewer (dvm-03 = generated form,
+       dvm-04 = a pdf attachment) · the dossier's process read-only from Traiectoria dosarului › „Vezi procesul” */
+    "dvm-04": dos(SPEC, "inExaminare", "solicitare", {}, async (h) => { await docEye("Declarație")(h); await h.find("#dosar-detail-modal.is-active [data-doc-viewer-print]"); }),
+    "pdv-01": dos(SPEC, "inExaminare", "general", {}, async (h) => { await h.click("[data-case-process-view]"); await h.find(".e-permits-builder--process.is-read-only [data-pd-ready='true'], [data-pd-root].is-read-only[data-pd-ready='true']"); await h.wait(600); }),
+    "pdv-01a": dos(SPEC, "inExaminare", "general", {}, async (h) => { await h.scroll(".e-permits-trajectory-section"); await h.find("[data-case-process-view]"); }),
     /* machete-mdocs-v1 (2026-10-25, Feature 96074 · US-306…US-311): the MDocs standard template in every generated-document
        viewer — BO dossier (cerere, certificat, notificare, decizie de refuz, act), MDocs error / retry / no right, the
        generation in the journal; EVO Cabinet (cerere, certificat, decizie de refuz / suspendare, act, draft without PDF);
@@ -6759,7 +6764,12 @@
       "dsh-25a": view(seq(PERS, PTICK("WGT-0008"), PTICK("WGT-0011"))),
       "dsh-25b": view(seq(PERS, PTICK("WGT-0008"), PTICK("WGT-0011"), async (h) => { await h.click(`${M} [data-dsh-pers-save]`); await h.wait(600); })),
       "dsh-25c": view(seq(PERS, PTICK("WGT-0008"), PTICK("WGT-0011"), async (h) => { await h.click(`${M} [data-dsh-pers-save]`); await h.wait(600); }, PERS)),
-      "dsh-26": { page: "bo-login.html", params: { mpass: "ok", as: "unic" }, ready: "[data-bo-login] h1" }
+      "dsh-26": { page: "bo-login.html", params: { mpass: "ok", as: "unic" }, ready: "[data-bo-login] h1" },
+      /* dsh-role-scope-v1 (Galina, 2026-11-12): the data scope follows the role — dsh-20 Specialist „Datele tale” (own
+         dossiers) · dsh-20e Supervizor „Subdiviziunea ta” · 27 Director „Autoritatea ANSP · toate subdiviziunile” · 27a the
+         Director narrowed to one subdivision (the summary row follows the filter) */
+      "dsh-27": view(null, null, DIR),
+      "dsh-27a": view(seq(async (h) => { await h.click('[data-dsh-view] [data-filter-facet="subdiviziune"]'); await h.wait(300); }, FTICK("CSP Bălți"), FCONFIRM), null, DIR)
     };
   }
 
@@ -7477,6 +7487,9 @@
       "bulk-430-05": reg(ADMIN, seqOf(pick(PUSH_OK), barAct("push"), pushFill(), blur, submit, toast)),
       "bulk-430-06": reg(ADMIN, seqOf(pick([...PUSH_OK, ...PUSH_BAD]), barAct("push"), pushFill(), blur, submit, cont), { ["bulk-alt-flux"]: "D-2026-004575", ["bulk-eroare"]: "D-2026-004526" }),
       "bulk-430-07": denied(SUP, "transfer"),
+      /* dist-load-v1 (Alexandru, 2026-11-10): the bulk „Specialist desemnat” list open — each specialist with the dossiers in
+         work + the „Încărcarea echipei” load (meter + „h / max”), lowest load first, absent last */
+      "bulk-424-02a": dos(SUP, "#unassigned", seqOf(pickRows(3), barAct("distribute"), async (h) => { await h.click(`${MODAL} #case-specialist`); await h.find("#case-specialist-menu:not([hidden]) .e-permits-fo-caem__option"); await h.wait(300); })),
 
       /* ---- trf-adm-v1 (2026-12-08): PO Alexandru's 5 questions on GEAP 16995:109663 (US-430 AC-04 / AC-11 / AC-15, panel
          US-195), answered in the UI. 01 selection bar „Transfer administrativ (3)” (like „Arhivează (N)”) · 02 the panel:
@@ -8402,6 +8415,9 @@
       "gh-07b": gh("#ghiseu/gh-4790/verificare", seq(async (h) => { await ghPaper(h); await h.click("[data-gh-msign]"); })),
       "gh-07c": gh("#ghiseu/gh-4790/verificare", ghReady),
       "gh-07d": gh("#ghiseu/gh-4790/verificare", next),
+      /* doc-print-v1 (2026-12-08, Olesea on gh-07d): the print form in the shared viewer — Previzualizare + „Imprimă” ·
+         „Descarcă” (gh-07a), the Detalii tab */
+      "gh-07k": gh("#ghiseu/gh-4790/verificare", async (h) => { await h.click("[data-gh-paper]"); await h.find("#dosar-detail-modal.is-active [data-doc-viewer-print]"); await h.click('#dosar-detail-modal [data-doc-viewer-tab="data"]'); await h.find("#dosar-detail-modal .e-permits-doc-viewer--data"); }),
       /* a new request (demo prefill) jumped to Verificare from the stepper: every earlier step completed */
       "gh-07j": gh("#ghiseu/nou", seq(start(pjAdmin), async (h) => {
         /* the stepper row (desktop); phones hide the stepper (FO ≤960) — the same jump through the demo API */

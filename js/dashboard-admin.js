@@ -2031,7 +2031,7 @@
   /* dsh-dashboard-nav-v1 (2026-11-11, Feature 96498 «Dashboard»): the first top-level menu item, above Locul de muncă;
      a role sees only the active dashboards assigned to it (+ its authority) — the Specialist no longer gets the
      supervisor's one (data/dashboards.json: TDB-0002 / TDB-0009 = supervisor only) */
-  const VIEW_TITLE = "Dashboard";
+  const VIEW_TITLE = "Tablou de bord";
   /* Feature 96498 AC text, „tu” tone */
   const VIEW_EMPTY = "Nu ai acces la tablouri de bord.";
   const V = { id: "", boards: [], failed: new Set(), seeded: new Set(), busy: new Set(), refreshing: false, updated: "azi, la 06:00", announce: false,
@@ -2055,14 +2055,59 @@
   /* the widgets as published: only the ones still published and not deactivated for the authority */
   const liveWidgets = (d, authority) => (lastVersion(d)?.config.widgets || []).map((t) => ({ t, w: W().get?.(t.widget), cfg: W().published?.(t.widget) }))
     .filter(({ w, cfg }) => w && cfg && w.status === "Publicat" && !W().isOffFor?.(w, authority));
-  const viewPerimeter = (me) => (me.role === "supervisor" && me.unit ? `${me.unit}, ${authName(me.authority)}` : authName(me.authority));
+  /* dsh-role-scope-v1 (Galina, 2026-11-12: „locul de muncă al unui Specialist → statistici disponibile rolului, în mare parte
+     cele personale; Conducătorii pe Autoritate, Superiorii per Direcție”): the data scope follows the active role —
+     Specialist = his own dossiers, Supervizor = his subdivision, Director / Administrator local = the authority, Administrator
+     central = all. The scope is said under the title and drives every widget (`me.scope` → js/widget-admin.js aggregate) and
+     the role's summary row (four number tiles computed from the dossiers in that scope). */
+  function viewScope(me) {
+    const auth = authName(me.authority);
+    if (me.role === "central-admin") return { scope: "all", short: "toate autoritățile", line: "Toate autoritățile" };
+    if (["director", "local-admin"].includes(me.role)) return { scope: "authority", short: auth, line: `Autoritatea ${auth} · toate subdiviziunile` };
+    if (me.role === "supervisor") return { scope: "subdivision", short: `${me.unit}, ${auth}`, line: `Subdiviziunea ta · ${me.unit}, ${auth}` };
+    return { scope: "personal", short: "dosarele tale", line: "Datele tale · dosarele repartizate ție" };
+  }
+  /* the viewer as the widget renderer reads it */
+  const scopeMe = (me) => { const sc = viewScope(me); return { central: sc.scope === "all", supervisor: me.role === "supervisor", authority: sc.scope === "all" ? null : me.authority, subdivision: me.unit, scope: sc.scope, scopeText: sc.short }; };
+  const viewPerimeter = (me) => viewScope(me).short;
+  const IN_WORK = ["inExaminare", "asteaptaPlata", "spreCoordonare", "spreSemnare", "redeschis"];
+  const DONE = ["semnat", "eliberat", "finalizat"];
+  /* the role's summary row: În lucru · Termen în ≤ 3 zile · Termen depășit · Finalizate luna aceasta, in the scope */
+  function scopeStats(me) {
+    const db = A().dossierStore?.() || {};
+    const sc = viewScope(me).scope;
+    const rows = (db.runtimeRows || []).filter((r) => (sc === "personal" ? r.specialist?.id === db.meSpecialistId
+      : sc === "subdivision" ? r.subdiviziune === (me.unit || db.mySubdiviziune) : true))
+      /* the page's common filters (Subdiviziune for the wide roles, Serviciu) narrow the row too */
+      .filter((r) => ["subdiviziune", "serviciu"].every((k) => !(V.f.applied[k] || []).length || V.f.applied[k].includes(r[k])));
+    const today = String(db.today || DSH_TODAY()).slice(0, 10);
+    const soon = (() => { const d = new Date(`${today}T00:00:00`); d.setDate(d.getDate() + 3); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; })();
+    const work = rows.filter((r) => IN_WORK.includes(r.status) && !r.nedistribuit);
+    const who = sc === "personal" ? "repartizate ție" : sc === "subdivision" ? "subdiviziunii tale" : sc === "authority" ? `autorității ${authName(me.authority)}` : "tuturor autorităților";
+    return [
+      { id: "lucru", title: "Dosare în lucru", n: work.length, info: `Dosarele ${who} aflate în examinare, la plată, la coordonare sau la semnare.` },
+      { id: "risc", title: "Termen în ≤ 3 zile", n: work.filter((r) => r.termenExaminare && r.termenExaminare >= today && r.termenExaminare <= soon).length, tone: "warning", info: `Dosarele în lucru ale ${who.startsWith("repartizate") ? "tale" : who} cu termenul de examinare în următoarele 3 zile.` },
+      { id: "depasit", title: "Termen depășit", n: work.filter((r) => r.termenExaminare && r.termenExaminare < today).length, tone: "danger", info: "Dosarele în lucru cu termenul de examinare depășit." },
+      { id: "finalizate", title: "Finalizate luna aceasta", n: rows.filter((r) => DONE.includes(r.status) && String(r.dataSemnarii || "").slice(0, 7) === today.slice(0, 7)).length, info: "Dosarele semnate sau eliberate în luna curentă." }
+    ];
+  }
+  function scopeRowHtml(me) {
+    const stats = scopeStats(me);
+    const fmt = (x) => Number(x).toLocaleString("ro-MD");
+    const tiles = stats.map((x, i) => {
+      const body = window.GEAPWidgetCharts?.render?.({ type: "tile", height: "compact", drill: false, fmt, single: { value: x.n, delta: null }, tone: () => (x.n && x.tone ? x.tone : null) }) || "";
+      const card = W().card?.({ titles: { ro: x.title }, subtitles: { ro: x.info }, source: "reg-dosare", type: "tile", measure: "count", filter: { logic: "and", rules: [] }, width: "quarter", height: "compact" }, { compact: true, dash: true, st: { bodyHtml: body }, ariaLabel: x.title }) || "";
+      return `<div class="e-permits-dsh-tile e-permits-dsh-tile--quarter e-permits-dsh-tile--stat" role="listitem" data-dsh-scope-stat="${x.id}"${posAttrs({ x: i * 3, y: 0, w: 3, h: 3 })}>${card}</div>`;
+    }).join("");
+    return `<div class="e-permits-dsh-grid e-permits-dsh-scope-row" role="list" aria-label="${esc(`Rezumat: ${viewScope(me).line}`)}">${tiles}</div>`;
+  }
   function viewTile(d, { t, cfg }, i, span = rowsOf(t), box = null) {
     const key = `${d.id}|${t.widget}`;
     const title = cfg.titles?.ro || t.widget;
     const st = V.busy.has(key) || V.refreshing || demo.has("incarcare") || demo.has("actualizare") ? { refreshing: true }
       : V.failed.has(key) ? { bodyHtml: E()?.render({ title: "Datele nu s-au încărcat", text: "Celelalte widget-uri nu sunt afectate. Încearcă din nou.", icon: "warning-filled", compact: true, bare: true, actionHtml: `<button class="btn btn-secondary btn-sm" type="button" data-dsh-view-retry="${esc(key)}" aria-label="Reîncearcă: ${esc(title)}">${icon("rotate-arrow", 16)}<span>Reîncearcă</span></button>` }) || "" }
       : EMPTY_DEMO.has(t.widget) ? { empty: true } : {};
-    const card = W().card?.({ ...filteredCfg(cfg), width: t.width, height: hOf(t) }, { compact: true, dash: true, st, ariaLabel: title }) || "";
+    const card = W().card?.({ ...filteredCfg(cfg), width: t.width, height: hOf(t) }, { compact: true, dash: true, st, ariaLabel: title, me: scopeMe(viewer()) }) || "";
     return `<div class="e-permits-dsh-tile e-permits-dsh-tile--${SPAN[t.width] ? t.width : "full"} e-permits-dsh-tile--${hOf(t)} e-permits-dsh-tile--r${span}${isStat(t.widget) ? " e-permits-dsh-tile--stat" : ""}" role="listitem" data-dsh-tile="${esc(t.widget)}" data-index="${i}"${posAttrs(box || boxOf(t))}>${card}</div>`;
   }
   function viewBody(d, me, principal) {
@@ -2087,10 +2132,13 @@
       <section class="e-permits-dosar-profil__section e-permits-dsh-view e-permits-dsh-wide" id="dsh-view-panel" aria-busy="${demo.has("incarcare") || busy ? "true" : "false"}" data-dsh-view="${esc(d.id)}">
         ${switcher}
         <div class="e-permits-dsh-view__head">
-          <div class="e-permits-dsh-view__title-row">
-            <h2 class="e-permits-dosar-profil__section-title">${esc(lastVersion(d).config.names.ro)}</h2>
-            ${d === principal ? tag("Principal", "brand") : ""}
-            ${info}
+          <div class="e-permits-dsh-view__title-block">
+            <div class="e-permits-dsh-view__title-row">
+              <h2 class="e-permits-dosar-profil__section-title">${esc(lastVersion(d).config.names.ro)}</h2>
+              ${d === principal ? tag("Principal", "brand") : ""}
+              ${info}
+            </div>
+            <p class="e-permits-dsh-view__scope" data-dsh-scope="${esc(viewScope(me).scope)}">${esc(viewScope(me).line)}</p>
           </div>
           <div class="e-permits-dsh-view__side">
             <div class="e-permits-dsh-view__actions">
@@ -2102,6 +2150,7 @@
         </div>
         <div data-dsh-fslot></div>
         ${alertsHtml(me)}
+        ${scopeRowHtml(me)}
         ${grid}
       </section>`;
   }
@@ -2127,7 +2176,7 @@
   const periodToken = () => (V.f.applied.perioada || [])[0] || "luna";
   const periodText = () => PERIOD_WORDS[periodToken()] || window.GEAPFacetFilter?.dateText?.(periodToken(), DSH_TODAY()) || "luna curentă";
   const hiddenCount = () => { const d = dashOf(V.id); return d ? liveWidgets(d, viewer().authority).filter((x) => hiddenOf(d.id).has(x.t.widget)).length : 0; };
-  const metaText = (me, hiddenN = 0) => [`Perimetru: ${viewPerimeter(me)}`, `Perioada: ${periodText()}`, `Date calculate ${V.updated}`, hiddenN ? `${plural(hiddenN, "widget ascuns", "widget-uri ascunse")} de tine` : ""].filter(Boolean).join(" · ");
+  const metaText = (me, hiddenN = 0) => [`Perioada: ${periodText()}`, `Date calculate ${V.updated}`, hiddenN ? `${plural(hiddenN, "widget ascuns", "widget-uri ascunse")} de tine` : ""].filter(Boolean).join(" · ");
   /* the widget as drawn: its own conditions + the common filters on the columns its source has */
   function filteredCfg(cfg) {
     const fields = K().fields?.(cfg.source) || [];
@@ -2366,7 +2415,7 @@
 
   async function showView(id = "", { push = false, focusTab = false } = {}) {
     A().setActiveNav?.(VIEW_NAV);
-    if (!S.data) G().showPage?.(VIEW_TITLE, E()?.render({ title: "Se încarcă dashboard-ul…", loading: true }) || "");
+    if (!S.data) G().showPage?.(VIEW_TITLE, E()?.render({ title: "Se încarcă tabloul de bord…", loading: true }) || "");
     await load();
     await (W().load?.() || Promise.resolve());
     const me = viewer();

@@ -671,10 +671,31 @@
 
 /* the BO section-title is a 48 row with an 11 12 inset (headings over cards); here the title sits on the page edge with its
    lines, at its text height */
-.e-permits-dsh-view > .e-permits-dsh-view__head > .e-permits-dsh-view__title-row > .e-permits-dosar-profil__section-title {
+.e-permits-dsh-view > .e-permits-dsh-view__head .e-permits-dsh-view__title-row > .e-permits-dosar-profil__section-title {
   height: auto;
   margin: 0;
   padding: 0;
+}
+
+/* dsh-role-scope-v1 (Galina, 2026-11-12): the title row + the role's data scope under it („Datele tale · …” /
+   „Subdiviziunea ta · …” / „Autoritatea … · toate subdiviziunile”), 14/20 secondary, 4 under the title */
+.e-permits-dsh-view__title-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4, 4px);
+  min-width: 0;
+}
+
+.e-permits-dsh-view__scope {
+  color: var(--color-text-base-secondary, #4d4d4d);
+  font-size: var(--font-size-fs-14, 14px);
+  line-height: var(--line-height-lh-20, 20px);
+  margin: 0;
+}
+
+/* the role's summary row (four number tiles, 3/12 each, one tile high) above the widgets, 16 under it */
+.e-permits-dsh-grid.e-permits-dsh-scope-row {
+  margin-bottom: var(--spacing-16, 16px);
 }
 
 /* dsh-refresh-v1: right of the title row = „Actualizează” (library secondary Small) with the meta under it, both right-aligned */

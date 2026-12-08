@@ -98,7 +98,7 @@
           "items": [
             {
               "id": "tablou-de-bord",
-              "label": "Dashboard",
+              "label": "Tablou de bord",
               "iconAsset": "assets/icons/carousel.svg",
               "shellView": "tablou-de-bord-view"
             }
@@ -212,7 +212,7 @@
           "items": [
             {
               "id": "tablou-de-bord",
-              "label": "Dashboard",
+              "label": "Tablou de bord",
               "iconAsset": "assets/icons/carousel.svg",
               "shellView": "tablou-de-bord-view"
             }

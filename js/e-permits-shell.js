@@ -3494,7 +3494,18 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     return `
       <section class="e-permits-dosar-profil__section e-permits-trajectory-section">
-        <h2 class="e-permits-dosar-profil__section-title">Traiectoria dosarului</h2>
+        ${window.GEAPProcessDesigner && caseFlowOf(row) ? `
+        <!-- pd-readonly-v1 (2026-12-08, PO): the dossier's process on the Process Designer canvas, read-only -->
+        <div class="e-permits-dosar-profil__section-heading">
+          <h2 class="e-permits-dosar-profil__section-title">Traiectoria dosarului</h2>
+          <div class="e-permits-passport__heading-tools">
+            <button class="btn btn-secondary btn-sm" type="button" data-case-process-view>
+              <svg class="icon small" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-tree"></use></svg>
+              <span>Vezi procesul</span>
+            </button>
+          </div>
+        </div>` : `
+        <h2 class="e-permits-dosar-profil__section-title">Traiectoria dosarului</h2>`}
         ${window.GEAPTrajectory?.html({
           steps: steps.map((step, i) => {
             const state = stateOf(i);
@@ -4326,7 +4337,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const profile = buildDosarProfile(row);
     const dash = '<span class="e-permits-workplace__dash">—</span>';
     const today = workplaceDb.today;
-    let title = "", subtitle = "", rows = [], file = "", preview = "", signature = "", generated = false, mdocSpec = null, viewMode = "pdf", metaGroups = null;
+    let title = "", subtitle = "", rows = [], file = "", preview = "", signature = "", generated = false, mdocSpec = null, viewMode = "pdf", metaGroups = null, viewFile = "";
     if (kind === "taxe") {
       const t = profile.taxe.find((x) => x.id === key); if (!t) return;
       const paid = t.status !== "neachitat";
@@ -4393,6 +4404,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ...(nr && d.nrLabel === "Număr dosar" ? [] : [["Număr dosar", escapeHtml(row.nrDosar)]])
       ];
       file = d.fisier.replace(/\.[a-z0-9]+$/i, "");
+      viewFile = d.fisier;
       preview = renderDosarDocPreview(d, row, profile);
       /* doc-viewer-v2 (user 2026-10-21, GEAP 2.0 11366:6892 „Document · details”, updated): EVERY document (generated
          or uploaded) = the preview, taking the dialog height, + ONE signature card under it; no „Date generale”, no
@@ -4413,6 +4425,7 @@ document.addEventListener("DOMContentLoaded", () => {
       title = "Document generat"; subtitle = pdf.tip;
       rows = [["Tip document", escapeHtml(pdf.tip)], ["Notificarea", escapeHtml(item.eveniment)], ["Canal", escapeHtml(item.canal)], ["Destinatar", escapeHtml(item.destinatar)], ["Trimisă la", escapeHtml(item.trimisaLa)], ["Fișier", escapeHtml(pdf.fisier)], ["Număr dosar", escapeHtml(row.nrDosar)]];
       file = pdf.fisier.replace(/\.[a-z0-9]+$/i, "");
+      viewFile = pdf.fisier;
       mdocSpec = dosarMdocSpec(pdf, row, profile);
       preview = dosarMdocCanvas(mdocSpec, `${pdf.tip}, ${pdf.fisier}`);
       generated = true;
@@ -4459,6 +4472,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (mountDoc) {
       window.GEAPDocPreview.mountViewer(detailDialog, {
         id: "dosar-detail-doc",
+        fileName: viewFile, /* doc-print-v1: generated forms + pdf / image attachments get „Imprimă” */
         mode: mdocView !== "ready" && viewMode === "metadata" ? "pdf" : viewMode,
         documentHtml: preview,
         signatureHtml: signature,
@@ -4541,6 +4555,8 @@ document.addEventListener("DOMContentLoaded", () => {
     downloadTextFile(dosarDetailFile.name, dosarDetailFile.text);
   });
   dosarProfilPanelBody?.addEventListener("click", (event) => {
+    /* pd-readonly-v1: Traiectoria dosarului › „Vezi procesul” */
+    if (event.target.closest("[data-case-process-view]")) { const row = getDosarById(dosarProfilState.rowId); if (row) openCaseProcess(row); return; }
     /* US-325 (dist-in-jurnal-v1): a journal event of an automatic distribution opens its report (only with the permission:
        the attribute is rendered for Administrator Central / Local alone); the „Toate · Distribuire” view switch swaps the timeline for the report list */
     const reportRow = event.target.closest("[data-dist-report-row]");
@@ -5315,11 +5331,12 @@ document.addEventListener("DOMContentLoaded", () => {
     codeless: true,
     code: person.id,
     label: person.nume,
-    meta: `${roCount(person.load, "dosar în examinare", "dosare în examinare")} · Norma ${person.norma ?? 100}%`,
+    meta: `${roCount(person.dosare ?? person.load, "dosar în lucru", "dosare în lucru")} · Norma ${person.norma ?? 100}%`,
     unavailable: Boolean(person.absenta),
     tagsHtml: [
       person.competenta === "nu" ? renderTag("Fără competență", "warning") : "",
-      person.absenta ? renderTag(distAbsenceText(person.absenta), "neutral") : ""
+      person.absenta ? renderTag(distAbsenceText(person.absenta), "neutral") : "",
+      person.loadHtml || ""
     ].join("")
   });
   /* the searchable list with the two-line options (window.GEAPFormRender.comboboxHtml = the FO CAEM combobox);
@@ -5327,8 +5344,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const caseCombo = (key, label, people, { required = false, placeholder = "Alege specialistul", hint = "", inRow = false } = {}) => window.GEAPFormRender?.comboboxHtml?.({
     id: `case-${key}`, label, required, placeholder, float: true,
     searchLabel: "Caută după nume",
+  /* dist-load-v1 (Alexandru, 2026-11-10: „vizualiza încărcătura per specialist, similar cu distribuirea automată”): the
+     meta says the dossiers in work, the right side ends with the „Încărcarea echipei” load (meter + „24 h / 140”, the
+     shared GEAPAbsences markup), and the list is sorted like the automatic choice: lowest load first, absent last */
     emptyTitle: "Niciun specialist găsit", emptyText: "Caută după nume sau prenume.",
-    options: people.map(distOption),
+    options: people.slice().sort(distByLoad).map(distOption),
     value: caseDraft.values[key] || "",
     error: Boolean(caseDraft.errors[key]),
     fieldClass: inRow ? "e-permits-fo-field" : "e-permits-fo-field e-permits-user-create__field",
@@ -5338,6 +5358,7 @@ document.addEventListener("DOMContentLoaded", () => {
   /* „16 noiembrie 2026, 14:05” */
   const distStamp = (iso) => `${formatLongDate(iso.slice(0, 10))}, ${iso.slice(11, 16)}`;
 
+  const distByLoad = (a, b) => (Boolean(a.absenta) - Boolean(b.absenta)) || ((a.incarcare ?? a.load) - (b.incarcare ?? b.load)) || a.nume.localeCompare(b.nume, "ro");
   const CASE_REVIEW_INSTITUTIONS = ["Agenția Națională pentru Siguranța Alimentelor", "Inspectoratul General pentru Situații de Urgență", "Agenția de Mediu", "Inspectoratul de Stat în Construcții"];
 
   const renderCaseForm = (row) => {
@@ -6320,6 +6341,14 @@ document.addEventListener("DOMContentLoaded", () => {
     `;
   };
 
+  /* pd-readonly-v1: ONE opener for the dossier's process (profile „Vezi procesul”, drawer „Vezi schema fluxului”) — the
+     Process Designer canvas read-only, the case trace on it (visited positive, current brand, the rest neutral) */
+  const openCaseProcess = (row) => {
+    const cf = caseFlowOf(row);
+    if (!cf) return;
+    window.GEAPProcessDesigner?.openCase({ flowId: "flux-simplificat-fara-supervizor", label: `${row.nrDosar} · ${row.serviciu}`, visited: cf.state.visited || [], current: cf.state.stateId, suspended: Boolean(cf.state.suspended), readOnly: true });
+  };
+
   const openCaseFlowView = (row) => {
     if (!caseDrawer || !caseFlowOf(row)) return;
     caseReturnFocus = document.activeElement;
@@ -6340,10 +6369,9 @@ document.addEventListener("DOMContentLoaded", () => {
     /* the case's path on the BPMN diagram (Process Designer, view-only): visited + current step */
     const schema = event.target.closest("[data-case-flow-schema]");
     const row = schema && getDosarById(schema.dataset.caseFlowSchema);
-    const cf = row && caseFlowOf(row);
-    if (cf) {
+    if (row && caseFlowOf(row)) {
       closeCaseDrawer();
-      window.GEAPProcessDesigner?.openCase({ flowId: "flux-simplificat-fara-supervizor", label: `${row.nrDosar} · ${row.serviciu}`, visited: cf.state.visited || [], current: cf.state.stateId, suspended: Boolean(cf.state.suspended) });
+      openCaseProcess(row);
     }
   });
 

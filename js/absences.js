@@ -310,6 +310,8 @@
     return { parts, total, sum, min: total === floor && sum < floor };
   };
   const complexityOf = (row, authority = "ANSP") => complexityParts(row, authority).total;
+  /* the policy's „Încărcarea maximă” of the person's authority (0 = fără limită) */
+  const maxLoadOf = (person) => num(resolve(S.policy, { level: "aut", authority: person.authority, rt: "" }, "maxLoad").value) || 0;
   const loadOf = (person) => {
     const scope = { level: "aut", authority: person.authority, rt: "" };
     const months = Math.max(1, num(resolve(S.policy, scope, "window").value) || 3);
@@ -336,10 +338,17 @@
       const person = personBySpecialist(specialistId);
       if (!person) return { norma: 100, competenta: "", absenta: null };
       const a = absentOn(person.id);
+      /* dist-load-v1 (Alexandru, 2026-11-10): the manual pickers show the same load as „Încărcarea echipei” — the
+         dossiers in work, the load in normo-ore against the policy maximum, the shared load markup (`loadHtml`) */
+      const incarcare = loadOf(person);
+      const max = maxLoadOf(person);
       return {
         norma: normOf(person),
         competenta: (distOf(person).competences || []).length ? (competentFor(person, row) ? "da" : "nu") : "",
-        absenta: a ? { type: a.type, to: a.to || "" } : null
+        absenta: a ? { type: a.type, to: a.to || "" } : null,
+        dosare: openCasesOf(person).length,
+        incarcare, max,
+        loadHtml: loadHtml(incarcare, max)
       };
     },
     /* the active specialists of a subdivision left out today because they are absent (redistribution hint) */
@@ -1258,7 +1267,7 @@
     if (!S.data || !canTeam()) return [];
     const w = who();
     const t = today();
-    const maxLoad = num(resolve(S.policy, { level: "aut", authority: w.authority, rt: "" }, "maxLoad").value) || 0;
+    const maxLoad = maxLoadOf(w);
     return people().filter((p) => !p.me && p.role === "Specialist" && p.subdivision === w.subdivision && p.authority === w.authority).map((p) => {
       const cases = openCasesOf(p);
       const risk = cases.filter((row) => row.termenExaminare && daysUntil(row.termenExaminare, p.authority) <= 3);
@@ -1306,6 +1315,10 @@
     const tone = pct >= 90 ? "danger" : pct >= 70 ? "warning" : "brand";
     return `<span class="e-permits-meter" role="meter" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${value}" aria-label="${esc(label)}"><svg class="e-permits-meter__svg" aria-hidden="true" focusable="false"><rect class="e-permits-meter__track" x="0" y="0" width="100%" height="100%"></rect><rect class="e-permits-meter__fill e-permits-meter__fill--${tone}" x="0" y="0" width="${pct}%" height="100%"></rect></svg></span>`;
   };
+  /* the load = the meter + „24 h / 140” — ONE markup for „Încărcarea echipei” and the manual distribution pickers (dist-load-v1) */
+  function loadHtml(value, max) {
+    return `<span class="e-permits-abs-load">${meter(value, max || Math.max(1, value), `Încărcare ${numText(value)} normo-ore${max ? ` din ${numText(max)}` : ""}`)}<span class="e-permits-abs-load__value">${esc(numText(value))} h${max ? `<span class="e-permits-abs-muted"> / ${esc(numText(max))}</span>` : ""}</span></span>`;
+  }
   window.GEAPShellRegistries[TEAM_KIND] = {
     build: teamRegistryDb,
     facets: [
@@ -1331,7 +1344,7 @@
         case "risc": return row.risc
           ? `<span class="e-permits-workplace__date-stack"><span>${esc(roCount(row.risc, "dosar", "dosare"))}</span><span class="e-permits-workplace__date-meta">${row.depasite ? `${esc(String(row.depasite))} cu termenul depășit` : "termen în ≤ 3 zile"}</span></span>`
           : dash;
-        case "incarcare": return `<span class="e-permits-abs-load">${meter(row.incarcare, row.max || Math.max(1, row.incarcare), `Încărcare ${numText(row.incarcare)} normo-ore`)}<span class="e-permits-abs-load__value">${esc(numText(row.incarcare))} h${row.max ? `<span class="e-permits-abs-muted"> / ${esc(numText(row.max))}</span>` : ""}</span></span>`;
+        case "incarcare": return loadHtml(row.incarcare, row.max);
         case "norma": return esc(`${row.norma}%`);
         case "actiuni": {
           const p = personById(row.personId);

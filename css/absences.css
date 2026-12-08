@@ -101,6 +101,42 @@
   white-space: nowrap;
 }
 
+/* dist-load-v1: the same load closes the right side of a person option in the manual distribution pickers
+   (two-line dropdown item) — one width, so the meters line up from row to row; value 12/16 like the meta line */
+.e-permits-fo-caem__tags .e-permits-abs-load {
+  font-size: var(--font-size-fs-12, 12px);
+  line-height: var(--line-height-lh-16, 16px);
+  width: calc(4 * var(--spacing-48, 48px));
+}
+
+.e-permits-fo-caem__tags .e-permits-abs-load .e-permits-meter {
+  flex: 0 0 calc(2 * var(--spacing-48, 48px));
+}
+
+.e-permits-fo-caem__tags .e-permits-abs-load__value {
+  flex: 1 1 auto;
+  font-weight: var(--font-weight-fw-regular, 400);
+  text-align: right;
+}
+
+.e-permits-fo-caem__option.is-unavailable .e-permits-abs-load {
+  color: var(--color-text-base-tertiary, #757575);
+}
+
+@media (max-width: 760px) {
+  .e-permits-fo-caem__tags .e-permits-abs-load {
+    font-size: var(--font-size-fs-14, 14px);
+    line-height: var(--line-height-lh-20, 20px);
+    order: -1;
+    width: 100%;
+  }
+
+  .e-permits-fo-caem__tags .e-permits-abs-load__value {
+    flex: none;
+    text-align: left;
+  }
+}
+
 /* ---- profile tabs: the alert sits in the rhythm above the list (16 = the section gap) */
 .e-permits-abs-tab {
   display: flex;

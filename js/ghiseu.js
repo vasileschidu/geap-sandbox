@@ -4484,25 +4484,64 @@
       : kind === "doc" && S.docView?.semnat ? { by: S.docView.de || "MSign", at: S.docView.at || "" } : null;
     return sig ? window.GEAPDocPreview?.signatureHtml(sig) || "" : "";
   };
+  /* doc-print-v1 (2026-12-08, PO on gh-07d): the viewer mode per document — the forms SIA GEAP / MDocs generates
+     (paper request, certificate, decision) = „both” (Previzualizare · Detalii); the signed JSON and attachments = „pdf”.
+     „Imprimă” comes from the shared viewer (GEAPDocPreview.mountViewer: print forms + pdf / image attachments). */
+  const PREVIEW_MODES = { paper: "both", cert: "both", decizie: "both" };
+  const PREVIEW_FILES = (d) => ({ paper: `cerere-${d.nr}.pdf`, signed: `cerere-${d.nr}.json`, cert: `certificat-constatator-${d.nr}.pdf`, decizie: `decizie-${d.ofc?.decision?.nr || d.nr}.pdf`, doc: S.docView?.fisier || "document.pdf" });
+  const previewMeta = (kind) => {
+    const d = S.cur;
+    const svc = serviceOf(d.service);
+    const file = PREVIEW_FILES(d)[kind];
+    const sign = kind === "paper"
+      ? [["Status", tagHtml("Se semnează olograf", "neutral")], ["Semnatar", holderName(d)]]
+      : kind === "cert" ? [["Status", tagHtml("Semnat electronic", "brand")], ["Semnatar", "SIA GEAP"], ["Metodă", "MSign · semnătură electronică"], ["Data și ora", stamp(d.submittedAt)]]
+      : [];
+    return window.GEAPDocPreview?.metaHtml?.([
+      { title: "Date generale", rows: [["Tip document", esc(previewTitles(d)[kind][0])], ["Fișier", esc(file)], ["Format", /\.pdf$/i.test(file) ? "PDF · document portabil" : ""]] },
+      { title: "Semnătură", rows: sign.map(([label, value]) => [label, label === "Status" ? value : esc(value)]) },
+      { title: "Origine", rows: [["Generat prin", kind === "cert" ? "SIA GEAP · la depunere" : "MDocs · șablonul de tipar al serviciului"], ["Generat la", esc(kind === "paper" ? stamp(d.review.paper?.at) : kind === "cert" ? stamp(d.submittedAt) : "")], ["Canal", "Ghișeu"]] },
+      { title: "Cererea", rows: [["Serviciul", esc(svc?.title || d.service || "")], ["Tipul solicitării", esc(d.requestType || "")], ["Solicitant", esc(holderName(d))]] }
+    ]) || "";
+  };
   /* view = loading | error | ready */
   function renderPreview(kind, view = "ready") {
     const d = S.cur;
     const m = previewModal();
     if (!m || !d) return;
+    S.previewKind = kind;
     const [title, subtitle] = previewTitles(d)[kind];
     m.querySelector("[data-dosar-detail-title]").textContent = title;
     m.querySelector("[data-dosar-detail-subtitle]").textContent = view === "ready" ? subtitle : "Formularul de tipar al cererii";
     const body = m.querySelector("[data-dosar-detail-body]");
+    const dialog = m.querySelector(".modal");
     body.setAttribute("aria-busy", String(view === "loading"));
+    m.querySelector("[data-dosar-detail-buttons]").innerHTML = view === "ready"
+      ? `<button class="btn btn-primary btn-rounded" type="button" data-gh-download="${kind}">${icon("export", 20, "icon small")}<span>Descarcă</span></button>`
+      : '<button class="btn btn-primary btn-rounded" type="button" data-dosar-detail-close>Închide</button>';
+    const canvasHtml = `<div class="e-permits-doc-peek__canvas e-permits-detail-modal__preview" data-dosar-doc-canvas role="document" aria-label="${esc(title)}">${previewPage(kind)}</div>`;
+    if (view === "ready" && window.GEAPDocPreview?.mountViewer) {
+      window.GEAPDocPreview.mountViewer(dialog, {
+        id: "gh-preview-doc",
+        mode: PREVIEW_MODES[kind] || "pdf",
+        fileName: PREVIEW_FILES(d)[kind],
+        documentHtml: canvasHtml,
+        signatureHtml: previewSignature(kind),
+        dataHtml: PREVIEW_MODES[kind] ? previewMeta(kind) : "",
+        onDocument: (scope) => {
+          const canvas = scope.querySelector("[data-dosar-doc-canvas]");
+          window.GEAPDocPreview.paginate(canvas);
+          window.GEAPDocPreview.fit(canvas);
+        }
+      });
+      return;
+    }
+    window.GEAPDocPreview?.unmountViewer?.(dialog);
     body.innerHTML = view === "ready"
-      ? `<div class="e-permits-doc-peek__canvas e-permits-detail-modal__preview" data-dosar-doc-canvas role="document" aria-label="${esc(title)}">${previewPage(kind)}</div>${previewSignature(kind)}`
+      ? `${canvasHtml}${previewSignature(kind)}`
       : `<div class="e-permits-doc-peek__canvas e-permits-detail-modal__preview e-permits-doc-peek__canvas--state">${view === "loading"
         ? window.GEAPEmptyState?.render({ loading: true, bare: true, title: "Se generează cererea", text: "MDocs completează formularul de tipar cu datele cererii. Poate dura câteva secunde." }) || ""
         : window.GEAPEmptyState?.render({ bare: true, icon: "circle-error", title: "Nu s-a putut genera cererea", text: "MDocs nu a răspuns. Datele cererii nu s-au pierdut.", actionHtml: `<button class="btn btn-strict btn-sm" type="button" data-gh-paper-retry>${icon("rotate-arrow", 20, "icon small")}<span>Reîncearcă</span></button>` }) || ""}</div>`;
-    m.querySelector("[data-dosar-detail-buttons]").innerHTML = view === "ready"
-      ? `${kind === "paper" ? `<button class="btn btn-neutral btn-rounded" type="button" data-gh-print>${window.GEAPDocPreview?.printIcon() || ""}<span>Printează</span></button>` : ""}
-        <button class="btn btn-primary btn-rounded" type="button" data-gh-download="${kind}">${icon("export", 20, "icon small")}<span>Descarcă</span></button>`
-      : '<button class="btn btn-primary btn-rounded" type="button" data-dosar-detail-close>Închide</button>';
     if (view === "ready") {
       const canvas = body.querySelector("[data-dosar-doc-canvas]");
       window.GEAPDocPreview?.paginate(canvas);
@@ -4521,8 +4560,9 @@
         const dl = event.target.closest("[data-gh-download]");
         if (dl) { download(dl.dataset.ghDownload); return; }
         if (event.target.closest("[data-gh-paper-retry]")) { generatePaper(); return; }
-        if (event.target.closest("[data-gh-print]")) { audit("Tipărire cerere pe hârtie", S.cur, ""); window.GEAPDocPreview?.print(m.querySelector("[data-dosar-doc-canvas]")); }
       });
+      /* doc-print-v1: „Imprimă” of the shared viewer → the audit line (the print itself is GEAPDocPreview's) */
+      m.addEventListener("doc-viewer:print", () => { if (S.cur) audit(S.previewKind === "paper" ? "Tipărire cerere pe hârtie" : "Tipărire document", S.cur, PREVIEW_FILES(S.cur)[S.previewKind] || ""); });
       /* the shell's own detail views (payment note, documents) use the md size: back to it on close */
       new MutationObserver(() => {
         if (m.classList.contains("is-active")) return;
@@ -4531,8 +4571,9 @@
       }).observe(m, { attributes: true, attributeFilter: ["class"] });
     }
     const open = m.classList.contains("is-active");
-    renderPreview(kind, view);
+    /* doc-print-v1: open first, then mount — the A4 pages paginate with real sizes (as the BO dossier viewer) */
     if (!open) window.__modal?.open?.("#dosar-detail-modal");
+    renderPreview(kind, view);
     if (!open) dialog.focus(); /* doc-viewer-tabs-v1: the dialog, not the ×, holds the focus on open */
     window.GEAPDocPreview?.fit(m.querySelector("[data-dosar-doc-canvas]"));
     if (trigger) trigger.setAttribute("aria-expanded", "true");

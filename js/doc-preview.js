@@ -813,20 +813,51 @@
     const body = dialog.querySelector("[data-doc-viewer-body]") || dialog.querySelector(".modal-content");
     dialog.querySelectorAll("[data-doc-viewer-tabs]").forEach((node) => node.remove());
     dialog.classList.remove("e-permits-doc-viewer--data");
+    dialog.querySelectorAll("[data-doc-viewer-print]").forEach((node) => node.remove());
     delete dialog.dataset.docViewerMode;
     if (body?.getAttribute("role") === "tabpanel") ["role", "aria-labelledby", "id"].forEach((name) => body.removeAttribute(name));
     return body;
   }
-  function mountViewer(dialog, { mode = "pdf", documentHtml = "", signatureHtml: signature = "", dataHtml = "", onDocument = null, id = "doc-viewer" } = {}) {
+  /* doc-print-v1 (2026-12-08, PO Ghișeu gh-07d: „previzualizare cu posibilitate de descărcare și imprimare”): the shared
+     viewer puts „Imprimă” (btn-neutral + the printer, Medium 40 via the dialog footer) right before „Descarcă” whenever
+     the shown document can be printed: a generated print form (A4 pages) or an attachment the browser can preview
+     (pdf / images — `fileName`); `print: true | false` overrides. Hidden on „Detalii” and on a loading / error canvas.
+     One delegated click prints the dialog's canvas (print()) and fires `doc-viewer:print` (bubbles) for the audit. */
+  const PRINTABLE_FILE = /\.(pdf|png|jpe?g|gif|webp|bmp|svg|tiff?)$/i;
+  const printButtonHtml = () => `<button class="btn btn-neutral btn-rounded e-permits-doc-viewer__print" type="button" data-doc-viewer-print>${printIcon()}<span>Imprimă</span></button>`;
+  const printCanvasOf = (scope) => scope?.querySelector(".e-permits-doc-peek__canvas:not(.e-permits-doc-peek__canvas--state)") || null;
+  function syncPrint(dialog, on) {
+    const footer = dialog.querySelector("[data-doc-viewer-footer], .modal-buttons");
+    let button = dialog.querySelector("[data-doc-viewer-print]");
+    if (!on || !footer) { button?.remove(); return; }
+    if (!button || !footer.contains(button)) {
+      button?.remove();
+      const download = [...footer.querySelectorAll("button")].find((b) => b.matches("[data-doc-viewer-download]") || b.querySelector('use[href$="#icon-export"]'));
+      const anchor = download || footer.firstElementChild;
+      if (anchor) anchor.insertAdjacentHTML("beforebegin", printButtonHtml()); else footer.insertAdjacentHTML("afterbegin", printButtonHtml());
+    }
+  }
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-doc-viewer-print]");
+    if (!button) return;
+    const dialog = button.closest("[data-doc-viewer-mode]") || button.closest(".modal, [role='dialog']");
+    const canvas = printCanvasOf(dialog);
+    if (!canvas) return;
+    dialog.dispatchEvent(new CustomEvent("doc-viewer:print", { bubbles: true }));
+    print(canvas);
+  });
+  function mountViewer(dialog, { mode = "pdf", documentHtml = "", signatureHtml: signature = "", dataHtml = "", onDocument = null, id = "doc-viewer", fileName = "", print: printOpt } = {}) {
     const body = unmountViewer(dialog);
     if (!body) return;
     const resolved = VIEWER_MODES.includes(mode) ? mode : "pdf";
     dialog.dataset.docViewerMode = resolved;
+    const printable = printOpt === undefined ? !fileName || PRINTABLE_FILE.test(fileName) : Boolean(printOpt);
     const show = (view) => {
       body.innerHTML = view === "data" ? dataHtml : `${documentHtml}${signature}`;
       body.scrollTop = 0;
       dialog.classList.toggle("e-permits-doc-viewer--data", view === "data");
       if (view !== "data") onDocument?.(body);
+      syncPrint(dialog, printable && view !== "data" && Boolean(printCanvasOf(body)));
       body.dispatchEvent(new Event("scroll"));
     };
     if (resolved !== "both") { show(resolved === "metadata" ? "data" : "document"); return; }

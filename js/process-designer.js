@@ -465,7 +465,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   /* ---------------------------------------------------------------- open / close */
-  async function open(id, { viewOnly = false, forced = "", isNew = false, version = "", keepStack = false } = {}) {
+  async function open(id, { viewOnly = false, readOnly = false, forced = "", isNew = false, version = "", keepStack = false } = {}) {
     performance.mark("pd-open");
     await ensureDb();
     await catalogsReady;
@@ -499,7 +499,10 @@ document.addEventListener("DOMContentLoaded", () => {
     S.redo = [];
     S.mode = "build";
     S.forced = S.openedVersion ? "Versiune anterioară — o poți doar vizualiza." : forced;
-    S.viewOnly = Boolean(viewOnly || S.forced || window.innerWidth < 960);
+    S.viewOnly = Boolean(viewOnly || readOnly || S.forced || window.innerWidth < 960);
+    /* pd-readonly-v1 (2026-12-08, PO: a dossier's process seen from the BO profile): `readOnly` = a viewer, not the
+       designer — no modes, versions, edit tools, view switch or save footer; only zoom / pan / fit / map stay */
+    S.readOnly = Boolean(readOnly);
     if (!S.forced && window.innerWidth < 960) S.forced = "Editarea fluxului e disponibilă pe ecrane de cel puțin 960 px.";
     S.leftOpen = true;
     S.rightOpen = true;
@@ -614,6 +617,7 @@ document.addEventListener("DOMContentLoaded", () => {
     el.status.innerHTML = S.openedVersion ? tag("Versiune anterioară", "neutral") : tag(published ? "Publicat" : "Schiță", published ? "success" : "neutral");
     el.versionLabel.textContent = `v${S.def.version || rec.version}`;
     root.classList.toggle("is-view-only", S.viewOnly);
+    root.classList.toggle("is-read-only", Boolean(S.readOnly));
     root.classList.toggle("is-dirty", S.dirty);
     el.save.disabled = !S.dirty;
     el.cancel.disabled = !S.dirty;
@@ -658,9 +662,10 @@ document.addEventListener("DOMContentLoaded", () => {
   function toolbarArea() {
     const pad = 16;
     const inset = parseFloat(getComputedStyle(root).getPropertyValue("--pd-inset")) || 8;
-    const W = stageRect.width;
+    /* read-only: the layout width (the dialog may still be scaling in when this runs — the rect would be short) */
+    const W = S.readOnly ? el.stage.clientWidth || stageRect.width : stageRect.width;
     let left = pad, right = W - pad;
-    if (W >= 720) {
+    if (W >= 720 && !S.readOnly) {
       left = inset + (S.rail ? RAIL_W : PALETTE_W) + pad;
       if (W >= 960) right = W - inset - (S.rightOpen ? Math.min(PROPS_W, W - inset * 2) : RAIL_W) - pad;
     }
@@ -673,7 +678,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const v = toolbarArea();
     const half = el.toolbar.offsetWidth / 2;
     const inset = v.inset;
-    const x = clamp(v.cx, half + inset, Math.max(half + inset, stageRect.width - half - inset));
+    const W = S.readOnly ? el.stage.clientWidth || stageRect.width : stageRect.width;
+    const x = clamp(v.cx, half + inset, Math.max(half + inset, W - half - inset));
     el.stage.style.setProperty("--pd-toolbar-x", `${Math.round(x)}px`);
   }
   function setMode(mode) {
@@ -4217,8 +4223,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (goto) { selectNodes([goto.dataset.pdGotoNode]); zoomTo(boundsOf([goto.dataset.pdGotoNode]), { maxZoom: 1 }); }
   });
   /* the case engine keeps its own node ids (core/case-flow.js); only ids the definition has are drawn */
-  async function openCase({ flowId = "flux-simplificat-fara-supervizor", label = "", visited = [], current = "", suspended = false } = {}) {
-    await open(flowId, { viewOnly: true, forced: "Traiectoria unui dosar se poate doar vizualiza." });
+  async function openCase({ flowId = "flux-simplificat-fara-supervizor", label = "", visited = [], current = "", suspended = false, readOnly = true } = {}) {
+    await open(flowId, { viewOnly: true, readOnly, forced: "Traiectoria unui dosar se poate doar vizualiza." });
     const has = (id) => S.byId.has(id);
     const stops = [...visited.filter(has), ...(has(current) ? [current] : [])];
     S.trace = { label, current: has(current) ? current : current === "end" ? "end" : "", suspended, path: PM.pathThrough(S.def, stops.length ? stops : current === "end" ? ["end"] : []) };

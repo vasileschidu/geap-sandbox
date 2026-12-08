@@ -21,15 +21,16 @@
   <link rel="stylesheet" href="css/date-picker-views.css?v=dp-select-v1">
   <link rel="stylesheet" href="css/drawer.css?v=notif-drawer-v3">
   <link rel="stylesheet" href="css/notif-drawer.css?v=notif-drawer-v4">
-  <link rel="stylesheet" href="css/e-permits-acte-permisive.css?v=dig-section-gap-v1">
+  <link rel="stylesheet" href="css/e-permits-acte-permisive.css?v=grid-imp-v1">
   <link rel="stylesheet" href="css/doc-preview.css?v=doc-canvas-fill-v1">
   <link rel="stylesheet" href="css/page-reveal.css?v=skeleton-v1">
   <link rel="stylesheet" href="msupport/msupport.css?v=20260925-anon">
   <link rel="stylesheet" href="css/empty-state.css?v=empty-inline-v3">
   <link rel="stylesheet" href="css/form-builder.css?v=row-n-align-v1">
+  <link rel="stylesheet" href="css/grid-import.css?v=grid-imp-v1">
   <!-- gb-v1: Constructor grilă — the full-screen editable-grid builder (js/grid-builder.js) -->
   <link rel="stylesheet" href="css/grid-builder.css?v=adr-grid-v1">
-  <link rel="stylesheet" href="css/process-designer.css?v=fb-prod-v1">
+  <link rel="stylesheet" href="css/process-designer.css?v=pd-readonly-v1">
   <link rel="stylesheet" href="css/ghiseu.css?v=ofc-less-v1">
   <link rel="stylesheet" href="css/bo-dossier-flows.css?v=pps-suplinire-v1">
   <link rel="stylesheet" href="css/registre.css?v=us153-v4">
@@ -43,7 +44,7 @@
   <link rel="stylesheet" href="css/widget.css?v=compare-warn-v1">
   <!-- rpt-v1: Administrare › Rapoarte (Feature 96502 „Constructor de rapoarte”) -->
   <link rel="stylesheet" href="css/rapoarte.css?v=layout-wide-v1">
-  <link rel="stylesheet" href="css/dashboard.css?v=env-sync-panel-v3">
+  <link rel="stylesheet" href="css/dashboard.css?v=dsh-role-scope-v1">
   <link rel="stylesheet" href="css/coding-rules.css?v=nav-icon-fix-v1">
   <link rel="stylesheet" href="css/selection-bar.css?v=registry-header-sticky-v1">
   <link rel="stylesheet" href="css/bulk-action.css?v=bulk-431-v2">
@@ -52,13 +53,14 @@
   <!-- arh-v1: Arhivarea, restaurarea și păstrarea dosarelor (Feature 97300) — js/arhivare.js -->
   <link rel="stylesheet" href="css/arhivare.css?v=arh-nav-icon-v1">
   <link rel="stylesheet" href="css/doc-templates-global.css?v=dtpl-global-v1">
+  <link rel="stylesheet" href="css/clas-import.css?v=clas-imp-v1">
   <!-- rbo-v1: BackOffice › Rapoarte (Feature 96587 „Rapoarte statistice predefinite”) -->
   <link rel="stylesheet" href="css/rapoarte-bo.css?v=layout-wide-v1">
   <!-- calendar-views-v3: „Listă / Calendar · Cronologie” switch (library segmented, compact) -->
   <link rel="stylesheet" href="css/view-switch.css?v=calendar-views-v9">
   <!-- absences-dist-v1: the Alert card (open dossiers after saving an absence) + the absences / distribution glue -->
   <link rel="stylesheet" href="css/alert-card.css?v=cards-radius-20-final">
-  <link rel="stylesheet" href="css/absences.css?v=abs-team-cols-v1">
+  <link rel="stylesheet" href="css/absences.css?v=dist-load-v1">
   <!-- aut-v1: Administrare › Autorități + Subdiviziuni (Feature 89938, US-87…96, US-112) -->
   <link rel="stylesheet" href="css/autoritati.css?v=aut-v18">
   <link rel="stylesheet" href="css/service-clone.css?v=dist-picker-v1">
@@ -91,7 +93,7 @@
   <script src="js/trajectory.js?v=trajectory-phone-even-v1"></script>
   <script src="js/event-timeline.js?v=aud-263-v2"></script>
   <script src="js/sticky-sections.js?v=sticky-sections-v1" defer></script>
-  <script src="js/demo-states.js?v=sync-01c-fix"></script>
+  <script src="js/demo-states.js?v=grid-imp-v1"></script>
   <script src="js/demo-links.js?v=links-v4"></script>
   <script src="js/bo-context.js?v=copy-tu-v2"></script>
   <!-- the working-days engine (Administrare › Calendar), before the shell seeds the dossier deadlines; after
@@ -113,18 +115,19 @@
   <script src="js/input-date-picker.js?v=dp-select-v1" defer></script>
   <script src="msupport/msupport.js?v=20260925-anon" defer></script>
   <!-- Grilă editabilă + Bloc repetabil (FO side, before the FO renderer that dispatches to it) -->
-  <script src="js/fo-grid.js?v=trf-adm-v1" defer></script>
+  <script src="js/grid-import.js?v=grid-imp-v1" defer></script>
+  <script src="js/fo-grid.js?v=grid-imp-v1" defer></script>
   <!-- the act row (FO #intent, Ghișeu, EVO Cabinet) — one renderer, before the FO script that uses it -->
   <script src="js/act-row.js?v=dig-fo-v1" defer></script>
   <script src="js/choice-cards.js?v=choice-cards-v7" defer></script>
   <script src="js/e-permits-acte-permisive.js?v=trf-adm-v1" defer></script>
   <!-- Form Builder (after the FO renderer it shares) -->
-  <script src="js/form-builder.js?v=trf-adm-v1" defer></script>
+  <script src="js/form-builder.js?v=grid-imp-v1" defer></script>
   <!-- Constructor grilă (gb-v1): registers before the builder's DOMContentLoaded attaches it -->
-  <script src="js/grid-builder.js?v=adr-grid-v1" defer></script>
+  <script src="js/grid-builder.js?v=grid-imp-v1" defer></script>
   <script src="core/process-model.js?v=copy-tu-v2" defer></script>
-  <script src="js/process-designer.js?v=fb-prod-v1" defer></script>
-  <script src="js/ghiseu.js?v=trf-adm-v1" defer></script>
+  <script src="js/process-designer.js?v=pd-readonly-v1" defer></script>
+  <script src="js/ghiseu.js?v=doc-print-v1" defer></script>
   <script src="js/arhivare.js?v=trf-adm-v1" defer></script>
   <script src="js/retragere.js?v=rtr-fo-v1" defer></script>
   <script src="js/contestatie.js?v=con-v1" defer></script>
@@ -142,10 +145,10 @@
   <script src="js/kpi-admin.js?v=trf-adm-v1" defer></script>
   <script src="js/widget-charts.js?v=dsh-feature-v1" defer></script>
   <script src="js/config-publish.js?v=arh-pub-v1" defer></script>
-  <script src="js/widget-admin.js?v=trf-adm-v1" defer></script>
+  <script src="js/widget-admin.js?v=dsh-role-scope-v1" defer></script>
   <script src="js/rapoarte-admin.js?v=trf-adm-v1" defer></script>
   <script src="js/rapoarte-admin-p2.js?v=schita-v1" defer></script>
-  <script src="js/dashboard-admin.js?v=schita-v1" defer></script>
+  <script src="js/dashboard-admin.js?v=dsh-role-scope-v1" defer></script>
   <!-- forms-global-v1: Administrare › Formulare globale (Feature 97122, US-331…336) -->
   <script src="js/forms-global.js?v=schita-v1" defer></script>
   <!-- dtpl-global-v1: Administrare › Șabloane globale (Feature 97134, US-337…345) -->
@@ -160,11 +163,11 @@
   <script src="js/permisiuni.js?v=red-rad-v1" defer></script>
   <script src="js/rapoarte-bo.js?v=rbo-clear-v1" defer></script>
   <script src="js/alert-card.js?v=act-alert-card-v2" defer></script>
-  <script src="js/absences.js?v=dist-picker-v1" defer></script>
+  <script src="js/absences.js?v=dist-load-v1" defer></script>
   <script src="js/autoritati.js?v=group-icon-v1" defer></script>
   <!-- svc-clone-v1: Servicii › „Adaugă serviciu” with „Creare cu clonarea setărilor” (US-326) -->
   <script src="js/service-clone.js?v=svc-clone-v2" defer></script>
-  <script src="js/doc-preview.js?v=doc-meta-flat-v1" defer></script>
+  <script src="js/doc-preview.js?v=doc-print-v1" defer></script>
   <script src="js/page-reveal.js?v=skeleton-v1" defer></script>
 </head>
 <body class="e-permits-front-office-page" data-demo-flow="home" data-service-family="acte-permisive" data-service-flow="09-full-flow">
@@ -3714,7 +3717,9 @@
   <script src="js/facet-filter.js?v=dsh-feature-v1"></script>
   <script src="js/sort-sheet.js?v=row-ctl-v5"></script>
   <script src="js/act-view.js?v=records-v2"></script>
-  <script src="js/e-permits-shell.js?v=trf-adm-v1"></script>
+  <script src="js/xlsx-read.js?v=clas-imp-v1"></script>
+  <script src="js/clas-import.js?v=clas-imp-v1"></script>
+  <script src="js/e-permits-shell.js?v=grid-imp-v1"></script>
 
   <!-- Instance switch warning modal -->
   <div class="e-permits-fo-instance-switch-modal" data-fo-instance-switch-modal hidden aria-modal="true" role="dialog" aria-labelledby="fo-instance-switch-title" aria-describedby="fo-instance-switch-description">
