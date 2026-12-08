@@ -965,6 +965,11 @@
   border-radius: calc(var(--border-radius-16, 16px) + var(--hover-surface-outset, 0px));
 }
 
+.ms-method__check {
+  color: var(--color-icon-brand-default, var(--color-text-brand-default, #0058d2));
+  display: inline-flex;
+}
+
 /* inset = the tile radius (16) */
 .ms-methods-phone .ms-method-note {
   margin: 0 var(--spacing-16, 16px);

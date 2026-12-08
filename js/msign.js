@@ -380,7 +380,10 @@
               <span class="e-permits-fo-delivery-option__description" id="ms-method-${k}-line">${esc(m.line)}</span>
             </span>
           </span>
-          <span class="radio radio--small e-permits-fo-delivery-option__radio" aria-hidden="true"><span class="radio-custom"></span></span>
+          ${phone
+            /* phones (user 2026-12-08): the only method = nothing to toggle, so a blue check instead of the radio */
+            ? `<span class="e-permits-fo-delivery-option__radio ms-method__check" aria-hidden="true">${icon("circle-checkmark-filled", 20)}</span>`
+            : '<span class="radio radio--small e-permits-fo-delivery-option__radio" aria-hidden="true"><span class="radio-custom"></span></span>'}
         </label></div>`;
     }).join("");
     /* phones (user 2026-12-08): the one tile stays (selected), no „Alege metoda de semnare” heading; the blue note hangs
