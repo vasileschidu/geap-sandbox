@@ -830,7 +830,8 @@
 @media (max-width: 760px) {
   .ms-done-head .ms-done-check {
     height: calc(var(--spacing-40, 40px) * 2);
-    margin: calc(var(--spacing-20, 20px) * -1) 0 calc(var(--spacing-20, 20px) * -1) calc(var(--spacing-20, 20px) * -1);
+    /* bottom -32 (user: smaller gap to the title) = 20 glow + 12 off the page gap: disc → title 12 */
+    margin: calc(var(--spacing-20, 20px) * -1) 0 calc(var(--spacing-32, 32px) * -1) calc(var(--spacing-20, 20px) * -1);
     width: calc(var(--spacing-40, 40px) * 2);
   }
 }
