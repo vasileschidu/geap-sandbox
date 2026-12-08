@@ -932,6 +932,29 @@
   gap: 0;
 }
 
+/* phones (user 2026-12-08: more compact): ONE row — icon 24 · title + line · radio; padding 16, gaps 12 */
+.ms-methods-phone .ms-method.e-permits-fo-delivery-option {
+  align-items: start;
+  gap: var(--spacing-12, 12px);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding: var(--spacing-16, 16px);
+}
+
+.ms-methods-phone .ms-method__icon {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.ms-methods-phone .ms-method .e-permits-fo-delivery-option__copy {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.ms-methods-phone .ms-method .e-permits-fo-delivery-option__radio {
+  grid-column: 3;
+  grid-row: 1;
+}
+
 .ms-methods-phone .ms-method-note {
   margin: 0 var(--spacing-20, 20px);
 }
