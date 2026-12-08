@@ -849,25 +849,10 @@
           },
           "timeline": {
             "title": "Statutul dosarului",
+            "at": "2026-06-12T13:50",
             "items": [
-              { "title": "Cerere depusă", "text": "Semnată și transmisă către autoritate", "state": "done" },
-              {
-                "title": "Dosar în examinare",
-                "text": "Specialistul analizează dosarul — până la 10 zile lucrătoare",
-                "state": "current",
-                "tag": "Acum"
-              },
-              {
-                "title": "Posibilă solicitare de informații",
-                "text": "Dacă lipsesc date, dosarul poate fi suspendat temporar — vei fi notificat",
-                "state": "todo",
-                "tag": "Opțional"
-              },
-              {
-                "title": "Decizie finală",
-                "text": "Actul permisiv emis apare în EVO Cabinet → Solicitările mele",
-                "state": "todo"
-              }
+              { "title": "Cerere depusă", "text": "Semnată și transmisă către autoritate.", "state": "done" },
+              { "title": "Dosar în examinare", "text": "Termen de examinare: până la 10 zile lucrătoare.", "state": "current" }
             ]
           },
           "action": { "label": "Mergi la Solicitările mele", "href": "cabinet-evo/?view=solicitari" }

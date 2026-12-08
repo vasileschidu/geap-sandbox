@@ -3754,10 +3754,10 @@
        Everything is read from steps[7] in the schema. Reused as-is: the
        form header h1, the payment step's summary card (.e-permits-fo-payment-
        summary + .e-permits-fo-summary-row + the copy-value button), the
-       library .status-tag for "Acum"/"Opțional", the outlined and primary
-       .btn, and the form footer. The case-status tracker and the "Statutul
-       dosarului" timeline are the shared trajectory (js/trajectory.js: horizontal /
-       vertical); the proof-of-filing certificate is the shared document card (foFinishDocHtml). */
+       outlined and primary .btn, and the form footer. The case-status tracker is the
+       shared trajectory (js/trajectory.js, horizontal); "Statutul dosarului" is the shared
+       event timeline (js/event-timeline.js, statut-jurnal-v1); the proof-of-filing
+       certificate is the shared document card (foFinishDocHtml). */
 
     /* US-18: the certificate retry state survives a re-render */
     let frontOfficeCertRetried = false;
@@ -3810,21 +3810,36 @@
         `
         : "";
 
+      /* „Statutul dosarului” = the journal (statut-jurnal-v1, 2026-12-08; user: „the activity-log format, as Jurnal
+         evenimente”): GEAPEventTimeline.listHtml 1:1, the same rule as the EVO Cabinet request „Istoric” — newest first,
+         what happened = „Reușit” (green check) with „8 iulie 2026, 14:00 · who · role”, the step that is open now =
+         „În curs” (blue clock, by the authority). Future steps (state todo) are not log events and are not shown — the
+         horizontal tracker above keeps the path. Items: { title, text, state done | current | todo, user, role, at } */
       const timelineItems = Array.isArray(step.timeline?.items) ? step.timeline.items : [];
-      const tagClass = (item) => (item.state === "current" ? "status-tag--brand is-strong" : "status-tag--neutral is-subtle");
-      const timeline = timelineItems.length
+      const nowIso = () => { const d = new Date(); const p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+      /* a flow with its own demo day (supplement / withdrawal / appeal `today`) passes it as timeline.at: the day + the time now */
+      const filedAt = /^\d{4}-\d{2}-\d{2}$/.test(step.timeline?.at || "") ? `${step.timeline.at}${nowIso().slice(10)}` : step.timeline?.at || nowIso();
+      const summaryValue = (...labels) => rows.find((row) => labels.includes(row.label))?.value || "";
+      const subject = frontOfficeSelectedSubject;
+      const applicant = {
+        user: subject?.representative?.name || (subject?.type === "PF" ? subject?.name : "") || frontOfficeSchema?.authenticatedUser?.name || subject?.name || "",
+        role: /mpower/i.test(subject?.scenario || "") ? "Reprezentant MPower" : "Solicitant"
+      };
+      const authorityParts = String(summaryValue("Autoritatea", "Autoritatea emitentă") || "").split(" / ");
+      const authority = { user: authorityParts[0] || "", role: authorityParts[1] || summaryValue("Subdiviziunea emitentă") || "" };
+      const events = timelineItems
+        .filter((item) => item.state === "done" || item.state === "current")
+        .map((item) => {
+          const done = item.state === "done";
+          const who = done ? applicant : authority;
+          return { at: item.at || filedAt, type: item.title || "", status: done ? "Reușit" : "În curs", user: item.user ?? who.user, role: item.user ? item.role || "" : item.role ?? who.role, detail: item.text || "" };
+        })
+        .reverse();
+      const timeline = events.length && window.GEAPEventTimeline
         ? `
           <section class="e-permits-fo-finish__section" aria-labelledby="fo-finish-timeline-title">
             <h2 class="e-permits-fo-finish__section-title" id="fo-finish-timeline-title">${esc(step.timeline.title || "Statutul dosarului")}</h2>
-            ${window.GEAPTrajectory?.html({
-              layout: "vertical",
-              steps: timelineItems.map((item) => ({
-                label: item.title || "",
-                state: item.state || "todo",
-                meta: item.text || "",
-                tagHtml: item.tag ? `<span class="status-tag status-tag--small ${tagClass(item)}">${esc(item.tag)}</span>` : ""
-              }))
-            }) || ""}
+            ${window.GEAPEventTimeline.listHtml(events)}
           </section>
         `
         : "";
@@ -5243,9 +5258,6 @@
         delete finish.action;
         if (finish.document) finish.document = { ...finish.document, text: `Dovada depunerii cererii. A fost trimisă și la ${data.email}`, link: "", href: "" };
         if (Array.isArray(finish.summary?.rows)) finish.summary.rows.push({ label: "Rezultatul se trimite la", value: data.email });
-        const items = finish.timeline?.items || [];
-        const last = items[items.length - 1];
-        if (last) last.text = `Actul permisiv emis se trimite la ${data.email}.`;
       }
       return next;
     }
@@ -6288,9 +6300,9 @@
           { label: "Autoritatea", value: [service?.authority, dosar.subdivision].filter(Boolean).join(" / ") },
           { label: "Informații trimise", value: supplementLongDay(today) || "—" }
         ] },
-        timeline: { title: "Statutul dosarului", items: [
-          { title: "Informații trimise", text: "Semnate prin MSign și transmise autorității", state: "done" },
-          { title: "Examinare reluată", text: "Specialistul verifică datele actualizate; termenul de examinare se recalculează", state: "current", tag: "Acum" },
+        timeline: { title: "Statutul dosarului", at: today, items: [
+          { title: "Informații trimise", text: "Semnate prin MSign și transmise autorității.", state: "done" },
+          { title: "Examinare reluată", text: "Specialistul verifică datele actualizate; termenul de examinare se recalculează.", state: "current" },
           { title: "Decizie", text: ctx ? postprocessResultText(ctx) : "Autoritatea emite decizia", state: "todo" }
         ] }
       }] });
@@ -6570,10 +6582,10 @@
           ...(frontOfficeWd.reason ? [{ label: "Motivul retragerii", value: frontOfficeWd.reason }] : []),
           { label: "Regimul taxei", value: withdrawFeeText() }
         ] },
-        timeline: { title: "Statutul dosarului", items: [
-          { title: "Cerere retrasă", text: "Semnată prin MSign", state: "done" },
-          { title: "Dosar închis", text: "Automat, fără acțiunea autorității; actul permisiv nu se emite", state: "done" },
-          { title: "Notificare trimisă", text: "Prin MNotify, ție și autorității emitente", state: "done" }
+        timeline: { title: "Statutul dosarului", at: today, items: [
+          { title: "Cerere retrasă", text: "Semnată prin MSign.", state: "done" },
+          { title: "Dosar închis", text: "Automat, fără acțiunea autorității; actul permisiv nu se emite.", state: "done", user: "SIA GEAP" },
+          { title: "Notificare trimisă", text: "Prin MNotify, ție și autorității emitente.", state: "done", user: "SIA GEAP" }
         ] }
       }] }, { target: body.querySelector("[data-fo-withdraw-finish]"), titleId: "fo-withdraw-title" });
     }
@@ -6820,10 +6832,10 @@
           { label: "Data depunerii", value: supplementLongDay(today) || "—" },
           { label: "Documente justificative", value: names.length ? names.join(", ") : "Fără documente" }
         ] },
-        timeline: { title: "Statutul dosarului", items: [
-          { title: "Contestație depusă", text: "Semnată prin MSign", state: "done" },
-          { title: "Dosar de contestație creat", text: `Legat de dosarul ${dosar.nr}; statutul acestuia nu se schimbă`, state: "done" },
-          { title: "Examinare", text: "Autoritatea examinează contestația; decizia vine prin MNotify și în EVO Cabinet", state: "todo" }
+        timeline: { title: "Statutul dosarului", at: today, items: [
+          { title: "Contestație depusă", text: "Semnată prin MSign.", state: "done" },
+          { title: "Dosar de contestație creat", text: `Legat de dosarul ${dosar.nr}; statutul acestuia nu se schimbă.`, state: "done", user: "SIA GEAP" },
+          { title: "Contestație în examinare", text: "Decizia vine prin MNotify și în EVO Cabinet.", state: "current" }
         ] }
       }] }, { target: body.querySelector("[data-fo-appeal-finish]"), titleId: "fo-appeal-title" });
     }
@@ -7088,8 +7100,8 @@
           { label: "Documente însoțitoare", value: [...digFileNames("dig-copie"), ...digFileNames("dig-anexe")].join(", ") || "—" }
         ] },
         timeline: { title: "Statutul dosarului", items: [
-          { title: "Cerere depusă", text: "Semnată prin MSign", state: "done" },
-          { title: "În validare", text: "Autoritatea verifică actul după copia scanată. Între timp poți iniția pe act postprocesele permise; se examinează după decizie", state: "todo" },
+          { title: "Cerere depusă", text: "Semnată prin MSign.", state: "done" },
+          { title: "În validare", text: "Autoritatea verifică actul după copia scanată. Între timp poți iniția pe act postprocesele permise; se examinează după decizie.", state: "current" },
           { title: "Înscriere în registru", text: "La confirmare, actul devine „Valabil” și se înscrie în Registrul actelor permisive; primești notificarea prin MNotify", state: "todo" }
         ] }
       }] }, { target: body.querySelector("[data-fo-dig-finish]"), titleId: "fo-dig-title" });
@@ -7574,9 +7586,9 @@
           { label: "Autoritatea", value: [service.authority, act.subdivision].filter(Boolean).join(" / ") },
           { label: "Termenul de examinare", value: days ? `${days} ${days === 1 ? "zi lucrătoare" : "zile lucrătoare"} de la eliberarea Certificatului Constatator` : "conform pașaportului serviciului" }
         ] },
-        timeline: { ...(base.timeline || {}), title: "Statutul dosarului", items: [
-          { title: "Cerere depusă", text: "Semnată prin MSign și transmisă autorității", state: "done" },
-          { title: "Dosar în examinare", text: days ? `Termen: ${days} ${days === 1 ? "zi lucrătoare" : "zile lucrătoare"}` : "Autoritatea examinează cererea", state: "current", tag: "Acum" },
+        timeline: { ...(base.timeline || {}), title: "Statutul dosarului", at: "", items: [
+          { title: "Cerere depusă", text: "Semnată prin MSign și transmisă autorității.", state: "done" },
+          { title: "Dosar în examinare", text: days ? `Termen de examinare: ${days} ${days === 1 ? "zi lucrătoare" : "zile lucrătoare"}.` : "Autoritatea examinează cererea.", state: "current" },
           { title: "Decizie", text: postprocessResultText(ctx), state: "todo" }
         ] }
       };

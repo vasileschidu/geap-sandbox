@@ -2,7 +2,7 @@
    Reference: Figma GEAP 2.0 aHgwVwiNCOSOqbMhMjjUOj 9709:1137 (BO dossier „Traiectoria dosarului”).
    CSS in css/trajectory.css; documented in components.md › „Trajectory (traiectoria dosarului) —
    one component”. Used by: BO dossier (Traiectoria dosarului), eKYC session (Plan de verificare,
-   Traseul reviziei), FO finish (tracker + Statutul dosarului, also post-process), EVO Cabinet
+   Traseul reviziei), FO finish (tracker, also post-process; „Statutul dosarului” = GEAPEventTimeline since statut-jurnal-v1), EVO Cabinet
    (Stadiul solicitării).
 
    GEAPTrajectory.html({ steps, layout, bare, label, className, callout }) → HTML
