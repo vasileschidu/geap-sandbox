@@ -5868,11 +5868,16 @@
     /* the whole „Ce vrei să soliciți?” screen body — FO #intent and the Ghișeu request window (2026-10-15):
        header (title + „<label> <name> · Schimbă”), optional notice, „Solicitare nouă”, „sau”, the acts list
        (rows from foActRowHtml) or the shared empty state */
-    function foIntentHtml({ title = "Ce vrei să soliciți?", titleId = "fo-intent-title", subjectLabel = "Solicitant", subjectName = "", subjectMeta = "", changeAttrs = "data-fo-back-choice", noticeHtml = "", newRequest = {}, newAttrs = "data-fo-intent-new", separator = "sau", actsTitle = "Acte emise pentru acest serviciu", actsId = "fo-intent-acts-title", rowsHtml = "", emptyTitle = "Nu ai acte emise pentru serviciul dat", emptyAttrs = "data-fo-intent-empty", listHeadHtml = "", digitize = null } = {}) {
+    function foIntentHtml({ title = "Ce vrei să soliciți?", titleId = "fo-intent-title", subjectLabel = "Solicitant", subjectName = "", subjectMeta = "", changeAttrs = "data-fo-back-choice", noticeHtml = "", newRequest = {}, newAttrs = "data-fo-intent-new", separator = "sau", actsTitle = "Acte emise pentru acest serviciu", actsId = "fo-intent-acts-title", rowsHtml = "", emptyTitle = "Nu ai acte emise pentru serviciul dat", emptyAttrs = "data-fo-intent-empty", listHeadHtml = "", digitize = null, serviceName = "" } = {}) {
       const esc = escapeFrontOfficeHtml;
       return `
         <header class="e-permits-fo-intent__header">
           <h1 id="${esc(titleId)}" tabindex="-1">${esc(title)}</h1>
+          ${serviceName
+            /* intent-service-v1 (PO 2026-12-04, „cum cunosc la ce serviciu sunt?”): arriving from Cabinet the service is
+               named on its own line, in the subject style, above the applicant */
+            ? `<p class="e-permits-fo-intent__subject e-permits-fo-intent__service"><span class="e-permits-fo-intent__subject-label">Serviciul</span><span class="e-permits-fo-intent__subject-name">${esc(serviceName)}</span></p>`
+            : ""}
           <p class="e-permits-fo-intent__subject">
             <span class="e-permits-fo-intent__subject-label">${esc(subjectLabel)}</span>
             <span class="e-permits-fo-intent__subject-name">${esc(subjectName)}</span>
@@ -5922,6 +5927,7 @@
 
       body.innerHTML = foIntentHtml({
         title: config.title,
+        serviceName: frontOfficeSchema?.service?.title || "",
         subjectLabel: config.subjectLabel || "Solicitant",
         subjectName: subject.name,
         newRequest: config.newRequest || {},

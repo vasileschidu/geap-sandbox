@@ -16833,6 +16833,12 @@ a.e-permits-fo-lib-item__title:is(:hover, :focus) {
   gap: var(--spacing-12, 12px);
 }
 
+/* intent-service-v1: „Serviciul …” sits right above „Solicitant … · Schimbă” as one meta block (the 32-high Schimbă
+   row already pads itself, so the header gap 12 is pulled in by 8) */
+.e-permits-fo-intent__header .e-permits-fo-intent__service {
+  margin-bottom: calc(var(--spacing-8, 8px) * -1);
+}
+
 .e-permits-fo-intent__header h1 {
   color: var(--color-text-base-default, #121212);
   font-size: var(--type-heading-h2-font-size, 32px);
