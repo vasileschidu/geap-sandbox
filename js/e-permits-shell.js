@@ -5327,6 +5327,9 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   /* one person = one two-line option: name · „N dosare în examinare · Norma 80%” · Small tags (amber „Fără competență”
      when the competence is „Nu” — still selectable, AC-18; neutral absence tag — the option is unavailable, AC-17) */
+  /* dist-load-v1 (Alexandru, 2026-11-10: „vizualiza încărcătura per specialist, similar cu distribuirea automată”): the
+     meta says the dossiers in work, the right side ends with the „Încărcarea echipei” load (meter + „24 h / 140”, the
+     shared GEAPAbsences markup), and the list is sorted like the automatic choice: lowest load first, absent last */
   const distOption = (person) => ({
     codeless: true,
     code: person.id,
@@ -5339,14 +5342,12 @@ document.addEventListener("DOMContentLoaded", () => {
       person.loadHtml || ""
     ].join("")
   });
+  const distByLoad = (a, b) => (Boolean(a.absenta) - Boolean(b.absenta)) || ((a.incarcare ?? a.load) - (b.incarcare ?? b.load)) || a.nume.localeCompare(b.nume, "ro");
   /* the searchable list with the two-line options (window.GEAPFormRender.comboboxHtml = the FO CAEM combobox);
      inRow: a field of the redistribution transfer row (its error drawn under the whole row) */
   const caseCombo = (key, label, people, { required = false, placeholder = "Alege specialistul", hint = "", inRow = false } = {}) => window.GEAPFormRender?.comboboxHtml?.({
     id: `case-${key}`, label, required, placeholder, float: true,
     searchLabel: "Caută după nume",
-  /* dist-load-v1 (Alexandru, 2026-11-10: „vizualiza încărcătura per specialist, similar cu distribuirea automată”): the
-     meta says the dossiers in work, the right side ends with the „Încărcarea echipei” load (meter + „24 h / 140”, the
-     shared GEAPAbsences markup), and the list is sorted like the automatic choice: lowest load first, absent last */
     emptyTitle: "Niciun specialist găsit", emptyText: "Caută după nume sau prenume.",
     options: people.slice().sort(distByLoad).map(distOption),
     value: caseDraft.values[key] || "",
@@ -5358,7 +5359,6 @@ document.addEventListener("DOMContentLoaded", () => {
   /* „16 noiembrie 2026, 14:05” */
   const distStamp = (iso) => `${formatLongDate(iso.slice(0, 10))}, ${iso.slice(11, 16)}`;
 
-  const distByLoad = (a, b) => (Boolean(a.absenta) - Boolean(b.absenta)) || ((a.incarcare ?? a.load) - (b.incarcare ?? b.load)) || a.nume.localeCompare(b.nume, "ro");
   const CASE_REVIEW_INSTITUTIONS = ["Agenția Națională pentru Siguranța Alimentelor", "Inspectoratul General pentru Situații de Urgență", "Agenția de Mediu", "Inspectoratul de Stat în Construcții"];
 
   const renderCaseForm = (row) => {

@@ -7607,6 +7607,9 @@
       "bulk-424-06": dos(SUP, "#unassigned", seqOf(pickRows(6), barAct("distribute"), combo("sp2"), submit, cont)),
       "bulk-424-06a": dos(SPEC, "#unassigned", seqOf(pickRows(3), barAct("distribute"))),
       "bulk-424-07": denied(DIR, "distribuire"),
+      /* dist-load-v1 (Alexandru, 2026-11-10): the bulk „Specialist desemnat” list open — each specialist with the dossiers in
+         work + the „Încărcarea echipei” load (meter + „h / max”), lowest load first, absent last */
+      "bulk-424-02a": dos(SUP, "#unassigned", seqOf(pickRows(3), barAct("distribute"), async (h) => { await h.click(`${MODAL} #case-specialist`); await h.find("#case-specialist-menu:not([hidden]) .e-permits-fo-caem__option"); await h.wait(300); })),
 
       /* ---- US-425 Redistribuirea multiplă (Dosarele subdiviziunii) */
       "bulk-425-01": dos(SUP, "#subdivision-cases", pickRows(3)),
@@ -7664,9 +7667,6 @@
       "bulk-430-05": reg(ADMIN, seqOf(pick(PUSH_OK), barAct("push"), pushFill(), blur, submit, toast)),
       "bulk-430-06": reg(ADMIN, seqOf(pick([...PUSH_OK, ...PUSH_BAD]), barAct("push"), pushFill(), blur, submit, cont), { ["bulk-alt-flux"]: "D-2026-004575", ["bulk-eroare"]: "D-2026-004526" }),
       "bulk-430-07": denied(SUP, "transfer"),
-      /* dist-load-v1 (Alexandru, 2026-11-10): the bulk „Specialist desemnat” list open — each specialist with the dossiers in
-         work + the „Încărcarea echipei” load (meter + „h / max”), lowest load first, absent last */
-      "bulk-424-02a": dos(SUP, "#unassigned", seqOf(pickRows(3), barAct("distribute"), async (h) => { await h.click(`${MODAL} #case-specialist`); await h.find("#case-specialist-menu:not([hidden]) .e-permits-fo-caem__option"); await h.wait(300); })),
 
       /* ---- trf-adm-v1 (2026-12-08): PO Alexandru's 5 questions on GEAP 16995:109663 (US-430 AC-04 / AC-11 / AC-15, panel
          US-195), answered in the UI. 01 selection bar „Transfer administrativ (3)” (like „Arhivează (N)”) · 02 the panel:
