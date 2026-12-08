@@ -1431,6 +1431,10 @@
       list.style.width = `${Math.round(width)}px`;
       list.style.maxHeight = `${Math.round(maxHeight)}px`;
       list.style.zIndex = "10000";
+      /* dist-menu-min-v1: a CSS min-width wider than the field (two-line person options in a half-width field):
+         the menu grows to it, kept inside the viewport */
+      const grown = list.offsetWidth;
+      if (grown > width) list.style.left = `${Math.round(Math.max(viewportGap, Math.min(left, window.innerWidth - grown - viewportGap)))}px`;
       if (openUp) {
         list.style.top = "auto";
         list.style.bottom = `${Math.round(window.innerHeight - rect.top + menuGap)}px`;

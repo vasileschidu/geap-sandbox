@@ -174,6 +174,18 @@
   gap: var(--spacing-16, 16px);
 }
 
+/* dist-menu-min-v1: the person list of a transfer-row field (half width) opens at the width of the other
+   distribution pickers, so the name and the load meter never overlap; phones keep the field width */
+.e-permits-case-transfer__row .e-permits-fo-caem__menu.is-floating {
+  min-width: calc(12 * var(--spacing-48, 48px));
+}
+
+@media (max-width: 760px) {
+  .e-permits-case-transfer__row .e-permits-fo-caem__menu.is-floating {
+    min-width: 0;
+  }
+}
+
 .e-permits-case-term {
   display: flex;
   flex-direction: column;
