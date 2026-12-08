@@ -367,12 +367,6 @@
      card hidden in a mobile browser; disabled tiles tried 2026-12-07, back to hidden) */
   function methodsHtml() {
     const phone = isPhone();
-    /* phones (user 2026-12-08): one method = nothing to choose, so no „Alege metoda de semnare” and no tile; only the
-       note why, with „Nu ai semnătură electronică?” under it — the mobile-signature part follows directly */
-    if (phone) return `<section class="ms-section" aria-label="Metoda de semnare">
-        ${notice("info", "Pe telefon poți semna doar cu semnătura mobilă. Cu tokenul USB sau cu buletinul semnezi de pe calculator.")}
-        <button class="link link-primary link-md ms-link-btn" type="button" aria-haspopup="dialog" data-ms-nosig>Nu ai semnătură electronică?</button>
-      </section>`;
     const keys = phone ? ["mobile"] : ["mobile", "token", "card"];
     const sel = phone ? "mobile" : S.method;
     const tiles = keys.map((k) => {
@@ -389,6 +383,16 @@
           <span class="radio radio--small e-permits-fo-delivery-option__radio" aria-hidden="true"><span class="radio-custom"></span></span>
         </label></div>`;
     }).join("");
+    /* phones (user 2026-12-08): the one tile stays (selected), no „Alege metoda de semnare” heading; the blue note hangs
+       under the tile (the trajectory's hanging callout: inset = tile radius, square top corners), then the link */
+    if (phone) return `<section class="ms-section ms-methods-phone" aria-label="Metoda de semnare">
+        <fieldset class="ms-options ms-methods is-single">
+          <legend class="u-visually-hidden">Metoda de semnare</legend>
+          ${tiles}
+        </fieldset>
+        <div class="ms-method-note">${notice("info", "Pe telefon poți semna doar cu semnătura mobilă. Cu tokenul USB sau cu buletinul semnezi de pe calculator.")}</div>
+        <button class="link link-primary link-md ms-link-btn" type="button" aria-haspopup="dialog" data-ms-nosig>Nu ai semnătură electronică?</button>
+      </section>`;
     return section("", `
         <div class="ms-section__head">
           <h2 class="ms-section__title" id="ms-method-title">Alege metoda de semnare</h2>
@@ -398,7 +402,6 @@
           <legend class="u-visually-hidden">Metoda de semnare</legend>
           ${tiles}
         </fieldset>
-        ${phone ? notice("info", "Pe telefon poți semna doar cu semnătura mobilă. Cu tokenul USB sau cu buletinul semnezi de pe calculator.") : ""}
 `, { id: "ms-method-title" });
   }
 

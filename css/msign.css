@@ -926,6 +926,26 @@
   border-radius: calc(var(--border-radius-20, 20px) + var(--hover-surface-outset, 0px));
 }
 
+/* phones: the note hangs from the single tile like the trajectory's callout (css e-permits-acte-permisive „under the
+   trajectory the callout hangs”): no gap, inset = the tile radius 20, square top corners, compact 12 / 16 */
+.ms-methods-phone {
+  gap: 0;
+}
+
+.ms-methods-phone .ms-method-note {
+  margin: 0 var(--spacing-20, 20px);
+}
+
+.ms-methods-phone .ms-method-note .message {
+  border-radius: 0 0 var(--border-radius-20, 20px) var(--border-radius-20, 20px);
+  padding: var(--spacing-12, 12px) var(--spacing-16, 16px);
+}
+
+.ms-methods-phone .ms-link-btn {
+  align-self: flex-start;
+  margin-top: var(--spacing-16, 16px);
+}
+
 .ms-method.e-permits-fo-delivery-option:hover {
   background: var(--color-background-base-default, #fff);
 }
