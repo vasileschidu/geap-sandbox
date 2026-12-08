@@ -4688,3 +4688,8 @@ For any „research how other products do it” step, search Mobbin (mcp__mobbin
 - 2026-12-08 · bulk-check-title-v1 (PO on 17017:119645): a check step after „Confirmă” must not repeat the form's „Confirmi …?” title
   — give each dialog step its own title (`words.check` „Verificarea dosarelor selectate”).
 - 2026-12-08 · facet behind „Mai multe”: `ekFacet` only moves the chip inline, no popover — click `[data-filter-facet=<key>]` after it.
+- 2026-12-08 · trf-adm-v1 (PO's 5 questions on US-430 in Figma 16995:109663): most of the asked UI already existed (bulk-430) — screenshot the
+  existing states first, then only change the answered points. A per-action deviation from the shared bulk dialog = an opt-in cfg flag
+  (`back`, `noneReasons: false`), never a fork; returning to a form step needs the host's state object (pushForm) so bind redraws the values.
+- 2026-12-08 · capture.mjs without `--states` runs EVERY fo- state (minutes, moved to background) — never call it for `--help`. A caller's
+  „as bulk-429-04” reference may not match the screen (it HAS a table) — follow the explicit rule, report the mismatch.

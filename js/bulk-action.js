@@ -21,7 +21,10 @@
              run(item, values) → "" | error, submitLabel, submitIcon, danger, okLabel, successText(n), tone,
              resultTitle, after(results, values), demoReason, resultLink (false = toast without „Vezi rezultatul”),
              words: { one, many, col, list, selOne, selMany, warning, none, leftOne, leftMany, out, each, check } — the item noun
-             (default dossiers; bulk-431 acts: „Acte selectate”, „Act”, „Următoarele acte nu corespund …”) }
+             (default dossiers; bulk-431 acts: „Acte selectate”, „Act”, „Următoarele acte nu corespund …”),
+             back (true = „Renunță” in the warning returns to the form, the values kept — the host's bind redraws them),
+             noneReasons (false = the none step shows only the message + „Închide”, no table) }
+      trf-adm-v1 (2026-12-08, PO GEAP 16995:109663 on US-430): the transfer uses back + noneReasons: false.
    3. Every item is processed separately (an error never stops the others) and logged by the host's run (Jurnal + audit).
    Direct calls: #bulk/<slug> → the host list when the role has the right, else „Acces interzis” (hosts give `routes`).
    Demo switches: ?bulk-neeligibil=<id,…> (changed meanwhile → the action's demoReason) · ?bulk-eroare=<id,…> (the
@@ -99,7 +102,7 @@
   }
   const reasonsHtml = (bad) => { const w = words(); return table(w.out, [w.col, "Motiv"], bad.map(({ it, why }) => `<tr><td>${nrCell(it)}</td><td>${textCell(why)}</td></tr>`).join("")); };
 
-  function render(step) {
+  function render(step, { back = false } = {}) {
     S.step = step;
     const c = S.cfg;
     let title = c.title;
@@ -121,7 +124,7 @@
     } else if (step === "none") {
       title = w.check;
       body = `${A().renderNotice?.("warning", esc(w.none), { role: "alert" }) || `<p>${esc(w.none)}</p>`}
-        ${reasonsHtml(S.bad)}`;
+        ${c.noneReasons === false ? "" : reasonsHtml(S.bad)}`;
       footer = btn("Închide", "data-bulk-close");
     } else {
       const done = S.results.filter((r) => !r.err).length;
@@ -143,7 +146,9 @@
     if (scroller) scroller.scrollTop = 0;
     if (step === "form") c.bind?.(root());
     requestAnimationFrame(() => {
-      const target = step === "form"
+      const target = step === "form" && back
+        ? root()?.querySelector("[data-bulk-submit]")
+        : step === "form"
         ? (c.focus && root()?.querySelector(c.focus)) || root()?.querySelector("[data-bulk-submit]")
         : root()?.querySelector("[data-bulk-continue], [data-bulk-close]");
       target?.focus({ preventScroll: true });
@@ -204,6 +209,8 @@
       return;
     }
     if (t.closest("[data-bulk-continue]")) { execute(); return; }
+    /* trf-adm-v1: „Renunță” of the warning goes back to the form (values kept) when the host asks for it */
+    if (t.closest("[data-bulk-close]") && S.step === "warning" && S.cfg.back) { render("form", { back: true }); return; }
     if (t.closest("[data-bulk-close]")) G().closeModal?.();
   });
 

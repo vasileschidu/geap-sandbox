@@ -7478,6 +7478,19 @@
       "bulk-430-06": reg(ADMIN, seqOf(pick([...PUSH_OK, ...PUSH_BAD]), barAct("push"), pushFill(), blur, submit, cont), { ["bulk-alt-flux"]: "D-2026-004575", ["bulk-eroare"]: "D-2026-004526" }),
       "bulk-430-07": denied(SUP, "transfer"),
 
+      /* ---- trf-adm-v1 (2026-12-08): PO Alexandru's 5 questions on GEAP 16995:109663 (US-430 AC-04 / AC-11 / AC-15, panel
+         US-195), answered in the UI. 01 selection bar „Transfer administrativ (3)” (like „Arhivează (N)”) · 02 the panel:
+         Nr. dosar · Procesul / Etapa curentă · Termenul curent above „Transferă la etapa”, stages differ → nothing marked ·
+         02a all at „Examinarea dosarului” → marked · 03 „Verificarea dosarelor selectate” in the same dialog after
+         „Transferă dosarele” (AC-10 / AC-11) · 04 „Renunță” → back in the panel, values kept · 05 none eligible (AC-15):
+         only the message + „Închide” */
+      "trf-adm-01": reg(ADMIN, pick(PUSH_OK)),
+      "trf-adm-02": reg(ADMIN, seqOf(pick(PUSH_OK), barAct("push"))),
+      "trf-adm-02a": reg(ADMIN, seqOf(pick(PUSH_OK.slice(0, 2)), barAct("push"))),
+      "trf-adm-03": reg(ADMIN, seqOf(pick([...PUSH_OK, ...PUSH_BAD]), barAct("push"), pushFill(), blur, submit), { ["bulk-alt-flux"]: "D-2026-004575", ["bulk-versiune"]: "D-2026-004604" }),
+      "trf-adm-04": reg(ADMIN, seqOf(pick([...PUSH_OK, ...PUSH_BAD]), barAct("push"), pushFill(), blur, submit, async (h) => { await h.click(`${MODAL} [data-bulk-close]`, "Renunță"); await h.find(`${MODAL} [data-bulk-submit]`); await h.wait(300); document.querySelector(`${MODAL} input[name="reg-push-step"]:checked`)?.scrollIntoView({ block: "start" }); await h.wait(200); }), { ["bulk-alt-flux"]: "D-2026-004575", ["bulk-versiune"]: "D-2026-004604" }),
+      "trf-adm-05": reg(ADMIN, seqOf(pick(PUSH_OK), barAct("push"), pushFill(), blur, submit), { ["bulk-versiune"]: PUSH_OK.join(",") }),
+
       /* ---- US-431 Modificarea multiplă a statutului actelor (Registrul actelor permisive) + US-324 one act (row ⋮).
          01 bar · 02 dialog filled · 03 warning (one already „Suspendat”) · 04 none eligible · 05 toast + tags ·
          06 no right (direct #bulk/statut-acte) · 06a no right in the register (no checkboxes) · 07 row ⋮ · 08 one act ·

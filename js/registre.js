@@ -2249,7 +2249,7 @@
                 <input class="radio-input" type="radio" name="reg-push-step" value="${st.id}"${F.step === st.id ? " checked" : ""}>
                 <span class="radio-custom" aria-hidden="true"></span>
                 <span class="radio-texts">
-                  <span class="radio-label">${esc(st.name)}${st.id === current && !F.bulk ? ` ${tag("Etapa curentă", "brand")}` : ""}</span>
+                  <span class="radio-label">${esc(st.name)}${st.id === (F.bulk ? F.common : current) ? ` ${tag("Etapa curentă", "brand")}` : ""}</span>
                   <span class="radio-description">${esc(st.kind === "final" ? "Etapă finală" : `${st.role} · termen ${plural(st.term, "zi", "zile")}`)}</span>
                 </span>
               </label>`).join("")}
@@ -2537,7 +2537,12 @@
   });
 
   /* US-430: the bulk transfer — the Push Case form (same fields, same handlers) inside the bulk dialog; the list shows
-     „Procesul curent / Etapa curentă” per dossier (AC-04); the steps follow the first selected dossier's flow (AC-05) */
+     „Procesul / Etapa curentă” per dossier (AC-04); the steps follow the first selected dossier's flow (AC-05).
+     trf-adm-v1 (2026-12-08, PO GEAP 16995:109663, 5 questions): (1) the selected dossiers = the bulk table Nr. dosar ·
+     Procesul / Etapa curentă · Termenul curent, above „Transferă la etapa”; (2) „Etapa curentă” is marked only when every
+     selected dossier is at that step; (3) the eligibility check is a step of the same dialog and „Renunță” returns to the
+     form with the values kept; (4) „Transfer administrativ (N)” in the selection bar like „Arhivează (N)”; (5) none
+     eligible = only the message + „Închide” */
   function openBulkPush(def, rows) {
     const B = window.GEAPBulkAction;
     if (!B || !rows.length) return;
@@ -2546,8 +2551,12 @@
     pushForm = {
       kind: def.id, rowId: first.id, bulk: true, step: "", reason: "", blocks: { status: false, sub: false, term: false },
       status: first.src.status, role: first.actorRol || "Specialist", authority: "ANSP", subdivision: first.src.subdiviziune, termMode: "auto", manualDate: "",
-      errors: {}, notice: "", host: null
+      errors: {}, notice: "", host: null,
+      /* the step every selected dossier is at (marked as „Etapa curentă”), else "" — nothing marked */
+      common: ""
     };
+    const atSteps = new Set(rows.map((row) => (row.src.status === "schita" ? "" : STATUS_STEP[row.src.status] || "")));
+    if (atSteps.size === 1) pushForm.common = [...atSteps][0];
     const stepNow = (row) => stepOf(STATUS_STEP[row.src.status])?.name || "—";
     B.open({
       key: "push",
@@ -2557,9 +2566,11 @@
       lead: "Fiecare dosar eligibil se transferă separat la etapa aleasă, cu același motiv și aceleași modificări suplimentare, și continuă pe versiunea fluxului cu care a fost examinat. Nicio notificare nu se trimite.",
       items: rows.map((row) => ({ id: row.id, nr: row.nr, serviciu: row.serviciu, row })),
       columns: [
-        ["Serviciu", (it) => `<span data-cell-tooltip="${esc(it.serviciu)}">${esc(it.serviciu)}</span>`],
-        ["Procesul curent / Etapa curentă", (it) => { const p = processOf(it.row); const text = it.row.src.status === "schita" ? "Fără proces pornit" : `${p.name} ${p.version} / ${stepNow(it.row)}`; return `<span data-cell-tooltip="${esc(text)}">${esc(text)}</span>`; }]
+        ["Procesul / Etapa curentă", (it) => { const p = processOf(it.row); const text = it.row.src.status === "schita" ? "Fără proces pornit" : `${p.name} ${p.version} / ${stepNow(it.row)}`; return `<span data-cell-tooltip="${esc(text)}">${esc(text)}</span>`; }],
+        ["Termenul curent", (it) => esc(longDate(it.row.src.termenExaminare) || "—")]
       ],
+      back: true,
+      noneReasons: false,
       fieldsHtml: '<div class="e-permits-bulk__fields" data-reg-push-host></div>',
       focus: 'input[name="reg-push-step"]',
       bind: (box) => {
