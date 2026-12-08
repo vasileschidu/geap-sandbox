@@ -697,6 +697,11 @@
 .e-permits-dsh-grid.e-permits-dsh-scope-row {
   margin-bottom: var(--spacing-16, 16px);
 }
+/* dsh-scope-hug-v1 (user 2026-12-08 „too much top / bottom padding”): the summary row is not on the 36-unit widget grid —
+   its tiles hug the title + number (card padding only), no 9-unit cell height with the content floated in the middle */
+.e-permits-dsh-grid.e-permits-dsh-scope-row { grid-auto-rows: auto; }
+.e-permits-dsh-grid.e-permits-dsh-scope-row > .e-permits-dsh-tile { grid-row: auto; }
+.e-permits-dsh-grid.e-permits-dsh-scope-row > .e-permits-dsh-tile > .e-permits-wid-card { height: auto; }
 
 /* dsh-refresh-v1: right of the title row = „Actualizează” (library secondary Small) with the meta under it, both right-aligned */
 .e-permits-dsh-view__side {

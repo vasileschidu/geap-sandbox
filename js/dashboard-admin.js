@@ -2322,7 +2322,9 @@
       badges: a.tag ? [tag(a.tag, a.tone)] : [],
       meta: a.meta.map(esc),
       rowAttrs: `tabindex="0" data-dsh-alert-open="${esc(a.id)}" aria-label="${esc(`${a.title}${a.tag ? `, ${a.tag.toLocaleLowerCase("ro")}` : ""} — deschide lista`)}"`,
-      actionsHtml: `<button class="btn btn-strict btn-sm btn-icon-only" type="button" aria-label="Ascunde alerta: ${esc(a.title)}" data-tooltip-label="Ascunde alerta" data-dsh-alert-hide="${esc(a.id)}">${icon("cross-small", 16)}</button>`
+      /* dsh-alert-close-v1 (user 2026-12-08 „a proper ×”): the row's dismiss = the row-action icon button (library neutral Small
+         32, grey at rest like the row ⋮) with the library close glyph (cross-large 16, as .modal-close), not a thin cross-small */
+      actionsHtml: `<button class="btn btn-neutral btn-sm btn-icon-only e-permits-dsh-alert__close" type="button" aria-label="Ascunde alerta: ${esc(a.title)}" data-tooltip-label="Ascunde alerta" data-dsh-alert-hide="${esc(a.id)}">${icon("cross-large", 16)}</button>`
     }));
     return A().renderStackedList?.("Alerte active", [{ label: "", items }], { meta: plural(list.length, "alertă", "alerte"), className: "e-permits-dsh-alerts" }) || "";
   }
