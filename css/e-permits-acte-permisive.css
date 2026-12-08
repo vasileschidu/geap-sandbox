@@ -16885,6 +16885,12 @@ a.e-permits-fo-lib-item__title:is(:hover, :focus) {
   display: flex;
 }
 
+/* dig-steps-v1: the digitization steps sit in the FO request layout (stepper left, .e-permits-fo-form); the step's
+   blocks keep the S4 column rhythm (24 apart, as .e-permits-fo-intent__inner) */
+.e-permits-fo-dig__panel {
+  gap: var(--spacing-24, 24px);
+}
+
 /* ---- new request card ---- */
 .e-permits-fo-intent-new {
   align-items: center;

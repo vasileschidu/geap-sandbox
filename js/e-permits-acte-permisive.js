@@ -6993,10 +6993,93 @@
       });
       return out;
     }
-    function renderFrontOfficeDig() {
+    /* dig-steps-v1 (PO 2026-12-08: „show the steps as the full flow”): the steps of the digitization = the FO request step
+       navigation 1:1 — the sidebar stepper (renderStepperFromSchema markup, states is-completed / is-active / todo) and the
+       phone „Pasul n din N” bar, in the .e-permits-fo-request layout. Own hooks (data-fo-dig-step / data-fo-dig-progress):
+       data-fo-step and data-fo-mobile-progress are queried unscoped by the full flow. The service step only when the
+       holder chose the service here (?digitalizare=1). auth / closed / none are no steps = the plain S4 column. */
+    const DIG_STEPS = [
+      { key: "service", label: "Serviciul" },
+      { key: "form", label: "Datele actului" },
+      { key: "docs", label: "Acte necesare" },
+      { key: "sign", label: "Verificare și semnare" },
+      { key: "done", label: "Finalizare" }
+    ];
+    const digSteps = () => DIG_STEPS.filter((step) => step.key !== "service" || frontOfficeDigParam === "1");
+    function digLayout(phase) {
+      const screen = frontOfficeDigScreen;
+      const stepped = digSteps().some((step) => step.key === phase);
+      const mode = stepped ? "steps" : "plain";
+      if (screen.dataset.foDigLayout !== mode) {
+        screen.dataset.foDigLayout = mode;
+        screen.className = `${stepped ? "e-permits-fo-request" : "e-permits-fo-intent"} e-permits-fo-supplement`;
+        screen.innerHTML = stepped ? `
+          <div class="e-permits-fo-mobile-progress" aria-live="polite" data-fo-dig-progress>
+            <div class="e-permits-fo-mobile-progress__row">
+              <span class="e-permits-fo-mobile-progress__label" data-fo-dig-progress-label></span>
+              <span class="e-permits-fo-mobile-progress__count">Pasul <span data-fo-dig-progress-current>1</span> din <span data-fo-dig-progress-total>1</span></span>
+            </div>
+            <div class="e-permits-fo-mobile-progress__bar" aria-hidden="true"><span></span></div>
+          </div>
+          <div class="e-permits-fo-request__inner">
+            <aside class="e-permits-fo-request__sidebar" aria-label="Pașii cererii">
+              <nav class="e-permits-fo-stepper" aria-label="Pași"><ol data-fo-dig-steps></ol></nav>
+            </aside>
+            <div class="e-permits-fo-form"><div class="e-permits-fo-step-panel e-permits-fo-dig__panel" data-fo-dig-body></div></div>
+          </div>` : '<div class="e-permits-fo-intent__inner" data-fo-dig-body></div>';
+      }
+      if (stepped) renderDigSteps(phase);
+    }
+    function renderDigSteps(phase) {
+      const esc = escapeFrontOfficeHtml;
+      const steps = digSteps();
+      const current = Math.max(0, steps.findIndex((step) => step.key === phase));
+      const list = frontOfficeDigScreen.querySelector("[data-fo-dig-steps]");
+      if (list) list.innerHTML = steps.map((step, index) => {
+        const active = index === current;
+        const number = index + 1;
+        /* as the full flow: the done and the current steps open on click; the next ones are not reachable yet */
+        const available = index <= current;
+        return `
+          <li class="e-permits-fo-stepper__item${active ? " is-active" : ""}${index < current ? " is-completed" : ""}" ${active ? 'aria-current="step"' : ""} data-fo-dig-step="${step.key}">
+            <span class="e-permits-fo-stepper__connector" aria-hidden="true"></span>
+            <span class="e-permits-fo-stepper__row" ${available ? `role="button" tabindex="0" aria-label="Deschide pasul ${number}: ${esc(step.label)}"` : 'aria-disabled="true"'}>
+              <span class="e-permits-fo-stepper__number">
+                <span class="e-permits-fo-stepper__number-text">${number}</span>
+                <svg class="icon e-permits-fo-stepper__check" width="16" height="16" aria-hidden="true">
+                  <use href="assets/icons/sprite.svg#icon-checkmark-small"></use>
+                </svg>
+              </span>
+              <span class="e-permits-fo-stepper__label">${esc(step.label)}</span>
+            </span>
+          </li>`;
+      }).join("");
+      const bar = frontOfficeDigScreen.querySelector("[data-fo-dig-progress]");
+      if (!bar) return;
+      bar.style.setProperty("--fo-mobile-progress-current", String(current + 1));
+      bar.style.setProperty("--fo-mobile-progress-total", String(steps.length));
+      bar.querySelector("[data-fo-dig-progress-label]").textContent = steps[current].label;
+      bar.querySelector("[data-fo-dig-progress-current]").textContent = String(current + 1);
+      bar.querySelector("[data-fo-dig-progress-total]").textContent = String(steps.length);
+      requestAnimationFrame(() => { if (bar.offsetHeight) document.documentElement.style.setProperty("--fo-step-bar-height", `${bar.offsetHeight}px`); });
+    }
+    /* a step of the strip (back only — later steps are aria-disabled): keep what was typed / attached, then that step */
+    function digGoStep(key) {
       const body = frontOfficeDigScreen?.querySelector("[data-fo-dig-body]");
+      if (!body || key === frontOfficeDig.phase) { focusFrontOfficeDig(); return; }
+      if (frontOfficeDig.phase === "form") frontOfficeDig.values = { ...frontOfficeDig.values, ...digReadValues(body) };
+      digKeepFiles();
+      frontOfficeDig.phase = key;
+      frontOfficeDig.notice = "";
+      if (key === "done") renderFrontOfficeDigFinish(); else renderFrontOfficeDig();
+      focusFrontOfficeDig();
+    }
+    function renderFrontOfficeDig() {
       const DG = digRule();
-      if (!body || !DG) return;
+      if (!frontOfficeDigScreen || !DG) return;
+      digLayout(frontOfficeDig.phase);
+      const body = frontOfficeDigScreen.querySelector("[data-fo-dig-body]");
+      if (!body) return;
       const esc = escapeFrontOfficeHtml;
       const card = (tone, title, text) => window.GEAPAlertCard?.html({ tone, title, text, role: "alert", id: "fo-dig-alert", sprite: "assets/icons/sprite.svg", className: "e-permits-fo-supp-alert" }) || "";
       const backFooter = foStepFooterHtml({ customHtml: `<a class="btn btn-primary e-permits-fo-finish__cta" href="${esc(digCabinetUrl())}" data-fo-dig-cabinet><span>Mergi la Acte permisive</span></a>` });
@@ -7049,7 +7132,7 @@
           <footer class="e-permits-fo-form__footer e-permits-fo-form__footer--actions-only">
             <div class="e-permits-fo-form__actions">
               <div class="e-permits-fo-form__actions-primary e-permits-fo-form__actions-primary--sign">
-                <button class="btn btn-neutral btn-icon-only e-permits-fo-back-button" type="button" aria-label="Înapoi la datele actului" data-fo-dig-prev>
+                <button class="btn btn-neutral btn-icon-only e-permits-fo-back-button" type="button" aria-label="Înapoi la acte necesare" data-fo-dig-prev>
                   <svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-arrow-left"></use></svg>
                 </button>
                 <button class="btn btn-badge btn-badge--primary btn-badge--msign e-permits-fo-sign-button" type="button" data-fo-dig-sign${signer ? ` aria-description="${esc(`Semnează ca ${signer}`)}"` : ""}>
@@ -7062,19 +7145,27 @@
         body.querySelectorAll("[data-fo-doc-field='dig-review'] .e-permits-fo-doc-attached-item__remove").forEach((el) => el.remove());
         return;
       }
-      /* form (AC-05…AC-14) */
+      /* dig-steps-v1: the scanned copy (required, AC-13) + the annexes (optional, AC-14) = the step „Acte necesare” */
+      if (phase === "docs") {
+        body.innerHTML = `
+          ${digHeaderHtml("Acte necesare")}
+          ${DG.DOCS.map(digDocField).join("")}
+          ${foStepFooterHtml({ backAttrs: "data-fo-dig-prev", backLabel: "Înapoi la datele actului", nextLabel: "Continuă", nextAttrs: "data-fo-dig-docs-next" })}`;
+        return;
+      }
+      /* form (AC-05…AC-12) */
       const read = (id, label, value) => readonlyFieldHtml({ id, label, value, span: 6 });
       body.innerHTML = `
         ${digHeaderHtml("Digitalizarea actului emis pe hârtie", foUi().renderNotice?.("info", "<strong>Declară datele exact cum apar pe actul de hârtie.</strong> Temeiul legal și datele specifice ale actului le completează autoritatea la examinare. Actul pe hârtie rămâne valabil.") || "")}
         ${digFormSection("fo-dig-service-title", "Serviciul", `<div class="e-permits-fo-form__section-body">${read("fo-dig-svc", "Serviciul", service.title)}${read("fo-dig-auth-name", "Autoritatea emitentă", service.authorityName)}</div>`)}
         ${digFormSection("fo-dig-act-title", "Datele actului", `<div class="e-permits-fo-form__section-body">${DG.fields(service, frontOfficeDig.values, { prefix: digPrefix() }).map(stepFieldHtml).join("")}</div>`)}
         ${digFormSection("fo-dig-holder-title", "Titularul", digHolderHtml())}
-        ${DG.DOCS.map(digDocField).join("")}
         ${foStepFooterHtml({ backAttrs: "data-fo-dig-back", backLabel: frontOfficeDigParam === "1" ? "Înapoi la alegerea serviciului" : "Înapoi", nextLabel: "Continuă", nextAttrs: "data-fo-dig-next" })}`;
       window.GEAPFormRender?.bind(body);
     }
     /* done (AC-16): the FO Finalizare in this column — the new dossier, channel Online */
     function renderFrontOfficeDigFinish() {
+      digLayout("done");
       const body = frontOfficeDigScreen?.querySelector("[data-fo-dig-body]");
       const DG = digRule();
       const service = frontOfficeDig.service;
@@ -7151,11 +7242,24 @@
       first?.focus({ preventScroll: true });
       first?.scrollIntoView({ block: "center" });
     }
+    /* the step rows are role=button spans (as the full flow): Enter / Space open them */
+    frontOfficeDigScreen?.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const row = event.target.closest("[data-fo-dig-step] .e-permits-fo-stepper__row[role='button']");
+      if (!row) return;
+      event.preventDefault();
+      digGoStep(row.closest("[data-fo-dig-step]").dataset.foDigStep);
+    });
     frontOfficeDigScreen?.addEventListener("click", (event) => {
       const body = frontOfficeDigScreen.querySelector("[data-fo-dig-body]");
       const DG = digRule();
       const remove = event.target.closest("[data-fo-doc-field^='dig-'] .e-permits-fo-doc-attached-item__remove");
-      if (remove && frontOfficeDig.phase === "form") {
+      const stepRow = event.target.closest("[data-fo-dig-step] .e-permits-fo-stepper__row");
+      if (stepRow) {
+        if (stepRow.getAttribute("aria-disabled") !== "true") digGoStep(stepRow.closest("[data-fo-dig-step]").dataset.foDigStep);
+        return;
+      }
+      if (remove && frontOfficeDig.phase === "docs") {
         const field = remove.closest("[data-fo-doc-field]");
         remove.closest(".e-permits-fo-file-item")?.remove();
         field?.classList.remove("is-full");
@@ -7196,12 +7300,19 @@
         return;
       }
       if (event.target.closest("[data-fo-dig-next]")) {
-        digKeepFiles();
         const values = digReadValues(body);
         frontOfficeDig.values = values;
-        const scan = digFileNames("dig-copie").length > 0;
-        const errors = DG.validate(values, { scan, service: frontOfficeDig.service });
+        const errors = DG.validate(values, { scan: true, service: frontOfficeDig.service });
         if (errors.length) { digShowErrors(body, errors); return; }
+        frontOfficeDig.phase = "docs";
+        renderFrontOfficeDig();
+        focusFrontOfficeDig();
+        return;
+      }
+      /* dig-steps-v1: „Acte necesare” → the copy is required (AC-13) */
+      if (event.target.closest("[data-fo-dig-docs-next]")) {
+        digKeepFiles();
+        if (!digFileNames("dig-copie").length) { digShowErrors(body, [{ key: "scan", msg: DG.REQUIRED }]); return; }
         frontOfficeDig.phase = "sign";
         frontOfficeDig.notice = "";
         renderFrontOfficeDig();
@@ -7209,7 +7320,8 @@
         return;
       }
       if (event.target.closest("[data-fo-dig-prev]")) {
-        frontOfficeDig.phase = "form";
+        if (frontOfficeDig.phase === "docs") digKeepFiles();
+        frontOfficeDig.phase = frontOfficeDig.phase === "docs" ? "form" : "docs";
         frontOfficeDig.notice = "";
         renderFrontOfficeDig();
         focusFrontOfficeDig();

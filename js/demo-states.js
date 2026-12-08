@@ -7114,7 +7114,10 @@
       await foDate("dig-emitere", "18/05/2020")(h); await foDate("dig-valabil", "17/12/2026")(h);
     };
     const foNext = async (h) => { await h.click("[data-fo-dig-next]"); await h.wait(400); };
-    const toSign = async (h) => { await foFill(h); await foUpload("dig-copie", "copia-ASF-0315-2020.pdf")(h); await foNext(h); await h.find("[data-fo-dig-sign]"); };
+    /* dig-steps-v1: „Datele actului” → „Acte necesare” → „Verificare și semnare” */
+    const toDocs = async (h) => { await foFill(h); await foNext(h); await h.find("[data-fo-dig-docs-next]"); };
+    const docsNext = async (h) => { await h.click("[data-fo-dig-docs-next]"); await h.wait(400); };
+    const toSign = async (h) => { await toDocs(h); await foUpload("dig-copie", "copia-ASF-0315-2020.pdf")(h); await docsNext(h); await h.find("[data-fo-dig-sign]"); };
     const sign = async (h) => { await toSign(h); await h.click("[data-fo-dig-sign]"); await h.find("[data-fo-dig-finish] h1"); await h.wait(300); };
     /* Cabinet */
     const settle = async (h) => { await h.find("[data-sm-profile] [data-cab-profile-header]"); await h.wait(400); };
@@ -7158,8 +7161,9 @@
       "dig-10": { page: CAB, params: { view: "acte" }, ready: "[data-cab-card], [data-cab-digitize]", run: async (h) => { await h.wait(500); } },
       "dig-10a": { page: CAB, params: { view: "acte", ["dig-permisa"]: "0" }, ready: "[data-cab-card]", run: async (h) => { await h.wait(500); } },
       /* US-415 FrontOffice: 11 the service choice (AC-02) · 11a none chosen · 11b before MPass (AC-01) · 12 the form, service
-         prefilled (AC-04…08, AC-12) · 12a one subdivision = read-only (AC-07) · 12b required + copy missing (AC-10 / AC-13) ·
-         12c „Valabil până la” before „Data emiterii” (AC-11) · 12d filled + the copy (AC-14) · 13 Verificare și semnare
+         prefilled (AC-04…08, AC-12) · 12a one subdivision = read-only (AC-07) · 12b required fields missing (AC-10) ·
+         12c „Valabil până la” before „Data emiterii” (AC-11) · 12d step „Acte necesare” with the copy + an annex (AC-14) ·
+         12e „Acte necesare” without the copy (AC-13; dig-steps-v1: the act data and the documents are two steps) · 13 Verificare și semnare
          (AC-15) · 13a MSign error · 14 „Dosarul a fost depus cu succes.” (AC-16) · 15 the service does not allow it
          (US-414 AC-05) · 16 „Ce vrei să soliciți?” = „Digitalizează un act istoric” next to „Solicitare nouă” (AC-03) ·
          16a no «Digitalizare permisă» = only „Solicitare nouă” */
@@ -7169,8 +7173,9 @@
       "dig-12": fo("09"),
       "dig-12a": fo("10"),
       "dig-12b": fo("09", foNext),
-      "dig-12c": fo("09", async (h) => { await foFill(h); await foDate("dig-valabil", "01/01/2019")(h); await foUpload("dig-copie", "copia-ASF-0315-2020.pdf")(h); await foNext(h); }),
-      "dig-12d": fo("09", async (h) => { await foFill(h); await foUpload("dig-copie", "copia-ASF-0315-2020.pdf")(h); await foUpload("dig-anexe", "anexa-1-planul-incaperilor.pdf")(h); }),
+      "dig-12c": fo("09", async (h) => { await foFill(h); await foDate("dig-valabil", "01/01/2019")(h); await foNext(h); }),
+      "dig-12d": fo("09", async (h) => { await toDocs(h); await foUpload("dig-copie", "copia-ASF-0315-2020.pdf")(h); await foUpload("dig-anexe", "anexa-1-planul-incaperilor.pdf")(h); }),
+      "dig-12e": fo("09", async (h) => { await toDocs(h); await docsNext(h); }),
       "dig-13": fo("09", toSign),
       "dig-13a": fo("09", async (h) => { await toSign(h); await h.click("[data-fo-dig-sign]"); await h.find("[data-fo-dig-status]"); await h.wait(200); }, { msign: "eroare" }),
       "dig-14": fo("09", sign),

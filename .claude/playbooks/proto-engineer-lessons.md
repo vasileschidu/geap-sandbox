@@ -4674,3 +4674,8 @@ For any „research how other products do it” step, search Mobbin (mcp__mobbin
 - 2026-12-08 · statut-jurnal-v1: FO „Statutul dosarului” (vertical trajectory) → `GEAPEventTimeline.listHtml` in ONE place (`renderFrontOfficeStep7FromSchema`) = every FO
   confirmation follows. Mapping = the Cabinet request „Istoric” rule: done → „Reușit”, open step → „În curs” (authority), `todo` dropped (tracker keeps the path).
   Trap: each flow has its own demo day (`today`) — pass it as `timeline.at` or the stamp contradicts the summary; a spread base timeline (post-process) inherits `at`.
+- 2026-12-08 · dig-steps-v1 (PO: digitization „does not show the steps as the full flow”): a side flow gets the FO step navigation by
+  switching its screen to `.e-permits-fo-request` (mobile progress as DIRECT child + `__inner` › sidebar stepper + `.e-permits-fo-form`) with
+  the `renderStepperFromSchema` markup under OWN hooks — `data-fo-step` / `data-fo-mobile-progress` are queried unscoped by the full flow.
+- 2026-12-08 · dig-steps-v1: splitting one screen into two steps breaks every demo state that uploaded/validated on it — add a `toDocs`
+  helper, move uploads to the new step, add one error state for the moved validation (dig-12e); probe step-back data retention via CDP.
