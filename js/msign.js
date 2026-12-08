@@ -367,6 +367,12 @@
      card hidden in a mobile browser; disabled tiles tried 2026-12-07, back to hidden) */
   function methodsHtml() {
     const phone = isPhone();
+    /* phones (user 2026-12-08): one method = nothing to choose, so no „Alege metoda de semnare” and no tile; only the
+       note why, with „Nu ai semnătură electronică?” under it — the mobile-signature part follows directly */
+    if (phone) return `<section class="ms-section" aria-label="Metoda de semnare">
+        ${notice("info", "Pe telefon poți semna doar cu semnătura mobilă. Cu tokenul USB sau cu buletinul semnezi de pe calculator.")}
+        <button class="link link-primary link-md ms-link-btn" type="button" aria-haspopup="dialog" data-ms-nosig>Nu ai semnătură electronică?</button>
+      </section>`;
     const keys = phone ? ["mobile"] : ["mobile", "token", "card"];
     const sel = phone ? "mobile" : S.method;
     const tiles = keys.map((k) => {
@@ -702,7 +708,7 @@
     const one = S.integration || signable().length === 1;
     const lead = S.integration
       ? `${esc(S.integration.system)} ți-a trimis un document spre semnare. Verifică-l, apoi semnează-l.`
-      : "Alege cum semnezi și confirmă semnarea.";
+      : isPhone() ? "Completează datele semnăturii mobile și confirmă semnarea." : "Alege cum semnezi și confirmă semnarea.";
     return `${header(one ? "Semnează documentul" : "Semnează documentele", lead)}
       ${signDocsBlock()}
       ${actionHtml()}`;
