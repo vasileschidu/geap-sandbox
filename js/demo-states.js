@@ -4121,6 +4121,9 @@
         "rtr-fo-01e": fo(NR.sud),
         "rtr-fo-02": fo(NR.fresh, toSign),
         "rtr-fo-02a": fo(NR.fresh, async (h) => { await toSign(h); await h.click("[data-fo-withdraw-sign]"); await h.find("[data-fo-withdraw-status]"); await h.wait(200); }, { msign: "eroare" }),
+        /* rtr-steps-v1: the stepper's done step 1 opened from „Verificare și semnare” — the typed reason is kept
+           (phones: the „Pasul n din N” bar has no rows → the ← back button) */
+        "rtr-fo-02b": fo(NR.fresh, async (h) => { await toSign(h); const row = document.querySelector('[data-fo-withdraw-step="form"] .e-permits-fo-stepper__row'); if (row && row.getClientRects().length) await h.click('[data-fo-withdraw-step="form"] .e-permits-fo-stepper__row'); else await h.click("[data-fo-withdraw-prev]"); await h.find("#fo-rtr-reason"); await h.wait(300); }),
         "rtr-fo-03": fo(NR.fresh, sign),
         "rtr-fo-04": fo(NR.fresh, null, { ["rtr-semnare"]: "d-fresh" }),
         "rtr-fo-04a": fo(NR.gara, null, { ["rtr-continuare"]: "d-gara" }),

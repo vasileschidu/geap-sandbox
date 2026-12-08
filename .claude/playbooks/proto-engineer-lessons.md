@@ -4681,6 +4681,8 @@ For any „research how other products do it” step, search Mobbin (mcp__mobbin
   helper, move uploads to the new step, add one error state for the moved validation (dig-12e); probe step-back data retention via CDP.
 - 2026-12-08 · lei-label-v1 (PO Ramona): user-facing currency = „lei”; a regex pass that skips quoted `"MDL"` literals catches the
   static strings, but every `${x.currency}` display needs `window.GEAPCurrencyLabel` (shell) — grep `currency)`/`currency}` after the pass.
+- 2026-12-08 · flow-steps-v1: a 2nd side flow wanting the dig stepper → extract `foFlowLayout` / `renderFoFlowSteps(screen, hook, steps,
+  phase, { locked })`, never copy; when replacing a block by line range, diff the OLD text first (a later commit had changed `digSteps`).
 - 2026-12-08 · env-sync-row-menu-v1: moving row buttons into `renderRowActions` menus breaks demo helpers that clicked the buttons
   directly (`[data-sync-publish]` now inside a hidden fixed menu) — open the row ⋮ first (`rowMenu(id)`), search the item unscoped.
 - 2026-12-08 · bulk-check-title-v1 (PO on 17017:119645): a check step after „Confirmă” must not repeat the form's „Confirmi …?” title

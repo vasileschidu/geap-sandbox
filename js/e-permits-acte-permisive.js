@@ -6495,9 +6495,36 @@
           ${frontOfficeSelectedSubject?.name ? `<p class="e-permits-fo-intent__subject"><span class="e-permits-fo-intent__subject-label">Solicitant</span><span class="e-permits-fo-intent__subject-name">${esc(frontOfficeSelectedSubject.name)}</span></p>` : ""}
         </header>`;
     }
+    /* rtr-steps-v1 (2026-12-08, PO): the withdrawal shows the full-flow step navigation, as the digitization (flow-steps-v1:
+       sidebar stepper + phone „Pasul n din N”); done steps open back and keep the typed reason, later steps are
+       aria-disabled; after signing (Finalizare) the steps are locked — the request is withdrawn. Not withdrawable /
+       denied / unknown = no steps, the plain S4 column. */
+    /* a service without a reason field (withdrawal.reason = exclus) names the first step after what it shows: the request */
+    const wdSteps = () => [
+      { key: "form", label: withdrawCfg().reason === "exclus" ? "Cererea" : "Motivul retragerii" },
+      { key: "sign", label: "Verificare și semnare" },
+      { key: "done", label: "Finalizare" }
+    ];
+    function withdrawLayout(phase) {
+      const stepped = withdrawStatus() === "open";
+      foFlowLayout(frontOfficeWithdrawScreen, "withdraw", stepped);
+      if (stepped) renderFoFlowSteps(frontOfficeWithdrawScreen, "withdraw", wdSteps(), phase, { locked: phase === "done" });
+    }
+    function withdrawGoStep(key) {
+      if (frontOfficeWd.phase === "done" || key === frontOfficeWd.phase) { focusFrontOfficeWithdraw(); return; }
+      /* keep what was typed without validating it (the check runs on „Continuă”) */
+      const field = frontOfficeWithdrawScreen.querySelector("#fo-rtr-reason");
+      if (frontOfficeWd.phase === "form" && field) frontOfficeWd.reason = field.value?.trim?.() ?? frontOfficeWd.reason;
+      frontOfficeWd.phase = key;
+      frontOfficeWd.notice = "";
+      renderFrontOfficeWithdraw();
+      focusFrontOfficeWithdraw();
+    }
     function renderFrontOfficeWithdraw() {
-      const body = frontOfficeWithdrawScreen?.querySelector("[data-fo-withdraw-body]");
-      if (!body || !frontOfficeWd.data) return;
+      if (!frontOfficeWithdrawScreen || !frontOfficeWd.data) return;
+      withdrawLayout(frontOfficeWd.phase);
+      const body = frontOfficeWithdrawScreen.querySelector("[data-fo-withdraw-body]");
+      if (!body) return;
       const esc = escapeFrontOfficeHtml;
       const R = window.GEAPRetragere;
       const { dosar } = frontOfficeWd.data;
@@ -6565,6 +6592,7 @@
     }
     /* done: the FO Finalizare, in this column (renderFrontOfficeStep7FromSchema target) */
     function renderFrontOfficeWithdrawFinish() {
+      withdrawLayout("done");
       const body = frontOfficeWithdrawScreen?.querySelector("[data-fo-withdraw-body]");
       const { dosar, service, today } = frontOfficeWd.data;
       const href = withdrawCabinetUrl({ retras: dosar.id, motiv: frontOfficeWd.reason }, `#dosar/${dosar.id}`);
@@ -6610,9 +6638,22 @@
       frontOfficeWithdrawScreen?.querySelector(selector)?.focus({ preventScroll: true });
       scrollFrontOfficeStepToTop();
     }
+    /* the step rows are role=button spans (as the full flow): Enter / Space open them */
+    frontOfficeWithdrawScreen?.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const row = event.target.closest("[data-fo-withdraw-step] .e-permits-fo-stepper__row[role='button']");
+      if (!row) return;
+      event.preventDefault();
+      withdrawGoStep(row.closest("[data-fo-withdraw-step]").dataset.foWithdrawStep);
+    });
     frontOfficeWithdrawScreen?.addEventListener("click", (event) => {
       const R = window.GEAPRetragere;
       const body = frontOfficeWithdrawScreen.querySelector("[data-fo-withdraw-body]");
+      const stepRow = event.target.closest("[data-fo-withdraw-step] .e-permits-fo-stepper__row");
+      if (stepRow) {
+        if (stepRow.getAttribute("aria-disabled") !== "true") withdrawGoStep(stepRow.closest("[data-fo-withdraw-step]").dataset.foWithdrawStep);
+        return;
+      }
       if (event.target.closest("[data-fo-withdraw-back]")) {
         window.location.href = withdrawCabinetUrl({}, frontOfficeWd.data?.dosar ? `#dosar/${frontOfficeWd.data.dosar.id}` : "");
         return;
@@ -7014,42 +7055,42 @@
     /* dig-one-service-v1 (user 2026-12-08, PO comment on dig-11b): only ONE service allows digitization = nothing to
        choose, the form opens with it prefilled and there is no „Serviciul” step */
     const digSteps = () => DIG_STEPS.filter((step) => step.key !== "service" || (frontOfficeDigParam === "1" && digRule().allowedServices().length > 1));
-    function digLayout(phase) {
-      const screen = frontOfficeDigScreen;
-      const stepped = digSteps().some((step) => step.key === phase);
+    /* flow-steps-v1 (2026-12-08): the step navigation of a FO side flow (digitization dig-steps-v1, withdrawal rtr-steps-v1)
+       = ONE layout: the .e-permits-fo-request shell (phone „Pasul n din N” bar + sidebar stepper + .e-permits-fo-form panel)
+       with own hooks data-fo-<hook>-* (data-fo-step / data-fo-mobile-progress are queried unscoped by the full flow).
+       foFlowLayout(screen, hook, stepped) swaps the plain S4 column and the stepped shell; renderFoFlowSteps draws the
+       renderStepperFromSchema markup (done / current clickable back, later steps aria-disabled; locked = only the current). */
+    function foFlowLayout(screen, hook, stepped) {
       const mode = stepped ? "steps" : "plain";
-      if (screen.dataset.foDigLayout !== mode) {
-        screen.dataset.foDigLayout = mode;
-        screen.className = `${stepped ? "e-permits-fo-request" : "e-permits-fo-intent"} e-permits-fo-supplement`;
-        screen.innerHTML = stepped ? `
-          <div class="e-permits-fo-mobile-progress" aria-live="polite" data-fo-dig-progress>
-            <div class="e-permits-fo-mobile-progress__row">
-              <span class="e-permits-fo-mobile-progress__label" data-fo-dig-progress-label></span>
-              <span class="e-permits-fo-mobile-progress__count">Pasul <span data-fo-dig-progress-current>1</span> din <span data-fo-dig-progress-total>1</span></span>
-            </div>
-            <div class="e-permits-fo-mobile-progress__bar" aria-hidden="true"><span></span></div>
+      if (screen.dataset.foFlowLayout === mode) return;
+      screen.dataset.foFlowLayout = mode;
+      screen.className = `${stepped ? "e-permits-fo-request" : "e-permits-fo-intent"} e-permits-fo-supplement`;
+      screen.innerHTML = stepped ? `
+        <div class="e-permits-fo-mobile-progress" aria-live="polite" data-fo-${hook}-progress>
+          <div class="e-permits-fo-mobile-progress__row">
+            <span class="e-permits-fo-mobile-progress__label" data-fo-${hook}-progress-label></span>
+            <span class="e-permits-fo-mobile-progress__count">Pasul <span data-fo-${hook}-progress-current>1</span> din <span data-fo-${hook}-progress-total>1</span></span>
           </div>
-          <div class="e-permits-fo-request__inner">
-            <aside class="e-permits-fo-request__sidebar" aria-label="Pașii cererii">
-              <nav class="e-permits-fo-stepper" aria-label="Pași"><ol data-fo-dig-steps></ol></nav>
-            </aside>
-            <div class="e-permits-fo-form"><div class="e-permits-fo-step-panel e-permits-fo-dig__panel" data-fo-dig-body></div></div>
-          </div>` : '<div class="e-permits-fo-intent__inner" data-fo-dig-body></div>';
-      }
-      if (stepped) renderDigSteps(phase);
+          <div class="e-permits-fo-mobile-progress__bar" aria-hidden="true"><span></span></div>
+        </div>
+        <div class="e-permits-fo-request__inner">
+          <aside class="e-permits-fo-request__sidebar" aria-label="Pașii cererii">
+            <nav class="e-permits-fo-stepper" aria-label="Pași"><ol data-fo-${hook}-steps></ol></nav>
+          </aside>
+          <div class="e-permits-fo-form"><div class="e-permits-fo-step-panel e-permits-fo-dig__panel" data-fo-${hook}-body></div></div>
+        </div>` : `<div class="e-permits-fo-intent__inner" data-fo-${hook}-body></div>`;
     }
-    function renderDigSteps(phase) {
+    function renderFoFlowSteps(screen, hook, steps, phase, { locked = false } = {}) {
       const esc = escapeFrontOfficeHtml;
-      const steps = digSteps();
       const current = Math.max(0, steps.findIndex((step) => step.key === phase));
-      const list = frontOfficeDigScreen.querySelector("[data-fo-dig-steps]");
+      const list = screen.querySelector(`[data-fo-${hook}-steps]`);
       if (list) list.innerHTML = steps.map((step, index) => {
         const active = index === current;
         const number = index + 1;
         /* as the full flow: the done and the current steps open on click; the next ones are not reachable yet */
-        const available = index <= current;
+        const available = locked ? active : index <= current;
         return `
-          <li class="e-permits-fo-stepper__item${active ? " is-active" : ""}${index < current ? " is-completed" : ""}" ${active ? 'aria-current="step"' : ""} data-fo-dig-step="${step.key}">
+          <li class="e-permits-fo-stepper__item${active ? " is-active" : ""}${index < current ? " is-completed" : ""}" ${active ? 'aria-current="step"' : ""} data-fo-${hook}-step="${step.key}">
             <span class="e-permits-fo-stepper__connector" aria-hidden="true"></span>
             <span class="e-permits-fo-stepper__row" ${available ? `role="button" tabindex="0" aria-label="Deschide pasul ${number}: ${esc(step.label)}"` : 'aria-disabled="true"'}>
               <span class="e-permits-fo-stepper__number">
@@ -7062,14 +7103,19 @@
             </span>
           </li>`;
       }).join("");
-      const bar = frontOfficeDigScreen.querySelector("[data-fo-dig-progress]");
+      const bar = screen.querySelector(`[data-fo-${hook}-progress]`);
       if (!bar) return;
       bar.style.setProperty("--fo-mobile-progress-current", String(current + 1));
       bar.style.setProperty("--fo-mobile-progress-total", String(steps.length));
-      bar.querySelector("[data-fo-dig-progress-label]").textContent = steps[current].label;
-      bar.querySelector("[data-fo-dig-progress-current]").textContent = String(current + 1);
-      bar.querySelector("[data-fo-dig-progress-total]").textContent = String(steps.length);
+      bar.querySelector(`[data-fo-${hook}-progress-label]`).textContent = steps[current].label;
+      bar.querySelector(`[data-fo-${hook}-progress-current]`).textContent = String(current + 1);
+      bar.querySelector(`[data-fo-${hook}-progress-total]`).textContent = String(steps.length);
       requestAnimationFrame(() => { if (bar.offsetHeight) document.documentElement.style.setProperty("--fo-step-bar-height", `${bar.offsetHeight}px`); });
+    }
+    function digLayout(phase) {
+      const stepped = digSteps().some((step) => step.key === phase);
+      foFlowLayout(frontOfficeDigScreen, "dig", stepped);
+      if (stepped) renderFoFlowSteps(frontOfficeDigScreen, "dig", digSteps(), phase);
     }
     /* a step of the strip (back only — later steps are aria-disabled): keep what was typed / attached, then that step */
     function digGoStep(key) {

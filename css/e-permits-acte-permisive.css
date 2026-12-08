@@ -16897,6 +16897,11 @@ a.e-permits-fo-lib-item__title:is(:hover, :focus) {
   gap: var(--spacing-24, 24px);
 }
 
+/* rtr-steps-v1: after signing a withdrawal the done steps are locked (aria-disabled) — no link underline on them */
+.e-permits-fo-stepper__item.is-completed .e-permits-fo-stepper__row[aria-disabled="true"] .e-permits-fo-stepper__label {
+  text-decoration: none;
+}
+
 /* ---- new request card ---- */
 .e-permits-fo-intent-new {
   align-items: center;
