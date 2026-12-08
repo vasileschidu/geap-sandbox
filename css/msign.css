@@ -254,6 +254,16 @@
   flex: none;
 }
 
+/* the title holding it stays one line at every width (phones clamped names to 2 lines before) */
+.ms-page :is(.e-permits-fo-lib-item__title, .e-permits-fo-doc-name):has(> .ms-name) {
+  -webkit-line-clamp: unset;
+  display: block;
+  line-clamp: unset;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
 /* ---- „Semnături existente” trigger on a co-signed card + the dialog (subtitle = file name cut in the middle) ---- */
 /* the „3 semnături” link sits in the GEAP meta line as one more part (its ::before dot); „1 invalidă” = danger text */
 .e-permits-fo-doc-meta__part .ms-sigs-link {

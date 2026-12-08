@@ -228,13 +228,14 @@
   }
 
   /* ------------------------------------------------------------------------------------------------ parts */
-  /* long names: cut in the MIDDLE, the end (last 12 characters incl. the extension) always visible */
-  function nameHtml(name, cls = "", tipFrom = 40) {
-    const cut = name.length > 28 ? name.length - 12 : name.length;
+  /* file names = ONE line (user 2026-12-08): the start ellipsises, the extension („.pdf”) always stays at the end; the
+     full name in the library cell tooltip when it is really cut (data-cell-tooltip on the clipped part) */
+  function nameHtml(name, cls = "") {
+    const dot = name.lastIndexOf(".");
+    const cut = dot > 0 && name.length - dot <= 6 ? dot : name.length;
     const start = name.slice(0, cut);
     const end = name.slice(cut);
-    const tip = name.length > tipFrom ? ` data-tooltip-text="${esc(name)}"` : "";
-    return `<span class="ms-name${cls ? ` ${cls}` : ""}"${tip}><span class="ms-name__start">${esc(start)}</span>${end ? `<span class="ms-name__end">${esc(end)}</span>` : ""}</span>`;
+    return `<span class="ms-name${cls ? ` ${cls}` : ""}"><span class="ms-name__start" data-cell-tooltip="${esc(name)}">${esc(start)}</span>${end ? `<span class="ms-name__end">${esc(end)}</span>` : ""}</span>`;
   }
   /* file meta = size · FORMAT (user 2026-12-04: „2,4 MB · PDF”; format = the extension in capitals, XML for XML) */
   const fmt = (name) => (/\.([a-z0-9]+)$/i.exec(name)?.[1] || "").toUpperCase();
@@ -264,7 +265,7 @@
   /* v9c: the name opens the document = the FO `foDocNameHtml(doc, { open: true })` 1:1 — a real button „Deschide <name>”
      (library strict link + `.stretched-link`: the whole card is the hit area, card hover / focus ring from
      e-permits-acte-permisive.css doc-card-hover-v1; × / actions / „3 semnături” stay above it) */
-  const docNameBtn = (d, name) => `<button class="link link-strict link-sm link-no-underline stretched-link e-permits-fo-lib-item__title e-permits-fo-doc-name" type="button" aria-haspopup="dialog" aria-label="Deschide ${esc(name)}" data-cell-tooltip data-ms-view="${d.id}">${esc(name)}</button>`;
+  const docNameBtn = (d, name) => `<button class="link link-strict link-sm link-no-underline stretched-link e-permits-fo-lib-item__title e-permits-fo-doc-name" type="button" aria-haspopup="dialog" aria-label="Deschide ${esc(name)}" data-ms-view="${d.id}">${nameHtml(name)}</button>`;
 
   /* the shared document card (Uploaded / Uploading / Error) — FO picker rows 1:1 */
   function docCard(d, { removable = true, action = "", meta = null, signed = false, sigs = false, signing = false, open = true } = {}) {
@@ -275,7 +276,7 @@
       return `<div class="e-permits-fo-file-item is-uploading ms-doc" data-ms-doc="${d.id}">
           <span class="e-permits-fo-lib-item__icon e-permits-fo-file-item__spinner" aria-hidden="true"><span class="spinner spinner--small spinner--brand"></span></span>
           <div class="e-permits-fo-lib-item__content">
-            <div class="e-permits-fo-lib-item__title-row e-permits-fo-doc-title-row"><span class="e-permits-fo-lib-item__title" data-cell-tooltip>${esc(d.name)}</span></div>
+            <div class="e-permits-fo-lib-item__title-row e-permits-fo-doc-title-row"><span class="e-permits-fo-lib-item__title">${nameHtml(d.name)}</span></div>
             ${metaHtml([...fileMeta(d), up ? `<span data-ms-pct>Se încarcă ${d.progress}%</span>` : "Se verifică documentul…"])}
           </div>
           ${rm}
@@ -289,7 +290,7 @@
           <div class="e-permits-fo-file-item is-error ms-doc">
             <img class="e-permits-fo-lib-item__icon" src="assets/icons/document-uploaded.svg" width="24" height="24" alt="">
             <div class="e-permits-fo-lib-item__content">
-              <div class="e-permits-fo-lib-item__title-row e-permits-fo-doc-title-row"><span class="e-permits-fo-lib-item__title" data-cell-tooltip>${esc(d.name)}</span></div>
+              <div class="e-permits-fo-lib-item__title-row e-permits-fo-doc-title-row"><span class="e-permits-fo-lib-item__title">${nameHtml(d.name)}</span></div>
               ${metaHtml(fileMeta(d))}
             </div>
             ${retry}${removable ? removeBtn(d, "Elimină fișierul respins") : ""}
@@ -319,7 +320,7 @@
           </span>
           <div class="e-permits-fo-lib-item__content">
             <div class="e-permits-fo-lib-item__title-row e-permits-fo-doc-title-row">
-              <span class="e-permits-fo-lib-item__title" data-cell-tooltip>${esc(d.name)}</span>
+              <span class="e-permits-fo-lib-item__title">${nameHtml(d.name)}</span>
               <span class="e-permits-fo-doc-tags ms-sign-tags"><span class="ms-sign-tags__wait">${tag("Se semnează…", "neutral")}</span><span class="ms-sign-tags__done">${FO_DOC_SIGNED_TAG}</span></span>
             </div>
             ${metaHtml(fileMeta(d))}
@@ -1291,7 +1292,7 @@
         <p class="ms-dialog-text">${done ? "Semnătura ta s-a adăugat după acestea." : "Semnătura ta se adaugă după acestea."}</p>
       </div>`,
       `<button class="btn btn-primary btn-rounded" type="button" data-close>Închide</button>`,
-      nameHtml(done ? signedName(d.name) : d.name, "", 48));
+      nameHtml(done ? signedName(d.name) : d.name));
   }
   function leaveCheck(then) {
     const left = signable().filter((d) => !S.done.downloaded.has(d.id));
