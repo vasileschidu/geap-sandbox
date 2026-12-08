@@ -393,7 +393,7 @@
           <legend class="u-visually-hidden">Metoda de semnare</legend>
           ${tiles}
         </fieldset>
-        <div class="ms-method-note">${notice("info", "Pe telefon poți semna doar cu semnătura mobilă. Cu tokenul USB sau cu buletinul semnezi de pe calculator.")}</div>
+        <div class="ms-method-note">${notice("info", "Pe telefon poți semna doar cu semnătura mobilă.")}</div>
         <button class="link link-primary link-md ms-link-btn" type="button" aria-haspopup="dialog" data-ms-nosig>Nu ai semnătură electronică?</button>
       </section>`;
     return section("", `
