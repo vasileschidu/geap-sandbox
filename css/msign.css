@@ -821,42 +821,17 @@
   width: calc(var(--spacing-40, 40px) * 3);
 }
 
-/* the result head: desktop = check above the title (wrapper is layout-neutral); phones (user 2026-12-08: „takes too much
-   space, I need the documents for download as soon as possible") = the check at 80 (disc 40, glow margin 20 hangs
-   outside) on the title row, the lead under both */
+/* the result head: phones (user 2026-12-08) = the same stack as desktop, only a smaller check: box 80 (disc 40), the glow
+   margin (20) hangs outside so the disc lines up with the title */
 .ms-done-head {
   display: contents;
 }
 
 @media (max-width: 760px) {
-  .ms-done-head {
-    align-items: center;
-    column-gap: var(--spacing-12, 12px);
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
   .ms-done-head .ms-done-check {
-    grid-column: 1;
-    grid-row: 1;
     height: calc(var(--spacing-40, 40px) * 2);
-    margin: calc(var(--spacing-20, 20px) * -1);
+    margin: calc(var(--spacing-20, 20px) * -1) 0 calc(var(--spacing-20, 20px) * -1) calc(var(--spacing-20, 20px) * -1);
     width: calc(var(--spacing-40, 40px) * 2);
-  }
-
-  .ms-done-head .e-permits-fo-form__header {
-    display: contents;
-  }
-
-  .ms-done-head #ms-title {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .ms-done-head .ms-lead {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    margin-top: var(--spacing-8, 8px);
   }
 }
 
