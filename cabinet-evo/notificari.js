@@ -20,7 +20,7 @@
   const { icon, escape, longDate, longDateTime, cabUrl } = C;
   const FO = "../e-permits-acte-permisive.html";
   const TODAY = "2026-10-12";
-  const money = (amount) => `${Number(amount || 0).toLocaleString("ro-RO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MDL`;
+  const money = (amount) => `${Number(amount || 0).toLocaleString("ro-RO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} lei`;
   const day = (iso) => String(iso || "").slice(0, 10);
   const daysAgo = (iso) => Math.round((new Date(`${TODAY}T00:00:00Z`) - new Date(`${day(iso)}T00:00:00Z`)) / 86400000);
   const supplementUrl = (dosar) => `${FO}?${new URLSearchParams({ flow: "full", solicitant: C.SUBJECT, suplinire: dosar.nr, ...(C.params.get("pps") ? { pps: C.params.get("pps") } : {}) }).toString()}#request-step-2`;

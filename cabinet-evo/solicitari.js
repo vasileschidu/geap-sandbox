@@ -76,7 +76,7 @@
   const serviceOf = (dosar) => state.data.services[dosar.service] || {};
   /* type-first-v1: „<service> — <object>” (object only when the request has one) — accessible names, menus */
   const requestLabel = (dosar) => [serviceOf(dosar).title, dosar.object].filter(Boolean).join(" — ") || dosar.nr;
-  const money = (amount) => `${Number(amount || 0).toLocaleString("ro-RO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MDL`;
+  const money = (amount) => `${Number(amount || 0).toLocaleString("ro-RO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} lei`;
   const sortDate = (dosar) => dosar.submitted || dosar.created || "";
   const fold = (text) => String(text || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const isoDay = (iso) => String(iso || "").slice(0, 10);

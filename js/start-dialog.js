@@ -75,7 +75,7 @@
     if (v === 1) return "1 zi lucrătoare";
     return `${v}${v % 100 >= 20 || v % 100 === 0 ? " de" : ""} zile lucrătoare`;
   }
-  const mdl = (n) => `${Number(n).toLocaleString("ro-RO")} MDL`;
+  const mdl = (n) => `${Number(n).toLocaleString("ro-RO")} lei`;
 
   /* the facts row: fee · term · signing (a fact without a value is left out — din oficiu has no signing) */
   function facts({ fee = 0, term = "", sign = "" } = {}) {

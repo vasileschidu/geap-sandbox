@@ -73,7 +73,7 @@
   const NO_MATCH = "Nicio potrivire găsită.";
   const NAME_MAX = 150;
   const TEXT_MAX = 500;
-  const FORMATS = [["number", "Număr"], ["percent", "Procent"], ["duration", "Durată"], ["amount", "Sumă în MDL"]];
+  const FORMATS = [["number", "Număr"], ["percent", "Procent"], ["duration", "Durată"], ["amount", "Sumă în lei"]];
   const UNITS = ["ore", "zile", "săptămâni", "luni", "trimestre", "ani"];
   const DIRECTIONS = [["up", "Mai mare e mai bine"], ["down", "Mai mic e mai bine"]];
   const VALUE_TYPES = [["Flux", "Flux"], ["Stoc", "Stoc"]];
@@ -87,7 +87,7 @@
   const SPEC_ROLES = (roles) => roles.filter((r) => !["Administrator local", "Director"].includes(r));
   const OPS = [["is", "este"], ["isNot", "nu este"], ["contains", "conține"], ["empty", "este gol"], ["notEmpty", "are valoare"]];
   const NO_VALUE = ["empty", "notEmpty"];
-  const TYPE_LABEL = { text: "Text", enum: "Listă de valori", date: "Dată", number: "Număr", duration: "Durată", amount: "Sumă (MDL)" };
+  const TYPE_LABEL = { text: "Text", enum: "Listă de valori", date: "Dată", number: "Număr", duration: "Durată", amount: "Sumă (lei)" };
   const NUMERIC = ["number", "duration", "amount"];
   const ZONES = { favorabil: ["Favorabil", "success"], avertizare: ["Avertizare", "warning"], critic: ["Critic", "danger"] };
   const ALERT_KIND = { exceeded: "Ținta depășită", approach: "Apropiere de țintă" };
@@ -175,7 +175,7 @@
     if (v === null || v === undefined || v === "") return "";
     if (k.format === "percent") return `${dec(v)}%`;
     if (k.format === "duration") return `${dec(v)} ${k.unit || "zile"}`;
-    if (k.format === "amount") return `${nf(v)} MDL`;
+    if (k.format === "amount") return `${nf(v)} lei`;
     return nf(v);
   }
   const fmtThreshold = (k, v) => (v === null || v === undefined || v === "" ? "" : k.format === "percent" ? `${dec(v)} p.p.` : fmt(k, v));

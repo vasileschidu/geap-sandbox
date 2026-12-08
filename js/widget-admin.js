@@ -93,7 +93,7 @@
   const ORDERS = [["valueDesc", "După valoare descrescător"], ["valueAsc", "După valoare crescător"], ["source", "Ca în sursa de date"], ["alpha", "Alfabetic"]];
   const COMPARES = [["sameLastYear", "Aceeași perioadă a anului precedent"], ["prevMonth", "Luna precedentă"], ["prevWeek", "Săptămâna precedentă"], ["prevQuarter", "Trimestrul precedent"], ["prevSemester", "Semestrul precedent"], ["prevYear", "Anul precedent"], ["prevSameLength", "Perioada precedentă de aceeași lungime"]];
   const COMPARE_SHORT = { sameLastYear: "aceeași perioadă a anului precedent", prevMonth: "luna precedentă", prevWeek: "săptămâna precedentă", prevQuarter: "trimestrul precedent", prevSemester: "semestrul precedent", prevYear: "anul precedent", prevSameLength: "perioada precedentă" };
-  const FORMATS = [["number", "Număr întreg"], ["decimal", "Număr cu o zecimală"], ["percent", "Procent din total"], ["duration", "Durată (zile)"], ["amount", "Sumă (MDL)"]];
+  const FORMATS = [["number", "Număr întreg"], ["decimal", "Număr cu o zecimală"], ["percent", "Procent din total"], ["duration", "Durată (zile)"], ["amount", "Sumă (lei)"]];
   const WIDTHS = [["third", "O treime"], ["half", "Jumătate"], ["twoThirds", "Două treimi"], ["full", "Rând întreg"]];
   /* wid-heights-v1 (2026-11-11, proposal for the PO): two heights instead of Mică / Medie / Mare — „Compactă” = one dashboard
      row, „Înaltă” = two rows + the grid gap (two compact widgets stacked beside a tall one line up); the old values are
@@ -363,7 +363,7 @@
     if (f === "percent") return (x) => `${nf(total ? (x / total) * 100 : 0, 1)}%`;
     if (f === "decimal") return (x) => nf(x, 1);
     if (f === "duration") return (x) => `${nf(x, 1)} zile`;
-    if (f === "amount") return (x) => `${nf(Math.round(x))} MDL`;
+    if (f === "amount") return (x) => `${nf(Math.round(x))} lei`;
     return (x) => nf(Math.round(x));
   }
   function baseValue(v, seed) {

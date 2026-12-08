@@ -17,7 +17,7 @@
       "authority": "Agenția Națională pentru Sănătate Publică (ANSP)",
       "actType": "Autorizație",
       "term": "15 zile lucrătoare",
-      "cost": "500 MDL",
+      "cost": "500 lei",
       "validity": "3 ani de la data emiterii",
       "applicants": ["PF", "PJ"],
       "documents": [
@@ -41,7 +41,7 @@
       "title": "Notificare în comerț",
       "description": "Notificarea privind inițierea, modificarea sau încetarea activității de comerț, depusă de agentul economic la autoritatea administrației publice locale.",
       "authority": "Ministerul Economiei (MEC)",
-      "actType": "Notificare", "term": "5 zile lucrătoare", "cost": "50 MDL", "validity": "Nelimitată, până la încetarea activității", "applicants": ["PF", "PJ"],
+      "actType": "Notificare", "term": "5 zile lucrătoare", "cost": "50 lei", "validity": "Nelimitată, până la încetarea activității", "applicants": ["PF", "PJ"],
       "documents": [
         { "title": "Copia actului de identitate", "required": true },
         { "title": "Extras din Registrul de stat al persoanelor juridice", "required": true },
@@ -54,7 +54,7 @@
       "title": "Autorizație de comerț cu produse alcoolice",
       "description": "Autorizația pentru comercializarea cu amănuntul a produselor alcoolice.",
       "authority": "Ministerul Economiei (MEC)",
-      "actType": "Autorizație", "term": "10 zile lucrătoare", "cost": "3 000 MDL", "validity": "1 an", "applicants": ["PJ"],
+      "actType": "Autorizație", "term": "10 zile lucrătoare", "cost": "3 000 lei", "validity": "1 an", "applicants": ["PJ"],
       "documents": [{ "title": "Copia actului de identitate", "required": true }]
     },
     {
@@ -62,7 +62,7 @@
       "title": "Licență pentru activitatea farmaceutică",
       "description": "Licența pentru desfășurarea activității farmaceutice (farmacii comunitare și de spital).",
       "authority": "Agenția Medicamentului și Dispozitivelor Medicale (AMDM)",
-      "actType": "Licență", "term": "20 zile lucrătoare", "cost": "4 500 MDL", "validity": "5 ani", "applicants": ["PJ"],
+      "actType": "Licență", "term": "20 zile lucrătoare", "cost": "4 500 lei", "validity": "5 ani", "applicants": ["PJ"],
       "documents": [{ "title": "Copia actului de identitate", "required": true }]
     },
     {
@@ -78,7 +78,7 @@
       "title": "Certificat de conformitate a mijloacelor de măsurare",
       "description": "Certificatul care confirmă conformitatea mijloacelor de măsurare cu cerințele metrologice legale.",
       "authority": "Institutul Național de Metrologie (INM)",
-      "actType": "Certificat", "term": "10 zile lucrătoare", "cost": "800 MDL", "validity": "2 ani", "applicants": ["PF", "PJ"],
+      "actType": "Certificat", "term": "10 zile lucrătoare", "cost": "800 lei", "validity": "2 ani", "applicants": ["PF", "PJ"],
       "documents": [{ "title": "Copia actului de identitate", "required": true }]
     },
     {
@@ -86,7 +86,7 @@
       "title": "Aviz sanitar-veterinar pentru unitățile de producție",
       "description": "Avizul pentru funcționarea unităților de producție, procesare și depozitare a produselor de origine animală.",
       "authority": "Agenția Națională pentru Siguranța Alimentelor (ANSA)",
-      "actType": "Aviz", "term": "15 zile lucrătoare", "cost": "250 MDL", "validity": "Nelimitată", "applicants": ["PJ"],
+      "actType": "Aviz", "term": "15 zile lucrătoare", "cost": "250 lei", "validity": "Nelimitată", "applicants": ["PJ"],
       "documents": [{ "title": "Copia actului de identitate", "required": true }]
     },
     {
@@ -94,7 +94,7 @@
       "title": "Înregistrarea produselor biocide",
       "description": "Înregistrarea produselor biocide și eliberarea certificatului de înregistrare.",
       "authority": "Agenția Națională pentru Sănătate Publică (ANSP)",
-      "actType": "Certificat", "term": "30 zile lucrătoare", "cost": "9 252 MDL", "validity": "5 ani", "applicants": ["PJ"],
+      "actType": "Certificat", "term": "30 zile lucrătoare", "cost": "9 252 lei", "validity": "5 ani", "applicants": ["PJ"],
       "documents": [{ "title": "Copia actului de identitate", "required": true }]
     },
     {
@@ -102,7 +102,7 @@
       "title": "Certificat de analiză fizico-chimică",
       "description": "Certificatul eliberat de laboratorul acreditat în urma analizei fizico-chimice a probelor.",
       "authority": "Laboratorul de Referință în Sănătate Publică (LRSP)",
-      "actType": "Certificat", "term": "10 zile lucrătoare", "cost": "350 MDL", "validity": "3 ani de la data emiterii", "applicants": ["PF", "PJ"],
+      "actType": "Certificat", "term": "10 zile lucrătoare", "cost": "350 lei", "validity": "3 ani de la data emiterii", "applicants": ["PF", "PJ"],
       "documents": [{ "title": "Copia actului de identitate", "required": true }]
     }
   ]

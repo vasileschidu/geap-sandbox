@@ -293,7 +293,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const presetOf = (field) => PRESETS[field.validation?.preset] || PRESETS.none;
   const patternOf = (field) => (field.validation?.preset === "regex" ? field.validation?.pattern || "" : presetOf(field).pattern || "");
   const regexError = (pattern) => { if (!pattern) return ""; try { new RegExp(pattern); return ""; } catch (error) { return "Expresia regulată nu este validă."; } };
-  const CURRENCIES = [["MDL", "MDL — leu moldovenesc"], ["EUR", "EUR — euro"], ["USD", "USD — dolar SUA"]];
+  const CURRENCIES = [["MDL", "lei — leu moldovenesc"], ["EUR", "EUR — euro"], ["USD", "USD — dolar SUA"]];
   const PHONE_KINDS = [["any", "Oricare"], ["mobile", "Mobil"], ["landline", "Fix"]];
   const TONES = [["neutral", "Neutru"], ["info", "Informare"], ["warning", "Atenționare"], ["success", "Succes"], ["error", "Eroare"]];
   const DATE_LIMITS = [["none", "Fără limită"], ["today", "Azi"], ["fixed", "Dată fixă"]];
@@ -836,7 +836,7 @@ document.addEventListener("DOMContentLoaded", () => {
       case "text": return { ...base, maxLength: Number(child.maxLength) || "", pattern: patternOf(child), patternMessage: presetOf(child).message || "", minLength: v.minLength || "", inputmode: presetOf(child).inputmode || "" };
       case "textarea": return { ...base, rows: child.rows, maxLength: Number(child.maxLength) || "", counter: Boolean(child.counter), minLength: v.minLength || "" };
       case "number": return { ...base, unit: child.unit || "", decimals: child.numberKind === "decimal" ? Number(child.decimals) || 1 : 0, min: v.min ?? "", max: v.max ?? "" };
-      case "money": return { ...base, unit: child.currency || "MDL", decimals: 2, min: v.min ?? "", max: v.max ?? "" };
+      case "money": return { ...base, unit: String(child.currency || "MDL").replace(/^MDL\b/, "lei"), decimals: 2, min: v.min ?? "", max: v.max ?? "" };
       case "date": return { ...base, dateMin: dateLimit(child.dateMin), dateMax: dateLimit(child.dateMax) };
       case "radio": case "checklist": return { ...base, radio: (child.options || []).map((option) => ({ value: option.value, label: option.label })), orientation: child.orientation || "horizontal" };
       case "checkbox": return { ...base, defaultValue: Boolean(child.defaultChecked) };
@@ -922,7 +922,7 @@ document.addEventListener("DOMContentLoaded", () => {
       case "email": return { ...base, autocomplete: "email" };
       case "phone": return { ...base, countryCodes: [{ flag: "🇲🇩", code: "+373" }, { flag: "🇷🇴", code: "+40" }, { flag: "🇺🇦", code: "+380" }] };
       case "number": return { ...base, unit: field.unit || "", decimals: field.numberKind === "decimal" ? Number(field.decimals) || 1 : 0 };
-      case "money": return { ...base, unit: field.currency || "MDL", decimals: 2 };
+      case "money": return { ...base, unit: String(field.currency || "MDL").replace(/^MDL\b/, "lei"), decimals: 2 };
       case "date": return { ...base, value: field.dateDefault === "today" ? R.localIsoDay() : "", min: dateLimit(field.dateMin) };
       case "select": {
         /* „Listă cu căutare” (a classifier): the CAEM combobox */
@@ -1441,7 +1441,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return `<div class="e-permits-builder__field-preview e-permits-builder__field-preview--check">${icon("icon-checkmark-small")}<span data-cell-tooltip>${esc(t === "consent" ? tr(field.text) || "Declarație" : tr(field.label) || "Bifă")}</span></div>`;
     }
     const [fallback, iconId] = PREVIEW[t] || PREVIEW.text;
-    const suffix = t === "money" ? field.currency || "MDL" : t === "number" ? field.unit || "" : "";
+    const suffix = t === "money" ? String(field.currency || "MDL").replace(/^MDL\b/, "lei") : t === "number" ? field.unit || "" : "";
     return `
           <div class="e-permits-builder__field-preview${t === "textarea" ? " e-permits-builder__field-preview--multiline" : ""}">
             <span data-cell-tooltip>${esc(tr(field.placeholder) || fallback)}</span>

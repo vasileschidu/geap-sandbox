@@ -761,30 +761,36 @@
     const left = unset(d);
     const why = left ? `Setează mai întâi ${left === 1 ? "atribuirea rămasă" : `cele ${left} atribuiri rămase`}.` : "";
     const name = `${o.type} ${o.name}`;
-    return `<span class="e-permits-workplace__row-actions e-permits-sync-row-actions">
-      ${d.refs.length ? `<button class="btn btn-neutral btn-sm" type="button" data-sync-assign="${esc(o.id)}" aria-label="${esc(`Setează atribuirile: ${name}`)}">Setează atribuirile…</button>` : ""}
-      <button class="btn btn-neutral btn-sm" type="button" data-sync-publish="${esc(o.id)}" aria-label="${esc(`Publică aici: ${name}`)}"${why ? ` aria-disabled="true" data-tooltip-reason="${esc(why)}" aria-description="${esc(why)}"` : ""}>Publică aici…</button>
-    </span>`;
+    /* env-sync-row-menu-v1 (2026-12-08, PO on rFoB 456:69065): the draft's actions = the vertical ⋮ menu of every GEAP grid
+       (renderRowActions), not two text buttons — the name gets the room. Fixed menu: the table wrap would clip it. */
+    const html = A().renderRowActions?.({ label: name, menu: [
+      ...(d.refs.length ? [{ label: "Setează atribuirile…", icon: "settings", attrs: `data-sync-assign="${esc(o.id)}"` }] : []),
+      { label: "Publică aici…", icon: "upload", attrs: `data-sync-publish="${esc(o.id)}"${why ? ` aria-disabled="true" data-tooltip-reason="${esc(why)}" aria-description="${esc(why)}"` : ""}` }
+    ] }) || "";
+    return html ? html.replace("hidden data-stack-menu>", "hidden data-stack-menu data-stack-menu-fixed>") : "";
   }
   function pkgRegistryDb(me) {
     const canExport = Boolean(NEXT[HERE]);
+    const hasActions = pkgRows().some((row) => draftOf(row.id));
     return {
       kind: KIND,
       fixedWidths: true,
       fieldCount: 5,
       pageSizes: [25, 50, 100],
       columns: {
-        obiect: { label: "Obiect", width: 256, sortable: true, fill: true },
+        /* env-sync-name-fill-v1 (2026-12-08, PO on rFoB 453:19286: names up to 500 characters, empty room after Stare): the
+           name fills (2 lines + tooltip), Stare hugs its tag (the reason line ellipsizes + tooltip), ⋮ = 56 */
+        obiect: { label: "Obiect", width: 320, sortable: true, fill: true },
         tip: { label: "Tip", width: 144, sortable: true },
         versiune: { label: "Versiune aici", width: 112 },
-        stare: { label: "Stare", width: 320 },
-        actiuni: { label: "", width: 288, pin: "end" }
+        stare: { label: "Stare", width: 200 },
+        ...(hasActions ? { actiuni: { label: "", width: 56, pin: "end" } } : {})
       },
       views: {
         [KIND]: {
           title: TITLE,
           searchPlaceholder: SEARCH_LIST,
-          columns: ["obiect", "tip", "versiune", "stare", "actiuni"],
+          columns: ["obiect", "tip", "versiune", "stare", ...(hasActions ? ["actiuni"] : [])],
           ...(canExport ? {} : { selectable: false }),
           tabs: [
             { id: "all", label: "Toate obiectele", filter: "pkg:all" },
@@ -1222,7 +1228,9 @@
     const list = all.filter((e) => trailMatches(e, query));
     if (!all.length) return E()?.render({ title: `Nicio acțiune în ${ENV_LABEL[HERE]}.`, text: "Exporturile, importurile și publicările apar aici.", icon: "history" }) || "";
     if (!list.length) return E()?.noResults?.(NO_MATCH, { text: "Caută după acțiune, obiect, motiv, autor sau fișier." }) || esc(NO_MATCH);
-    const rows = list.map((e) => `<tr>
+    /* env-sync-trail-open-v1 (2026-12-08, PO on rFoB 472:22139 „open view details”): the WHOLE row opens the event in the
+       shared audit event detail (the dialog of „Vez în Audit & Logging”) — `tr[data-workplace-row-open]` as the batch rows */
+    const rows = list.map((e) => `<tr tabindex="0" data-workplace-row-open data-sync-trail="${all.indexOf(e)}" aria-label="${esc(`${e.action} · ${e.what}, ${longDate(e.at)} ${timeOf(e.at)} — deschide detaliile`)}">
         <td>${stackCell(esc(longDate(e.at)), timeOf(e.at))}</td>
         <td>${tag(e.action, "neutral")}</td>
         <td><span class="e-permits-workplace__date-stack"><span class="e-permits-sync-what"><span class="e-permits-sync-what__text" data-cell-tooltip="${esc(e.what)}">${esc(e.what)}</span>${e.rollback ? tag("Revenire", "neutral") : ""}</span><span class="e-permits-workplace__date-meta" data-cell-tooltip="${esc(e.meta)}">${esc(e.meta)}</span></span></td>
@@ -1239,7 +1247,25 @@
     </div>`;
   }
 
+  function openTrailDetail(index) {
+    const e = trail()[index];
+    if (!e) return;
+    const record = e.audit || window.GEAPEventTimeline?.log?.({
+      at: e.at, user: e.who, role: e.role, type: e.action, status: "Reușit",
+      detail: `${e.what}${e.meta ? ` · ${e.meta}` : ""} · Motiv: ${e.why}`
+    }, { module: "AdminPortal", objectType: "Pachet de configurare", objectId: e.pkg || "", correlation: e.pkg || "" });
+    if (!record) return;
+    e.audit = record;
+    A().openAuditEventDetail?.(record, { title: e.action, general: [
+      ["Acțiune", esc(e.action)], ["Mediu", esc(ENV_LABEL[HERE])], ["Ce", esc(`${e.what}${e.meta ? ` · ${e.meta}` : ""}`)],
+      ["Motiv", esc(e.why)], ["Fișier", e.pkg ? esc(e.pkg) : '<span class="e-permits-workplace__dash">—</span>'],
+      ...(e.rollback ? [["Tip", tag("Revenire", "neutral")]] : [])
+    ] });
+  }
+
   function pkgClick(t) {
+    const trailRow = t.closest("[data-sync-trail]");
+    if (trailRow) { openTrailDetail(Number(trailRow.dataset.syncTrail)); return true; }
     const exp = t.closest("[data-sync-pkg-export]");
     if (exp && listOpen()) {
       if (exp.getAttribute("aria-disabled") === "true") return true;

@@ -39,7 +39,7 @@
     { name: "Planul încăperilor", meta: "plan-incaperi.pdf · 1 pagină" },
     { name: "Declarație pe propria răspundere", meta: "declaratie.pdf · 1 pagină" }
   ];
-  const fees = { title: "Taxe de achitat", columns: [{ label: "Taxa" }, { label: "Nota de plată", width: "medium" }, { label: "Suma, MDL", align: "end", width: "narrow" }], rows: [["Taxa pentru eliberarea autorizației sanitare", "NP-2026-004903", "500"], ["Taxa pentru expertiza documentelor", "NP-2026-004904", "150"]], total: ["Total de achitat", "650 MDL"] };
+  const fees = { title: "Taxe de achitat", columns: [{ label: "Taxa" }, { label: "Nota de plată", width: "medium" }, { label: "Suma, lei", align: "end", width: "narrow" }], rows: [["Taxa pentru eliberarea autorizației sanitare", "NP-2026-004903", "500"], ["Taxa pentru expertiza documentelor", "NP-2026-004904", "150"]], total: ["Total de achitat", "650 lei"] };
   const equipment = {
     title: "Spații și echipamente",
     columns: [{ label: "Nr.", width: "num" }, { label: "Încăperea / echipamentul" }, { label: "Destinația", width: "medium" }, { label: "Suprafața, m²", align: "end", width: "narrow" }],

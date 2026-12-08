@@ -13,7 +13,7 @@
         "category": "Autorizație",
         "tag": "Autorizație",
         "term": "15-30 zile lucrătoare",
-        "cost": "500 MDL"
+        "cost": "500 lei"
       },
       "banner": {
         "visible": true,
@@ -1066,7 +1066,7 @@
                       "id": "posta-moldovei",
                       "title": "Curier Rapid (Poșta Moldovei)",
                       "description": "3-5 zile lucrătoare",
-                      "price": "35 MDL",
+                      "price": "35 lei",
                       "mark": "PM",
                       "tone": "brand",
                       "selected": false
@@ -1075,7 +1075,7 @@
                       "id": "nova-post",
                       "title": "Nova Post",
                       "description": "1-2 zile lucrătoare",
-                      "price": "60 MDL",
+                      "price": "60 lei",
                       "mark": "NP",
                       "tone": "apricot",
                       "selected": false
@@ -1114,7 +1114,7 @@
               "label": "Neachitat",
               "tone": "accent"
             },
-            "amount": "755 MDL",
+            "amount": "755 lei",
             "columns": [
               "Descriere",
               "Cantitate",
@@ -1125,41 +1125,41 @@
               {
                 "description": "Taxa de stat — examinarea cererii de Act Permisiv sanitar",
                 "quantity": "1",
-                "unitPrice": "500 MDL",
-                "total": "500 MDL"
+                "unitPrice": "500 lei",
+                "total": "500 lei"
               },
               {
                 "description": "Taxă pentru verificare epidemiologică în teren",
                 "quantity": "1",
-                "unitPrice": "200 MDL",
-                "total": "200 MDL"
+                "unitPrice": "200 lei",
+                "total": "200 lei"
               },
               {
                 "description": "Eliberare formular Act Permisiv",
                 "quantity": "1",
-                "unitPrice": "50 MDL",
-                "total": "50 MDL"
+                "unitPrice": "50 lei",
+                "total": "50 lei"
               },
               {
                 "description": "MDelivery for reference",
                 "quantity": "1",
-                "unitPrice": "50 MDL",
-                "total": "50 MDL"
+                "unitPrice": "50 lei",
+                "total": "50 lei"
               },
               {
                 "description": "Comision MPay (procesare plată online)",
-                "total": "+5 MDL",
+                "total": "+5 lei",
                 "span": true
               }
             ],
             "totals": [
               {
                 "label": "Subtotal",
-                "value": "750 MDL"
+                "value": "750 lei"
               },
               {
                 "label": "Total de plată",
-                "value": "755 MDL",
+                "value": "755 lei",
                 "strong": true
               }
             ]
@@ -1170,7 +1170,7 @@
               "icon": "icon-export"
             },
             "pay": {
-              "label": "Plătește 755 MDL cu mpay",
+              "label": "Plătește 755 lei cu mpay",
               "logo": "assets/logos/m-platforms/m-pay.svg"
             }
           }

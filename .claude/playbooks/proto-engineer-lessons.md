@@ -4679,3 +4679,10 @@ For any „research how other products do it” step, search Mobbin (mcp__mobbin
   the `renderStepperFromSchema` markup under OWN hooks — `data-fo-step` / `data-fo-mobile-progress` are queried unscoped by the full flow.
 - 2026-12-08 · dig-steps-v1: splitting one screen into two steps breaks every demo state that uploaded/validated on it — add a `toDocs`
   helper, move uploads to the new step, add one error state for the moved validation (dig-12e); probe step-back data retention via CDP.
+- 2026-12-08 · lei-label-v1 (PO Ramona): user-facing currency = „lei”; a regex pass that skips quoted `"MDL"` literals catches the
+  static strings, but every `${x.currency}` display needs `window.GEAPCurrencyLabel` (shell) — grep `currency)`/`currency}` after the pass.
+- 2026-12-08 · env-sync-row-menu-v1: moving row buttons into `renderRowActions` menus breaks demo helpers that clicked the buttons
+  directly (`[data-sync-publish]` now inside a hidden fixed menu) — open the row ⋮ first (`rowMenu(id)`), search the item unscoped.
+- 2026-12-08 · bulk-check-title-v1 (PO on 17017:119645): a check step after „Confirmă” must not repeat the form's „Confirmi …?” title
+  — give each dialog step its own title (`words.check` „Verificarea dosarelor selectate”).
+- 2026-12-08 · facet behind „Mai multe”: `ekFacet` only moves the chip inline, no popover — click `[data-filter-facet=<key>]` after it.

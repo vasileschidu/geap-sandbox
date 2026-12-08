@@ -556,11 +556,6 @@ body .e-permits-sync-rows.e-permits-sync-rows .e-permits-dosar-profil__row:last-
   vertical-align: baseline;
 }
 
-/* an imported draft row: „Setează atribuirile…” + „Publică aici…” (library neutral btn-sm, gap 8) */
-.e-permits-sync-row-actions {
-  flex-wrap: nowrap;
-}
-
 /* the assignments dialog: one FO field per source reference, 24 apart (form rhythm) */
 .e-permits-sync-asg {
   display: flex;

@@ -1497,7 +1497,7 @@
   /* US-403 — document versions: the drawer (lg) list + compare, the docked document viewer for one version */
   const DOC_FIELDS = {
     cerere: (row) => [["Solicitant", row.anon ? "‹redactat›" : row.solicitant], ["Serviciu", row.serviciu], ["Adresa activității", "str. Ismail 45, Chișinău"], ["Telefon de contact", "+373 69 112 233"], ["Tip solicitare", row.tip || "Eliberare"]],
-    nota: (row) => [["Serviciu", row.serviciu], ["Sumă", "650 MDL"], ["Statut", "Achitată"], ["Termen de plată", "15 zile"]],
+    nota: (row) => [["Serviciu", row.serviciu], ["Sumă", "650 lei"], ["Statut", "Achitată"], ["Termen de plată", "15 zile"]],
     plan: () => [["Fișier", "plan-incaperi.pdf (2 pagini)"], ["Suprafața totală", "86 m²"], ["Semnat de", "Arhitect autorizat"]],
     extras: () => [["Registrul", "Registrul de stat al unităților de drept"], ["Statutul unității", "Activă"], ["Data extrasului", "2 iunie 2026"]],
     act: (row) => [["Denumire act", row.serviciu], ["Statut", "Valabil"], ["Valabil până la", "4 iulie 2031"], ["Titular", row.anon ? "‹redactat›" : row.companie || row.solicitant]],

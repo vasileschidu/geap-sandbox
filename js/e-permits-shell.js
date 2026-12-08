@@ -272,6 +272,10 @@ document.addEventListener("DOMContentLoaded", () => {
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#039;");
+  /* lei-label-v1 (2026-12-08, PO): the user-facing currency label of the ISO code — „120 lei”, never „MDL” (reads as an
+     exchange); data / API keep the ISO code. „MDL/m²” → „lei/m²”. Shared: window.GEAPCurrencyLabel. */
+  const currencyLabel = (code) => String(code || "MDL").replace(/^MDL\b/, "lei");
+  window.GEAPCurrencyLabel = currencyLabel;
 
   /* the full-flow required marker (.e-permits-fo-required) */
   /* Switch = the library `.switch` (Components/switch.html, Figma Switch 48×28; library-adopt-v1, 2026-10-21):
@@ -3637,7 +3641,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const representativeName = profile.representative?.nume || row.numeSolicitant;
     const representativeId = profile.representative?.idnp || profile.applicantId;
     const deliverySelected = row.modLivrare === "Ghișeu" ? "Ridicare de la ghișeu" : row.modLivrare;
-    const deliveryCost = ["Poștă", "MDelivery"].includes(row.modLivrare) ? "25 MDL" : "Gratuit";
+    const deliveryCost = ["Poștă", "MDelivery"].includes(row.modLivrare) ? "25 lei" : "Gratuit";
     return `
       <div class="e-permits-dosar-profil__details-grid">
         ${renderInfoCard("Date solicitant", [
@@ -3674,7 +3678,7 @@ document.addEventListener("DOMContentLoaded", () => {
   /* Dosar tabs as the passport's stacked lists (renderStackedList): a section heading
      with a short meta, grouped rows — title + status tags, a dot-separated meta line,
      and the row's action on the right */
-  const sumMdl = (items) => `${items.reduce((sum, item) => sum + Number(item.suma || 0), 0).toLocaleString("ro-MD")} MDL`;
+  const sumMdl = (items) => `${items.reduce((sum, item) => sum + Number(item.suma || 0), 0).toLocaleString("ro-MD")} lei`;
 
   const renderDosarProfilTaxe = (row) => {
     const profile = buildDosarProfile(row);
@@ -3687,7 +3691,7 @@ document.addEventListener("DOMContentLoaded", () => {
         title: escapeHtml(taxa.denumire),
         badges: [pending ? renderTag("Neachitat", "warning") : renderTag("Achitat", "success")],
         meta: [
-          `<strong>${escapeHtml(String(taxa.suma))} MDL</strong>`,
+          `<strong>${escapeHtml(String(taxa.suma))} lei</strong>`,
           renderListCode(taxa.id, { meta: true }),
           `Emisă ${escapeHtml(formatDate(taxa.emitere))}`,
           pending
@@ -4153,7 +4157,7 @@ document.addEventListener("DOMContentLoaded", () => {
       mdoc: {
         type: "notificare", title, number: row.nrDosar, date: at, intro: ["Stimate solicitant,", intro], groups,
         /* mdocs-system-v1: the fees of a payment note = the table module with its total */
-        table: paymentNote && fees.length ? { title: "Taxe de achitat", columns: [{ label: "Taxa" }, { label: "Nota de plată", width: "medium" }, { label: "Suma, MDL", align: "end", width: "narrow" }], rows: fees.map((fee) => [fee.denumire, fee.id, String(fee.suma)]), total: ["Total de achitat", `${total} MDL`] } : null
+        table: paymentNote && fees.length ? { title: "Taxe de achitat", columns: [{ label: "Taxa" }, { label: "Nota de plată", width: "medium" }, { label: "Suma, lei", align: "end", width: "narrow" }], rows: fees.map((fee) => [fee.denumire, fee.id, String(fee.suma)]), total: ["Total de achitat", `${total} lei`] } : null
       }
     };
   };
@@ -4209,7 +4213,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ${table([["Reprezentant", row.numeSolicitant], ["Persoana reprezentată", holder], ["Scopul", profile.representative?.scop || "Reprezentarea cererii"], ["Valabilă până la", formatLongDate(profile.representative?.valabilaPanaLa)]])}`;
     } else if (taxa) {
       body = `<h1>Confirmarea achitării</h1><p>Nota de plată ${escapeHtml(taxa.id)}</p>
-        ${table([["Plătitor", holder], ["Destinația plății", taxa.denumire], ["Suma", `${taxa.suma} MDL`], ["Data achitării", formatLongDate(taxa.achitare)], ["Metoda de plată", "MPay · card bancar"]])}`;
+        ${table([["Plătitor", holder], ["Destinația plății", taxa.denumire], ["Suma", `${taxa.suma} lei`], ["Data achitării", formatLongDate(taxa.achitare)], ["Metoda de plată", "MPay · card bancar"]])}`;
     } else if (doc.act) {
       body = `<h1>${escapeHtml(row.serviciu)}</h1><p>nr. ${escapeHtml(doc.act.nr)} din ${escapeHtml(formatLongDate(doc.act.emis))}</p>
         ${table([["Titular", holder], ["Cod de identificare", holderId], ["Adresa obiectului", address], ["Emitent", doc.emitent || workplaceDb.myAutoritate]])}
@@ -4219,7 +4223,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (/locațiune/i.test(doc.tip)) {
       body = `<h1>Contract de locațiune nr. 14/2026</h1><p>${escapeHtml(address)}</p>
         <p>Locatorul, SRL Imobil Invest, și locatarul, ${escapeHtml(holder)}, au încheiat prezentul contract privind spațiul nelocuibil din ${escapeHtml(address)}, cu suprafața de 86 m².</p>
-        ${table([["Termenul locațiunii", "5 ani"], ["Chiria lunară", "12 000 MDL"], ["Destinația spațiului", "activitate comercială"]])}`;
+        ${table([["Termenul locațiunii", "5 ani"], ["Chiria lunară", "12 000 lei"], ["Destinația spațiului", "activitate comercială"]])}`;
     } else if (/planul/i.test(doc.tip)) {
       body = `<h1>${escapeHtml(doc.tip)}</h1><p>Obiectul: ${escapeHtml(address)}</p>
         ${table([["Sala de servire", "52 m²"], ["Bucătărie", "18 m²"], ["Depozit", "9 m²"], ["Grup sanitar", "7 m²"]])}`;
@@ -4331,7 +4335,7 @@ document.addEventListener("DOMContentLoaded", () => {
       rows = [
         ["Număr cont", renderCopyCode(t.id, `Copiază ${t.id}`)],
         ["Denumirea", escapeHtml(t.denumire)],
-        ["Suma", `${escapeHtml(String(t.suma))} MDL`],
+        ["Suma", `${escapeHtml(String(t.suma))} lei`],
         ["Statutul", paid ? renderTag("Achitat", "success") : expired ? renderTag("Expirat", "danger") : renderTag("Neachitat", "warning")],
         ["Data emiterii", escapeHtml(formatLongDate(t.emitere))],
         ["Termen de plată", escapeHtml(formatLongDate(t.termen))],
@@ -4504,9 +4508,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 <span class="e-permits-case-form__fee-name">${escapeHtml(fee.denumire)}</span>
                 <span class="e-permits-case-form__fee-meta">${escapeHtml(fee.id)} · termen de plată ${escapeHtml(formatLongDate(fee.termen))}</span>
               </span>
-              <span class="e-permits-case-form__fee-amount">${escapeHtml(String(fee.suma))} ${escapeHtml(fee.currency)}</span>
+              <span class="e-permits-case-form__fee-amount">${escapeHtml(String(fee.suma))} ${escapeHtml(currencyLabel(fee.currency))}</span>
             </li>`).join("")}
-        </ul>`, `${total.toLocaleString("ro-MD")} MDL`)}
+        </ul>`, `${total.toLocaleString("ro-MD")} lei`)}
       </section>
       ${renderInfoCard("Dosarul acum", [
         ["Statutul dosarului", renderTag(status?.label || row.status, status?.tone || "neutral")],
@@ -5532,11 +5536,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     <span class="e-permits-case-form__fee-name">${escapeHtml(fee.denumire)}</span>
                     <span class="e-permits-case-form__fee-meta">Cont ${escapeHtml(fee.iban)}</span>
                   </span>
-                  <span class="e-permits-case-form__fee-amount">${fee.suma} ${escapeHtml(fee.currency)}</span>
+                  <span class="e-permits-case-form__fee-amount">${fee.suma} ${escapeHtml(currencyLabel(fee.currency))}</span>
                 </label>
               </li>
             `).join("")}
-          </ul>`, `${total.toLocaleString("ro-MD")} MDL`)}
+          </ul>`, `${total.toLocaleString("ro-MD")} lei`)}
           ${caseFieldError("fees")}
         `;
       }
@@ -5548,7 +5552,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ${(pending.length ? pending : buildDosarProfile(row).taxe.slice(-1)).map((taxa) => `
               <li class="e-permits-case-form__fee">
                 <span class="e-permits-case-form__fee-copy"><span class="e-permits-case-form__fee-name">${escapeHtml(taxa.denumire)}</span><span class="e-permits-case-form__fee-meta">${escapeHtml(taxa.id)}</span></span>
-                <span class="e-permits-case-form__fee-amount">${taxa.suma} MDL</span>
+                <span class="e-permits-case-form__fee-amount">${taxa.suma} lei</span>
               </li>
             `).join("")}
           </ul>
@@ -5885,7 +5889,7 @@ document.addEventListener("DOMContentLoaded", () => {
           { canal: "Email", destinatar: mail, eveniment: "Notă de plată emisă — de achitat", trimisaLa: formatDateTime(feeDay, now.slice(11, 16)), status: "livrata" }
         );
         if (item.id === "taxaExaminare") state.manualFee = true;
-        detail = fees.map((fee) => `${fee.denumire} · ${fee.suma} ${fee.currency}`).join("; ");
+        detail = fees.map((fee) => `${fee.denumire} · ${fee.suma} ${currencyLabel(fee.currency)}`).join("; ");
         break;
       }
       case "aviz":
@@ -9056,7 +9060,7 @@ document.addEventListener("DOMContentLoaded", () => {
     nameEn: tariff.nameEn || "",
     temei: tariff.legalBasis || "",
     tip: tariff.type || "",
-    suma: tariff.formula ? `Formulă · ${formulaReadable(tariff.expression)}` : `${tariff.amount} ${tariff.currency}`,
+    suma: tariff.formula ? `Formulă · ${formulaReadable(tariff.expression)}` : `${tariff.amount} ${currencyLabel(tariff.currency)}`,
     sumaSort: tariff.formula ? -1 : Number(tariff.amount) || 0,
     stare: tariff.state,
     activ: tariff.active ? "Activ" : "Inactiv",
@@ -9571,7 +9575,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ], "RSSP")}
       ${rssp.subServices.length ? renderPassportSection("Subservicii", rssp.subServices.map((sub) => [
         sub.title,
-        [sub.type, sub.duration ? `${sub.duration.value} ${sub.duration.unit}` : null, sub.price ? `${sub.price.amount} ${sub.price.currency}` : null]
+        [sub.type, sub.duration ? `${sub.duration.value} ${sub.duration.unit}` : null, sub.price ? `${sub.price.amount} ${currencyLabel(sub.price.currency)}` : null]
           .filter(Boolean).map(escapeHtml).join(" · ")
       ]), "RSSP") : ""}
       ${rssp.validity.length ? renderPassportSection("Valabilitatea actului", rssp.validity.map((period, index) => [
@@ -9579,7 +9583,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ]), "RSSP") : ""}
       ${service.eapl ? renderPassportSection("Date locale", [
         ["Autoritate locală", escapeHtml(service.eapl.authority?.name || "—")],
-        ["Taxă locală", service.eapl.fee ? `${escapeHtml(service.eapl.fee.label)} · ${service.eapl.fee.amount} ${escapeHtml(service.eapl.fee.currency)}` : "—"],
+        ["Taxă locală", service.eapl.fee ? `${escapeHtml(service.eapl.fee.label)} · ${service.eapl.fee.amount} ${escapeHtml(currencyLabel(service.eapl.fee.currency))}` : "—"],
         ["Termen local", service.eapl.term ? `${service.eapl.term.value} ${escapeHtml(service.eapl.term.unit)}` : "—"],
         ["Sincronizat", formatStamp(service.eapl.syncedAt)]
       ], "eAPL") : (service.syncSources || []).includes("eAPL") ? renderPassportSection("Date locale", [
@@ -10443,7 +10447,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const getTariff = (id) => servicesStore?.tariffs?.find((tariff) => tariff.id === id) || null;
   /* a tariff's value as text: its sum, or its formula (computed on the payment note) */
-  const tariffValueText = (tariff) => (tariff.formula ? `Formulă · ${formulaReadable(tariff.expression)}` : `${Number(tariff.amount).toLocaleString("ro-MD")} ${tariff.currency}`);
+  const tariffValueText = (tariff) => (tariff.formula ? `Formulă · ${formulaReadable(tariff.expression)}` : `${Number(tariff.amount).toLocaleString("ro-MD")} ${currencyLabel(tariff.currency)}`);
   const tariffLabel = (tariff) => tariff ? `${tariff.name} · ${tariffValueText(tariff)}` : "Tarif necunoscut";
   const requestTypeFlow = (service, requestTypeName) =>
     getFlowById(service.geap.requestTypes.find((rt) => rt.name === requestTypeName)?.flow);
@@ -10472,7 +10476,7 @@ document.addEventListener("DOMContentLoaded", () => {
     : renderTag(tariff.source === "GEAP" ? "Manual" : tariff.source, "neutral");
   const TAX_STATUS = (tax) => (tax.state === "Publicat" ? (tax.active ? "Activă" : "Inactivă") : "Schiță");
   const TAX_STATUS_TONES = { "Activă": "success", "Inactivă": "neutral", "Schiță": "warning" };
-  const money = (value, currency = "MDL") => `${Number(value).toLocaleString("ro-MD")} ${currency}`;
+  const money = (value, currency = "MDL") => `${Number(value).toLocaleString("ro-MD")} ${currencyLabel(currency)}`;
 
   /* what the tax charges: the tariff's sum (its amount or its own formula),
      optionally reduced — a formula is set on the tariff, never on the tax */
@@ -11238,7 +11242,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ["Dosar", [["Numărul dosarului", "CaseNumber", "D-2026-004575"], ["Data depunerii", "SubmittedOn", "5 iulie 2026"], ["Termenul de examinare", "DueOn", "16 iulie 2026"], ["Suspendat la", "SuspendedOn", "8 iulie 2026"], ["Suspendat până la", "SuspendedUntil", "30 iulie 2026"], ["Motivul suspendării", "SuspensionReason", "Lipsește avizul de mediu"], ["Denumirea serviciului", "ServiceTitle", "Autorizație sanitară de funcționare"], ["Autoritatea emitentă", "AuthorityName", "Agenția Națională pentru Sănătate Publică"], ["Subdiviziunea", "TeamName", "CSP Chișinău"], ["Tipul solicitării", "SubServiceName", "Eliberare"]]],
     ["Solicitant", [["Numele solicitantului", "ApplicantName", "Victor Grosu"], ["Denumirea persoanei juridice", "CompanyName", "SRL Construct Plus"], ["IDNO", "IDNO", "1018601000021"], ["IDNP", "IDNP", "2004001234567"], ["Adresa juridică", "LegalAddress", "mun. Chișinău, str. Ismail 45"], ["E-mail", "ApplicantEmail", "office@constructplus.md"], ["Telefon", "ApplicantPhone", "+373 69 123 456"], ["Persoană juridică", "IsLegalEntity", "Da"]]],
     ["Act permisiv", [["Numărul actului", "PermitNumber", "AUT-2026-004575"], ["Data emiterii", "IssuedOn", "18 iulie 2026"], ["Valabil până la", "ValidUntil", "18 iulie 2031"], ["Obiectul autorizat", "PermitObject", "Cafenea „La Plăcinte”"], ["Genul de activitate (CAEM)", "ActivityCode", "56.10 — Restaurante"]]],
-    ["Plată", [["Numărul notei de plată", "PaymentNoteNumber", "MPAY-470173"], ["Suma", "Amount", "560 MDL"], ["Termenul de achitare", "PaymentDueOn", "12 iulie 2026"], ["Contul bancar", "BankAccount", "MD24AG000000022512345678"]]],
+    ["Plată", [["Numărul notei de plată", "PaymentNoteNumber", "MPAY-470173"], ["Suma", "Amount", "560 lei"], ["Termenul de achitare", "PaymentDueOn", "12 iulie 2026"], ["Contul bancar", "BankAccount", "MD24AG000000022512345678"]]],
     ["Semnare", [["Semnat de", "SignedBy", "Ion Popescu, director"], ["Data semnării", "SignedOn", "18 iulie 2026"], ["Semnat electronic", "IsSigned", "Da"]]]
   ];
   const DTPL_FIELD_MAP = new Map(DTPL_FIELD_GROUPS.flatMap(([group, fields]) => fields.map(([label, token, sample]) => [token, { label, token, sample, group }])));
@@ -13934,7 +13938,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ["Subdiviziunea de avizare", "ExpertiseTeam", "ANSA Chișinău"], ["Termenul avizării", "ExpertiseDueOn", "20 iulie 2026"],
       ["Motivul revocării avizării", "RevokeReason", "Cerere retrasă"]
     ],
-    "Plată": [["Numărul notei de plată", "PaymentNoteNumber", "MPAY-470173"], ["Suma", "Amount", "560 MDL"], ["Termenul de achitare", "PaymentDueOn", "12 iulie 2026"], ["Contul bancar", "BankAccount", "MD24AG000000022512345678"]],
+    "Plată": [["Numărul notei de plată", "PaymentNoteNumber", "MPAY-470173"], ["Suma", "Amount", "560 lei"], ["Termenul de achitare", "PaymentDueOn", "12 iulie 2026"], ["Contul bancar", "BankAccount", "MD24AG000000022512345678"]],
     "Act permisiv": [["Numărul actului", "PermitNumber", "AUT-2026-004575"], ["Data emiterii", "IssuedOn", "18 iulie 2026"], ["Valabil până la", "ValidUntil", "18 iulie 2031"], ["Titularul", "HolderName", "SRL Construct Plus"]],
     Notificare: [["Destinatarul", "RecipientName", "Victor Grosu"], ["Mesajul", "MessageText", "Text liber"]],
     Utilizator: [["Numele utilizatorului", "UserName", "Elena Caragia"], ["Rolul", "RoleName", "Specialist"], ["Autoritatea", "AuthorityName", "Agenția Națională pentru Sănătate Publică"]]
@@ -16112,7 +16116,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ${[
         ["Sursă", `${renderTag("eAPL", "neutral")} ${escapeHtml(eapl.register || "")}`],
         ["Autoritate locală", `${escapeHtml(eapl.authority?.name || "—")}${eapl.authority?.code ? ` <span class="e-permits-passport__muted">(${escapeHtml(eapl.authority.code)})</span>` : ""}`],
-        ["Taxă locală", eapl.fee ? `${escapeHtml(eapl.fee.label)} · ${eapl.fee.amount} ${escapeHtml(eapl.fee.currency)}` : "—"],
+        ["Taxă locală", eapl.fee ? `${escapeHtml(eapl.fee.label)} · ${eapl.fee.amount} ${escapeHtml(currencyLabel(eapl.fee.currency))}` : "—"],
         ["Termen local", eapl.term ? `${eapl.term.value} ${escapeHtml(eapl.term.unit)}` : "—"]
       ].map(syncRow).join("")}
     </div>
@@ -18253,7 +18257,7 @@ document.addEventListener("DOMContentLoaded", () => {
   /* where a tariff is charged: the taxes that use it, in every service */
   const tariffUsage = (tariff) => (servicesStore?.services || []).flatMap((service) =>
     serviceTaxes(service).filter((tax) => tax.tariffId === tariff.id).map((tax) => ({ service, tax })));
-  const tariffAmountLabel = (t) => (t.formula ? `Formulă · ${escapeHtml(formulaReadable(t.expression))}` : `${escapeHtml(String(t.amount))} ${escapeHtml(t.currency)}`);
+  const tariffAmountLabel = (t) => (t.formula ? `Formulă · ${escapeHtml(formulaReadable(t.expression))}` : `${escapeHtml(String(t.amount))} ${escapeHtml(currencyLabel(t.currency))}`);
   const tariffValidity = (t) => `${t.validFrom ? formatLongDate(t.validFrom) : "—"}${t.validTo ? ` – ${formatLongDate(t.validTo)}` : " – nelimitat"}`;
   const serviceTariffList = (service) => (servicesStore?.tariffs || []).filter((tariff) => tariff.scope === service.code);
 
@@ -18595,7 +18599,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="e-permits-user-create__section-content">
           <div class="e-permits-user-create__grid">
             ${d.formula ? "" : input("tariff-amount", "amount", { label: "Sumă", required: true, span: 6, numeric: true, placeholder: "0.00" })}
-            ${select("tariff-currency", "currency", { label: "Valută", required: true, span: 6, options: (servicesStore.currencies || ["MDL"]).map((c) => [c, c]) })}
+            ${select("tariff-currency", "currency", { label: "Valută", required: true, span: 6, options: (servicesStore.currencies || ["MDL"]).map((c) => [c, currencyLabel(c)]) })}
           </div>
           ${renderToggle({ label: "Calcul prin formulă", description: "Suma se calculează din valorile dosarului, ex. suprafața × cota.", checked: Boolean(d.formula), attrs: "data-tariff-formula" })}
           ${d.formula ? `
@@ -18765,7 +18769,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ]))}
       ${tariffSection(t.formula ? "Formulă" : "Sumă", tariffCard(t.formula
         ? [["Expresia formulei", formulaReadableHtml(t.expression) || orDash("")], ["Regula de rotunjire", orDash(t.rounding)]]
-        : [["Sumă", escapeHtml(String(t.amount))], ["Valută", orDash(t.currency)]]))}
+        : [["Sumă", escapeHtml(String(t.amount))], ["Valută", orDash(t.currency && currencyLabel(t.currency))]]))}
       ${tariffSection("Ciclu de viață", tariffCard([
         ["Stare", renderTag(t.state, t.state === "Publicat" ? "success" : "neutral")],
         ["Activ/Inactiv", renderTag(t.active ? "Activ" : "Inactiv", t.active ? "success" : "neutral")],
@@ -19011,7 +19015,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (event.target.closest("[data-tariff-test-run]")) {
       const result = passport.evaluateFormula(d.expression, d.testValues, d.rounding);
-      d.testResult = result.ok ? `Rezultat: <strong>${result.value.toLocaleString("ro-MD")} ${escapeHtml(d.currency)}</strong>` : `<span class="e-permits-tariff__test-error">${escapeHtml(result.error)}</span>`;
+      d.testResult = result.ok ? `Rezultat: <strong>${result.value.toLocaleString("ro-MD")} ${escapeHtml(currencyLabel(d.currency))}</strong>` : `<span class="e-permits-tariff__test-error">${escapeHtml(result.error)}</span>`;
       tariffDrawerBody.querySelector("[data-tariff-test-result]").innerHTML = d.testResult;
       return;
     }

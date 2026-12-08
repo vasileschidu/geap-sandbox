@@ -142,7 +142,7 @@
   const RO_MONTHS = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"];
   const longDate = (iso) => { if (!iso) return ""; const d = new Date(iso); return `${d.getDate()} ${RO_MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
   const stamp = (iso) => (iso ? `${longDate(iso)}, ${pad(new Date(iso).getHours())}:${pad(new Date(iso).getMinutes())}` : "");
-  const mdl = (n) => `${Number(n).toLocaleString("ro-RO")} MDL`;
+  const mdl = (n) => `${Number(n).toLocaleString("ro-RO")} lei`;
   const plural = (n, one, many) => `${n} ${n === 1 ? one : n % 100 >= 20 || (n % 100 === 0 && n) ? `de ${many}` : many}`;
   const flag = (name, def = null) => (params.has(name) ? params.get(name) !== "0" : def);
   const tagHtml = (label, tone = "neutral") => U().renderTag?.(label, tone) || esc(label);

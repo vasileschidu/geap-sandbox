@@ -23,7 +23,7 @@
     "RegisterName": "Registrul actelor permisive",
     "ActNumber": "AP-2026-001284",
     "PaymentId": "MPAY-7731902",
-    "Amount": "250,00 MDL",
+    "Amount": "250,00 lei",
     "Module": "BackOffice",
     "TemplateCode": "GEAP.CASE.SUSPENDED",
     "Attempts": "5"

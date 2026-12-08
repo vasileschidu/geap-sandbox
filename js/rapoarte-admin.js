@@ -123,7 +123,7 @@
   const RESULT_TEXT = { int: "Număr întreg", amount: "Sumă, cu două zecimale", percent: "Procent, cu o zecimală", days: "Zile întregi" };
   const FORMAT_TYPE = { int: "numeric", amount: "value", percent: "numeric", days: "numeric" };
   const TYPE_OF_FIELD = { text: "text", enum: "text", date: "temporal", duration: "numeric", number: "numeric", amount: "value" };
-  const FIELD_TYPE_LABEL = { text: "Text", enum: "Listă de valori", date: "Dată", number: "Număr", duration: "Durată", amount: "Sumă (MDL)" };
+  const FIELD_TYPE_LABEL = { text: "Text", enum: "Listă de valori", date: "Dată", number: "Număr", duration: "Durată", amount: "Sumă (lei)" };
   /* „no-operand” formulas work on the records of a row: per row a value, aggregated by avg / sum */
   const RECORD_AGG = { "f-avg": "avg", "f-count": "sum" };
   const STATUS_TONE = { "Schiță": "neutral", "Publicat": "success", "Dezactivat": "neutral" };
@@ -1264,6 +1264,8 @@
       creat: r.createdBy || "",
       autoritati: r.config.level === "Global" && !r.config.authorities.length ? D().authorities.map((a) => a.name) : r.config.authorities.map(authName),
       servicii: [...new Set(flatConds(r.config).filter((c) => c.field === "serviciu" && fixed(r.config, c) && opOf(r.config, c) === "is").flatMap((c) => c.values))],
+      /* rpt-role-facet-v1 (2026-12-08, Galina on 15487:76533): „Rol de utilizator” = the roles with an active access grant */
+      roluri: [...new Set((r.grants || []).filter((g) => !g.revokedAt).map((g) => (D().roles || []).find((x) => x.id === g.role)?.label || g.role))],
       r
     };
   };
@@ -1352,6 +1354,7 @@
         { key: "statut", label: "Statut", get: (row) => row.statut },
         { key: "creat", label: "Creat de", search: true, get: (row) => row.creat },
         { key: "autoritate", label: "Autoritate", search: true, get: (row) => row.autoritati },
+        { key: "rol", label: "Rol de utilizator", get: (row) => row.roluri },
         { key: "serviciu", label: "Serviciu", get: (row) => row.servicii }
       ];
     },

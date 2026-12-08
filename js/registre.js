@@ -67,7 +67,7 @@
      deadlines from it, as the BO dossier list and profile do */
   const caseToday = () => A().dossierStore?.()?.today || dayIso();
   const plural = (n, one, many) => `${n} ${n === 1 ? one : n % 100 >= 20 || (n % 100 === 0 && n) ? `de ${many}` : many}`;
-  const mdl = (n) => `${Number(n).toLocaleString("ro-RO")} MDL`;
+  const mdl = (n) => `${Number(n).toLocaleString("ro-RO")} lei`;
   const hashOf = (s) => [...String(s)].reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) >>> 0, 7);
   /* dossier seed dates carry no time: a stable working-hours time, as the shell's withDemoTime */
   const demoTime = (value, seed = "") => {
@@ -2421,7 +2421,7 @@
   const ACT_STATUSES = ["Valabil", "Suspendat", "Expirat", "Retras", "Anulat"];
   const ACT_SAME = "Actul are deja statutul ales";
   const ACT_WORDS = {
-    one: "act", many: "acte", col: "Act", list: "Acte selectate", selOne: "act selectat", selMany: "acte selectate",
+    one: "act", many: "acte", col: "Act", list: "Acte selectate", selOne: "act selectat", selMany: "acte selectate", check: "Verificarea actelor selectate",
     warning: "Următoarele acte nu corespund condițiilor acțiunii și nu participă la acțiune.",
     none: "Niciunul dintre actele selectate nu corespunde condițiilor acțiunii.",
     leftOne: "Un act a rămas neschimbat.", leftMany: ["act a rămas neschimbat", "acte au rămas neschimbate"],

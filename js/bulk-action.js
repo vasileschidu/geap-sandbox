@@ -20,7 +20,7 @@
              noteHtml, size: "lg", bind(root), read(root) → values | null, check(item, values, items) → "" | reason,
              run(item, values) → "" | error, submitLabel, submitIcon, danger, okLabel, successText(n), tone,
              resultTitle, after(results, values), demoReason, resultLink (false = toast without „Vezi rezultatul”),
-             words: { one, many, col, list, selOne, selMany, warning, none, leftOne, leftMany, out, each } — the item noun
+             words: { one, many, col, list, selOne, selMany, warning, none, leftOne, leftMany, out, each, check } — the item noun
              (default dossiers; bulk-431 acts: „Acte selectate”, „Act”, „Următoarele acte nu corespund …”) }
    3. Every item is processed separately (an error never stops the others) and logged by the host's run (Jurnal + audit).
    Direct calls: #bulk/<slug> → the host list when the role has the right, else „Acces interzis” (hosts give `routes`).
@@ -57,7 +57,10 @@
   const WORDS = {
     one: "dosar", many: "dosare", col: "Nr. dosar", list: "Dosare selectate", selOne: "dosar selectat", selMany: "dosare selectate",
     warning: MSG.warning, none: MSG.none, leftOne: "Un dosar a rămas neschimbat.", leftMany: ["dosar a rămas neschimbat", "dosare au rămas neschimbate"],
-    out: "Dosarele care nu participă", each: "Rezultatul fiecărui dosar"
+    out: "Dosarele care nu participă", each: "Rezultatul fiecărui dosar",
+    /* bulk-check-title-v1 (2026-12-08, PO on GEAP 17017:119645): the warning / none step = the eligibility check, never the
+       question of the form again („Confirmi …?” after „Confirmă” read as if the action had already run) */
+    check: "Verificarea dosarelor selectate"
   };
   const words = () => ({ ...WORDS, ...(S?.cfg?.words || {}) });
 
@@ -110,11 +113,13 @@
         ${c.fieldsHtml || ""}`;
       footer = btn("Anulează", "data-case-close") + btn(c.submitLabel, "data-bulk-submit", c.danger ? "btn-destructive" : "btn-primary", c.submitIcon || "");
     } else if (step === "warning") {
+      title = w.check;
       body = `<p class="e-permits-passport__lead">${esc(w.warning)}</p>
         ${reasonsHtml(S.bad)}
         ${A().renderInfoNote?.(`Participă la acțiune: <strong>${esc(count(S.ok.length, w.one, w.many))}</strong> din ${esc(count(c.items.length, w.selOne, w.selMany))}.`) || ""}`;
       footer = btn("Renunță", "data-bulk-close") + btn("Continuă", "data-bulk-continue", c.danger ? "btn-destructive" : "btn-primary");
     } else if (step === "none") {
+      title = w.check;
       body = `${A().renderNotice?.("warning", esc(w.none), { role: "alert" }) || `<p>${esc(w.none)}</p>`}
         ${reasonsHtml(S.bad)}`;
       footer = btn("Închide", "data-bulk-close");

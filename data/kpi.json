@@ -70,7 +70,7 @@
         ["Nota de plată", [
           ["nr", "Nr. notă de plată", "text", "Numărul notei de plată generate de SIA GEAP."],
           ["serviciu", "Serviciu", "enum", "Serviciul pentru care se plătește.", ["Autorizație sanitară de funcționare", "Autorizarea produselor biocide", "Certificat de conformitate igienică"]],
-          ["suma", "Sumă", "amount", "Suma de plată, în MDL."],
+          ["suma", "Sumă", "amount", "Suma de plată, în lei."],
           ["statutNota", "Statut notă", "enum", "Emisă, achitată prin MPay sau anulată.", ["Emisă", "Achitată", "Anulată"]],
           ["emisa", "Data emiterii", "date", "Data generării notei de plată."],
           ["achitata", "Data achitării", "date", "Data confirmării plății în MPay."]
@@ -199,7 +199,7 @@
       "id": "kpi-f01", "code": "F-01", "level": "Global", "status": "Activ",
       "names": { "ro": "Încasări din taxe", "ru": "Поступления от сборов", "en": "Fee revenue" },
       "desc": "Suma notelor de plată achitate prin MPay în perioadă.",
-      "definition": "Suma notelor de plată achitate în perioadă, în MDL. Indicator de volum, fără țintă.",
+      "definition": "Suma notelor de plată achitate în perioadă, în lei. Indicator de volum, fără țintă.",
       "source": "reg-note",
       "num": { "measure": "sum", "column": "suma", "logic": "and", "rules": [{ "column": "statutNota", "op": "is", "value": "Achitată" }] },
       "hasDen": false,

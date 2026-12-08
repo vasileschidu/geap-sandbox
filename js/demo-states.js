@@ -5906,6 +5906,9 @@
       "rpt-01k": list(async (h) => { await ekFacet("creat")(h); await h.wait(300); }),
       "rpt-01l": list(async (h) => { await ekFacet("autoritate")(h); await h.wait(200); const q = [...document.querySelectorAll(".e-permits-workplace__filter-pop input[type='search'], .e-permits-filter-sheet input[type='search']")].find((x) => x.getClientRects().length); if (q) { q.focus(); q.value = "ans"; q.dispatchEvent(new Event("input", { bubbles: true })); } await h.wait(400); }),
       "rpt-01m": list(async (h) => { await ekPick("serviciu", ["Autorizație sanitară de funcționare"])(h); await ekCommit(h); await h.wait(400); }),
+      /* rpt-role-facet-v1 (2026-12-08, Galina): „Rol de utilizator” facet open · applied (Director) */
+      "rpt-01n": list(async (h) => { await ekFacet("rol")(h); await h.wait(300); if (!ekPhone() && ![...document.querySelectorAll(".e-permits-workplace__filter-pop")].some((x) => x.getClientRects().length)) { await h.click('[data-filter-facet="rol"]'); await h.wait(300); } }),
+      "rpt-01o": list(async (h) => { await ekPick("rol", ["Director"])(h); await ekCommit(h); await h.wait(400); }),
       /* Feature AC — the menu only with „Gestionarea rapoartelor” */
       "rpt-02": { flow: "back-office", as: SPEC, hash: "#rapoarte", ready: "[data-reg-page]:not([hidden]) .e-permits-empty", delay: 900 },
       "rpt-02a": { flow: "back-office", as: ADMIN, hash: "#rapoarte", params: { raport: "fara-permisiune" }, ready: "[data-reg-page]:not([hidden]) .e-permits-empty", delay: 900 },
@@ -6239,8 +6242,10 @@
     };
     const ERR = "#case-action-modal.is-active .e-permits-sync-file.is-error";
     const tech = async (h) => { await h.click("[data-sync-tech]"); await h.wait(300); document.activeElement?.blur?.(); };
-    const assign = (id) => async (h) => { const b = await h.find(`${K} [data-sync-assign="${id}"]`); b.scrollIntoView({ block: "center" }); await h.wait(150); await h.click(`${K} [data-sync-assign="${id}"]`); await h.find(MODAL); await h.wait(300); };
-    const publish = (id) => async (h) => { const b = await h.find(`${K} [data-sync-publish="${id}"]`); b.scrollIntoView({ block: "center" }); await h.wait(150); await h.click(`${K} [data-sync-publish="${id}"]`); await h.find(MODAL); await h.wait(300); };
+    /* env-sync-row-menu-v1: a draft's actions live in the row ⋮ (fixed menu) — open it, then the item */
+    const rowMenu = (id) => async (h) => { const tr = await h.find(`${K} tr[data-workplace-row="${id}"]`); tr.scrollIntoView({ block: "center" }); await h.wait(150); await h.click(`${K} tr[data-workplace-row="${id}"] [data-stack-menu-trigger]`); await h.wait(250); };
+    const assign = (id) => async (h) => { await rowMenu(id)(h); await h.click(`[data-sync-assign="${id}"]`); await h.find(MODAL); await h.wait(300); };
+    const publish = (id) => async (h) => { await rowMenu(id)(h); await h.click(`[data-sync-publish="${id}"]`); await h.find(MODAL); await h.wait(300); };
     const rowAt = (id) => async (h) => { await h.wait(300); (await h.find(`${K} tr[data-workplace-row="${id}"]`)).scrollIntoView({ block: "center" }); document.activeElement?.blur?.(); await h.wait(300); };
     const toBatch = async (h) => { await h.click("[data-toast-action]"); await h.find(`${K} [data-sync-activity] .is-open`); document.activeElement?.blur?.(); await h.wait(400); };
     const batch = (id) => async (h) => { await h.click(`[data-sync-batch="${id}"]`); await h.wait(250); (await h.find(`[data-sync-batch="${id}"]`)).scrollIntoView({ block: "start" }); document.activeElement?.blur?.(); await h.wait(200); };
@@ -6332,7 +6337,12 @@
       "sync-pub-01": pkgList(publish("FRM-0012"), "pachet,ciorna"),
       "sync-pub-02": pkgList(seq(publish("FRM-0012"), reason("Formularul nou, acceptat la testare"), confirm), "pachet,ciorna"),
       "sync-act-01": pkgList(seq(publish("FRM-0012"), reason("Formularul nou, acceptat la testare"), confirm, async (h) => { await h.click("[data-toast-action]"); await h.find(`${K} [data-sync-activity]:not([hidden]) tbody tr`); document.activeElement?.blur?.(); await h.wait(400); }), "pachet,ciorna"),
-      "sync-act-02": pkgList(activity, "pachet,prod")
+      "sync-act-02": pkgList(activity, "pachet,prod"),
+      /* env-sync-trail-open-v1 (PO): a trail row opens the event in the shared audit event detail */
+      "sync-act-03": pkgList(seq(activity, async (h) => { await h.click(`${K} [data-sync-activity] tr[data-sync-trail]`); await h.find("#dosar-detail-modal.is-active"); await h.wait(400); }), "pachet,prod"),
+      /* env-sync-row-menu-v1 (PO): the imported draft's ⋮ open (Publică aici… disabled with its reason until the assignments are set) */
+      "sync-exp-01b": pkgList(rowMenu("TRF-0021"), "pachet,prod"),
+      "sync-exp-01c": pkgList(rowMenu("FRM-0012"), "pachet,ciorna")
     };
   }
 
@@ -8257,7 +8267,7 @@
       "gh-02z1": gh("#ghiseu/nou", seq(service("003000118"), pjAdmin, cont, async (h) => { await h.fill("[data-gh-acts-search]", "izvoras", { leave: false }); await h.wait(600); }), { acte: "multe" }),
       "gh-02z2": gh("#ghiseu/nou", seq(service("003000118"), pjAdmin, cont, async (h) => { await h.fill("[data-gh-acts-search]", "zzz", { leave: false }); await h.wait(600); }), { acte: "multe" }),
       "gh-02j": gh("#ghiseu/nou", seq(service("003000118"), pjAdmin, cont, openActMenu("act-piata-mare"), async (h) => { if (window.matchMedia("(max-width: 760px)").matches) return; /* phones: the reason is a line in the item */ await h.hover('[data-fo-intent-act="act-piata-mare"] [data-fo-intent-postprocess="Prelungire"]'); await h.wait(600); })),
-      /* start-dialog-v1: ⋮ › Reperfectare → „Before you start” («Reperfectare act»: one sentence, 120 MDL · 10 zile
+      /* start-dialog-v1: ⋮ › Reperfectare → „Before you start” («Reperfectare act»: one sentence, 120 lei · 10 zile
          lucrătoare · olograf sau MSign) · j3 Retragere: the consequence notice + red „Începe” */
       "gh-02j2": gh("#ghiseu/nou", seq(service("003000118"), pjAdmin, cont, askAct("act-izvoras", "Reperfectare"))),
       "gh-02j3": gh("#ghiseu/nou", seq(service("003000118"), pjAdmin, cont, askAct("act-izvoras", "Retragere"))),

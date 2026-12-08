@@ -86,7 +86,7 @@
     switch (col.type) {
       case "date": return longDate(value);
       case "number": return `${String(value).replace(".", ",")}${col.unit ? ` ${col.unit}` : ""}`;
-      case "money": { const n = Number(String(value).replace(",", ".")); return `${Number.isNaN(n) ? value : n.toFixed(2).replace(".", ",")} ${col.unit || "MDL"}`; }
+      case "money": { const n = Number(String(value).replace(",", ".")); return `${Number.isNaN(n) ? value : n.toFixed(2).replace(".", ",")} ${String(col.unit || "MDL").replace(/^MDL\b/, "lei")}`; }
       case "checkbox": return value ? "Da" : "Nu";
       case "radio": return (col.radio || []).find((option) => option.value === value)?.label || String(value);
       case "multiselect": return (Array.isArray(value) ? value : [value]).join(", ");
@@ -255,7 +255,7 @@
     switch (col.type) {
       case "text": return { ...base, value: value || "", maxLength: col.maxLength || "", inputmode: col.inputmode || "" };
       case "textarea": return { ...base, value: value || "", rows: col.rows || 2, maxLength: col.maxLength || "", charCounter: Boolean(col.counter) };
-      case "number": case "money": return { ...base, value: value ?? "", unit: col.unit || (col.type === "money" ? "MDL" : ""), decimals: col.decimals || 0 };
+      case "number": case "money": return { ...base, value: value ?? "", unit: String(col.unit || (col.type === "money" ? "MDL" : "")).replace(/^MDL\b/, "lei"), decimals: col.decimals || 0 };
       case "date": return { ...base, value: value || "", min: col.dateMin || "" };
       case "checkbox": return { ...base, value: Boolean(value) };
       case "radio": return { ...base, value: value || "", orientation: "horizontal", options: col.radio || [] };
@@ -918,7 +918,7 @@
     const value = item.values?.[child.key];
     const base = { id, type: child.type, label: child.label, required: Boolean(child.required), span: Number(child.span) || 12, placeholder: child.placeholder || "", hint: child.hint || "", readOnly: Boolean(child.readOnly), value: value ?? (child.defaultValue || "") };
     switch (child.type) {
-      case "number": case "money": return { ...base, unit: child.unit || (child.type === "money" ? "MDL" : ""), decimals: child.decimals || 0 };
+      case "number": case "money": return { ...base, unit: String(child.unit || (child.type === "money" ? "MDL" : "")).replace(/^MDL\b/, "lei"), decimals: child.decimals || 0 };
       case "text": return { ...base, maxLength: child.maxLength || "" };
       case "textarea": return { ...base, rows: child.rows || 2, maxLength: child.maxLength || "", charCounter: Boolean(child.counter) };
       case "select": return { ...base, options: child.options || [] };
