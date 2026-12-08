@@ -2374,8 +2374,10 @@ body {
 }
 
 /* :is(*, :has(…)) lifts the specificity over the BO filter-bar placement rules (inset 16 + the header line) */
+/* stack-filters-inset-v1 (user 2026-12-08, Rapoarte): the filter chips line up with the search and the list = the same
+   --stack-inset as the toolbar (was 0 = 16 further left) */
 .e-permits-workplace[data-workplace-layout="stack"] > .e-permits-workplace__header > .e-permits-workplace__filters:not(.is-sheets):is(*, :not([hidden]):not(.is-sheets)) {
-  margin-inline: 0;
+  margin-inline: var(--stack-inset, var(--spacing-16, 16px));
 }
 
 .e-permits-workplace[data-workplace-layout="stack"][data-workplace] > .e-permits-workplace__header:is(*, :has(> .e-permits-workplace__filters:not([hidden]):not(.is-sheets))) {
