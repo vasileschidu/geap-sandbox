@@ -451,6 +451,14 @@
   /* Salvează: the draft stays in the form (one undo step), the window closes, a success toast */
   function save() {
     if (!gb.open || !hasChanges()) return;
+    /* grid-imp-v1 (US-432 AC-08 / AC-09 / AC-11): an import setting that cannot work blocks „Salvează” — the error list opens (no toast: it would cover the list) */
+    const importErrors = issuesOfTop().filter((issue) => issue.short === "Import");
+    if (importErrors.length) {
+      I.announce(`Grila nu s-a salvat: ${importErrors[0].message}`);
+      /* deferred: the shared stack menu closes on the same document click that pressed „Salvează” */
+      setTimeout(() => { if (refs.errors?.getAttribute("aria-expanded") !== "true") refs.errors?.click(); }, 0);
+      return;
+    }
     const noun = isAddress() ? "Adresa a fost salvată." : I.fieldOrChild(gb.topId)?.type === "subform" ? "Sub-formularul a fost salvat." : "Grila a fost salvată.";
     I.draftSave(gb.draft);
     leave();

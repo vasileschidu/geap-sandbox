@@ -1504,12 +1504,15 @@
                     {
                       "id": "aer-managers",
                       "type": "grid",
+                      "import": true,
                       "label": "Conducătorul responsabil și conducătorii nominalizați, acceptați de AAC",
                       "span": 12,
                       "required": true,
                       "columns": [
                         {
                           "key": "pos",
+                          "aliases": "Funcția; Funcție",
+                          "labels": { "ru": "Должность", "en": "Position" },
                           "label": "Poziție",
                           "type": "text",
                           "width": "l",
@@ -1518,6 +1521,7 @@
                         },
                         {
                           "key": "last",
+                          "labels": { "ru": "Фамилия", "en": "Last name" },
                           "label": "Nume",
                           "type": "text",
                           "width": "s",
@@ -1525,6 +1529,7 @@
                         },
                         {
                           "key": "first",
+                          "labels": { "ru": "Имя", "en": "First name" },
                           "label": "Prenume",
                           "type": "text",
                           "width": "s",
@@ -1532,6 +1537,8 @@
                         },
                         {
                           "key": "phone",
+                          "aliases": "Telefon; Nr. de telefon",
+                          "labels": { "ru": "Телефон", "en": "Phone" },
                           "label": "Nr. telefon",
                           "type": "text",
                           "width": "l",
@@ -1541,6 +1548,8 @@
                         },
                         {
                           "key": "email",
+                          "aliases": "E-mail",
+                          "labels": { "ru": "Эл. почта", "en": "Email" },
                           "label": "Email",
                           "type": "text",
                           "width": "l",
@@ -1673,12 +1682,15 @@
                         ]
                       },
                       "type": "grid",
+                      "import": true,
                       "label": "Distanțe declarate",
                       "span": 12,
                       "required": true,
                       "columns": [
                         {
                           "key": "rwy",
+                          "aliases": "Pista; Direcția pistei",
+                          "labels": { "ru": "ВПП", "en": "Runway" },
                           "label": "Pistă",
                           "type": "text",
                           "width": "s",
@@ -1796,6 +1808,8 @@
                         },
                         {
                           "key": "turn",
+                          "aliases": "Platformă de întoarcere",
+                          "labels": { "ru": "Площадка разворота", "en": "Turn pad" },
                           "label": "Platformă de întoarcere pistă",
                           "type": "radio",
                           "width": "m",

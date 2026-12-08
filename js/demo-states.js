@@ -2076,6 +2076,131 @@
         "f118-10a": bo(async (h) => { await h.scroll(".e-permits-dosar-profil__section", "Pistă (ambele direcții)"); })
       };
     })(),
+    /* ---- grid-imp-v1 (Azure US-432…435, 2026-12-08): import din Excel / CSV în grila editabilă. One dialog
+       (js/grid-import.js) over every grid with the import on: FO service 118 (grids „Conducătorul responsabil…”, page 1,
+       and „Distanțe declarate”, page 3), the BO act project of 031000615 (?forma=taieri, case drawer) and the Form
+       Designer (F09 „Echipamente frigorifice”, the editing window). Demo files: assets/demo/grid-import/*. Scope for QA:
+       #grid-import-modal .modal (dialog) · [data-case-drawer] .drawer (act project) · .e-permits-gridb (designer) ---- */
+    ...(() => {
+      const F118 = { serviceFlow: "118-full-flow" };
+      const ready = "[data-fo-step-panel]:not([hidden]) h1";
+      const onPage = (page, run) => ({
+        page: PP_FO, flow: "full", params: F118, hash: page > 1 ? `#request-step-2-p${page}` : "#request-step-2", ready,
+        run: async (h) => { await clearToasts(h); await h.find(`[data-fo-page-panel='${page - 1}']:not([hidden]) h1`); await h.wait(200); if (run) await run(h); }
+      });
+      const GI = () => window.GEAPGridImport;
+      const DLG = "#grid-import-modal.is-active";
+      const ctlOf = async (h, id) => (await h.find(`[data-fo-grid='fo-${id}']`)).foGridCtl;
+      const fill1 = async (h) => { window.GEAPFormRender.largeFormFill([0]); await h.wait(250); document.activeElement?.blur?.(); };
+      /* open the dialog over a grid (optionally with a demo file, a correspondence change, the check) */
+      const imp = (id, opts = {}) => async (h) => {
+        const ctl = await ctlOf(h, id);
+        await h.scroll(`[data-fo-grid='fo-${id}'] [data-fo-grid-import]`);
+        await GI().demo(ctl, opts);
+        await h.find(DLG);
+        await h.wait(350);
+      };
+      const verifyClick = async (h) => { await h.click(`${DLG} [data-gimp-verify]`); await h.wait(300); };
+      const importClick = async (h) => { await h.click(`${DLG} [data-gimp-import]`); await h.wait(400); };
+      const M = "aer-managers";
+      const R = "aer-rwy";
+      /* BO: the act project of 031000615 in the case drawer (Specialist, step „Proiect act”) */
+      const act = (run) => ({
+        flow: "back-office", as: SPEC, params: { stare: "inExaminare", pas: "node17", forma: "taieri" }, hash: `#dosar/${DOS}/general`,
+        ready: ".e-permits-trajectory, .e-permits-dosar-profil__section",
+        run: async (h) => {
+          await redistMenu(h); await h.click("[data-case-action='inainteAct']");
+          await h.find("[data-case-drawer]:not([hidden]) [data-fo-grid='fo-act-taieri-fond']"); await h.wait(300);
+          if (run) await run(h);
+        }
+      });
+      const actImp = (opts) => async (h) => {
+        const ctl = (await h.find("[data-fo-grid='fo-act-taieri-fond']")).foGridCtl;
+        await GI().demo(ctl, opts);
+        await h.find(DLG);
+        await h.wait(350);
+      };
+      /* Form Designer: F09, the „Echipamente frigorifice” editing window */
+      const fbw = (run) => ({ page: PP_FO, flow: "builder", ready: "[data-fb-ready]", params: { formular: "form-sanitary-09" }, run: async (h) => {
+        const W = ".e-permits-gridb:not([hidden])";
+        await h.scroll("[data-builder-field][data-id='fld-equipment']");
+        await h.click("[data-builder-field][data-id='fld-equipment'] [data-gb-open]");
+        await h.find(`${W} [data-gb-cell]`); await h.wait(250);
+        if (run) await run(h, W);
+      } });
+      const gridProps = async (h) => { window.GEAPFormBuilder.select("field", "fld-equipment"); await h.wait(300); };
+      const importOn = async (h, W) => { await gridProps(h); await h.click(`${W} [data-fb-prop='importEnabled']`); await h.wait(300); };
+      const colProps = (id) => async (h, W) => { await h.click(`${W} [data-gb-col='${id}']`); await h.wait(300); };
+      return {
+        /* US-433 AC-01 · FO: the button above the grid (empty grid) */
+        "grid-imp-01": onPage(1, async (h) => { await h.scroll(`[data-fo-grid='fo-${M}']`); }),
+        /* the dialog on an empty grid: drop zone, formats + 10 MB, the expected headers (no „Mod import”) */
+        "grid-imp-02": onPage(1, imp(M)),
+        /* the grid already has 3 saved rows: „Mod import” (Înlocuiește = default) */
+        "grid-imp-03": onPage(1, async (h) => { await fill1(h); await imp(M)(h); }),
+        /* AC-23 „Se verifică…” */
+        "grid-imp-04": onPage(1, imp(M, { file: "conducatori", hold: true })),
+        /* AC-06 / 10 / 12 / 15 / 18: conducatori.csv („;”, aliases Funcția · Telefon · E-mail, one empty row) → collapsed „5 din 5” */
+        "grid-imp-05": onPage(1, imp(M, { file: "conducatori" })),
+        "grid-imp-05a": onPage(1, async (h) => { await imp(M, { file: "conducatori" })(h); await h.click(`${DLG} [data-gimp-map-toggle]`); await h.wait(250); }),
+        /* US-434 AC-21: checked, no errors → „Gata de import: 4 rânduri”, Importă on */
+        "grid-imp-06": onPage(1, imp(M, { file: "conducatori", verify: true })),
+        /* AC-26: imported → the rows in the grid + success toast */
+        "grid-imp-07": onPage(1, async (h) => { await imp(M, { file: "conducatori", verify: true })(h); await importClick(h); await h.scroll(`[data-fo-grid='fo-${M}']`); }),
+        /* AC-25: „Adaugă la rândurile existente” → 3 + 4 rows, in file order at the end */
+        "grid-imp-08": onPage(1, async (h) => { await fill1(h); await imp(M, { file: "conducatori", mode: "append", verify: true })(h); await importClick(h); await h.scroll(`[data-fo-grid='fo-${M}'] [data-fo-grid-row]:last-of-type`); }),
+        /* AC-24: „Înlocuiește toate rândurile” asks first (a step of the same dialog) */
+        "grid-imp-09": onPage(1, async (h) => { await fill1(h); await imp(M, { file: "conducatori", verify: true })(h); await importClick(h); }),
+        /* US-433 AC-06 / AC-11: English headers, „,” separator, quoted values */
+        "grid-imp-10": onPage(1, imp(M, { file: "conducatori-en", verify: true })),
+        /* AC-19: a correspondence list open · AC-20: the required „Nume” set to „Nu se folosește” → Verifică blocked */
+        "grid-imp-11": onPage(1, async (h) => { await imp(M, { file: "conducatori" })(h); await h.click(`${DLG} [data-gimp-map-toggle]`); await h.click(`${DLG} #gimp-map-1`); await h.wait(300); }),
+        "grid-imp-11a": onPage(1, async (h) => { await imp(M, { file: "conducatori", map: { B: "" } })(h); await verifyClick(h); }),
+        /* errors (US-433): AC-02 type · AC-03 size · AC-04 unreadable xlsx · AC-05 not UTF-8 · AC-09 no header · AC-21 no data · AC-22 > 5000 */
+        "grid-imp-e1": onPage(1, imp(M, { file: "pdf" })),
+        "grid-imp-e2": onPage(1, imp(M, { file: "mare" })),
+        "grid-imp-e3": onPage(1, imp(M, { file: "deteriorat" })),
+        "grid-imp-e4": onPage(3, imp(R, { file: "win1250" })),
+        "grid-imp-e5": onPage(1, imp(M, { file: "fara-antet" })),
+        "grid-imp-e6": onPage(1, imp(M, { file: "gol" })),
+        "grid-imp-e7": onPage(1, imp(M, { file: "prea-multe" })),
+        /* US-434 AC-04 / 05 / 08 / 11 / 17 / 19 / 20: „Distanțe declarate” with mistakes → first 10 errors + „încă N erori” */
+        "grid-imp-e8": onPage(3, imp(R, { file: "piste-erori", verify: true })),
+        "grid-imp-e8a": onPage(3, async (h) => { await imp(R, { file: "piste-erori", verify: true })(h); const body = document.querySelector(`${DLG} [data-gimp-body]`); body.scrollTop = body.scrollHeight; await h.wait(200); }),
+
+        /* US-435 · BO act project of 031000615: the two felling grids with „Importă din Excel/CSV” (AC-02 / AC-03) */
+        "grid-imp-act-01": act(async (h) => { await h.scroll("[data-case-drawer] [data-fo-grid='fo-act-taieri-fond']"); }),
+        /* AC-04 / AC-06: Silva recognised — 10 of 13 columns; Nr.Crt., L, M „Nu se folosește” */
+        "grid-imp-act-02": act(actImp({ file: "silva" })),
+        /* AC-05 / AC-07: checked — 215 rows ready, row 217 ignored (total) */
+        "grid-imp-act-03": act(actImp({ file: "silva", verify: true })),
+        /* AC-11 / AC-12: imported — 215 rows (row 1: parcel 5, consistency 0,6, Ocolul silvic Valea Mare principale) */
+        "grid-imp-act-04": act(async (h) => { await actImp({ file: "silva", verify: true })(h); await importClick(h); await h.scroll("[data-case-drawer] [data-fo-grid='fo-act-taieri-fond']"); }),
+        /* AC-08 / AC-09: Soroca after Silva — Înlocuiește by default, 44 rows, row 46 ignored, empty rows 47–74 silent */
+        "grid-imp-act-05": act(async (h) => { await actImp({ file: "silva", verify: true })(h); await importClick(h); await actImp({ file: "soroca", verify: true })(h); }),
+        /* US-434 AC-24: replacing 215 rows asks first */
+        "grid-imp-act-06": act(async (h) => { await actImp({ file: "silva", verify: true })(h); await importClick(h); await actImp({ file: "soroca", verify: true })(h); await importClick(h); }),
+        /* US-433 AC-07 / AC-08: a hidden first sheet + a title above the header (row 4) */
+        "grid-imp-act-07": act(actImp({ file: "titlu", verify: true })),
+
+        /* US-432 · Form Designer (F09 window): grid settings — the switch off by default (AC-02) */
+        "grid-imp-fb-01": fbw(async (h, W) => { await gridProps(h); await h.scroll(`${W} [data-fb-prop='importEnabled']`); }),
+        /* AC-10: on → „Componente”, „Date tehnice” are filled manually (warning under the switch) */
+        "grid-imp-fb-02": fbw(async (h, W) => { await importOn(h, W); await h.scroll(`${W} [data-fb-prop='importEnabled']`); }),
+        /* AC-05 / AC-07: a column with „Denumiri alternative pentru import” */
+        "grid-imp-fb-03": fbw(async (h, W) => { await importOn(h, W); await colProps("col-09-inv")(h, W); await h.fill(`${W} [data-fb-prop='importAliases']`, "Nr. de inventar\nInventar; Cod inventar", { leave: false }); await h.scroll(`${W} [data-fb-group='import']`); }),
+        /* AC-06: import off again → the field hidden (the names stay, back when it is on) */
+        "grid-imp-fb-03a": fbw(async (h, W) => { await importOn(h, W); await colProps("col-09-inv")(h, W); await h.fill(`${W} [data-fb-prop='importAliases']`, "Nr. de inventar", { leave: false }); await gridProps(h); await h.click(`${W} [data-fb-prop='importEnabled']`); await h.wait(250); await colProps("col-09-inv")(h, W); }),
+        /* AC-08: 11 names → error naming the column · AC-11: one name on two columns */
+        "grid-imp-fb-04": fbw(async (h, W) => { await importOn(h, W); await colProps("col-09-name")(h, W); await h.fill(`${W} [data-fb-prop='importAliases']`, Array.from({ length: 11 }, (_, i) => `Denumire ${i + 1}`).join("\n"), { leave: false }); await h.wait(300); await h.scroll(`${W} [data-fb-group='import']`); }),
+        "grid-imp-fb-05": fbw(async (h, W) => { await importOn(h, W); await colProps("col-09-inv")(h, W); await h.fill(`${W} [data-fb-prop='importAliases']`, "Cod", { leave: false }); await colProps("col-09-name")(h, W); await h.fill(`${W} [data-fb-prop='importAliases']`, "cod", { leave: false }); await h.wait(300); await h.scroll(`${W} [data-fb-group='import']`); }),
+        /* AC-09: „Componente” (nested grid) made required → the switch error; Salvează opens the error list */
+        "grid-imp-fb-06": fbw(async (h, W) => { await importOn(h, W); await colProps("col-09-parts")(h, W); await h.click(`${W} [data-fb-prop='required']`); await h.wait(250); await gridProps(h); await h.scroll(`${W} [data-fb-prop='importEnabled']`); }),
+        "grid-imp-fb-07": fbw(async (h, W) => { await importOn(h, W); await colProps("col-09-parts")(h, W); await h.click(`${W} [data-fb-prop='required']`); await h.wait(250); await h.click(`${W} [data-gb-save]`); await h.wait(400); }),
+        /* Previzualizare: the FO grid with „Importă din Excel/CSV” */
+        "grid-imp-fb-08": fbw(async (h, W) => { await importOn(h, W); await h.click(`${W} [data-gb-mode='preview']`); await h.find(`${W} [data-gb-preview] [data-fo-grid-import]`); await h.wait(300); }),
+      };
+    })(),
     "fo-03": foReq(2),
     /* CAEM search with no match = the shared empty state inside the list (bare + compact) */
     "fo-03e": foReq(2, {}, async (h) => { await h.click("[data-fo-step-panel='2'] [data-fo-caem-button]"); await h.fill("[data-fo-caem-search]", "zzz", { leave: false }); document.querySelector("[data-fo-caem-menu]")?.scrollIntoView({ block: "center" }); await h.wait(200); }),

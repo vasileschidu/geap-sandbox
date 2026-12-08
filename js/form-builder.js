@@ -723,7 +723,17 @@ document.addEventListener("DOMContentLoaded", () => {
       if (ds?.cascade && ds.parentFieldId && !list.some((other) => other.id === ds.parentFieldId) && !findField(ds.parentFieldId)) pushChild(T_DATA, "dataSource.parentFieldId", "Câmpul părinte nu mai există.");
       if (isNest(child)) containerChecks(child, pushChild, issues, where, level + 1);
     });
+    /* grid-imp-v1 (US-432 AC-08 / AC-09 / AC-11): an import that cannot work blocks saving — too many / too long
+       alternative names (the message names the column), a required column a file cannot fill, one name on two columns */
+    if (inGrid && container.importEnabled && !isCaemGrid(container)) {
+      (window.GEAPGridImport?.designerChecks?.(importColumns(container)).blocking || []).forEach(({ col, prop, message }) => {
+        if (col) issues.push({ level: "error", kind: "child", id: col.id, tab: T_GEN, prop, name: `${fieldName(container)} › ${col.label}`, where, message, short: "Import" });
+        else push(T_GEN, prop, message, "error", "Import");
+      });
+    }
   }
+  /* grid-imp-v1: the grid's columns as js/grid-import.js reads them (type, required, label RO, alternative names) */
+  const importColumns = (container) => kidsOf(container).map((child) => ({ id: child.id, type: child.type, required: Boolean(child.required), label: fieldName(child), aliases: child.importAliases || "" }));
 
   function validate() {
     const issues = [];
@@ -831,7 +841,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function childFo(child, container, opts, level) {
     const text = (value) => tr(value, opts.lang) || tr(value, "ro");
     const v = child.validation || {};
-    const base = { ref: child.id, key: child.key, type: child.type, label: text(child.label) || comp(child.type).label, required: Boolean(child.required), readOnly: Boolean(child.readOnly), width: child.width || "auto", span: container.type === "grid" ? 12 : Number(child.span) || 12, placeholder: text(child.placeholder), hint: text(child.help), message: text(v.message), defaultValue: child.defaultValue ?? "" };
+    const base = { ref: child.id, key: child.key, type: child.type, aliases: child.importAliases || "", labels: child.label && typeof child.label === "object" ? { ...child.label } : undefined, label: text(child.label) || comp(child.type).label, required: Boolean(child.required), readOnly: Boolean(child.readOnly), width: child.width || "auto", span: container.type === "grid" ? 12 : Number(child.span) || 12, placeholder: text(child.placeholder), hint: text(child.help), message: text(v.message), defaultValue: child.defaultValue ?? "" };
     switch (child.type) {
       case "text": return { ...base, maxLength: Number(child.maxLength) || "", pattern: patternOf(child), patternMessage: presetOf(child).message || "", minLength: v.minLength || "", inputmode: presetOf(child).inputmode || "" };
       case "textarea": return { ...base, rows: child.rows, maxLength: Number(child.maxLength) || "", counter: Boolean(child.counter), minLength: v.minLength || "" };
@@ -874,6 +884,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const kids = kidsOf(field);
     return {
       id: `${opts.prefix}-${field.id}`, type: "grid", key: field.key, label: text(field.label), hint: text(field.help), required: Boolean(field.required), span: 12, level,
+      /* grid-imp-v1 (US-432): „Importă din Excel/CSV” above the grid (js/fo-grid.js + js/grid-import.js) */
+      import: Boolean(field.importEnabled) && !isCaemGrid(field),
       columns: kids.map((child) => childFo(child, field, opts, level)),
       rules: containerRules(field),
       texts: { add: text(field.addLabel) || "Adaugă rând", empty: text(field.emptyText), row: text(field.rowTitle) || "Rând", ...containerTexts(field, text) },
@@ -2474,6 +2486,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const keyBlock = content ? "" : group("Cheie câmp", grid(`
         ${inputField({ prop: "key", label: keyLabel, value: field.key, required: true, readonly: keyLocked, maxlength: 60, error: keyLocked ? "" : err("key"), hint: keyHint })}
       `));
+    /* grid-imp-v1 (US-432 AC-05 / AC-06): a column of a grid with the import on gets its alternative header names;
+       hidden (kept) while the import is off */
+    const importBlock = column && childInfo.container.importEnabled && !isCaemGrid(childInfo.container) ? group("Import din Excel/CSV", window.GEAPGridImport?.isImportable?.({ type: t }) === false
+      ? ui().renderInfoNote?.("Coloana nu se poate completa din fișier: după import se completează manual.") || ""
+      : grid(textareaField({ prop: "importAliases", label: "Denumiri alternative pentru import", value: field.importAliases || "", rows: 3, error: err("importAliases"), hint: "Antetele din fișier care înseamnă această coloană. Câte una pe rând sau separate prin „;”, cel mult 10, fiecare de cel mult 200 de caractere." })), { id: "import" }) : "";
     const textsBlock = containerKind && t !== "subform" ? group(t === "grid" ? "Texte în grilă" : "Texte în bloc", grid(`
         ${t === "repeat"
           ? inputField({ prop: "itemTitle", label: langLabel("Titlul elementului"), value: tr(field.itemTitle, state.lang), required: state.lang === "ro", i18nProp: true, maxlength: 60, error: state.lang === "ro" ? err("itemTitle") : "", hint: "Pe fiecare card, după număr: „#1 Activitate”." })
@@ -2488,7 +2505,8 @@ document.addEventListener("DOMContentLoaded", () => {
       : checkOption({ prop: "required", label: "Obligatoriu", checked: field.required, required: true });
     const behaviour = content || t === "hidden" || t === "subform" ? "" : containerKind ? group("Comportament", `
         <div class="e-permits-check-options">${requiredBox}</div>
-        <p class="e-permits-fo-field__hint">Obligatoriu = cel puțin ${t === "grid" ? "un rând salvat" : "un element"}. Minimul și maximul sunt în Validare.</p>`) : t === "contact" ? group("Comportament", `
+        <p class="e-permits-fo-field__hint">Obligatoriu = cel puțin ${t === "grid" ? "un rând salvat" : "un element"}. Minimul și maximul sunt în Validare.</p>
+        ${t === "grid" && !isCaemGrid(field) ? importToggleHtml(field) : ""}`) : t === "contact" ? group("Comportament", `
         <div class="e-permits-fo-field"><label id="fb-contact-default">Opțiunea aleasă la început</label>${segmented({ prop: "contactDefault", value: field.contactDefault || "self", options: [["self", "Eu"], ["other", "Altă persoană"]], labelledBy: "fb-contact-default" })}
         <p class="e-permits-fo-field__hint">„Eu” = telefonul și emailul solicitantului din MPass / MNotify, doar citire.</p></div>`) : group("Comportament", `
         <div class="e-permits-check-options">
@@ -2536,8 +2554,19 @@ document.addEventListener("DOMContentLoaded", () => {
       ${width}
       ${textsBlock}
       ${keyBlock}
+      ${importBlock}
       ${behaviour}
       ${aspect}`;
+  }
+  /* grid-imp-v1 (US-432 AC-02 / AC-04 / AC-09 / AC-10): „Permite importul din Excel/CSV” (off for new and existing grids);
+     a required column a file cannot fill = the error under it, optional ones = the warning note */
+  function importToggleHtml(field) {
+    const err = propError("field", field.id, "importEnabled");
+    const manual = field.importEnabled ? window.GEAPGridImport?.designerChecks?.(importColumns(field)).manual || [] : [];
+    return `
+      ${toggleField({ prop: "importEnabled", label: "Permite importul din Excel/CSV", description: "Deasupra grilei apare „Importă din Excel/CSV”; rândurile se iau dintr-un fișier .xlsx sau .csv.", checked: field.importEnabled })}
+      ${err ? errorHtml(err) : ""}
+      ${!err && manual.length ? ui().renderNotice?.("warning", esc(`Coloanele ${manual.map((name) => `„${name}”`).join(", ")} nu se importă și se completează manual.`)) || "" : ""}`;
   }
 
   function validationTabHtml(field) {

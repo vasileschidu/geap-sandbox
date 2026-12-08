@@ -381,6 +381,7 @@
         <div class="e-permits-fo-grid__label"><span id="${esc(id)}-label">${esc(def.label || "")}${def.required ? ` ${star()}` : ""}</span>${infoHtml(def.texts.note, def.label)}</div>
         ${def.hint ? `<p class="e-permits-fo-field__hint" id="${esc(id)}-hint">${esc(def.hint)}</p>` : ""}
         ${sourceNoticeHtml(source)}
+        ${importButtonHtml(def, source)}
         <div class="e-permits-stack e-permits-fo-grid__list" role="group" aria-labelledby="${esc(id)}-label"${def.hint ? ` aria-describedby="${esc(id)}-hint"` : ""} data-fo-grid-body>${source === "loading" ? skeletonRowsHtml() : staticBody(def, source === "error")}</div>
         <div class="e-permits-fo-grid__foot">
           ${def.rules.allowAdd === false ? "" : `<button class="e-permits-fo-add-activity" type="button" data-fo-grid-add${source ? ' aria-disabled="true"' : ""}>${icon("icon-plus-small")}<span>${esc(def.texts.add || "Adaugă rând")}</span></button>`}
@@ -389,6 +390,14 @@
         </div>
         <p class="u-visually-hidden" role="status" aria-live="polite" data-fo-repeat-live></p>
       </div>`;
+  }
+
+  /* grid-imp-v1 (US-432 / US-433 AC-01): „Importă din Excel/CSV” above the rows — only when the Form Designer enabled the
+     import (`def.import`) and the grid can be edited (not read-only, rows can be added); js/grid-import.js opens the dialog */
+  const importable = (def) => Boolean(def.import) && !def.readOnly && def.rules?.allowAdd !== false;
+  function importButtonHtml(def, source = "") {
+    if (!importable(def)) return "";
+    return `<div class="e-permits-fo-grid__tools"><button class="btn btn-secondary btn-md e-permits-fo-grid__import" type="button" aria-haspopup="dialog"${source ? ' aria-disabled="true" data-tooltip-reason="Lista nu s-a încărcat încă."' : ""} data-fo-grid-import>${icon("icon-upload")}<span>Importă din Excel/CSV</span></button></div>`;
   }
 
   function staticBody(def, locked = false) {
@@ -442,6 +451,12 @@
       validate,
       fill,
       reset: () => { state.rows = []; render(); },
+      /* grid-imp-v1 (US-434): the saved rows (an empty row still being typed is not a row), the parent of a cascade column
+         read for a given row, and „Importă” = all rows at once (replace / append), saved like rows typed by hand */
+      savedCount: () => state.rows.filter((row) => row.saved).length,
+      savedValues: () => state.rows.filter((row) => row.saved).map((row) => (row.editing ? clone(row.snapshot || row.values) : clone(row.values))),
+      parentValue: (col, values) => parentValue(col, { values: values || {}, editing: false }),
+      importRows,
     };
     root.foGridCtl = ctl;
 
@@ -516,6 +531,18 @@
       return parent ? all.filter((item) => !item.parent || item.parent === parent).map((item) => item.label) : [];
     }
 
+    function importRows(list, mode = "replace") {
+      const fresh = (list || []).map((values) => ({ id: rid(), values: clone(values), saved: true, editing: false, isNew: false }));
+      /* append: a row still being typed is dropped if new, put back to its saved values otherwise; replace: only the file */
+      const kept = mode === "append" ? state.rows.filter((row) => !(row.isNew && !row.saved)).map((row) => (row.editing ? { ...row, editing: false, values: clone(row.snapshot || row.values) } : row)) : [];
+      kept.forEach((row) => { delete row.snapshot; });
+      state.rows = [...kept, ...fresh];
+      state.page = mode === "append" && pageSize ? Math.max(1, Math.ceil((kept.length + 1) / pageSize)) : 1;
+      render();
+      live(root, `Au fost importate ${plural(fresh.length, "rând", "rânduri")}.`);
+      return fresh.length;
+    }
+
     /* ---- render */
     const rowHtml = (row, n) => (row.editing ? editRowHtml(def, row, n, ctl) : savedRowHtml(def, row, n));
     function render() {
@@ -587,7 +614,7 @@
         pager.hidden = pages < 2;
         pager.innerHTML = pages < 2 ? "" : `
           <span class="pagination__item"><button class="pagination__link pagination__link--text${state.page === 1 ? " pagination__link--disabled" : ""}" type="button" aria-label="Pagina anterioară" data-fo-grid-page="${state.page - 1}"${state.page === 1 ? " disabled" : ""}>${icon("icon-chevron-left", 16)}</button></span>
-          ${Array.from({ length: pages }, (_, i) => `<span class="pagination__item"><button class="pagination__link${i + 1 === state.page ? " pagination__link--active" : ""}" type="button" aria-label="Pagina ${i + 1}"${i + 1 === state.page ? ' aria-current="page"' : ""} data-fo-grid-page="${i + 1}">${i + 1}</button></span>`).join("")}
+          ${(window.GEAPPager?.pageList ? window.GEAPPager.pageList(state.page, pages) : Array.from({ length: pages }, (_, i) => i + 1)).map((p) => (p === "…" ? '<span class="pagination__item" aria-hidden="true"><span class="pagination__link pagination__link--disabled e-permits-pager__gap">…</span></span>' : `<span class="pagination__item"><button class="pagination__link${p === state.page ? " pagination__link--active" : ""}" type="button" aria-label="Pagina ${p}"${p === state.page ? ' aria-current="page"' : ""} data-fo-grid-page="${p}">${p}</button></span>`)).join("")}
           <span class="pagination__item"><button class="pagination__link pagination__link--text${state.page === pages ? " pagination__link--disabled" : ""}" type="button" aria-label="Pagina următoare" data-fo-grid-page="${state.page + 1}"${state.page === pages ? " disabled" : ""}>${icon("icon-chevron-right", 16)}</button></span>`;
       }
       root.classList.toggle("has-rows", count > 0);
@@ -763,6 +790,8 @@
       const page = event.target.closest("[data-fo-grid-page]");
       if (page && !page.disabled) { state.page = Number(page.dataset.foGridPage); sync(); pager.querySelector(`[data-fo-grid-page="${state.page}"][aria-current]`)?.focus(); return; }
       if (event.target.closest("[data-fo-grid-add]")) { add(); return; }
+      const importButton = event.target.closest("[data-fo-grid-import]");
+      if (importButton) { if (importButton.getAttribute("aria-disabled") !== "true") window.GEAPGridImport?.open?.(ctl, importButton); return; }
       if (event.target.closest("[data-fo-grid-retry]")) { retrySource(); return; }
       if (event.target.closest("[data-fo-grid-manual]")) { state.manual = true; state.source = ""; root.removeAttribute("data-source"); root.querySelector(":scope > [data-fo-grid-source]")?.remove(); render(); live(root, "Listele nu sunt disponibile: completează valorile manual."); return; }
       const zone = event.target.closest("[data-fo-grid-row]");
@@ -1459,6 +1488,8 @@
     reset: (el) => controllerOf(el)?.reset(),
     formatValue,
     checkValue,
+    /* grid-imp-v1: the definition behind a rendered grid (js/grid-import.js reads the columns) */
+    defOf: (el) => defs.get(el?.id) || null,
     /* gb-v1: the grid builder's inert sample rows (the same values as „date de test”) */
     sampleRows,
     /* row-cards-v1: one row alone, inert — the grid builder's edit card / saved line ({ editing, n }) */

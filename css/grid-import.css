@@ -1,0 +1,108 @@
+/* Import din Excel / CSV în grila editabilă (grid-imp-v1, 2026-12-08 — Azure US-432…435; js/grid-import.js).
+   components.md › „Grid import (Excel / CSV)”. Only placement: every part is an existing component — the library
+   modal (md), the FO upload picker drop zone + captions, the upload picker's document card (uploading / error /
+   uploaded + ×), the FO radio field, the fo-select, the BO report table, the inline notes (message--subtle). */
+
+/* the grid's „Importă din Excel/CSV” sits between the hint and the rows: the grid's 8 gap + 8 = 16 to the rows */
+.e-permits-fo-grid__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-8, 8px);
+  margin-bottom: var(--spacing-8, 8px);
+}
+
+/* the dialog body: blocks 24 apart (form rhythm); the card + its error 8 apart (.e-permits-fo-doc-error) */
+.e-permits-gimp__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-24, 24px);
+  min-width: 0;
+}
+
+.e-permits-gimp__file-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8, 8px);
+  min-width: 0;
+}
+
+.e-permits-gimp__file {
+  width: 100%;
+}
+
+/* a section = heading row (title · toggle) → 8 → summary / table / notices */
+.e-permits-gimp__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8, 8px);
+  min-width: 0;
+}
+
+.e-permits-gimp__section-head {
+  align-items: center;
+  display: flex;
+  gap: var(--spacing-8, 8px);
+  justify-content: space-between;
+  min-height: var(--spacing-32, 32px);
+}
+
+.e-permits-gimp__label {
+  color: var(--color-text-base-default, #121212);
+  font-size: var(--font-size-fs-16, 16px);
+  font-weight: var(--font-weight-fw-medium, 500);
+  line-height: var(--line-height-lh-24, 24px);
+  margin: 0;
+}
+
+.e-permits-gimp__summary {
+  align-items: center;
+  color: var(--color-text-base-secondary, #383838);
+  display: flex;
+  font-size: var(--font-size-fs-14, 14px);
+  gap: var(--spacing-8, 8px);
+  line-height: var(--line-height-lh-20, 20px);
+  margin: 0;
+}
+
+.e-permits-gimp__summary .icon {
+  color: var(--color-icon-positive-default, #16a34a);
+  flex: none;
+}
+
+/* the correspondence table: file column (name over the column letter) | grid column (fo-select, full cell) */
+.e-permits-gimp-table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.e-permits-gimp-table th,
+.e-permits-gimp-table td {
+  vertical-align: middle;
+  width: 50%;
+}
+
+.e-permits-gimp-table .e-permits-fo-select {
+  width: 100%;
+}
+
+/* the result notes: a title line, then the list (first 10 errors / ignored rows) and „încă N erori” */
+.e-permits-gimp__notice .banner__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4, 4px);
+}
+
+.e-permits-gimp__list {
+  margin: 0;
+  padding-left: var(--spacing-20, 20px);
+}
+
+.e-permits-gimp__list li {
+  font-size: var(--font-size-fs-14, 14px);
+  line-height: var(--line-height-lh-20, 20px);
+}
+
+.e-permits-gimp__notice:focus-visible,
+.e-permits-gimp__error:focus-visible {
+  outline: none;
+}

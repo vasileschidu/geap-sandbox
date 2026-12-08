@@ -5580,6 +5580,27 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
       }
       case "act":
+        /* grid-imp-v1 (US-435): the felling act project — general data, validity, the two grids drawn by the FO renderer
+           (js/fo-grid.js) with „Importă din Excel/CSV” above each */
+        if (d.taieri) {
+          const act = window.GEAPGridImport.FOREST_ACT;
+          return `<div>
+            ${caseSection("Date generale", `
+              ${caseReadonly("Denumirea actului permisiv", act.service, 12)}
+              ${caseReadonly("Codul serviciului", act.code)}
+              ${caseReadonly("Nr. dosar/cerere", row.nrDosar)}
+              ${caseReadonly("Beneficiar", applicant, 12)}
+            `)}
+            ${caseSection("Emitere și valabilitate", `
+              ${caseDate("valabilDin", "Valabil din", { required: true })}
+              ${caseDate("valabilPana", "Valabil până la", { hint: "Opțional — fără dată, actul este nelimitat." })}
+            `)}
+            <section class="e-permits-user-create__section">
+              <h3 class="e-permits-user-create__section-title">Parchete și tăieri</h3>
+              <div class="e-permits-user-create__section-content">${act.grids.map((grid) => window.GEAPFormRender?.fieldHtml?.({ ...grid, value: d.values[grid.key] || [] }) || "").join("")}</div>
+            </section>
+          </div>`;
+        }
         /* demo ?forma=lunga (modal--lg) / lunga-panou (drawer--lg): an example of a LONG act-project form (dev question
            „how do we make it wider?”) — the product default stays the short form below */
         if (d.long) {
@@ -5722,6 +5743,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     window.GEAPFormRender?.bind?.(body);
     window.GEAPDatePicker?.init(body);
+    /* grid-imp-v1 (US-435): the felling grids keep their rows (typed or imported) across re-renders of the form */
+    if (caseDraft.taieri && !body.dataset.gridKeep) {
+      body.dataset.gridKeep = "1";
+      body.addEventListener("fo-grid-change", (event) => {
+        const grid = event.target.closest?.("[data-fo-grid]");
+        const def = window.GEAPFoRepeat?.defOf?.(grid);
+        if (caseDraft?.taieri && def?.key && grid.dataset.level === "1") caseDraft.values[def.key] = grid.foGridCtl?.savedValues?.() || [];
+      }, true);
+    }
   };
 
   const openCaseAction = (row, actionId) => {
@@ -5776,6 +5806,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (item.form === "act" && ["lunga", "lunga-panou"].includes(forma)) {
       Object.assign(caseDraft, { long: true, container: forma === "lunga-panou" ? "drawer" : "modal", title: "Proiectul actului permisiv", submitLabel: "Creează proiectul" });
       caseDraft.values.anexa = "nu";
+    }
+    /* grid-imp-v1 (US-435, demo ?forma=taieri): the act project of 031000615 „Autorizație pentru tăieri ale vegetației
+       forestiere” — form ForestVegetationCutting.ActProject with its two felling grids (import on, js/grid-import.js) */
+    if (item.form === "act" && forma === "taieri" && window.GEAPGridImport?.FOREST_ACT) {
+      Object.assign(caseDraft, { long: true, taieri: true, container: "drawer", title: "Proiectul actului permisiv", subtitle: window.GEAPGridImport.FOREST_ACT.service, submitLabel: "Creează proiectul" });
     }
     /* dig-v1 (US-417): the confirmation is a long form (drawer, prefilled with the declared data); the rejection asks the reason
        (prefilled when the act is already in the register) */

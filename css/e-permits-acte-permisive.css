@@ -20742,7 +20742,7 @@ a.e-permits-fo-lib-item__title:is(:hover, :focus) {
   width: 20px;
 }
 
-/* the shared confirmation (askConfirm) can be raised from inside a drawer (1200):
+/* the shared confirmation (askConfirm) can be raised from inside a drawer (1200) — also the grid import dialog (js/grid-import.js):
    it always stacks above whatever opened it */
 .modal-overlay.e-permits-confirm-overlay {
   z-index: 1300;
@@ -25865,10 +25865,10 @@ body:has(:is([aria-haspopup]:not([aria-haspopup="false"]), [role="combobox"], .j
 /* phones (≤760): no drag & drop — the drop zone is just the „Încarcă fișier” button (Large 48 · 16/24); a tap opens
    the OS source sheet (native, not ours); the list scrolls in the sheet body, the footer stays */
 @media (max-width: 760px) {
-  :is(.e-permits-fo-doc-modal, .ms-upload) .e-permits-fo-doc-modal__drop-zone,
-  :is(.e-permits-fo-doc-modal, .ms-upload) .e-permits-fo-doc-modal__drop-zone:hover,
-  :is(.e-permits-fo-doc-modal, .ms-upload) .e-permits-fo-doc-modal__drop-zone:focus-within,
-  :is(.e-permits-fo-doc-modal, .ms-upload) .e-permits-fo-doc-modal__drop-zone.is-compact {
+  :is(.e-permits-fo-doc-modal, .ms-upload, .e-permits-gimp) .e-permits-fo-doc-modal__drop-zone,
+  :is(.e-permits-fo-doc-modal, .ms-upload, .e-permits-gimp) .e-permits-fo-doc-modal__drop-zone:hover,
+  :is(.e-permits-fo-doc-modal, .ms-upload, .e-permits-gimp) .e-permits-fo-doc-modal__drop-zone:focus-within,
+  :is(.e-permits-fo-doc-modal, .ms-upload, .e-permits-gimp) .e-permits-fo-doc-modal__drop-zone.is-compact {
     background: none;
     border: 0;
     box-shadow: none;
@@ -25877,11 +25877,11 @@ body:has(:is([aria-haspopup]:not([aria-haspopup="false"]), [role="combobox"], .j
     padding: 0;
   }
 
-  :is(.e-permits-fo-doc-modal, .ms-upload) :is(.e-permits-fo-doc-modal__drop-icon, .e-permits-fo-doc-modal__drop-text) {
+  :is(.e-permits-fo-doc-modal, .ms-upload, .e-permits-gimp) :is(.e-permits-fo-doc-modal__drop-icon, .e-permits-fo-doc-modal__drop-text) {
     display: none;
   }
 
-  :is(.e-permits-fo-doc-modal, .ms-upload) .e-permits-fo-doc-modal__device.btn {
+  :is(.e-permits-fo-doc-modal, .ms-upload, .e-permits-gimp) .e-permits-fo-doc-modal__device.btn {
     display: inline-flex;
     font-size: var(--font-size-fs-16, 16px);
     height: var(--spacing-48, 48px);
