@@ -6345,7 +6345,7 @@
       "sync-act-03": pkgList(seq(activity, async (h) => { await h.click(`${K} [data-sync-activity] tr[data-sync-trail]`); await h.find("#dosar-detail-modal.is-active"); await h.wait(400); }), "pachet,prod"),
       /* env-sync-row-menu-v1 (PO): the imported draft's ⋮ open (Publică aici… disabled with its reason until the assignments are set) */
       "sync-exp-01b": pkgList(rowMenu("TRF-0021"), "pachet,prod"),
-      "sync-exp-01c": pkgList(rowMenu("FRM-0012"), "pachet,ciorna")
+      "sync-exp-01c": pkgList(rowMenu("PRC-0009"), "pachet,ciorna")
     };
   }
 
