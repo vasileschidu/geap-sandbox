@@ -2083,22 +2083,6 @@
 
 }
 
-/* v9e — step 2: the all-or-nothing rule, one quiet line right above „Semnează” (n > 1) */
-.ms-allnote {
-  color: var(--color-text-base-tertiary, #757575);
-  font-size: var(--font-size-fs-14, 14px);
-  line-height: var(--line-height-lh-20, 20px);
-  margin: 0;
-  text-align: right;
-}
-
-@media (max-width: 760px) {
-  .ms-allnote {
-    font-size: var(--font-size-fs-16, 16px);
-    line-height: var(--line-height-lh-24, 24px);
-    text-align: left;
-  }
-}
 
 /* v9e — under the code only the countdown: ring + „Expiră în 3:27” as one unit */
 .ms-code2 > p.ms-code2__timer {

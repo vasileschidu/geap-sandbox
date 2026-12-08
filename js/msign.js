@@ -492,8 +492,7 @@
             </div>
             ${phoneErr ? fieldErr("ms-phone", phoneErr) : '<p class="e-permits-fo-field__hint" id="ms-phone-hint">Numărul cartelei SIM cu semnătura mobilă</p>'}
           </div>
-        </div>
-        ${notice("info", "MSign nu îți cere niciodată PIN-ul. Îl introduci doar pe telefon.", { iconId: "lock" })}`);
+        </div>`);
   }
   const cardChecklist = () => `
         <ol class="ms-checklist">
@@ -764,12 +763,10 @@
     } else if (sc === "b3") primary = next("Verifică din nou", "data-ms-search-again", { iconId: "rotate-arrow" });
     else if (sc === "b2" || isFail) primary = msignBtn("Semnează", "data-ms-next=b2", why || (S.b.selected ? "" : "Alege un certificat."));
     else primary = msignBtn("Semnează", "data-ms-next=none", why || (sc === "b1" ? "Așteaptă să găsim certificatele." : "Alege cum semnezi."));
-    /* v9e (user): the all-or-nothing rule is read BEFORE confirming — one quiet line above „Semnează” (n > 1) */
-    const allNote = signable().length > 1 && !isFail ? '<p class="ms-allnote">Se semnează toate documentele sau niciunul.</p>' : "";
+    /* v10i (Ramona): no all-or-nothing line above „Semnează” — step 1 says „Le semnezi pe toate odată”, failures explain it */
     return `${isFail ? failHtml() : ""}
       ${methodsHtml()}
       ${part}
-      ${allNote}
       ${footer("", primary)}`;
   }
 
