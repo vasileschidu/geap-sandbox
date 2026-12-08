@@ -609,7 +609,7 @@
           <p class="ms-text">Nu găsim aplicația MoldSign Desktop pe acest calculator. Poate nu este instalată sau nu este pornită.</p>
           <ol class="ms-checklist">
             <li><span class="ms-checklist__n" aria-hidden="true">1</span><span>Dacă ai MoldSign Desktop, pornește aplicația.</span></li>
-            <li><span class="ms-checklist__n" aria-hidden="true">2</span><span>Dacă nu o ai, descarc-o și instaleaz-o. Durează câteva minute.</span></li>
+            <li><span class="ms-checklist__n" aria-hidden="true">2</span><span>Dacă nu o ai, descarc-o și instaleaz-o.</span></li>
             <li><span class="ms-checklist__n" aria-hidden="true">3</span><span>Revino aici și apasă „Verifică din nou”.</span></li>
           </ol>
           <div class="ms-inline-actions">
