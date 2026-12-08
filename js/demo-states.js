@@ -7170,6 +7170,8 @@
       "dig-11": fo("1"),
       "dig-11a": fo("1", async (h) => { await h.click("[data-fo-dig-service-next]"); await h.wait(300); }),
       "dig-11b": fo("1", null, { ["dig-auth"]: "0" }),
+      /* dig-one-service-v1: 11c only ONE service allows digitization = no service choice, the form opens prefilled */
+      "dig-11c": fo("1", null, { ["dig-permisa"]: "09" }),
       "dig-12": fo("09"),
       "dig-12a": fo("10"),
       "dig-12b": fo("09", foNext),

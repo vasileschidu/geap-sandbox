@@ -7005,7 +7005,9 @@
       { key: "sign", label: "Verificare și semnare" },
       { key: "done", label: "Finalizare" }
     ];
-    const digSteps = () => DIG_STEPS.filter((step) => step.key !== "service" || frontOfficeDigParam === "1");
+    /* dig-one-service-v1 (user 2026-12-08, PO comment on dig-11b): only ONE service allows digitization = nothing to
+       choose, the form opens with it prefilled and there is no „Serviciul” step */
+    const digSteps = () => DIG_STEPS.filter((step) => step.key !== "service" || (frontOfficeDigParam === "1" && digRule().allowedServices().length > 1));
     function digLayout(phase) {
       const screen = frontOfficeDigScreen;
       const stepped = digSteps().some((step) => step.key === phase);
@@ -7160,7 +7162,7 @@
         ${digFormSection("fo-dig-service-title", "Serviciul", `<div class="e-permits-fo-form__section-body">${read("fo-dig-svc", "Serviciul", service.title)}${read("fo-dig-auth-name", "Autoritatea emitentă", service.authorityName)}</div>`)}
         ${digFormSection("fo-dig-act-title", "Datele actului", `<div class="e-permits-fo-form__section-body">${DG.fields(service, frontOfficeDig.values, { prefix: digPrefix() }).map(stepFieldHtml).join("")}</div>`)}
         ${digFormSection("fo-dig-holder-title", "Titularul", digHolderHtml())}
-        ${foStepFooterHtml({ backAttrs: "data-fo-dig-back", backLabel: frontOfficeDigParam === "1" ? "Înapoi la alegerea serviciului" : "Înapoi", nextLabel: "Continuă", nextAttrs: "data-fo-dig-next" })}`;
+        ${foStepFooterHtml({ backAttrs: "data-fo-dig-back", backLabel: digSteps().some((step) => step.key === "service") ? "Înapoi la alegerea serviciului" : "Înapoi", nextLabel: "Continuă", nextAttrs: "data-fo-dig-next" })}`;
       window.GEAPFormRender?.bind(body);
     }
     /* done (AC-16): the FO Finalizare in this column — the new dossier, channel Online */
@@ -7205,7 +7207,9 @@
         return frontOfficeDig.service && DG.allowed(frontOfficeDigParam) ? "form" : "closed";
       }
       if (frontOfficeDig.service) return "form";
-      return DG.allowedServices().length ? "service" : "none";
+      const open = DG.allowedServices();
+      if (open.length === 1) { frontOfficeDig.service = open[0]; return "form"; }
+      return open.length ? "service" : "none";
     }
     async function showFrontOfficeDig({ focus = true } = {}) {
       if (!frontOfficeDigScreen || !digRule()) return;
@@ -7274,7 +7278,7 @@
         return;
       }
       if (event.target.closest("[data-fo-dig-back]")) {
-        if (frontOfficeDig.phase === "form" && frontOfficeDigParam === "1") {
+        if (frontOfficeDig.phase === "form" && digSteps().some((step) => step.key === "service")) {
           digKeepFiles();
           frontOfficeDig.values = { ...frontOfficeDig.values, ...digReadValues(body) };
           frontOfficeDig.phase = "service";
