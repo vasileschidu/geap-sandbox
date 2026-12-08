@@ -1,0 +1,54 @@
+/* Clasificatoare › „Importă valori” (US-175 + US-436, clas-imp-v1) — js/clas-import.js. Only placement: every part is an
+   existing component (library upload block + dropzone, the upload picker's document card, FO select, Small tags,
+   subtle banners, the case-form fee list); values in components.md › „Classifier value import”. */
+
+/* the template link sits under the upload block, left (a text button never stretches) */
+.e-permits-clas-imp__template {
+  display: flex;
+}
+
+/* „Maparea câmpurilor”: heading 8 over the table */
+.e-permits-clas-imp__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8, 8px);
+}
+
+/* the shared bordered table (dosar profile) fits the 720 dialog: no 760 minimum, fixed columns */
+.e-permits-clas-imp__map.e-permits-dosar-profil__table {
+  min-width: 0;
+  table-layout: fixed;
+}
+
+.e-permits-clas-imp__map th:nth-child(1) {
+  width: 36%;
+}
+
+.e-permits-clas-imp__map th:nth-child(3) {
+  width: 112px;
+}
+
+.e-permits-clas-imp__map td {
+  padding-bottom: var(--spacing-8, 8px);
+  padding-top: var(--spacing-8, 8px);
+}
+
+.e-permits-clas-imp__field {
+  overflow-wrap: anywhere;
+}
+
+/* the warning banner „N erori în fișier” + its row list („Rândul N: …”, 10 + „și încă N”) */
+.e-permits-clas-imp__error-list {
+  color: var(--color-text-base-default, #121212);
+  font-size: var(--font-size-fs-14, 14px);
+  line-height: var(--line-height-lh-20, 20px);
+  list-style: disc;
+  margin: var(--spacing-8, 8px) 0 0;
+  padding-left: var(--spacing-20, 20px);
+}
+
+/* two notices in a row (verdict + Excel read note) keep the form's 24 gap: the shared stacked-notice rule (+12, 0,5,0,
+   end of e-permits-acte-permisive.css) does not know the case-form gap */
+.e-permits-case-form.e-permits-clas-imp > .message.message--subtle + .message.message--subtle {
+  margin-top: 0;
+}

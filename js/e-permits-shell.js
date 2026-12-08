@@ -12453,6 +12453,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (r.id === "adm-l" && (c.categorie !== "specific" || c.autoritate !== r.authority)) return false;
     return clasPerm.canEditClassifier(c, r.id === "adm-c" ? "adm-c" : "adm-l");
   };
+  /* US-175 AC-01 / US-436 AC-01 (clas-imp-v1): „Importă valori” = Administrator Central (Classifiers.Value.Import), source
+     „Manual & CSV” only, on a classifier the user may edit — the button and the direct call (route …/valori/import) */
+  const clasCanImport = (c) => Boolean(c) && clasRole().id === "adm-c" && c.sursa === "intern" && clasCanEdit(c);
   const clasCanEditStructure = (c) => !clasState.fromService && c.status !== "archived" && clasPerm.canEditStructure(clasRole().id === "adm-c" ? "adm-c" : "adm-l");
   /* US-226 AC-07: in a passport the classifier's details and structure are read-only */
   const clasPassportLock = () => clasState.fromService ? clasLockNotice("<strong>Detaliile și structura se modifică în Administrare → Clasificatoare.</strong> Din pașaportul serviciului se gestionează doar valorile.") : "";
@@ -12745,7 +12748,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
         <div class="e-permits-clas-grid__actions-bar">
           ${editable ? `
-            <button class="btn btn-neutral btn-sm" type="button" data-clas-import><svg class="icon small" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-upload"></use></svg><span>Importă CSV</span></button>
+            ${clasCanImport(c) ? '<button class="btn btn-neutral btn-sm" type="button" data-clas-import><svg class="icon small" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-upload"></use></svg><span>Importă valori</span></button>' : ""}
             <button class="btn btn-primary btn-sm" type="button" data-clas-grid-add><svg class="icon small" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-plus-large"></use></svg><span>Adaugă valoare</span></button>
           ` : ""}
         </div>
@@ -13593,6 +13596,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let clasModalState = null;
   const openClasModal = (title, subtitle, body, buttons, state) => {
     clasModalState = state;
+    clasModal.querySelector(".modal")?.classList.toggle("modal--lg", state?.kind === "import");
+    clasModal.querySelector(".modal")?.classList.toggle("modal--md", state?.kind !== "import");
     clasModal.querySelector("[data-clas-modal-title]").textContent = title;
     clasModal.querySelector("[data-clas-modal-subtitle]").textContent = subtitle || "";
     clasModalBody.innerHTML = body;
@@ -13627,53 +13632,16 @@ document.addEventListener("DOMContentLoaded", () => {
     closeClasModal(); refreshClassifierViews(); showShellToast("Structura s-a actualizat în schiță.", "success", "Coloană salvată");
   };
 
-  const openImportModal = () => {
-    const c = getClassifier(clasState.id);
-    const known = clasCore.fieldsOf(c, classifiersStore.fieldTypes).map((f) => f.id);
-    openClasModal("Importă valori din CSV", c.denumire, `<div class="e-permits-case-form">
-      <p class="e-permits-case-form__lead">Prima linie conține cheile coloanelor. Codurile existente se actualizează, cele noi se adaugă; nimic nu se șterge.</p>
-      <div class="e-permits-clas-import__keys"><span>Coloane acceptate:</span> ${known.map((k) => `<span class="status-tag status-tag--neutral is-subtle status-tag--small">${escapeHtml(k)}</span>`).join(" ")}</div>
-      <div class="e-permits-clas-import__file">
-        <label class="btn btn-secondary btn-sm" for="clas-import-file"><svg class="icon small" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-upload"></use></svg><span>Alege fișierul CSV</span></label>
-        <input id="clas-import-file" class="sr-only" type="file" accept=".csv,text/csv" data-clas-import-file>
-        <button class="btn btn-text-primary btn-sm" type="button" data-clas-import-template>Descarcă modelul CSV</button>
-      </div>
-      <div data-clas-import-result></div>
-    </div>`, '<button class="btn btn-neutral btn-rounded" type="button" data-clas-modal-cancel>Anulează</button><button class="btn btn-primary btn-rounded" type="button" data-clas-import-apply disabled>Importă</button>', { kind: "import", parsed: null, known });
-  };
-  const showImportPreview = (text, fileName) => {
-    const s = clasModalState, c = getClassifier(clasState.id);
-    const p = clasCore.parseCsv(text, s.known);
-    const existing = new Set(c.valori.map((v) => v.cod));
-    const valid = p.rows.filter((r) => r.cod && r.denRo);
-    const upd = valid.filter((r) => existing.has(r.cod)).length;
-    s.parsed = { ...p, valid };
-    clasModalBody.querySelector("[data-clas-import-result]").innerHTML = `
-      <p class="e-permits-case-form__lead"><strong>${escapeHtml(fileName)}</strong> · ${plural(p.rows.length, "rând", "rânduri")}</p>
-      ${p.missing.length ? `<div class="message message--subtle banner--error"><span class="banner__icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-circle-error-filled"></use></svg></span><div class="banner__content"><p class="banner__text">Lipsesc coloanele obligatorii: ${p.missing.map(escapeHtml).join(", ")}.</p></div></div>` : `
-      <ul class="e-permits-case-form__fees" role="list">
-        <li class="e-permits-case-form__fee"><span class="e-permits-case-form__fee-copy"><span class="e-permits-case-form__fee-name">Valori noi</span></span>${renderTag(String(valid.length - upd), "success")}</li>
-        <li class="e-permits-case-form__fee"><span class="e-permits-case-form__fee-copy"><span class="e-permits-case-form__fee-name">Valori actualizate</span></span>${renderTag(String(upd), "info")}</li>
-        ${p.rows.length - valid.length ? `<li class="e-permits-case-form__fee"><span class="e-permits-case-form__fee-copy"><span class="e-permits-case-form__fee-name">Rânduri ignorate</span><span class="e-permits-case-form__fee-meta">Fără cod sau fără Denumire RO</span></span>${renderTag(String(p.rows.length - valid.length), "neutral")}</li>` : ""}
-      </ul>`}
-      ${p.unknownColumns.length ? `<div class="message message--subtle banner--warning"><span class="banner__icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-warning-filled"></use></svg></span><div class="banner__content"><p class="banner__text">Coloane necunoscute, nu se importă: <strong>${p.unknownColumns.map(escapeHtml).join(", ")}</strong>. Adaugă-le întâi în tab-ul Coloane, dacă sunt necesare.</p></div></div>` : ""}`;
-    clasModal.querySelector("[data-clas-import-apply]").disabled = Boolean(p.missing.length) || !valid.length;
-  };
-  const applyImport = () => {
-    const s = clasModalState, c = getClassifier(clasState.id);
-    const extraIds = (c.campuriExtra || []).map((f) => f.id);
-    let added = 0, updatedN = 0;
-    clasEdit(c, (x) => {
-      const by = new Map(x.valori.map((v) => [v.cod, v]));
-      s.parsed.valid.forEach((r) => {
-        const extra = {}; extraIds.forEach((k) => { if (r[k] != null && r[k] !== "") extra[k] = r[k]; });
-        const base = { cod: r.cod, denRo: r.denRo, denRu: r.denRu || null, denEn: r.denEn || null, activ: r.activ ? !/^(0|false|nu)$/i.test(r.activ) : true, activDeLa: r.activDeLa || clasToday(), activPanaLa: r.activPanaLa || null, parinte: r.parinte || null, extra, autoInactivat: false, sursa: "import" };
-        if (by.has(r.cod)) { Object.assign(by.get(r.cod), { ...base, extra: { ...by.get(r.cod).extra, ...extra } }); updatedN++; } else { x.valori.push(base); added++; }
-      });
-      x.nrValori = Math.max(x.nrValori || 0, x.valori.length) + added - (x.nrValori >= x.valori.length ? 0 : 0);
-    }, ["Import CSV", `${plural(added, "valoare nouă", "valori noi")}, ${plural(updatedN, "actualizată", "actualizate")}${s.parsed.unknownColumns.length ? `; coloane ignorate: ${s.parsed.unknownColumns.join(", ")}` : ""}.`]);
-    closeClasModal(); refreshClassifierViews(); showShellToast(`${plural(added, "valoare nouă", "valori noi")}, ${plural(updatedN, "actualizată", "actualizate")}. Publică pentru a fi vizibile consumatorilor.`, "success", "Import finalizat");
-  };
+  /* „Importă valori” (US-175 + US-436 Excel) lives in js/clas-import.js — one dialog: upload → mapping → Validează →
+     Importă → Rezultatul importului; the shell only hands over its helpers */
+  window.GEAPClasImport?.init?.({
+    getClassifier, currentId: () => clasState.id, clasCore, fieldTypes: () => classifiersStore.fieldTypes, clasEdit,
+    refresh: () => refreshClassifierViews(), openModal: openClasModal, closeModal: closeClasModal, state: () => clasModalState,
+    modalEl: clasModal, bodyEl: clasModalBody, esc: escapeHtml, renderTag, renderNotice, renderInfoNote, renderFoSelectControl,
+    requiredMark, plural, nowIso: localIsoNow, userName: currentUserName, roleLabel: () => (clasRole().id === "adm-c" ? "Administrator central" : "Administrator local"),
+    toast: showShellToast, canImport: clasCanImport, closeFoSelect
+  });
+  const openImportModal = () => window.GEAPClasImport?.open?.();
 
   /* MConnect sync: fetch → apply → summary with impact (DIV-C7: no blocking) */
   const openSyncFlow = () => {
@@ -13897,7 +13865,6 @@ document.addEventListener("DOMContentLoaded", () => {
   clasModal?.addEventListener("click", (event) => {
     if (event.target.closest("[data-clas-modal-cancel]")) { closeClasModal(); return; }
     if (event.target.closest("[data-clas-field-save]")) { saveField(); return; }
-    if (event.target.closest("[data-clas-import-apply]")) { applyImport(); return; }
     if (event.target.closest("[data-clas-import-template]")) {
       const c = getClassifier(clasState.id);
       const cols = clasCore.fieldsOf(c, classifiersStore.fieldTypes).map((f) => f.id);
@@ -13908,8 +13875,6 @@ document.addEventListener("DOMContentLoaded", () => {
   clasModal?.addEventListener("input", (event) => { const f = event.target.closest("[data-clas-f]"); if (f && clasModalState?.kind === "field" && f.tagName !== "SELECT") clasModalState[f.dataset.clasF] = f.value; });
   clasModal?.addEventListener("change", (event) => {
     const f = event.target.closest("select[data-clas-f]"); if (f && clasModalState?.kind === "field") { clasModalState[f.dataset.clasF] = f.value; clasModalBody.innerHTML = renderFieldModalBody(); return; }
-    const file = event.target.closest("[data-clas-import-file]");
-    if (file?.files?.[0]) { const fl = file.files[0]; const r = new FileReader(); r.onload = () => showImportPreview(String(r.result || ""), fl.name); r.readAsText(fl); }
   });
 
 
@@ -21608,10 +21573,12 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      match = hash.match(/^#clasificator\/([^/]+)(?:\/([^/]+))?$/);
+      match = hash.match(/^#clasificator\/([^/]+)(?:\/([^/]+))?(?:\/(import))?$/);
       if (match && getClassifier(decodeURIComponent(match[1])) && clasVisible(getClassifier(decodeURIComponent(match[1])))) {
         document.querySelector('[data-nav-item][data-nav-id="classifiers"]')?.click();
         openClassifierProfile(decodeURIComponent(match[1]), match[2] || "valori");
+        /* the direct call (clas-imp-v1): „Acces interzis.” without the import permission (US-175 AC-01) */
+        if (match[3]) openImportModal();
         return;
       }
 

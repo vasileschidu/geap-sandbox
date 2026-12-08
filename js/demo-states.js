@@ -297,6 +297,25 @@
     await h.fill("#clas-c-name", "Motive de suspendare — ANSP");
     await h.choose('select[data-clas-create="familie"]');
   };
+  /* US-436 / US-175 „Importă valori” (clas-imp-v1): cl-statut › Valori; fixtures in data/classifiers/import-demo
+     (tools/clas-import/make-fixtures.mjs) go through the real file input → GEAPXlsx */
+  const clsImp = (run, as, params) => ({ ...clfProfile("cl-statut", "valori", run, as), ...(params ? { params } : {}) });
+  const clsImpOpen = async (h) => { await h.click("[data-clas-import]"); await h.wait(350); };
+  const clsImpFile = async (h, file) => {
+    await clsImpOpen(h);
+    const input = document.querySelector("#clas-modal [data-clas-imp-file]");
+    const list = new DataTransfer();
+    list.items.add(file);
+    input.files = list.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    await h.find("#clas-modal [data-clas-imp-remove], #clas-modal .e-permits-fo-file-item.is-error");
+    await h.wait(200);
+  };
+  const clsImpFixture = (name) => async (h) => {
+    const blob = await (await fetch(`data/classifiers/import-demo/${name}`, { cache: "no-store" })).blob();
+    await clsImpFile(h, new File([blob], name, { type: name.endsWith(".csv") ? "text/csv" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  };
+  const clsImpThen = (name, ...steps) => async (h) => { await clsImpFixture(name)(h); for (const step of steps) { await h.click(step); await h.wait(300); } };
   const clfStep = (n) => async (h) => { await clfStep1(h); for (let i = 1; i < n; i += 1) await h.click("[data-clas-create-next]"); };
   /* a saved value edit opens the draft over the published classifier */
   const clfDraft = async (h) => {
@@ -1828,6 +1847,39 @@
     "clf-06c": clfProfile("cl-cuatm", "valori", async (h) => { await h.click("[data-clas-sync]"); await h.click("[data-service-confirm-ok]"); await h.wait(800); await clearToasts(h); }),
     "clf-07": clfProfile("cl-risc", "valori", null, LOCAL_ADMIN),
     "clf-07a": clfProfile("cl-motive", "valori", null, LOCAL_ADMIN),
+
+    /* US-436 Importul valorilor de clasificator din Excel (+ the US-175 dialog it extends) — clas-imp-v1 */
+    "cls-imp-01": clsImp(),
+    "cls-imp-01a": clfProfile("cl-motive", "valori", null, LOCAL_ADMIN),
+    "cls-imp-01b": clf("#clasificator/cl-motive/valori/import", async (h) => { await h.wait(500); }, LOCAL_ADMIN),
+    "cls-imp-01c": clfProfile("cl-cuatm", "valori"),
+    "cls-imp-02": clsImp(clsImpOpen),
+    "cls-imp-02a": clsImp(async (h) => { await clsImpFile(h, new File(["%PDF-1.4"], "statusuri-dosar.pdf", { type: "application/pdf" })); }),
+    "cls-imp-02b": clsImp(clsImpFixture("statusuri-protejat.xlsx")),
+    "cls-imp-02c": clsImp(clsImpFixture("statusuri-deteriorat.xlsx")),
+    "cls-imp-02d": clsImp(async (h) => { await clsImpFile(h, new File([new Uint8Array(Math.round(10.4 * 1048576))], "statusuri-anexa.xlsx")); }),
+    "cls-imp-02e": clsImp(clsImpFixture("statusuri-5001.xlsx")),
+    "cls-imp-02f": clsImp(clsImpFixture("statusuri-gol.xlsx")),
+    "cls-imp-02g": clsImp(clsImpFixture("statusuri-ansi.csv")),
+    "cls-imp-03": clsImp(clsImpFixture("statusuri-dosar.xlsx")),
+    "cls-imp-03a": clsImp(clsImpFixture("statusuri-alt-antet.xlsx")),
+    "cls-imp-03b": clsImp(clsImpThen("statusuri-alt-antet.xlsx", "[data-clas-imp-validate]")),
+    "cls-imp-03c": clsImp(clsImpThen("statusuri-alt-antet.xlsx", "#clas-imp-map-cod")),
+    "cls-imp-03d": clsImp(async (h) => {
+      await clsImpFixture("statusuri-alt-antet.xlsx")(h);
+      await h.choose('select[data-clas-imp-map="cod"]', "0"); await h.wait(150);
+      await h.choose('select[data-clas-imp-map="activ"]', "4"); await h.wait(150);
+      await h.choose('select[data-clas-imp-map="activDeLa"]', "5"); await h.wait(150);
+      await h.click("[data-clas-imp-validate]"); await h.wait(300);
+    }),
+    "cls-imp-03e": clsImp(clsImpFixture("statusuri-dosar.csv")),
+    "cls-imp-04": clsImp(clsImpThen("statusuri-erori.xlsx", "[data-clas-imp-validate]")),
+    "cls-imp-04a": clsImp(clsImpThen("statusuri-dosar.xlsx", "[data-clas-imp-validate]")),
+    "cls-imp-05": clsImp(clsImpThen("statusuri-dosar.xlsx", "[data-clas-imp-validate]", "[data-clas-imp-apply]")),
+    "cls-imp-05a": clsImp(clsImpThen("statusuri-dosar.csv", "[data-clas-imp-validate]", "[data-clas-imp-apply]")),
+    "cls-imp-05b": clsImp(async (h) => { await clsImpThen("statusuri-dosar.xlsx", "[data-clas-imp-validate]", "[data-clas-imp-apply]", "#clas-modal [data-clas-modal-cancel]")(h); await h.wait(300); }),
+    "cls-imp-05c": clsImp(async (h) => { await clsImpThen("statusuri-dosar.xlsx", "[data-clas-imp-validate]", "[data-clas-imp-apply]", "#clas-modal [data-clas-modal-cancel]", '[data-clas-profile-tab="jurnal"]')(h); }),
+    "cls-imp-05d": clsImp(clsImpThen("statusuri-dosar.xlsx", "[data-clas-imp-validate]", "[data-clas-imp-apply]"), undefined, { clasimport: "eroare" }),
 
     /* Post-procese (Feature 89533 Part I — titular): EVO Cabinet /permits,
        "Ce vrei să soliciți?" and the FOD2 post-process wizard per type */

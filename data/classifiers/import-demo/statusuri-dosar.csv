@@ -1,0 +1,7 @@
+﻿ID;Denumire RO;Denumire RU;Denumire EN;Activ;Activ de la;Activ până la;Culoare afișare;Stare finală
+depus;Depusă;Подана;Submitted;Activ;01.01.2026;;info;Nu
+inExaminare;În examinare;На рассмотрении;Under review;Activ;01.01.2026;;info;Nu
+suspendat;Suspendat;Приостановлено;Suspended;Activ;01.01.2027;;warn;Nu
+retras;Retras de solicitant;Отозвано заявителем;Withdrawn;Activ;01.01.2027;;neutral;Da
+contestat;Contestat;Оспорено;Appealed;Activ;01.01.2027;;warn;Nu
+arhivat;Arhivat;Архивировано;Archived;Inactiv;01.01.2026;31.12.2026;neutral;Da
