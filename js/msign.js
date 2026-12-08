@@ -961,8 +961,9 @@
       const card = docCard(d, { removable: false, signed: true, sigs: true, action: btn, meta: fileMeta(d, d.size + 48 * 1024) });
       return failed ? `<div class="e-permits-fo-doc-error ms-doc-wrap">${card.replace("is-uploaded", "is-uploaded is-error")}<span class="message message--inline message--error e-permits-fo-field__error">${icon("circle-error-filled", 20)}<span>Documentul nu s-a descărcat. Reîncearcă.</span></span></div>` : card;
     }).join("");
-    return `<img class="ms-done-check" src="assets/images/success-check-3d.png" width="120" height="120" alt="">
-      ${header(docs.length === 1 ? "Documentul este semnat" : "Documentele sunt semnate", `Ai semnat ${esc(plural(docs.length, "document", "documente"))} cu ${esc(METHODS[S.method || "mobile"].short)}.`)}
+    /* phones (user 2026-12-08): the check sits small on the title row so the documents come up sooner (css .ms-done-head) */
+    return `<div class="ms-done-head"><img class="ms-done-check" src="assets/images/success-check-3d.png" width="120" height="120" alt="">
+      ${header(docs.length === 1 ? "Documentul este semnat" : "Documentele sunt semnate", `Ai semnat ${esc(plural(docs.length, "document", "documente"))} cu ${esc(METHODS[S.method || "mobile"].short)}.`)}</div>
       ${all ? "" : notice("warning", "<strong>Descarcă documentele acum.</strong> MSign nu le păstrează: după ce pleci de pe pagină, nu le mai poți descărca.", { cls: "ms-keep" })}
       ${D.prompt ? notice("info", "<strong>Browserul poate cere permisiunea să descarce mai multe fișiere.</strong> Alege „Permite”. Dacă nu pornesc toate, descarcă-le pe rând, cu butonul de lângă fiecare.") : ""}
       <section class="ms-section" aria-labelledby="ms-signed-title">
