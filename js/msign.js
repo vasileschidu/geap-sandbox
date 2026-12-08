@@ -507,46 +507,64 @@
      until the device is found. The empty-state box (dashed, centred) + title / line stay; reduced motion = the inserted
      still frame. Colours = tokens via classes in css/msign.css (.ms-insert…). */
   function insertArt(card) {
-    /* laptop keys: a 7 × 5 grid in the visible corner */
-    const keys = [0, 1, 2, 3, 4].map((r) => [0, 1, 2, 3, 4, 5, 6].map((c) => `<rect class="ms-insert__key" x="${-10 + c * 19}" y="${30 + r * 19}" width="15" height="15" rx="3"/>`).join("")).join("");
-    /* the hand comes in from the right edge (arm cut by the frame): palm, thumb over the device, index under it */
-    const hand = (x, y) => `<g class="ms-insert__hand">
-          <rect class="ms-insert__skin" x="${x + 16}" y="${y + 44}" width="28" height="12" rx="6"/>
-          <rect class="ms-insert__skin" x="${x}" y="${y + 30}" width="40" height="14" rx="7"/>
-          <rect class="ms-insert__skin" x="${x - 2}" y="${y + 2}" width="42" height="14" rx="7"/>
-          <rect class="ms-insert__skin" x="${x + 44}" y="${y + 4}" width="120" height="44" rx="20"/>
-          <rect class="ms-insert__skin" x="${x + 18}" y="${y - 2}" width="58" height="56" rx="24"/>
-        </g>`;
+    /* ms-insert-v3 (user 2026-12-08 „do nice, with gradient, a MacBook, a real hand”): soft clay look — silver aluminium
+       laptop corner (black keys, speaker grille, trackpad edge, USB-C port), the token / ID card in colour, a grey clay hand
+       pinching it from the right (wrist out of frame); gradients + one soft shadow, colours only from tokens (css). */
+    const p = card ? "msc" : "mst";
+    const defs = `<defs>
+          <linearGradient id="${p}-alu" x1="0" y1="0" x2="0.35" y2="1"><stop class="ms-ins-s-alu1" offset="0"/><stop class="ms-ins-s-alu2" offset="0.6"/><stop class="ms-ins-s-alu3" offset="1"/></linearGradient>
+          <linearGradient id="${p}-well" x1="0" y1="0" x2="0" y2="1"><stop class="ms-ins-s-well1" offset="0"/><stop class="ms-ins-s-well2" offset="1"/></linearGradient>
+          <linearGradient id="${p}-skin" x1="0" y1="0" x2="0" y2="1"><stop class="ms-ins-s-skin1" offset="0"/><stop class="ms-ins-s-skin2" offset="0.55"/><stop class="ms-ins-s-skin3" offset="1"/></linearGradient>
+          <linearGradient id="${p}-brand" x1="0" y1="0" x2="0" y2="1"><stop class="ms-ins-s-brand1" offset="0"/><stop class="ms-ins-s-brand2" offset="1"/></linearGradient>
+          <linearGradient id="${p}-metal" x1="0" y1="0" x2="0" y2="1"><stop class="ms-ins-s-metal1" offset="0"/><stop class="ms-ins-s-metal2" offset="0.5"/><stop class="ms-ins-s-metal1" offset="1"/></linearGradient>
+          <linearGradient id="${p}-chip" x1="0" y1="0" x2="1" y2="1"><stop class="ms-ins-s-chip1" offset="0"/><stop class="ms-ins-s-chip2" offset="1"/></linearGradient>
+          <linearGradient id="${p}-dark" x1="0" y1="0" x2="0" y2="1"><stop class="ms-ins-s-dark1" offset="0"/><stop class="ms-ins-s-dark2" offset="1"/></linearGradient>
+          <filter id="${p}-sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow class="ms-ins-shadow" dx="0" dy="6" stdDeviation="8"/></filter>
+        </defs>`;
+    /* the hand, pointing left: back of the hand + thumb over the device, index finger curled under it, folded knuckles */
+    const hand = (dx, dy) => `<g class="ms-insert__hand"><g transform="translate(${dx} ${dy})" filter="url(#${p}-sh)">
+          <path fill="url(#${p}-skin)" class="ms-ins-skin" d="M380 58 C350 54 322 55 302 63 C286 70 272 78 258 84 C246 89 236 91 231 96 C228 100 232 104 240 104 C252 104 266 101 279 103 C284 104 286 106 284 108 C272 111 258 114 246 117 C237 119 234 125 240 129 C256 133 278 130 298 129 C312 137 330 143 352 145 C362 146 372 146 380 145 Z"/>
+          <path class="ms-ins-nail" d="M234 97.5 C232 99.5 234 102 239 102 C243 102 246 100.5 246 98.5 C244 95.5 237 95.5 234 97.5 Z"/>
+          <path class="ms-ins-crease" d="M262 97 C270 95 278 95 286 98 M300 129 C310 124 318 122 330 124 M318 138 C328 134 340 133 352 136"/>
+        </g></g>`;
     const scene = card
-      ? `<g class="ms-insert__move">
-          <g class="ms-insert__device">
-            <rect class="ms-insert__card" x="110" y="46" width="96" height="62" rx="6"/>
-            <rect class="ms-insert__chip" x="119" y="66" width="16" height="13" rx="2.5"/>
-            <rect class="ms-insert__line" x="146" y="60" width="48" height="5" rx="2.5"/>
-            <rect class="ms-insert__line" x="146" y="71" width="34" height="5" rx="2.5"/>
-            <rect class="ms-insert__line" x="119" y="90" width="75" height="5" rx="2.5"/>
+      ? `${defs}
+        <g class="ms-insert__move">
+          <g class="ms-insert__device" filter="url(#${p}-sh)">
+            <rect fill="url(#${p}-alu)" class="ms-ins-card" x="132" y="58" width="112" height="72" rx="8"/>
+            <rect fill="url(#${p}-brand)" x="132" y="58" width="112" height="14" rx="8"/><rect fill="url(#${p}-brand)" x="132" y="64" width="112" height="8"/>
+            <rect fill="url(#${p}-chip)" x="142" y="84" width="20" height="16" rx="3"/>
+            <path class="ms-ins-chipline" d="M142 92 H162 M152 84 V100"/>
+            <rect class="ms-ins-photo" x="208" y="80" width="26" height="32" rx="4"/>
+            <rect class="ms-ins-line" x="142" y="108" width="54" height="5" rx="2.5"/><rect class="ms-ins-line" x="142" y="117" width="38" height="5" rx="2.5"/>
           </g>
-          ${hand(196, 52)}
+          ${hand(2, 0)}
         </g>
-        <path class="ms-insert__cable" d="M0 80 H24"/>
-        <rect class="ms-insert__body" x="20" y="36" width="128" height="88" rx="14"/>
-        <rect class="ms-insert__slot" x="143" y="50" width="5" height="58" rx="2"/>
-        <circle class="ms-insert__led" cx="40" cy="56" r="4"/>`
-      : `<g class="ms-insert__move">
-          <g class="ms-insert__device">
-            <rect class="ms-insert__metal" x="122" y="69" width="20" height="16" rx="1.5"/>
-            <rect class="ms-insert__stick" x="140" y="65" width="58" height="24" rx="6"/>
-            <circle class="ms-insert__led" cx="188" cy="77" r="3"/>
+        <path class="ms-insert__cable" d="M-4 96 H44"/>
+        <g filter="url(#${p}-sh)"><rect fill="url(#${p}-dark)" x="40" y="54" width="128" height="86" rx="18"/></g>
+        <rect class="ms-ins-sheen" x="48" y="60" width="112" height="22" rx="11"/>
+        <rect class="ms-ins-slot" x="161" y="66" width="5" height="62" rx="2.5"/>
+        <circle class="ms-insert__led" cx="62" cy="76" r="4.5"/>`
+      : `${defs}
+        <g class="ms-insert__move">
+          <g class="ms-insert__device" filter="url(#${p}-sh)">
+            <rect fill="url(#${p}-metal)" x="204" y="96" width="22" height="14" rx="2"/>
+            <rect fill="url(#${p}-brand)" x="222" y="90" width="58" height="26" rx="8"/>
+            <rect fill="url(#${p}-metal)" x="222" y="90" width="12" height="26" rx="4"/>
+            <circle class="ms-insert__led" cx="268" cy="103" r="3"/>
           </g>
-          ${hand(196, 54)}
+          ${hand(28, 3)}
         </g>
-        <rect class="ms-insert__body" x="-20" y="14" width="156" height="132" rx="14"/>
-        <g>${keys}</g>
-        <rect class="ms-insert__port" x="131" y="68" width="5" height="18" rx="1.5"/>`;
+        <g filter="url(#${p}-sh)"><rect fill="url(#${p}-alu)" x="-40" y="8" width="252" height="196" rx="24"/></g>
+        <rect fill="url(#${p}-well)" x="-24" y="30" width="198" height="112" rx="10"/>
+        <g class="ms-ins-keys">${[0, 1, 2, 3, 4].map((r) => [0, 1, 2, 3, 4, 5, 6, 7].map((c) => `<rect x="${-18 + c * 23.5}" y="${36 + r * 21}" width="19" height="17" rx="3.5"/>`).join("")).join("")}</g>
+        <g class="ms-ins-grille">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((r) => [0, 1].map((c) => `<circle cx="${184 + c * 7}" cy="${38 + r * 10}" r="1.4"/>`).join("")).join("")}</g>
+        <rect class="ms-ins-pad" x="30" y="156" width="124" height="70" rx="10"/>
+        <rect class="ms-ins-port" x="209" y="96" width="4" height="14" rx="2"/>`;
     const title = card ? "Introdu buletinul în cititor" : "Conectează tokenul la calculator";
     const text = card ? "Cu cipul auriu spre interior. Căutăm certificatele automat." : "Căutăm certificatele automat, imediat ce îl conectezi.";
     return `<div class="e-permits-empty ms-insert${card ? " ms-insert--card" : ""}" role="status">
-        <svg class="ms-insert__art" viewBox="0 0 300 160" aria-hidden="true" focusable="false">${scene}</svg>
+        <svg class="ms-insert__art" viewBox="0 0 360 200" aria-hidden="true" focusable="false">${scene}</svg>
         <p class="e-permits-empty__title">${title}</p>
         <p class="e-permits-empty__text">${text}</p>
       </div>`;
@@ -555,6 +573,7 @@
     const card = S.method === "card";
     return panelSection("Certificatele tale", `
         ${insertArt(card)}
+        <div class="ms-sim ms-sim--inline" role="group" aria-label="Simulare prototip"><span class="ms-sim__label">Test prototip</span><button class="btn btn-neutral btn-sm ms-sim__btn" type="button" data-ms-sim="plug">${card ? "Introdu buletinul" : "Conectează tokenul"}</button><button class="btn btn-neutral btn-sm ms-sim__btn" type="button" data-ms-sim="nocerts">Fără certificate</button><button class="btn btn-neutral btn-sm ms-sim__btn" type="button" data-ms-sim="nodesktop">MoldSign Desktop oprit</button></div>
         ${card ? `<h3 class="ms-subtitle">Pregătește buletinul</h3>${cardChecklist()}` : ""}`);
   }
   function certsHtml() {
@@ -1137,16 +1156,16 @@
   }
 
   /* ------------------------------------------------------------------------------------------------ simulations */
-  function startSearch() {
-    if (S.hold) return;
-    later(() => {
-      if (S.screen !== "b1") return;
-      S.b.certs = S.method === "card" ? CERTS_CARD : CERTS_TOKEN;
-      const usable = S.b.certs.filter((c) => !c.expired);
-      S.b.selected = usable.length === 1 ? usable[0].id : null;
-      announce(`Am găsit ${plural(S.b.certs.length, "certificat", "certificate")}.`);
-      go("b2");
-    }, 2200);
+  /* ms-insert-v2 (user 2026-12-08): the search no longer finishes by itself — the insert scene loops until the reviewer
+     „plugs in” the token / ID card from the prototype test strip under it (deviceFound) */
+  function startSearch() { /* waits for the test strip */ }
+  function deviceFound() {
+    if (S.screen !== "b1") return;
+    S.b.certs = S.method === "card" ? CERTS_CARD : CERTS_TOKEN;
+    const usable = S.b.certs.filter((c) => !c.expired);
+    S.b.selected = usable.length === 1 ? usable[0].id : null;
+    announce(`Am găsit ${plural(S.b.certs.length, "certificat", "certificate")}.`);
+    go("b2");
   }
   function startTimer() {
     window.clearInterval(S.tick);
@@ -1450,6 +1469,8 @@
       else if (act === "refuse") failSigning("refused");
       else if (act === "timeout") failSigning("timeout");
       else if (act === "offline") { S.a2.offline = !S.a2.offline; announce(S.a2.offline ? "Conexiunea s-a întrerupt." : "Conexiunea a revenit."); render(); }
+      else if (act === "plug") deviceFound();
+      else if (act === "nocerts" || act === "nodesktop") { S.b.b3 = act === "nocerts" ? "nocerts" : "desktop"; go("b3"); }
       else if (act === "desktop-sign") finish();
       else if (act === "desktop-cancel") failSigning("cancelled");
       else if (act === "desktop-fail") failSigning("failed");

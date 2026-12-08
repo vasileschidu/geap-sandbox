@@ -2208,21 +2208,41 @@
   margin-bottom: var(--spacing-16, 16px);
   max-width: 100%;
   overflow: hidden;
-  width: calc(var(--spacing-40, 40px) * 9);
+  width: calc(var(--spacing-40, 40px) * 10);
 }
-.ms-insert__body { fill: var(--color-background-base-tertiary, #f1f1f1); stroke: var(--color-border-base-default, #d9d9d9); stroke-width: 1.5; }
-.ms-insert__key { fill: var(--color-background-base-default, #fff); }
-.ms-insert__port,
-.ms-insert__slot { fill: var(--color-text-base-default, #1f1f1f); }
-.ms-insert__metal { fill: var(--color-border-base-default, #d9d9d9); stroke: var(--color-text-base-tertiary, #8c8c8c); stroke-width: 1; }
-.ms-insert__stick { fill: var(--color-background-brand-default, #0b5cff); }
-.ms-insert__card { fill: var(--color-background-base-default, #fff); stroke: var(--color-border-base-default, #d9d9d9); stroke-width: 1.5; }
-.ms-insert__chip { fill: var(--color-icon-warning-default, #d4a20c); }
-.ms-insert__line { fill: var(--color-background-base-tertiary, #f1f1f1); }
-.ms-insert__cable { fill: none; stroke: var(--color-border-base-default, #d9d9d9); stroke-linecap: round; stroke-width: 6; }
-.ms-insert__skin { fill: var(--color-background-brand-secondary, #e8f0ff); stroke: var(--color-icon-brand-default, #0b5cff); stroke-width: 1.5; }
-.ms-insert__led { fill: var(--color-background-base-default-on-color, #fff); }
-.ms-insert--card .ms-insert__led { fill: var(--color-border-base-default, #d9d9d9); }
+/* ms-insert-v3: clay palette — every stop / fill = a token */
+.ms-ins-s-alu1 { stop-color: var(--color-background-base-default, #fff); }
+.ms-ins-s-alu2 { stop-color: var(--color-background-base-secondary, #f7f7f7); }
+.ms-ins-s-alu3 { stop-color: var(--color-background-base-tertiary, #f1f1f1); }
+.ms-ins-s-well1 { stop-color: var(--color-border-base-secondary, #e6e6e6); }
+.ms-ins-s-well2 { stop-color: var(--color-background-base-tertiary, #f1f1f1); }
+.ms-ins-s-skin1 { stop-color: var(--color-background-base-default, #fff); }
+.ms-ins-s-skin2 { stop-color: var(--color-background-base-tertiary, #f1f1f1); }
+.ms-ins-s-skin3 { stop-color: var(--color-border-base-default, #d9d9d9); }
+.ms-ins-s-brand1 { stop-color: var(--color-background-brand-default-hover, #3d7bff); }
+.ms-ins-s-brand2 { stop-color: var(--color-background-brand-default-active, #0047d6); }
+.ms-ins-s-metal1 { stop-color: var(--color-border-base-default, #d9d9d9); }
+.ms-ins-s-metal2 { stop-color: var(--color-background-base-default, #fff); }
+.ms-ins-s-chip1 { stop-color: var(--color-background-warning-secondary, #fef0c7); }
+.ms-ins-s-chip2 { stop-color: var(--color-icon-warning-default, #d4a20c); }
+.ms-ins-s-dark1 { stop-color: var(--color-background-base-inverse-default-hover, #3a3a3a); }
+.ms-ins-s-dark2 { stop-color: var(--color-background-base-inverse-default, #1f1f1f); }
+.ms-ins-shadow { flood-color: var(--color-text-base-default, #1f1f1f); flood-opacity: 0.14; }
+.ms-ins-skin { stroke: var(--color-border-base-default, #d9d9d9); stroke-width: 1; }
+.ms-ins-nail { fill: var(--color-background-base-default, #fff); opacity: 0.9; }
+.ms-ins-crease { fill: none; stroke: var(--color-border-base-default, #d9d9d9); stroke-linecap: round; stroke-width: 1.5; }
+.ms-ins-keys rect { fill: var(--color-background-base-inverse-default, #1f1f1f); }
+.ms-ins-grille circle { fill: var(--color-border-base-default, #d9d9d9); }
+.ms-ins-pad { fill: var(--color-background-base-default, #fff); stroke: var(--color-border-base-secondary, #e6e6e6); stroke-width: 1.5; }
+.ms-ins-port { fill: var(--color-background-base-inverse-default, #1f1f1f); }
+.ms-ins-card { stroke: var(--color-border-base-secondary, #e6e6e6); stroke-width: 1; }
+.ms-ins-chipline { fill: none; stroke: var(--color-icon-warning-default, #d4a20c); stroke-width: 1; opacity: 0.6; }
+.ms-ins-photo { fill: var(--color-background-base-tertiary, #f1f1f1); }
+.ms-ins-line { fill: var(--color-border-base-secondary, #e6e6e6); }
+.ms-ins-sheen { fill: var(--color-background-base-default, #fff); opacity: 0.06; }
+.ms-ins-slot { fill: var(--color-text-base-default, #000); }
+.ms-insert__cable { fill: none; stroke: var(--color-background-base-inverse-default, #1f1f1f); stroke-linecap: round; stroke-width: 7; }
+.ms-insert__led { fill: var(--color-border-base-default, #d9d9d9); }
 
 .ms-insert__move { animation: ms-insert-move 3.6s cubic-bezier(.4, 0, .2, 1) infinite; }
 .ms-insert__hand { animation: ms-insert-hand 3.6s cubic-bezier(.4, 0, .2, 1) infinite; }
@@ -2255,4 +2275,10 @@
   .ms-insert__led { animation: none; }
   .ms-insert__hand { animation: none; opacity: 0; }
   .ms-insert__led { fill: var(--color-icon-positive-default, #1f9d55); }
+}
+
+/* ms-insert-v2: the test strip inline under the insert scene (prototype only, same ms-sim marker) */
+.ms-sim.ms-sim--inline {
+  margin-top: var(--spacing-16, 16px);
+  max-width: none;
 }
