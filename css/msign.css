@@ -935,6 +935,7 @@
 /* phones (user 2026-12-08: more compact): ONE row — icon 24 · title + line · radio; padding 16, gaps 12 */
 .ms-methods-phone .ms-method.e-permits-fo-delivery-option {
   align-items: start;
+  border-radius: var(--border-radius-16, 16px); /* phones (user 2026-12-08): 16, not 20 */
   gap: var(--spacing-12, 12px);
   grid-template-columns: auto minmax(0, 1fr) auto;
   padding: var(--spacing-16, 16px);
@@ -955,8 +956,18 @@
   grid-row: 1;
 }
 
+.ms-methods-phone .ms-method-wrap,
+.ms-methods-phone .ms-method-wrap.e-permits-hover-surface::before {
+  border-radius: var(--border-radius-16, 16px);
+}
+
+.ms-methods-phone .ms-method-wrap.e-permits-hover-surface::before {
+  border-radius: calc(var(--border-radius-16, 16px) + var(--hover-surface-outset, 0px));
+}
+
+/* inset = the tile radius (16) */
 .ms-methods-phone .ms-method-note {
-  margin: 0 var(--spacing-20, 20px);
+  margin: 0 var(--spacing-16, 16px);
 }
 
 /* (user 2026-12-08) less padding (8 / 12) and square top corners — doubled class to beat the library .message radius */
