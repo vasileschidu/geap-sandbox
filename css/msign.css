@@ -959,9 +959,10 @@
   margin: 0 var(--spacing-20, 20px);
 }
 
-.ms-methods-phone .ms-method-note .message {
-  border-radius: 0 0 var(--border-radius-20, 20px) var(--border-radius-20, 20px);
-  padding: var(--spacing-12, 12px) var(--spacing-16, 16px);
+/* (user 2026-12-08) less padding (8 / 12) and square top corners — doubled class to beat the library .message radius */
+.ms-methods-phone .ms-method-note .message.message--subtle {
+  border-radius: 0 0 var(--border-radius-12, 12px) var(--border-radius-12, 12px);
+  padding: var(--spacing-8, 8px) var(--spacing-12, 12px);
 }
 
 .ms-methods-phone .ms-link-btn {
