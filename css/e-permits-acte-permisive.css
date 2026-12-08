@@ -16896,6 +16896,11 @@ a.e-permits-fo-lib-item__title:is(:hover, :focus) {
 .e-permits-fo-dig__panel {
   gap: var(--spacing-24, 24px);
 }
+/* dig-section-gap-v1 (user 2026-12-08 „too much gap”): form sections stack as in the full flow — the section body's
+   own 32 bottom padding is the space (padding, no gap); the panel's 24 gap no longer adds on top (was 68 → 44) */
+.e-permits-fo-dig__panel > .e-permits-fo-form__section + .e-permits-fo-form__section {
+  margin-top: calc(var(--spacing-24, 24px) * -1);
+}
 
 /* rtr-steps-v1: after signing a withdrawal the done steps are locked (aria-disabled) — no link underline on them */
 .e-permits-fo-stepper__item.is-completed .e-permits-fo-stepper__row[aria-disabled="true"] .e-permits-fo-stepper__label {

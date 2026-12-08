@@ -501,10 +501,60 @@
           <li><span class="ms-checklist__n" aria-hidden="true">2</span><span>Introdu buletinul în cititor, cu cipul auriu în față și spre interiorul cititorului.</span></li>
           <li><span class="ms-checklist__n" aria-hidden="true">3</span><span>Lasă buletinul în cititor până la finalul semnării.</span></li>
         </ol>`;
+  /* ms-insert-v1 (user 2026-12-08): while the certificates are searched, the token / ID card methods show a looping
+     „how to” scene instead of the spinner — top view of a laptop edge where a hand pushes the USB token into the port,
+     or of a card reader where a hand slides the ID card in (chip first); the LED turns green, the hand lets go, loop
+     until the device is found. The empty-state box (dashed, centred) + title / line stay; reduced motion = the inserted
+     still frame. Colours = tokens via classes in css/msign.css (.ms-insert…). */
+  function insertArt(card) {
+    /* laptop keys: a 7 × 5 grid in the visible corner */
+    const keys = [0, 1, 2, 3, 4].map((r) => [0, 1, 2, 3, 4, 5, 6].map((c) => `<rect class="ms-insert__key" x="${-10 + c * 19}" y="${30 + r * 19}" width="15" height="15" rx="3"/>`).join("")).join("");
+    /* the hand comes in from the right edge (arm cut by the frame): palm, thumb over the device, index under it */
+    const hand = (x, y) => `<g class="ms-insert__hand">
+          <rect class="ms-insert__skin" x="${x + 16}" y="${y + 44}" width="28" height="12" rx="6"/>
+          <rect class="ms-insert__skin" x="${x}" y="${y + 30}" width="40" height="14" rx="7"/>
+          <rect class="ms-insert__skin" x="${x - 2}" y="${y + 2}" width="42" height="14" rx="7"/>
+          <rect class="ms-insert__skin" x="${x + 44}" y="${y + 4}" width="120" height="44" rx="20"/>
+          <rect class="ms-insert__skin" x="${x + 18}" y="${y - 2}" width="58" height="56" rx="24"/>
+        </g>`;
+    const scene = card
+      ? `<g class="ms-insert__move">
+          <g class="ms-insert__device">
+            <rect class="ms-insert__card" x="110" y="46" width="96" height="62" rx="6"/>
+            <rect class="ms-insert__chip" x="119" y="66" width="16" height="13" rx="2.5"/>
+            <rect class="ms-insert__line" x="146" y="60" width="48" height="5" rx="2.5"/>
+            <rect class="ms-insert__line" x="146" y="71" width="34" height="5" rx="2.5"/>
+            <rect class="ms-insert__line" x="119" y="90" width="75" height="5" rx="2.5"/>
+          </g>
+          ${hand(196, 52)}
+        </g>
+        <path class="ms-insert__cable" d="M0 80 H24"/>
+        <rect class="ms-insert__body" x="20" y="36" width="128" height="88" rx="14"/>
+        <rect class="ms-insert__slot" x="143" y="50" width="5" height="58" rx="2"/>
+        <circle class="ms-insert__led" cx="40" cy="56" r="4"/>`
+      : `<g class="ms-insert__move">
+          <g class="ms-insert__device">
+            <rect class="ms-insert__metal" x="122" y="69" width="20" height="16" rx="1.5"/>
+            <rect class="ms-insert__stick" x="140" y="65" width="58" height="24" rx="6"/>
+            <circle class="ms-insert__led" cx="188" cy="77" r="3"/>
+          </g>
+          ${hand(196, 54)}
+        </g>
+        <rect class="ms-insert__body" x="-20" y="14" width="156" height="132" rx="14"/>
+        <g>${keys}</g>
+        <rect class="ms-insert__port" x="131" y="68" width="5" height="18" rx="1.5"/>`;
+    const title = card ? "Introdu buletinul în cititor" : "Conectează tokenul la calculator";
+    const text = card ? "Cu cipul auriu spre interior. Căutăm certificatele automat." : "Căutăm certificatele automat, imediat ce îl conectezi.";
+    return `<div class="e-permits-empty ms-insert${card ? " ms-insert--card" : ""}" role="status">
+        <svg class="ms-insert__art" viewBox="0 0 300 160" aria-hidden="true" focusable="false">${scene}</svg>
+        <p class="e-permits-empty__title">${title}</p>
+        <p class="e-permits-empty__text">${text}</p>
+      </div>`;
+  }
   function panelSearch() {
     const card = S.method === "card";
     return panelSection("Certificatele tale", `
-        ${window.GEAPEmptyState.render({ loading: true, title: "Se caută certificatele…", text: card ? "Ține cititorul conectat și buletinul în cititor." : "Ține tokenul conectat la calculator." })}
+        ${insertArt(card)}
         ${card ? `<h3 class="ms-subtitle">Pregătește buletinul</h3>${cardChecklist()}` : ""}`);
   }
   function certsHtml() {

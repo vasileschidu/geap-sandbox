@@ -2198,3 +2198,61 @@
     grid-row: 1;
   }
 }
+
+/* ms-insert-v1 (user 2026-12-08): looping „insert the token / ID card” scene while certificates are searched
+   (js/msign.js insertArt). Lives in the empty-state box; colours = tokens; one 3.6 s loop:
+   0–40 % hand + device slide in · 45 % LED green · 55–75 % hand lets go · 90–100 % fade, restart. */
+.ms-insert .ms-insert__art {
+  display: block;
+  height: auto;
+  margin-bottom: var(--spacing-16, 16px);
+  max-width: 100%;
+  overflow: hidden;
+  width: calc(var(--spacing-40, 40px) * 9);
+}
+.ms-insert__body { fill: var(--color-background-base-tertiary, #f1f1f1); stroke: var(--color-border-base-default, #d9d9d9); stroke-width: 1.5; }
+.ms-insert__key { fill: var(--color-background-base-default, #fff); }
+.ms-insert__port,
+.ms-insert__slot { fill: var(--color-text-base-default, #1f1f1f); }
+.ms-insert__metal { fill: var(--color-border-base-default, #d9d9d9); stroke: var(--color-text-base-tertiary, #8c8c8c); stroke-width: 1; }
+.ms-insert__stick { fill: var(--color-background-brand-default, #0b5cff); }
+.ms-insert__card { fill: var(--color-background-base-default, #fff); stroke: var(--color-border-base-default, #d9d9d9); stroke-width: 1.5; }
+.ms-insert__chip { fill: var(--color-icon-warning-default, #d4a20c); }
+.ms-insert__line { fill: var(--color-background-base-tertiary, #f1f1f1); }
+.ms-insert__cable { fill: none; stroke: var(--color-border-base-default, #d9d9d9); stroke-linecap: round; stroke-width: 6; }
+.ms-insert__skin { fill: var(--color-background-brand-secondary, #e8f0ff); stroke: var(--color-icon-brand-default, #0b5cff); stroke-width: 1.5; }
+.ms-insert__led { fill: var(--color-background-base-default-on-color, #fff); }
+.ms-insert--card .ms-insert__led { fill: var(--color-border-base-default, #d9d9d9); }
+
+.ms-insert__move { animation: ms-insert-move 3.6s cubic-bezier(.4, 0, .2, 1) infinite; }
+.ms-insert__hand { animation: ms-insert-hand 3.6s cubic-bezier(.4, 0, .2, 1) infinite; }
+.ms-insert__led { animation: ms-insert-led 3.6s steps(1, end) infinite; }
+.ms-insert--card .ms-insert__move { animation-name: ms-insert-move-card; }
+
+@keyframes ms-insert-move {
+  0% { opacity: 0; transform: translateX(40px); }
+  10% { opacity: 1; transform: translateX(40px); }
+  40%, 88% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(0); }
+}
+@keyframes ms-insert-move-card {
+  0% { opacity: 0; transform: translateX(56px); }
+  10% { opacity: 1; transform: translateX(56px); }
+  40%, 88% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(0); }
+}
+@keyframes ms-insert-hand {
+  0%, 52% { opacity: 1; transform: translateX(0); }
+  75%, 100% { opacity: 0; transform: translateX(32px); }
+}
+@keyframes ms-insert-led {
+  0%, 44% { fill: var(--color-border-base-default, #d9d9d9); }
+  45%, 90% { fill: var(--color-icon-positive-default, #1f9d55); }
+  91%, 100% { fill: var(--color-border-base-default, #d9d9d9); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ms-insert__move,
+  .ms-insert__led { animation: none; }
+  .ms-insert__hand { animation: none; opacity: 0; }
+  .ms-insert__led { fill: var(--color-icon-positive-default, #1f9d55); }
+}
