@@ -501,65 +501,78 @@
           <li><span class="ms-checklist__n" aria-hidden="true">3</span><span>Lasă buletinul în cititor până la finalul semnării.</span></li>
         </ol>`;
   /* ms-insert-v1 (user 2026-12-08): while the certificates are searched, the token / ID card methods show a looping
-     „how to” scene instead of the spinner — top view of a laptop edge where a hand pushes the USB token into the port,
-     or of a card reader where a hand slides the ID card in (chip first); the LED turns green, the hand lets go, loop
-     until the device is found. The empty-state box (dashed, centred) + title / line stay; reduced motion = the inserted
+     „how to” scene instead of the spinner (v4: no hand — the device moves on its own), loop until the device is found. The empty-state box (dashed, centred) + title / line stay; reduced motion = the inserted
      still frame. Colours = tokens via classes in css/msign.css (.ms-insert…). */
+  /* ms-insert-v4: the EVO ID card artwork (assets/evo/id-card-front.png, 480², card turned ~8° on white) mapped flat onto
+     the rect x y w h — affine from its measured corners (top-left 27.2,125.1 · top edge 386.1,−54.7 · left edge 33.2,230.6) */
+  function cardMatrix(x, y, w, h) {
+    const tl = [27.2, 125.1], a = [386.1, -54.7], b = [33.2, 230.6];
+    const det = a[0] * b[1] - b[0] * a[1];
+    const m = [w * b[1] / det, -h * a[1] / det, -w * b[0] / det, h * a[0] / det];
+    const e = x - (m[0] * tl[0] + m[2] * tl[1]);
+    const f = y - (m[1] * tl[0] + m[3] * tl[1]);
+    return `matrix(${[...m, e, f].map((v) => +v.toFixed(5)).join(" ")})`;
+  }
   function insertArt(card) {
-    /* ms-insert-v3 (user 2026-12-08 „do nice, with gradient, a MacBook, a real hand”): soft clay look — silver aluminium
-       laptop corner (black keys, speaker grille, trackpad edge, USB-C port), the token / ID card in colour, a grey clay hand
-       pinching it from the right (wrist out of frame); gradients + one soft shadow, colours only from tokens (css). */
+    /* ms-insert-v4 (user 2026-12-09 „in the style of the signing documents, no hand, senior level”): top view in the
+       signing sheet's language — the computer's side edge = the grey sheet (secondary fill, soft shadow, fading out
+       to the left like the A4 sheet fades at its top) with its USB port; ONE thing moves on one axis:
+       token = white USB-A token (metal plug with the two square holes, green LED, blue mark, keyring hole) slides into
+       the port, the LED blinks, it slides back; card = white swivel reader (round button, LED, slot) plugged in,
+       turned 90°, the EVO ID card (assets/evo/id-card-front.png, straightened + clipped to the card corners) slides
+       into its slot chip end first, the LED lights, it slides out. Research: docs/msign/insert-illustration-research.md.
+       Colours = tokens via classes (css/msign.css .ms-ins-*). */
     const p = card ? "msc" : "mst";
+    const edge = card ? 136 : 180; /* the computer's side edge (port centre y 100) */
+    const ring = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0Z`;
     const defs = `<defs>
-          <linearGradient id="${p}-alu" x1="0" y1="0" x2="0.35" y2="1"><stop class="ms-ins-s-alu1" offset="0"/><stop class="ms-ins-s-alu2" offset="0.6"/><stop class="ms-ins-s-alu3" offset="1"/></linearGradient>
-          <linearGradient id="${p}-well" x1="0" y1="0" x2="0" y2="1"><stop class="ms-ins-s-well1" offset="0"/><stop class="ms-ins-s-well2" offset="1"/></linearGradient>
-          <linearGradient id="${p}-skin" x1="0" y1="0" x2="0" y2="1"><stop class="ms-ins-s-skin1" offset="0"/><stop class="ms-ins-s-skin2" offset="0.55"/><stop class="ms-ins-s-skin3" offset="1"/></linearGradient>
-          <linearGradient id="${p}-brand" x1="0" y1="0" x2="0" y2="1"><stop class="ms-ins-s-brand1" offset="0"/><stop class="ms-ins-s-brand2" offset="1"/></linearGradient>
-          <linearGradient id="${p}-metal" x1="0" y1="0" x2="0" y2="1"><stop class="ms-ins-s-metal1" offset="0"/><stop class="ms-ins-s-metal2" offset="0.5"/><stop class="ms-ins-s-metal1" offset="1"/></linearGradient>
-          <linearGradient id="${p}-chip" x1="0" y1="0" x2="1" y2="1"><stop class="ms-ins-s-chip1" offset="0"/><stop class="ms-ins-s-chip2" offset="1"/></linearGradient>
-          <linearGradient id="${p}-dark" x1="0" y1="0" x2="0" y2="1"><stop class="ms-ins-s-dark1" offset="0"/><stop class="ms-ins-s-dark2" offset="1"/></linearGradient>
-          <filter id="${p}-sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow class="ms-ins-shadow" dx="0" dy="6" stdDeviation="8"/></filter>
+          <linearGradient id="${p}-slab" x1="0" y1="0" x2="0" y2="1"><stop class="ms-ins-s-slab1" offset="0"/><stop class="ms-ins-s-slab2" offset="1"/></linearGradient>
+          <linearGradient id="${p}-white" x1="0" y1="0" x2="0" y2="1"><stop class="ms-ins-s-white1" offset="0"/><stop class="ms-ins-s-white2" offset="1"/></linearGradient>
+          <linearGradient id="${p}-metal" x1="0" y1="0" x2="0" y2="1"><stop class="ms-ins-s-metal1" offset="0"/><stop class="ms-ins-s-metal2" offset="0.45"/><stop class="ms-ins-s-metal1" offset="1"/></linearGradient>
+          <linearGradient id="${p}-brand" x1="0" y1="0" x2="1" y2="1"><stop class="ms-ins-s-brand1" offset="0"/><stop class="ms-ins-s-brand2" offset="1"/></linearGradient>
+          <linearGradient id="${p}-fade" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="${edge - 60}" y2="0"><stop class="ms-ins-s-mask0" offset="0"/><stop class="ms-ins-s-mask1" offset="1"/></linearGradient>
+          <linearGradient id="${p}-fadev" gradientUnits="userSpaceOnUse" x1="0" y1="200" x2="0" y2="160"><stop class="ms-ins-s-mask0" offset="0"/><stop class="ms-ins-s-mask1" offset="1"/></linearGradient>
+          <mask id="${p}-m" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="200"><rect x="0" y="0" width="360" height="200" fill="url(#${p}-fade)"/></mask>
+          <mask id="${p}-mv" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="200"><rect x="0" y="0" width="360" height="200" fill="url(#${p}-fadev)"/></mask>
+          <filter id="${p}-sh" x="-30%" y="-40%" width="160%" height="190%"><feDropShadow class="ms-ins-sh1" dx="0" dy="1" stdDeviation="1.2" result="a"/><feDropShadow class="ms-ins-sh2" in="SourceGraphic" dx="0" dy="6" stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="a"/></feMerge></filter>
+          ${card ? `<clipPath id="${p}-cc"><rect x="164" y="57" width="138" height="87" rx="6"/></clipPath>` : ""}
         </defs>`;
-    /* the hand, pointing left: back of the hand + thumb over the device, index finger curled under it, folded knuckles */
-    const hand = (dx, dy) => `<g class="ms-insert__hand"><g transform="translate(${dx} ${dy})" filter="url(#${p}-sh)">
-          <path fill="url(#${p}-skin)" class="ms-ins-skin" d="M380 58 C350 54 322 55 302 63 C286 70 272 78 258 84 C246 89 236 91 231 96 C228 100 232 104 240 104 C252 104 266 101 279 103 C284 104 286 106 284 108 C272 111 258 114 246 117 C237 119 234 125 240 129 C256 133 278 130 298 129 C312 137 330 143 352 145 C362 146 372 146 380 145 Z"/>
-          <path class="ms-ins-nail" d="M234 97.5 C232 99.5 234 102 239 102 C243 102 246 100.5 246 98.5 C244 95.5 237 95.5 234 97.5 Z"/>
-          <path class="ms-ins-crease" d="M262 97 C270 95 278 95 286 98 M300 129 C310 124 318 122 330 124 M318 138 C328 134 340 133 352 136"/>
-        </g></g>`;
+    /* the computer's corner: the grey sheet, only its top-right corner shows (fades out left + down) with the USB-A port */
+    const computer = `<g mask="url(#${p}-m)"><g mask="url(#${p}-mv)">
+          <g filter="url(#${p}-sh)"><rect fill="url(#${p}-slab)" class="ms-ins-slab" x="${edge - 240}" y="34" width="240" height="220" rx="20"/></g>
+          <rect class="ms-ins-deck" x="${edge - 236}" y="58" width="204" height="180" rx="12"/>
+          <path class="ms-ins-bevel" d="M${edge - 2.5} 56V196"/>
+        </g></g>
+        <rect class="ms-ins-port" x="${edge - 3}" y="90" width="6" height="20" rx="2"/>`;
+    /* USB-A plug (tip at x 0, centre y 0): metal shell + the two square holes */
+    const plug = (x) => `<rect fill="url(#${p}-metal)" class="ms-ins-metal" x="${x}" y="-8" width="32" height="16" rx="1.5"/>
+            <rect class="ms-ins-hole" x="${x + 6}" y="-5.5" width="4.5" height="4" rx="0.8"/><rect class="ms-ins-hole" x="${x + 6}" y="1.5" width="4.5" height="4" rx="0.8"/>`;
+    /* reduced motion: the inserted still frame (css) */
+    const led = (cx, cy) => `<circle class="ms-insert__glow" cx="${cx}" cy="${cy}" r="7"/><circle class="ms-insert__led" cx="${cx}" cy="${cy}" r="2.8"/>`;
     const scene = card
       ? `${defs}
         <g class="ms-insert__move">
-          <g class="ms-insert__device" filter="url(#${p}-sh)">
-            <rect fill="url(#${p}-alu)" class="ms-ins-card" x="132" y="58" width="112" height="72" rx="8"/>
-            <rect fill="url(#${p}-brand)" x="132" y="58" width="112" height="14" rx="8"/><rect fill="url(#${p}-brand)" x="132" y="64" width="112" height="8"/>
-            <rect fill="url(#${p}-chip)" x="142" y="84" width="20" height="16" rx="3"/>
-            <path class="ms-ins-chipline" d="M142 92 H162 M152 84 V100"/>
-            <rect class="ms-ins-photo" x="208" y="80" width="26" height="32" rx="4"/>
-            <rect class="ms-ins-line" x="142" y="108" width="54" height="5" rx="2.5"/><rect class="ms-ins-line" x="142" y="117" width="38" height="5" rx="2.5"/>
-          </g>
-          ${hand(2, 0)}
+          <g filter="url(#${p}-sh)"><g clip-path="url(#${p}-cc)">
+            <image href="assets/evo/id-card-front.png" width="480" height="480" preserveAspectRatio="none" transform="${cardMatrix(164, 57, 138, 87)}"/>
+          </g></g>
+          <rect class="ms-ins-cardline" x="164.5" y="57.5" width="137" height="86" rx="5.5"/>
         </g>
-        <path class="ms-insert__cable" d="M-4 96 H44"/>
-        <g filter="url(#${p}-sh)"><rect fill="url(#${p}-dark)" x="40" y="54" width="128" height="86" rx="18"/></g>
-        <rect class="ms-ins-sheen" x="48" y="60" width="112" height="22" rx="11"/>
-        <rect class="ms-ins-slot" x="161" y="66" width="5" height="62" rx="2.5"/>
-        <circle class="ms-insert__led" cx="62" cy="76" r="4.5"/>`
+        <g transform="translate(${edge - 30} 100)">${plug(0)}</g>
+        ${computer}
+        <g filter="url(#${p}-sh)"><rect fill="url(#${p}-white)" class="ms-ins-body" x="${edge}" y="40" width="48" height="120" rx="16"/></g>
+        <circle class="ms-ins-btn" fill="url(#${p}-white)" cx="${edge + 22}" cy="68" r="9.5"/><circle class="ms-ins-btn-in" cx="${edge + 22}" cy="68" r="4"/>
+        <rect class="ms-ins-slot" x="${edge + 39.5}" y="54" width="2" height="92" rx="1"/>
+        ${led(edge + 22, 134)}`
       : `${defs}
-        <g class="ms-insert__move">
-          <g class="ms-insert__device" filter="url(#${p}-sh)">
-            <rect fill="url(#${p}-metal)" x="204" y="96" width="22" height="14" rx="2"/>
-            <rect fill="url(#${p}-brand)" x="222" y="90" width="58" height="26" rx="8"/>
-            <rect fill="url(#${p}-metal)" x="222" y="90" width="12" height="26" rx="4"/>
-            <circle class="ms-insert__led" cx="268" cy="103" r="3"/>
-          </g>
-          ${hand(28, 3)}
-        </g>
-        <g filter="url(#${p}-sh)"><rect fill="url(#${p}-alu)" x="-40" y="8" width="252" height="196" rx="24"/></g>
-        <rect fill="url(#${p}-well)" x="-24" y="30" width="198" height="112" rx="10"/>
-        <g class="ms-ins-keys">${[0, 1, 2, 3, 4].map((r) => [0, 1, 2, 3, 4, 5, 6, 7].map((c) => `<rect x="${-18 + c * 23.5}" y="${36 + r * 21}" width="19" height="17" rx="3.5"/>`).join("")).join("")}</g>
-        <g class="ms-ins-grille">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((r) => [0, 1].map((c) => `<circle cx="${184 + c * 7}" cy="${38 + r * 10}" r="1.4"/>`).join("")).join("")}</g>
-        <rect class="ms-ins-pad" x="30" y="156" width="124" height="70" rx="10"/>
-        <rect class="ms-ins-port" x="209" y="96" width="4" height="14" rx="2"/>`;
+        <g transform="translate(${edge - 32.2} 100) scale(1.15)"><g class="ms-insert__move">
+          ${plug(0)}
+          <g filter="url(#${p}-sh)"><path fill="url(#${p}-white)" class="ms-ins-body" fill-rule="evenodd" d="M31 -12H38C45 -12 45 -18 54 -18H112A12 12 0 0 1 124 -6V6A12 12 0 0 1 112 18H54C45 18 45 12 38 12H31A3 3 0 0 1 28 9V-9A3 3 0 0 1 31 -12Z${ring(111, 0, 4.5)}"/></g>
+          <path class="ms-ins-keyring" d="${ring(111, 0, 4.5)}"/>
+          <rect class="ms-ins-grip" x="70" y="-10" width="30" height="20" rx="10"/>
+          <rect fill="url(#${p}-brand)" x="77" y="-2.5" width="16" height="5" rx="2.5"/>
+          ${led(60, 0)}
+        </g></g>
+        ${computer}`;
     const title = card ? "Introdu buletinul în cititor" : "Conectează tokenul la calculator";
     const text = card ? "Cu cipul auriu spre interior. Căutăm certificatele automat." : "Căutăm certificatele automat, imediat ce îl conectezi.";
     return `<div class="e-permits-empty ms-insert${card ? " ms-insert--card" : ""}" role="status">
