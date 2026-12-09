@@ -1335,7 +1335,10 @@
   animation: ms-sign-pop var(--motion-duration-base, 300ms) var(--motion-ease-enter, ease-out) backwards;
   display: block;
   height: calc(var(--spacing-40, 40px) * 3);
-  margin-bottom: calc(var(--spacing-20, 20px) - var(--spacing-12, 12px)); /* 20 to the title (hero gap 12) */
+  /* ms-done-gap-v1 (user: huge gap): the 120 box is 32 of transparent glow around the 56 disc — trim it so the
+     disc sits 32 under the dialog top edge padding and 24 above the title (hero gap 12) */
+  margin-bottom: calc(var(--spacing-12, 12px) - var(--spacing-32, 32px));
+  margin-top: calc(var(--spacing-16, 16px) * -1);
   width: calc(var(--spacing-40, 40px) * 3);
 }
 
