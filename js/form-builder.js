@@ -1838,16 +1838,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const langNote = () => (state.lang === "ro" ? "" : `<p class="e-permits-fo-field__hint">Fără traducere, solicitantul vede textul în română.</p>`);
   const langLabel = (label) => `${label} (${state.lang.toUpperCase()})`;
 
-  /* where the element lives = the library breadcrumb (one renderer, js/breadcrumbs.js — 2026-10-21 breadcrumb-v1), running
-     into the panel title; for a column / block field the last level is its grid / block and links back to it (it
-     replaced the „← Grila „…”” button), phones show it as the library back variant */
-  function panelHead({ crumbs = [], title, chip = "", menu = "", subtitle = "", back = null }) {
-    const trail = crumbs.map((label, index) => (back && index === crumbs.length - 1
-      ? { label, button: true, attr: `data-fb-goto="${back.kind}:${back.id}:${T_DATA}" aria-label="${esc(back.label)}"` }
-      : { label }));
+  /* fb-no-crumbs-v1 (user 2026-12-09): no „where the element lives” trail above the panel title — the top bar back is
+     enough (crumbs / back are still passed by callers and ignored) */
+  function panelHead({ title, chip = "", menu = "", subtitle = "" }) {
     return `
       <div class="e-permits-builder__panel-head e-permits-builder__panel-head--selected">
-        ${trail.length ? ui().renderBreadcrumbs?.(trail, { trailing: true, label: "Locul elementului" }) || "" : ""}
         <div class="e-permits-builder__panel-title-row">
           <h2 id="fb-panel-title">${esc(title)}</h2>
           ${menu}

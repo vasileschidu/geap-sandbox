@@ -7400,7 +7400,8 @@ a.e-permits-fo-lib-item__title:is(:hover, :focus) {
   padding: var(--spacing-12, 12px) var(--spacing-16, 16px);
 }
 
-.e-permits-fo-doc-modal__drop-zone:focus-within {
+/* ring only on keyboard focus (focus-vis-zone-v1): a dialog that moves the focus into the zone on open must not paint it */
+.e-permits-fo-doc-modal__drop-zone:has(:focus-visible) {
   border-color: var(--color-border-brand-default, #0058d2);
   box-shadow: 0 0 0 4px var(--blue-sky-200, #ccdef6);
 }

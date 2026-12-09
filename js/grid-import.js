@@ -566,6 +566,7 @@
   function uploadHtml() {
     const expected = columnsOf(S.def).importable.map((col) => col.label);
     return `
+      <p class="e-permits-case-form__lead e-permits-gimp__lead">Primul rând al tabelului conține antetele: ${esc(expected.join(", "))}. Poate fi și sub un titlu, în primele 20 de rânduri.</p>
       <div class="e-permits-fo-doc-modal__drop e-permits-gimp__drop">
         <label class="e-permits-fo-doc-modal__drop-zone" data-gimp-zone>
           <input type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden data-gimp-file>
@@ -580,8 +581,7 @@
           <span>Un fișier .xlsx sau .csv (UTF-8)</span>
           <span>Mărime maximă: 10 MB</span>
         </div>
-      </div>
-      ${ui().renderInfoNote?.(`Primul rând al tabelului conține antetele: ${esc(expected.join(", "))}. Poate fi și sub un titlu, în primele 20 de rânduri.`) || ""}`;
+      </div>`;
   }
   function mappingHtml() {
     const cols = S.rec.cols;
