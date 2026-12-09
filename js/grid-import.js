@@ -486,6 +486,28 @@
   const allRecognised = () => { const used = new Set((S.rec?.cols || []).map((col) => col.key).filter(Boolean)); return columnsOf(S.def).importable.filter((col) => col.required).every((col) => used.has(col.key)); };
   const recognisedText = () => { const grid = columnsOf(S.def).importable; const used = new Set((S.rec?.cols || []).map((col) => col.key).filter(Boolean)); return `${grid.filter((col) => used.has(col.key)).length} din ${grid.length} coloane ale grilei recunoscute`; };
 
+  /* gimp-verify-load-v1 (2026-12-09): „Verifică” is not instant — a simulated server wait 1000–1500 ms (the RAP rap-load-v1
+     precedent): button = library .btn-primary.btn-loading + aria-busy, verdict = info „Se verifică N rânduri…”; changing the
+     file / correspondence / mode cancels it. Demo links answer at 0 ms; ?gimpdelay=hold freezes, ?gimpdelay=<ms> sets it */
+  const verifyDelay = () => {
+    const param = new URLSearchParams(location.search).get("gimpdelay");
+    if (param === "hold") return Infinity;
+    if (param && !Number.isNaN(Number(param))) return Number(param);
+    return isDemo() ? 0 : 1000 + Math.round(Math.random() * 500);
+  };
+  function startVerify() {
+    if (!S?.rec || S.phase === "verifying") return;
+    const ms = verifyDelay();
+    if (!ms) { runVerify(); return; }
+    S.vtoken = (S.vtoken || 0) + 1;
+    const vtoken = S.vtoken;
+    S.result = null;
+    S.phase = "verifying";
+    render({ focus: "[data-gimp-verify]" });
+    live(`Se verifică ${plural(rowsOf(S.rec).data.length, "rând", "rânduri")}…`);
+    if (ms === Infinity) return;
+    window.setTimeout(() => { if (S && S.vtoken === vtoken && S.phase === "verifying") runVerify(); }, ms);
+  }
   function runVerify() {
     if (!S?.rec) return;
     const result = verify(S);
@@ -510,7 +532,7 @@
     window.setTimeout(() => ctl.root?.querySelector("[data-fo-grid-import]")?.focus({ preventScroll: true }), 30);
   }
   /* changing the file, the correspondence or the mode switches „Importă” off until a new check (US-434 AC-22) */
-  const invalidate = () => { if (S.result) { S.result = null; S.phase = S.rec ? "ready" : S.phase; } };
+  const invalidate = () => { if (S.phase === "verifying") { S.vtoken = (S.vtoken || 0) + 1; S.phase = "ready"; } if (S.result) { S.result = null; S.phase = S.rec ? "ready" : S.phase; } };
 
   function onClick(event) {
     if (!S) return;
@@ -528,7 +550,7 @@
       return;
     }
     const verifyButton = t.closest("[data-gimp-verify]");
-    if (verifyButton) { if (verifyButton.getAttribute("aria-disabled") !== "true") runVerify(); return; }
+    if (verifyButton) { if (verifyButton.getAttribute("aria-disabled") !== "true" && !verifyButton.hasAttribute("aria-busy")) startVerify(); return; }
     const importButton = t.closest("[data-gimp-import], [data-gimp-confirm-ok]");
     if (importButton) { if (importButton.getAttribute("aria-disabled") !== "true") runImport(); return; }
     if (t.closest("[data-gimp-confirm-cancel]")) { S.phase = "checked"; render({ focus: "[data-gimp-import]" }); }
@@ -639,6 +661,7 @@
   const VERDICT = 'data-gimp-verdict tabindex="-1"';
   function verdictHtml() {
     const r = S.result;
+    if (S.phase === "verifying") return noticeList("info", "circle-info-filled", `Se verifică ${plural(rowsOf(S.rec).data.length, "rând", "rânduri")}…`, [], "", VERDICT, true);
     if (r?.missing) return noticeList("error", "circle-error-filled", r.missing.length === 1 ? r.missing[0] : "Coloane obligatorii lipsă:", r.missing.length === 1 ? [] : r.missing, "", VERDICT, true);
     if (r?.stop) return noticeList("error", "circle-error-filled", r.stop, [], "", VERDICT, true);
     if (r?.errors.length) {
@@ -703,7 +726,9 @@
         <button class="btn btn-neutral btn-rounded" type="button" data-gimp-close>Anulează</button>
         ${ready()
           ? '<button class="btn btn-primary btn-rounded" type="button" data-gimp-import>Importă</button>'
-          : `<button class="btn btn-primary btn-rounded" type="button"${canVerify ? "" : ` aria-disabled="true" data-tooltip-reason="${esc(verifyReason)}"`} data-gimp-verify>Verifică</button>`}
+          : S.phase === "verifying"
+            ? '<button class="btn btn-primary btn-rounded btn-loading" type="button" aria-busy="true" aria-label="Se verifică" data-gimp-verify>Verifică</button>'
+            : `<button class="btn btn-primary btn-rounded" type="button"${canVerify ? "" : ` aria-disabled="true" data-tooltip-reason="${esc(verifyReason)}"`} data-gimp-verify>Verifică</button>`}
       </div>`;
     }
     body.innerHTML = `<div class="e-permits-gimp__stack">${html}</div>`;
@@ -814,6 +839,7 @@
       S.mapOpen = true;
       render();
     }
+    if (check === "hold") { S.vtoken = (S.vtoken || 0) + 1; S.result = null; S.phase = "verifying"; render(); return; }
     if (check) runVerify();
   }
 

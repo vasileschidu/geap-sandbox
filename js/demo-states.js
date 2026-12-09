@@ -2145,6 +2145,8 @@
         "grid-imp-05a": onPage(1, async (h) => { await imp(M, { file: "conducatori" })(h); await h.click(`${DLG} [data-gimp-map-toggle]`); await h.wait(250); }),
         /* US-434 AC-21: checked, no errors → „Gata de import: 4 rânduri”, Importă on */
         "grid-imp-06": onPage(1, imp(M, { file: "conducatori", verify: true })),
+        /* gimp-verify-load-v1: „Verifică” pressed — the simulated server wait, frozen (button loading + „Se verifică …”) */
+        "grid-imp-06l": onPage(1, imp(M, { file: "conducatori", verify: "hold" })),
         /* AC-26: imported → the rows in the grid + success toast */
         "grid-imp-07": onPage(1, async (h) => { await imp(M, { file: "conducatori", verify: true })(h); await importClick(h); await h.scroll(`[data-fo-grid='fo-${M}']`); }),
         /* AC-25: „Adaugă la rândurile existente” → 3 + 4 rows, in file order at the end */
@@ -2174,6 +2176,7 @@
         "grid-imp-act-02": act(actImp({ file: "silva" })),
         /* AC-05 / AC-07: checked — 215 rows ready, row 217 ignored (total) */
         "grid-imp-act-03": act(actImp({ file: "silva", verify: true })),
+        "grid-imp-act-03l": act(actImp({ file: "silva", verify: "hold" })),
         /* AC-11 / AC-12: imported — 215 rows (row 1: parcel 5, consistency 0,6, Ocolul silvic Valea Mare principale) */
         "grid-imp-act-04": act(async (h) => { await actImp({ file: "silva", verify: true })(h); await importClick(h); await h.scroll("[data-case-drawer] [data-fo-grid='fo-act-taieri-fond']"); }),
         /* AC-08 / AC-09: Soroca after Silva — Înlocuiește by default, 44 rows, row 46 ignored, empty rows 47–74 silent */
