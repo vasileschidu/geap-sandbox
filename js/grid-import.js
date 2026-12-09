@@ -12,9 +12,9 @@
               + captions · grey note „Antetele așteptate”
      reading  the upload picker's document card `is-uploading` „Se verifică…” (US-433 AC-23)
      error    the document card `is-error` + the FO field error under it (AC-02…05, 09, 21, 22); × = another file
-     ready    the document card (size · sheet · header row · rows) + „Corespondența coloanelor” (collapsed „N din N coloane
-              recunoscute” when every file column with data is recognised — AC-18; else the table file column → grid
-              column select, AC-17 / AC-19) · footer Anulează · Verifică · Importă (aria-disabled until a clean check)
+     ready    the document card (size · sheet · header row · rows) + „Corespondența coloanelor” (collapsed „N din N coloane ale
+              grilei recunoscute” when every required grid column is matched — AC-04/18, unknown file columns = „Nu se folosește”
+              quietly (AC-06); else the table file column → grid column select, AC-17 / AC-19) · footer Anulează · Verifică · Importă (aria-disabled until a clean check)
      checked  + the result: success „Gata de import: N rânduri” · ignored total rows · warnings / the error notice with the
               first 10 errors „Rândul r, coloana „c”: …” + „încă N erori” (US-434 AC-19…21)
      confirm  „Cele N rânduri existente vor fi înlocuite cu M rânduri din fișier. Continui?” (AC-24) — Anulează = back
@@ -481,9 +481,10 @@
     render({ focus: "[data-gimp-remove]" });
     live(message);
   }
-  const dataCols = () => (S.rec?.cols || []).filter((col) => col.hasData);
-  const allRecognised = () => dataCols().every((col) => col.key);
-  const recognisedText = () => { const cols = dataCols(); const n = cols.filter((col) => col.key).length; return `${n} din ${cols.length} coloane recunoscute`; };
+  /* US-435 AC-04/06: only the GRID columns are counted; file columns that match nothing (Nr.Crt., unnamed L / M) are set to
+     „Nu se folosește” quietly — the warning appears only while a required grid column has no file column (AC-19/20) */
+  const allRecognised = () => { const used = new Set((S.rec?.cols || []).map((col) => col.key).filter(Boolean)); return columnsOf(S.def).importable.filter((col) => col.required).every((col) => used.has(col.key)); };
+  const recognisedText = () => { const grid = columnsOf(S.def).importable; const used = new Set((S.rec?.cols || []).map((col) => col.key).filter(Boolean)); return `${grid.filter((col) => used.has(col.key)).length} din ${grid.length} coloane ale grilei recunoscute`; };
 
   function runVerify() {
     if (!S?.rec) return;

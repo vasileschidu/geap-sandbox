@@ -6,7 +6,7 @@ assets/demo/grid-import/. The prototype reads them with its own browser reader (
 so the demo states run the same code path as a file the user drops.
 
   silva.xlsx   = „Autorizație_ÎS_ÎS_Silva_Centru__Ungheni_PP_30_01_v2.xlsx” replica (US-435 AC-04…AC-07, AC-11/12):
-                 header row 1 (Nr.Crt. + 10 grid columns + unnamed L, M), 215 data rows 2–216, row 172 has a formula
+                 header row 1 (real headers, Nr.Crt. + 10 grid columns, no header over L / M; synthetic values), 215 data rows 2–216, row 172 has a formula
                  in M, row 217 „Total ÎS ÎS Silva - Centru, Ungheni:” with SUM formulas.
   soroca.xlsx  = „Autorizație_ÎS_ÎS_Soroca_diverse_2025_21_11_2025.xlsx” replica (AC-08/09/12): 44 rows, total row 46,
                  formatted empty rows 47–74.
@@ -133,9 +133,18 @@ def forest_rows(n, start_parcel, seed, *, extra_cols=True, fancy=None, formula_r
 fancy = {2: {1: 5, 2: "H", 6: {"v": 0.6}, 8: "Ocolul silvic Valea Mare principale"},
          12: {9: "  Tăieri   de Conservare "}}
 rows, a_sum, v_sum = forest_rows(215, 5, 3, fancy=fancy, formula_row=172)
+# the real file: „Tratament <58 spaces> Tipul tăierii”; L has no header; only M172 carries a formula (SUM of the rows above)
+rows[1][9] = "Tratament" + " " * 58 + "Tipul tăierii"
+rows[172][12] = {"v": 11743, "f": "SUM(K2:K171)"}
+for r in range(2, 217):
+    if r != 172:
+        rows[r][12] = None
 rows[217] = ["Total ÎS ÎS Silva - Centru, Ungheni:", None, None, None, {"v": a_sum, "f": "SUM(E2:E216)", "s": 2},
              None, None, None, None, None, {"v": v_sum, "f": "SUM(K2:K216)", "s": 1}, None, None]
-write_xlsx("silva.xlsx", [("Autorizație", False, rows)])
+# used range down to row 531: bordered empty rows (print area 1:256) then plain empty cells
+for r in range(218, 532):
+    rows[r] = [{"v": None, "s": 3} for _ in range(11)] if r <= 256 else [{"v": None} for _ in range(11)]
+write_xlsx("silva.xlsx", [("ÎS ÎS Silva - Centru, Unghen PP", False, rows)])
 print("  silva sums", a_sum, v_sum)
 
 # ---- Soroca: 44 data rows (2–45), total row 46, formatted empty rows 47–74 (no L / M columns)

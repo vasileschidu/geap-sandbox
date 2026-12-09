@@ -14270,7 +14270,9 @@ side in `js/fo-grid.js`, the designer side in `js/form-builder.js` (+ `js/grid-b
   upload (Mod import radio only when the grid has saved rows · FO picker drop zone + captions · grey note with the
   expected headers) → reading (document card is-uploading „Se verifică…”) → error (card is-error + FO field error) or
   ready (card: size · sheet · header row · data rows, × = another file) + „Corespondența coloanelor” (collapsed „N din N
-  coloane recunoscute” + „Vezi corespondența” when every file column with data is recognised, else the table) → checked
+  coloane ale grilei recunoscute” + „Vezi corespondența” when every REQUIRED grid column is matched — file columns that match
+  nothing (Nr.Crt., unnamed L / M) are „Nu se folosește” quietly, no warning, US-435 AC-04/06; the „Unele coloane nu au fost
+  recunoscute” note only while a required grid column has no file column, AC-19/20) → checked
   (success „Gata de import: N rânduri” / error note with the first 10 errors „Rândul r, coloana „c”: …” + „încă N erori”,
   info note for ignored total rows, warning note for manual / unmapped columns) → confirm (title „Înlocuiești
   rândurile?”, red „Înlocuiește rândurile”, Anulează = back). Footer Anulează · Verifică (secondary) · Importă (primary,
