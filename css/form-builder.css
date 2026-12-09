@@ -339,11 +339,24 @@
   flex: 0 0 var(--spacing-32, 32px);
 }
 
+/* grid-imp-head-v3 (user 2026-12-09 „wrong space overall”): list → 16 → „+ Adaugă …” = the grid's 8 gap + 8 (was 24),
+   the same 16 as header → list */
 .e-permits-fo-grid__foot {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
   gap: var(--spacing-12, 12px) var(--spacing-16, 16px);
+  margin-top: var(--spacing-8, 8px);
+}
+
+/* title / hint → 16 → the rows or the empty state (the grid's 8 gap + 8), as list → 16 → the action row */
+.e-permits-fo-grid > .e-permits-fo-grid__list {
+  margin-top: var(--spacing-8, 8px);
+}
+
+/* a top-level grid is a GROUP of fields: after other fields it starts like a sub-section — the form's 24 gap + 16 = 40
+   above its title (fields among themselves keep 24); first in its section = no extra space */
+.e-permits-fo-grid[data-level="1"]:not(:first-child) {
   margin-top: var(--spacing-16, 16px);
 }
 
@@ -2458,6 +2471,7 @@ body:has(.form-builder-modal-overlay.is-active) :is(#case-action-modal, #pending
    (16/24 medium, default colour — the BO stack group / sub-section weight) and the hint under it steps down to tertiary;
    plain fields keep the 14/20 label */
 .e-permits-fo-grid > .e-permits-fo-grid__label,
+.e-permits-fo-grid > .e-permits-fo-grid__head > .e-permits-fo-grid__head-text > .e-permits-fo-grid__label,
 .e-permits-fo-repeat > .e-permits-fo-choice__legend:not(.u-visually-hidden) {
   color: var(--color-text-base-default, #121212);
   font-size: var(--font-size-fs-16, 16px);
@@ -2466,6 +2480,7 @@ body:has(.form-builder-modal-overlay.is-active) :is(#case-action-modal, #pending
 }
 
 .e-permits-fo-grid > .e-permits-fo-field__hint:not(.e-permits-fo-grid__limit),
+.e-permits-fo-grid > .e-permits-fo-grid__head > .e-permits-fo-grid__head-text > .e-permits-fo-field__hint,
 .e-permits-fo-repeat > .e-permits-fo-field__hint:not(.e-permits-fo-repeat__limit) {
   color: var(--color-text-base-tertiary, #757575);
 }

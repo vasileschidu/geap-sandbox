@@ -434,7 +434,9 @@
     overlay.querySelector("[data-gimp-subtitle]").textContent = def.label || "";
     render();
     window.__modal?.open?.("#grid-import-modal");
-    window.setTimeout(() => overlay.querySelector(ctl.savedCount?.() ? "input[name='gimp-mode']:checked" : "[data-gimp-choose]")?.focus({ preventScroll: true }), 40);
+    /* grid-imp-dlg-v2 (user 2026-12-09): the dialog itself takes the focus on open (as #clas-modal) — the drop zone and
+       its link stay default until real keyboard focus; Tab goes on from the top */
+    window.setTimeout(() => overlay.querySelector(".modal")?.focus({ preventScroll: true }), 40);
   }
   /* Închide / Anulează / Esc / the scrim: the grid stays as it was (US-434 AC-28); the file and the correspondence are lost */
   function close() {
@@ -471,7 +473,7 @@
     S.rec = rec;
     S.phase = "ready";
     S.mapOpen = !allRecognised();
-    render({ focus: "[data-gimp-verify]" });
+    render({ focus: "[data-gimp-verdict]" });
     live(`${recognisedText()}. Apasă Verifică.`);
   }
   function fail(message) {
@@ -488,9 +490,9 @@
     const result = verify(S);
     S.result = result;
     S.phase = "checked";
-    if (result.missing) { S.mapOpen = true; render({ focus: "[data-gimp-map-error]" }); live(result.missing.join(" ")); return; }
-    if (result.stop) { render({ focus: "[data-gimp-result]" }); live(result.stop); return; }
-    render({ focus: result.errors.length ? "[data-gimp-result]" : "[data-gimp-import]" });
+    if (result.missing) { S.mapOpen = true; render({ focus: "[data-gimp-verdict]" }); live(result.missing.join(" ")); return; }
+    if (result.stop) { render({ focus: "[data-gimp-verdict]" }); live(result.stop); return; }
+    render({ focus: "[data-gimp-verdict]" });
     live(result.errors.length ? `${plural(result.errors.length, "eroare", "erori")}. Niciun rând nu se importă.` : `Gata de import: ${plural(result.count, "rând", "rânduri")}.`);
   }
   const ready = () => Boolean(S?.result && !S.result.missing && !S.result.stop && !S.result.errors.length && S.result.count);
@@ -515,7 +517,15 @@
     if (t === overlay || t.closest("[data-gimp-close]")) { close(); return; }
     if (t.closest("[data-gimp-choose]")) { event.preventDefault(); overlay.querySelector("[data-gimp-file]")?.click(); return; }
     if (t.closest("[data-gimp-remove]")) { S.token += 1; Object.assign(S, { phase: "upload", file: null, error: "", rec: null, result: null }); render({ focus: "[data-gimp-choose]" }); live("Fișierul a fost eliminat."); return; }
-    if (t.closest("[data-gimp-map-toggle]")) { S.mapOpen = !S.mapOpen; render({ focus: "[data-gimp-map-toggle]" }); return; }
+    const toggle = t.closest("[data-gimp-map-toggle]");
+    if (toggle) {
+      S.mapOpen = !S.mapOpen;
+      toggle.setAttribute("aria-expanded", String(S.mapOpen));
+      toggle.setAttribute("aria-label", `${S.mapOpen ? "Ascunde" : "Vezi"} corespondența: ${recognisedText()}`);
+      overlay.querySelector("#gimp-map").hidden = !S.mapOpen;
+      toggle.closest(".e-permits-gimp__map-box")?.classList.toggle("is-open", S.mapOpen);
+      return;
+    }
     const verifyButton = t.closest("[data-gimp-verify]");
     if (verifyButton) { if (verifyButton.getAttribute("aria-disabled") !== "true") runVerify(); return; }
     const importButton = t.closest("[data-gimp-import], [data-gimp-confirm-ok]");
@@ -583,12 +593,14 @@
         </div>
       </div>`;
   }
+  /* grid-imp-dlg-v2 (user 2026-12-09 „separate containers, as in other places” — the classifier import, cls-imp-03):
+     heading „Corespondența coloanelor” → 8 → ONE bordered container (the dosar-profil table frame: border 1, r8): a
+     disclosure row on top (AC-18: „N din N coloane recunoscute” + Vezi / Ascunde, white, grey hover, chevron) and the
+     table under it (Coloana din fișier · Coloana grilei); the container's own border closes the table above the footer */
   function mappingHtml() {
     const cols = S.rec.cols;
     const { importable } = columnsOf(S.def);
-    const missing = S.result?.missing || [];
     const summary = recognisedText();
-    const toggle = `<button class="btn btn-text-primary btn-sm e-permits-gimp__map-toggle" type="button" aria-expanded="${S.mapOpen}" aria-controls="gimp-map" data-gimp-map-toggle><span>${S.mapOpen ? "Ascunde corespondența" : "Vezi corespondența"}</span>${icon(S.mapOpen ? "icon-chevron-top" : "icon-chevron-bottom", 16)}</button>`;
     const rows = cols.map((col) => {
       const options = `<option value=""${col.key ? "" : " selected"}>Nu se folosește</option>${importable.map((item) => `<option value="${esc(item.key)}"${item.key === col.key ? " selected" : ""}>${esc(item.label)}</option>`).join("")}`;
       const select = ui().renderFoSelectControl?.({ id: `gimp-map-${col.index}`, attrs: `data-gimp-map="${col.index}"`, optionsHtml: options, label: `Coloana grilei pentru ${col.header || `coloana ${col.letter}`}` }) || "";
@@ -596,44 +608,55 @@
     }).join("");
     return `
       <section class="e-permits-gimp__section" aria-labelledby="gimp-map-title">
-        <div class="e-permits-gimp__section-head">
-          <h3 class="e-permits-gimp__label" id="gimp-map-title">Corespondența coloanelor</h3>
-          ${toggle}
+        <h3 class="e-permits-gimp__label" id="gimp-map-title">Corespondența coloanelor</h3>
+        <div class="e-permits-dosar-profil__table-scroll e-permits-gimp__map-box${S.mapOpen ? " is-open" : ""}">
+          <button class="e-permits-stack__group-toggle e-permits-gimp__map-toggle" type="button" aria-expanded="${S.mapOpen}" aria-controls="gimp-map" aria-label="${S.mapOpen ? "Ascunde" : "Vezi"} corespondența: ${esc(summary)}" data-gimp-map-toggle>
+            <span class="e-permits-stack__group-name">${esc(summary)}</span>${icon("icon-chevron-bottom").replace('class="icon"', 'class="icon e-permits-stack__group-chevron"')}
+          </button>
+          <div class="e-permits-gimp__map" id="gimp-map"${S.mapOpen ? "" : " hidden"}>
+            <table class="e-permits-dosar-profil__table e-permits-gimp-table">
+              <caption class="u-visually-hidden">Corespondența coloanelor din fișier cu coloanele grilei</caption>
+              <thead><tr><th scope="col">Coloana din fișier</th><th scope="col">Coloana grilei</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
         </div>
-        <p class="e-permits-gimp__summary">${allRecognised() ? icon("icon-circle-checkmark-filled", 16) : ""}<span>${esc(summary)}</span></p>
-        ${missing.map((message) => errorLine(message, "data-gimp-map-error tabindex=\"-1\"")).join("")}
-        ${S.mapOpen ? `<div class="e-permits-workplace__table-wrap e-permits-rpt-table-wrap e-permits-gimp__map" id="gimp-map">
-          <table class="e-permits-workplace__table e-permits-reg-table__table e-permits-rpt-table e-permits-gimp-table">
-            <caption class="u-visually-hidden">Corespondența coloanelor din fișier cu coloanele grilei</caption>
-            <thead><tr><th scope="col">Coloana din fișier</th><th scope="col">Coloana grilei</th></tr></thead>
-            <tbody>${rows}</tbody>
-          </table>
-        </div>` : ""}
       </section>`;
   }
-  const noticeList = (tone, iconName, title, items, more = "", attrs = "") => `
+  const noticeList = (tone, iconName, title, items, more = "", attrs = "", bold = false) => `
     <div class="message message--subtle banner--${tone} e-permits-gimp__notice" role="${tone === "error" ? "alert" : "status"}" ${attrs}>
       <span class="banner__icon">${icon(`icon-${iconName}`)}</span>
       <div class="banner__content">
-        <p class="banner__text">${esc(title)}</p>
+        <p class="banner__text">${bold ? `<strong>${esc(title)}</strong>` : esc(title)}</p>
         ${items.length ? `<ul class="e-permits-gimp__list">${items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>` : ""}
         ${more ? `<p class="banner__text">${esc(more)}</p>` : ""}
       </div>
     </div>`;
+  /* grid-imp-dlg-v2: ONE verdict under the file card that evolves (cls-imp 03 → 04a): recognised → the AC-18 count ·
+     a required column missing → error · checked → „Gata de import: N rânduri” (US-434 AC-21) or the errors (first 10 +
+     „încă N erori”, AC-19) · a stop → error. Ignored total rows (info) and warnings (warning) follow it. */
+  const VERDICT = 'data-gimp-verdict tabindex="-1"';
+  function verdictHtml() {
+    const r = S.result;
+    if (r?.missing) return noticeList("error", "circle-error-filled", r.missing.length === 1 ? r.missing[0] : "Coloane obligatorii lipsă:", r.missing.length === 1 ? [] : r.missing, "", VERDICT, true);
+    if (r?.stop) return noticeList("error", "circle-error-filled", r.stop, [], "", VERDICT, true);
+    if (r?.errors.length) {
+      const rest = r.errors.length - ERRORS_SHOWN;
+      return noticeList("warning", "warning-filled", `${plural(r.errors.length, "eroare", "erori")} în fișier. Niciun rând nu se importă: corectează fișierul și încarcă-l din nou.`, r.errors.slice(0, ERRORS_SHOWN), rest > 0 ? `încă ${plural(rest, "eroare", "erori")}` : "", VERDICT, true);
+    }
+    if (r) return noticeList("success", "circle-checkmark-filled", `Gata de import: ${plural(r.count, "rând", "rânduri")}`, [], "", VERDICT, true);
+    /* before the check: the AC-18 count lives on the correspondence row — the verdict says only what to do next */
+    return allRecognised()
+      ? noticeList("success", "circle-checkmark-filled", "Tabelul a fost recunoscut.", [], "Apasă „Verifică” ca să verifici valorile.", VERDICT, true)
+      : noticeList("info", "circle-info-filled", "Unele coloane nu au fost recunoscute.", [], "Alege în corespondență coloana grilei pentru ele, apoi apasă „Verifică”.", VERDICT, true);
+  }
   function resultHtml() {
     const r = S.result;
-    if (!r || r.missing) return "";
-    if (r.stop) return noticeList("error", "circle-error-filled", r.stop, [], "", 'data-gimp-result tabindex="-1"');
+    if (!r || r.missing || r.stop) return "";
     const parts = [];
-    if (r.errors.length) {
-      const rest = r.errors.length - ERRORS_SHOWN;
-      parts.push(noticeList("error", "circle-error-filled", `${plural(r.errors.length, "eroare", "erori")} în fișier. Niciun rând nu se importă: corectează fișierul și încarcă-l din nou.`, r.errors.slice(0, ERRORS_SHOWN), rest > 0 ? `încă ${plural(rest, "eroare", "erori")}` : "", 'data-gimp-result tabindex="-1"'));
-    } else {
-      parts.push(noticeList("success", "circle-checkmark-filled", `Gata de import: ${plural(r.count, "rând", "rânduri")}`, [], "", 'data-gimp-result tabindex="-1"'));
-    }
     if (r.ignored.length) parts.push(noticeList("info", "circle-info-filled", r.ignored.length === 1 ? fill("Rândul {0} a fost ignorat: rând de total.", r.ignored[0]) : "Rânduri ignorate:", r.ignored.length === 1 ? [] : r.ignored.map((n) => fill("Rândul {0} a fost ignorat: rând de total.", n))));
     if (r.warnings.length) parts.push(noticeList("warning", "warning-filled", r.warnings.length === 1 ? r.warnings[0] : "Atenție:", r.warnings.length === 1 ? [] : r.warnings));
-    return `<section class="e-permits-gimp__section e-permits-gimp__result" aria-label="Rezultatul verificării">${parts.join("")}</section>`;
+    return parts.join("");
   }
   function modeHtml() {
     const existing = S.ctl.savedCount?.() || 0;
@@ -659,17 +682,21 @@
       else if (S.phase === "error") parts.push(`<div class="e-permits-fo-doc-error e-permits-gimp__file-wrap">${fileCard("error")}${errorLine(S.error, 'data-gimp-file-error')}</div>`);
       else {
         parts.push(`<div class="e-permits-gimp__file-wrap">${fileCard("ready")}</div>`);
+        /* ONE verdict stack (`__notices`: the shared alert-stack margin stays out): notices 16 apart; blocks 24 */
+        parts.push(`<div class="e-permits-gimp__notices">${verdictHtml()}${resultHtml()}</div>`);
         parts.push(mappingHtml());
-        parts.push(resultHtml());
       }
       html = parts.filter(Boolean).join("");
       const canVerify = Boolean(S.rec) && S.phase !== "reading";
       const verifyReason = S.phase === "reading" ? "Se verifică fișierul." : "Încarcă mai întâi fișierul.";
       const importReason = !S.rec ? "Încarcă mai întâi fișierul." : !S.result ? "Apasă mai întâi „Verifică”." : "Fișierul are erori: corectează-l și încarcă-l din nou.";
+      /* grid-imp-dlg-v2 (as cls-imp): ONE primary — „Verifică” until a clean check, then „Importă” in its place; any
+         change of file / correspondence / mode brings „Verifică” back (US-434 AC-21 / AC-22) */
       footer.innerHTML = `<div class="modal-buttons">
         <button class="btn btn-neutral btn-rounded" type="button" data-gimp-close>Anulează</button>
-        <button class="btn btn-secondary btn-rounded" type="button"${canVerify ? "" : ` aria-disabled="true" data-tooltip-reason="${esc(verifyReason)}"`} data-gimp-verify>Verifică</button>
-        <button class="btn btn-primary btn-rounded" type="button"${ready() ? "" : ` aria-disabled="true" data-tooltip-reason="${esc(importReason)}"`} data-gimp-import>Importă</button>
+        ${ready()
+          ? '<button class="btn btn-primary btn-rounded" type="button" data-gimp-import>Importă</button>'
+          : `<button class="btn btn-primary btn-rounded" type="button"${canVerify ? "" : ` aria-disabled="true" data-tooltip-reason="${esc(verifyReason)}"`} data-gimp-verify>Verifică</button>`}
       </div>`;
     }
     body.innerHTML = `<div class="e-permits-gimp__stack">${html}</div>`;

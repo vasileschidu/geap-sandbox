@@ -311,8 +311,9 @@
   function emptyHtml(def) {
     const text = def.texts.empty || `Niciun rând. Apasă „${def.texts.add || "Adaugă rând"}” pentru a începe.`;
     /* empty-inline-v1 / v2 (user 2026-11-30): forms use the one-row empty state; „Adaugă …” stays in ONE place — under
-       the list, left-aligned — empty or not */
-    const empty = window.GEAPEmptyState?.render({ text, icon: "dot-grid", inline: true }) || `<p>${esc(text)}</p>`;
+       the list, left-aligned — empty or not. grid-imp-head-v1 (2026-12-09): a list icon, never the grip (dot-grid) — the
+       empty state is a status, not a drag handle or a drop zone */
+    const empty = window.GEAPEmptyState?.render({ text, icon: "list-bullets", inline: true }) || `<p>${esc(text)}</p>`;
     return `<div class="e-permits-fo-grid__empty" data-fo-grid-empty>${empty}</div>`;
   }
   const skeletonRowsHtml = () => [1, 2].map(() => `
@@ -378,13 +379,11 @@
     const source = def.usesSource ? (SOURCE === "asteptare" ? "loading" : SOURCE === "indisponibila" ? "error" : "") : "";
     return `
       <div class="e-permits-fo-field e-permits-fo-field--span-12 e-permits-fo-grid" id="${esc(id)}" data-fo-grid="${esc(id)}" data-level="${def.level || 1}"${source ? ` data-source="${source}"` : ""}>
-        <div class="e-permits-fo-grid__label"><span id="${esc(id)}-label">${esc(def.label || "")}${def.required ? ` ${star()}` : ""}</span>${infoHtml(def.texts.note, def.label)}</div>
-        ${def.hint ? `<p class="e-permits-fo-field__hint" id="${esc(id)}-hint">${esc(def.hint)}</p>` : ""}
+        ${headHtml(def, id)}
         ${sourceNoticeHtml(source)}
-        ${importButtonHtml(def, source)}
         <div class="e-permits-stack e-permits-fo-grid__list" role="group" aria-labelledby="${esc(id)}-label"${def.hint ? ` aria-describedby="${esc(id)}-hint"` : ""} data-fo-grid-body>${source === "loading" ? skeletonRowsHtml() : staticBody(def, source === "error")}</div>
         <div class="e-permits-fo-grid__foot">
-          ${def.rules.allowAdd === false ? "" : `<button class="e-permits-fo-add-activity" type="button" data-fo-grid-add${source ? ' aria-disabled="true"' : ""}>${icon("icon-plus-small")}<span>${esc(def.texts.add || "Adaugă rând")}</span></button>`}
+          ${def.rules.allowAdd === false ? "" : `<div class="e-permits-fo-grid__actions"><button class="e-permits-fo-add-activity" type="button" data-fo-grid-add${source ? ' aria-disabled="true"' : ""}>${icon("icon-plus-small")}<span>${esc(def.texts.add || "Adaugă rând")}</span></button>${importButtonHtml(def, source)}</div>`}
           <p class="e-permits-fo-field__hint e-permits-fo-grid__limit" data-fo-grid-limit hidden></p>
           <nav class="pagination pagination--compact e-permits-fo-grid__pager" aria-label="Paginile grilei" data-fo-grid-pager hidden></nav>
         </div>
@@ -392,12 +391,25 @@
       </div>`;
   }
 
-  /* grid-imp-v1 (US-432 / US-433 AC-01): „Importă din Excel/CSV” above the rows — only when the Form Designer enabled the
-     import (`def.import`) and the grid can be edited (not read-only, rows can be added); js/grid-import.js opens the dialog */
+  /* grid-imp-v1 (US-432 / US-433 AC-01): „Importă din Excel/CSV” — only when the Form Designer enabled the import
+     (`def.import`) and the grid can be edited (not read-only, rows can be added); js/grid-import.js opens the dialog.
+     grid-imp-actions-v1 (user 2026-12-09, after „button right of the title” and „button under the hint” were tried: „the
+     import is an alternative to adding by hand — side by side”): ONE action row under the list = „+ Adaugă …” (the main
+     one, unchanged) · 12 · „Importă din Excel/CSV” = the classifier „Importă valori” button (btn-neutral Small + icon-upload
+     16, same 32 height); nothing above the grid; phones ≤ 760: both stacked full width, add first, 48 · 16/24. At the
+     row maximum both are off with the same reason. */
   const importable = (def) => Boolean(def.import) && !def.readOnly && def.rules?.allowAdd !== false;
   function importButtonHtml(def, source = "") {
     if (!importable(def)) return "";
-    return `<div class="e-permits-fo-grid__tools"><button class="btn btn-secondary btn-md e-permits-fo-grid__import" type="button" aria-haspopup="dialog"${source ? ' aria-disabled="true" data-tooltip-reason="Lista nu s-a încărcat încă."' : ""} data-fo-grid-import>${icon("icon-upload")}<span>Importă din Excel/CSV</span></button></div>`;
+    return `<button class="btn btn-neutral btn-sm e-permits-fo-grid__import" type="button" aria-haspopup="dialog"${source ? ' aria-disabled="true" data-tooltip-reason="Lista nu s-a încărcat încă."' : ""} data-fo-grid-import>${icon("icon-upload", 16)}<span>Importă din Excel/CSV</span></button>`;
+  }
+  /* label + hint (the red * never drops alone onto the next line: the last word + star wrap as one) */
+  function headHtml(def, id) {
+    const words = String(def.label || "").trim().split(/\s+/);
+    const last = words.pop() || "";
+    const label = `<div class="e-permits-fo-grid__label"><span id="${esc(id)}-label">${words.length ? `${esc(words.join(" "))} ` : ""}<span class="e-permits-fo-grid__label-end">${esc(last)}${def.required ? ` ${star()}` : ""}</span></span>${infoHtml(def.texts.note, def.label)}</div>`;
+    const hint = def.hint ? `<p class="e-permits-fo-field__hint" id="${esc(id)}-hint">${esc(def.hint)}</p>` : "";
+    return `${label}${hint}`;
   }
 
   function staticBody(def, locked = false) {
@@ -418,6 +430,7 @@
     if (root.foGridCtl) return root.foGridCtl;
     const body = root.querySelector(":scope > [data-fo-grid-body]");
     const addButton = root.querySelector(":scope > .e-permits-fo-grid__foot [data-fo-grid-add]");
+    const importButton = root.querySelector(":scope > .e-permits-fo-grid__foot [data-fo-grid-import]");
     const limit = root.querySelector(":scope > .e-permits-fo-grid__foot [data-fo-grid-limit]");
     const pager = root.querySelector(":scope > .e-permits-fo-grid__foot [data-fo-grid-pager]");
     const rules = def.rules;
@@ -590,6 +603,13 @@
         const blocked = full || state.source === "loading" || (state.source === "error" && !state.manual);
         if (blocked) addButton.setAttribute("aria-disabled", "true"); else addButton.removeAttribute("aria-disabled");
         if (full) addButton.dataset.tooltipReason = maxText(def, max, true); else delete addButton.dataset.tooltipReason;
+        /* grid-imp-actions-v1: the import beside it follows (full / list not loaded = off, same reason) */
+        if (importButton) {
+          if (blocked) importButton.setAttribute("aria-disabled", "true"); else importButton.removeAttribute("aria-disabled");
+          if (full) importButton.dataset.tooltipReason = maxText(def, max, true);
+          else if (blocked) importButton.dataset.tooltipReason = "Lista nu s-a încărcat încă.";
+          else delete importButton.dataset.tooltipReason;
+        }
       }
       if (limit) {
         limit.hidden = !full;

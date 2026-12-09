@@ -3,12 +3,52 @@
    modal (md), the FO upload picker drop zone + captions, the upload picker's document card (uploading / error /
    uploaded + ×), the FO radio field, the fo-select, the BO report table, the inline notes (message--subtle). */
 
-/* the grid's „Importă din Excel/CSV” sits between the hint and the rows: the grid's 8 gap + 8 = 16 to the rows */
-.e-permits-fo-grid__tools {
+/* grid-imp-actions-v1 (user 2026-12-09: „too cluttered” → the import is an ALTERNATIVE to adding by hand → side by side;
+   the v1 „button right of the title” and v3 „button under the hint” were tried and replaced): nothing above the list; ONE
+   action row under it = „+ Adaugă …” (main, the FO add button) · 12 · „Importă din Excel/CSV” (btn-neutral Small +
+   icon-upload 16, the classifier „Importă valori” button) — both hug, left. Phones ≤ 760: stacked full width, add first,
+   both 48 · 16/24 (library Large) with a 20 icon. */
+.e-permits-fo-grid__actions {
+  align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-8, 8px);
-  margin-bottom: var(--spacing-8, 8px);
+  gap: var(--spacing-12, 12px);
+}
+
+/* the last word of the grid title + its red * never split (all grids) */
+.e-permits-fo-grid__label > span:first-child {
+  min-width: 0;
+}
+
+.e-permits-fo-grid__label-end {
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .e-permits-fo-grid__actions:has(> .e-permits-fo-grid__import) {
+    align-items: stretch;
+    flex-basis: 100%;
+    flex-direction: column;
+  }
+
+  .e-permits-fo-grid__actions:has(> .e-permits-fo-grid__import) > .e-permits-fo-add-activity,
+  .e-permits-fo-grid__actions > .btn.e-permits-fo-grid__import {
+    align-self: stretch;
+    box-sizing: border-box;
+    font-size: var(--font-size-fs-16, 16px);
+    height: var(--spacing-48, 48px);
+    justify-content: center;
+    line-height: var(--line-height-lh-24, 24px);
+    padding-bottom: 0;
+    padding-top: 0;
+    width: 100%;
+  }
+
+  .e-permits-fo-grid__actions:has(> .e-permits-fo-grid__import) > .e-permits-fo-add-activity > svg.icon,
+  .e-permits-fo-grid__actions > .btn.e-permits-fo-grid__import > svg.icon {
+    height: var(--spacing-20, 20px);
+    width: var(--spacing-20, 20px);
+  }
 }
 
 /* the dialog body: blocks 24 apart (form rhythm); the card + its error 8 apart (.e-permits-fo-doc-error) */
@@ -30,20 +70,24 @@
   width: 100%;
 }
 
-/* a section = heading row (title · toggle) → 8 → summary / table / notices */
-.e-permits-gimp__section {
+/* the verdict stack under the file card (grid-imp-dlg-v2, user „huge gap, be consistent”): notices that belong together
+   16 apart (breathing space 8/16/24), the stack itself one block of the 24 body rhythm; the class name ends in
+   `__notices`, so the project's alert-stack +12 margin does not add to the gap */
+.e-permits-gimp__notices {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-8, 8px);
+  gap: var(--spacing-16, 16px);
   min-width: 0;
 }
 
-.e-permits-gimp__section-head {
-  align-items: center;
+/* grid-imp-dlg-v2 (user 2026-12-09 „separate containers, nice as in other places” = the classifier import, cls-imp-03):
+   a section = heading → 16 → ONE bordered container (the dosar-profil table frame `.e-permits-dosar-profil__table-scroll`:
+   border 1, r8 — its own border closes the table above the footer) */
+.e-permits-gimp__section {
   display: flex;
-  gap: var(--spacing-8, 8px);
-  justify-content: space-between;
-  min-height: var(--spacing-32, 32px);
+  flex-direction: column;
+  gap: var(--spacing-16, 16px);
+  min-width: 0;
 }
 
 .e-permits-gimp__label {
@@ -54,35 +98,59 @@
   margin: 0;
 }
 
-.e-permits-gimp__summary {
-  align-items: center;
-  color: var(--color-text-base-secondary, #383838);
-  display: flex;
+.e-permits-gimp__map-box {
+  overflow: hidden;
+}
+
+/* the disclosure row on top of the container = the ONE collapsible group header (components.md › „Collapsible stacked
+   group header”, `.e-permits-stack__group-toggle` + `__group-chevron`: white, grey on hover and while open, ring only on
+   keyboard focus); here only the placement: the table's 12 inset, 48 high, 14/20, square corners inside the frame */
+.e-permits-gimp__map-toggle.e-permits-stack__group-toggle {
+  border-radius: 0;
+  color: var(--color-text-base-default, #121212);
   font-size: var(--font-size-fs-14, 14px);
-  gap: var(--spacing-8, 8px);
   line-height: var(--line-height-lh-20, 20px);
-  margin: 0;
+  min-height: var(--spacing-48, 48px);
+  padding: var(--spacing-12, 12px);
 }
 
-.e-permits-gimp__summary .icon {
-  color: var(--color-icon-positive-default, #16a34a);
-  flex: none;
+.e-permits-gimp__map-box.is-open .e-permits-stack__group-chevron {
+  transform: rotate(180deg);
 }
 
-/* the correspondence table: file column (name over the column letter) | grid column (fo-select, full cell) */
-.e-permits-gimp-table {
+/* the table under the toggle: a 1px line between them; the frame's border is the table's outer edge */
+.e-permits-gimp__map {
+  border-top: var(--border-width-1, 1px) solid var(--color-border-base-default, #d9d9d9);
+}
+
+.e-permits-gimp__map[hidden] {
+  display: none;
+}
+
+/* the shared bordered table (dosar profile) fits the md dialog: no 760 minimum, fixed halves (as .e-permits-clas-imp__map) */
+.e-permits-gimp-table.e-permits-dosar-profil__table {
+  min-width: 0;
   table-layout: fixed;
-  width: 100%;
 }
 
 .e-permits-gimp-table th,
 .e-permits-gimp-table td {
-  vertical-align: middle;
   width: 50%;
+}
+
+.e-permits-gimp-table td {
+  padding-bottom: var(--spacing-8, 8px);
+  padding-top: var(--spacing-8, 8px);
 }
 
 .e-permits-gimp-table .e-permits-fo-select {
   width: 100%;
+}
+
+/* the dialog / the verdict take the focus programmatically (open, after reading, after the check): no painted ring */
+.e-permits-gimp .modal:focus,
+.e-permits-gimp [data-gimp-verdict]:focus {
+  outline: none;
 }
 
 /* the result notes: a title line, then the list (first 10 errors / ignored rows) and „încă N erori” */
@@ -105,4 +173,14 @@
 .e-permits-gimp__notice:focus-visible,
 .e-permits-gimp__error:focus-visible {
   outline: none;
+}
+
+/* „Mod import” (grid-imp-dlg-v2, user 2026-12-09 „a bit bolder, as elsewhere”): the radio group's legend = the dialog's
+   section label (16/24 medium, default text — as „Corespondența coloanelor” and the FO group-label hierarchy); the star
+   stays, the hint stays under the options */
+.e-permits-gimp .e-permits-fo-choice > .e-permits-fo-choice__legend {
+  color: var(--color-text-base-default, #121212);
+  font-size: var(--font-size-fs-16, 16px);
+  font-weight: var(--font-weight-fw-medium, 500);
+  line-height: var(--line-height-lh-24, 24px);
 }
