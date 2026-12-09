@@ -716,7 +716,7 @@
 }
 
 .e-permits-builder__field-foot .e-permits-builder__tag--warning {
-  align-items: flex-start;
+  align-items: center;
   flex: 0 1 auto;
   min-width: 0;
   height: auto;
@@ -2046,6 +2046,9 @@ body:has(.form-builder-modal-overlay.is-active) :is(#case-action-modal, #pending
   justify-content: flex-start;
 }
 
+/* fb-tag-icon-v1: the warning tag on a card foot keeps the 16 icon (it rendered 24), centred on the text */
+.e-permits-builder__field-foot .e-permits-builder__tag .icon,
+.e-permits-builder__field-foot .e-permits-builder__tag svg,
 .e-permits-builder__field-state .e-permits-builder__tag .icon {
   height: var(--spacing-16, 16px);
   width: var(--spacing-16, 16px);
