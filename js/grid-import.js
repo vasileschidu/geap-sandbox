@@ -658,10 +658,16 @@
     if (r.warnings.length) parts.push(noticeList("warning", "warning-filled", r.warnings.length === 1 ? r.warnings[0] : "Atenție:", r.warnings.length === 1 ? [] : r.warnings));
     return parts.join("");
   }
+  /* grid-imp-mode-v2 (user 2026-12-09 „radio text is huge, nicer, one row”; research docs/research/grid-import-hierarchy.md):
+     the count lives IN the options („Înlocuiește cele 3 rânduri” / „Adaugă după cele 3 rânduri”) — no loose hint line;
+     library radio Small (20, 14/20) side by side on desktop, stacked 48 · 16/24 rows on phones; legend 16/24 medium */
   function modeHtml() {
     const existing = S.ctl.savedCount?.() || 0;
     if (!existing) return "";
-    return window.GEAPFormRender?.fieldHtml?.({ id: "gimp-mode", type: "radio", label: "Mod import", required: true, orientation: "vertical", value: S.mode, options: MODES.map(([value, label]) => ({ value, label })), hint: `Grila are acum ${plural(existing, "rând", "rânduri")}.` })?.replace(/name="[^"]*"/g, 'name="gimp-mode"') || "";
+    const rows = existing === 1 ? "rândul existent" : `cele ${plural(existing, "rând", "rânduri")}`;
+    const labels = { replace: `Înlocuiește ${rows}`, append: `Adaugă după ${rows}` };
+    const html = window.GEAPFormRender?.fieldHtml?.({ id: "gimp-mode", type: "radio", label: "Mod import", required: true, orientation: "horizontal", value: S.mode, options: MODES.map(([value]) => ({ value, label: labels[value] })) }) || "";
+    return html.replace(/name="[^"]*"/g, 'name="gimp-mode"').replace(/radio radio--medium/g, "radio radio--small").replace('class="e-permits-fo-choice ', 'class="e-permits-fo-choice e-permits-gimp__mode ');
   }
   function render({ focus = "" } = {}) {
     if (!S || !overlay) return;
@@ -681,9 +687,9 @@
       else if (S.phase === "reading") parts.push(`<div class="e-permits-gimp__file-wrap">${fileCard("reading")}</div>`);
       else if (S.phase === "error") parts.push(`<div class="e-permits-fo-doc-error e-permits-gimp__file-wrap">${fileCard("error")}${errorLine(S.error, 'data-gimp-file-error')}</div>`);
       else {
-        parts.push(`<div class="e-permits-gimp__file-wrap">${fileCard("ready")}</div>`);
-        /* ONE verdict stack (`__notices`: the shared alert-stack margin stays out): notices 16 apart; blocks 24 */
-        parts.push(`<div class="e-permits-gimp__notices">${verdictHtml()}${resultHtml()}</div>`);
+        /* the file card + its result = ONE group (16 apart, user 2026-12-09); the verdict stack (`__notices`: the shared
+           alert-stack margin stays out) keeps notices 16 apart; 24 only before the next section */
+        parts.push(`<div class="e-permits-gimp__file-group"><div class="e-permits-gimp__file-wrap">${fileCard("ready")}</div><div class="e-permits-gimp__notices">${verdictHtml()}${resultHtml()}</div></div>`);
         parts.push(mappingHtml());
       }
       html = parts.filter(Boolean).join("");

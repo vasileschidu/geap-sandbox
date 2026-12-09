@@ -184,3 +184,40 @@
   font-weight: var(--font-weight-fw-medium, 500);
   line-height: var(--line-height-lh-24, 24px);
 }
+
+/* grid-imp-mode-v2: the two options in ONE row (library radio Small 20 · 14/20), 24 from the first text to the next radio
+   (rows padded 12 a side, no gap; hover layers touch); phones ≤ 760: stacked rows 48 (12 + 24 + 12) with 16/24 text */
+.e-permits-gimp__mode .e-permits-fo-choice__group--inline {
+  gap: 0;
+}
+
+.e-permits-gimp__mode .e-permits-fo-choice__group--inline > .e-permits-fo-radio--option {
+  padding-inline: var(--spacing-12, 12px);
+}
+
+.e-permits-gimp__mode .e-permits-fo-choice__group--inline > .e-permits-fo-radio--option:first-child {
+  margin-inline-start: calc(-1 * var(--spacing-12, 12px));
+}
+
+@media (max-width: 760px) {
+  .e-permits-gimp__mode .e-permits-fo-choice__group--inline {
+    flex-direction: column;
+  }
+
+  .e-permits-gimp__mode .e-permits-fo-choice__group--inline > .e-permits-fo-radio--option {
+    margin-inline: calc(-1 * var(--spacing-12, 12px));
+  }
+
+  .e-permits-gimp__mode .radio.radio--small .radio-label {
+    font-size: var(--font-size-fs-16, 16px);
+    line-height: var(--line-height-lh-24, 24px);
+  }
+}
+
+/* the file card and its verdict belong together: 16 between them (= notice → notice); the group is one 24-rhythm block */
+.e-permits-gimp__file-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16, 16px);
+  min-width: 0;
+}
