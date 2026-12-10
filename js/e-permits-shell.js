@@ -6663,6 +6663,9 @@ document.addEventListener("DOMContentLoaded", () => {
     profile.avize.splice(0, profile.avize.length, ...keep, ...list);
     if (kind === "mixt") profile.taxe.push({ id: "MPAY-90417", denumire: "Taxă de avizare · Direcția SU Bălți", suma: 300, status: "neachitat", emitere: today, termen: toIsoDate(addDays(parseIsoDate(today), 5)), achitare: null, aviz: list[2].id });
     avizSync(row, { log: false });
+    /* the sent avize come with their Jurnal event (US-130 AC-23 / US-104), as after a real „Trimite” */
+    const sentNow = list.filter((a) => a.status !== "schita");
+    if (sentNow.length) caseFlowOf(row)?.state.log.unshift({ at: `${today}T09:40:00`, user: me, type: "Trimis în avizare", status: "Reușit", detail: `${plural(sentNow.length, "aviz trimis", "avize trimise")}: ${avizNames(sentNow)}. Dosarul are statutul „În avizare”; acțiunile etapei sunt inactive până la încheierea avizelor.`, audit: { objectType: "Aviz", objectId: "", related: [row.nrDosar] } });
   };
 
   /* ---------------------------------------------------------------- permissions (US-119 AC-01) */

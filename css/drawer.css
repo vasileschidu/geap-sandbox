@@ -34,6 +34,11 @@ body.is-drawer-open {
   display: none;
 }
 
+/* avz-119-v2: a toast raised while a drawer stays open (error results) shows ABOVE it — drawer 1200, confirm 1300, toast 1400 */
+.toast-container[data-geap-toasts] {
+  z-index: 1400;
+}
+
 .drawer-overlay__scrim {
   animation: drawer-scrim-in 120ms ease-out backwards;
   background: rgb(18 18 18 / 36%);
