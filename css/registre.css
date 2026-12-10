@@ -697,6 +697,24 @@
   -webkit-mask-size: 20px 20px;
 }
 
+/* avz-437-v1 (US-437): the aviz profile — a notice opening the panel under the drawer tabs keeps the tab-page rhythm
+   (tabs → 24), and a notice above the „Avizul” passport block gets 8 more before its heading */
+.drawer__body > .e-permits-tariff__tabs + .e-permits-case-form > div > .e-permits-case-form__notice:first-child {
+  margin-top: var(--spacing-24, 24px);
+}
+
+.e-permits-case-form__notice + .e-permits-dosar-profil__section {
+  margin-top: var(--spacing-8, 8px);
+}
+
+/* avz-437-v1: „Dosare avizate” — the subdivision's finished avize (US-437, US-70) */
+.e-permits-shell__nav--specialist [data-nav-id="dosare-avizate"] .e-permits-shell__nav-icon::before {
+  mask-image: url("../assets/icons/stamp.svg");
+  mask-size: 20px 20px;
+  -webkit-mask-image: url("../assets/icons/stamp.svg");
+  -webkit-mask-size: 20px 20px;
+}
+
 /* avz-119-v1: the detail modal also opens from inside the case drawer (the Expert's request documents, US-132 AC-05) —
    above the drawer (1200), under the shared confirmation (1300) */
 .modal-overlay#dosar-detail-modal {

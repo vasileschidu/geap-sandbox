@@ -118,6 +118,7 @@ document.addEventListener("DOMContentLoaded", () => {
     selected: new Set()
   };
   const dosarProfilState = {
+    readOnly: false, returnAviz: "", returnKind: "",
     rowId: null,
     tabKey: "general",
     jurnalFilter: "all",
@@ -3305,13 +3306,17 @@ document.addEventListener("DOMContentLoaded", () => {
     return termenLeft(row).text;
   };
 
-  const renderDosarProfilTitle = (row) => renderPageHeaderTop({
+  /* avz-437-v1 (US-437 AC-05): opened from an aviz = read-only — no step actions, back to „Profilul avizului” */
+  const renderDosarProfilTitle = (row) => (dosarProfilState.readOnly ? renderPageHeaderTop({
+    back: { label: "Profilul avizului", attr: "data-dosar-profil-crumb-back" },
+    title: row.serviciu
+  }) : renderPageHeaderTop({
     back: { label: workplaceTitle?.textContent.trim() || "Dosare", attr: "data-dosar-profil-crumb-back" },
     title: row.serviciu,
     /* the current process step and its actions (core/case-flow.js) */
     actions: renderCaseActions(row),
     caption: caseActionCaption(row)
-  });
+  }));
 
   const renderDosarProfilSummary = (row) => {
     const termenMeta = renderTermenMeta(row);
@@ -5731,6 +5736,7 @@ document.addEventListener("DOMContentLoaded", () => {
       case "avizSolicitare": return renderAvizRequestForm(row);
       case "avizTaxa": return renderAvizFeeForm(row);
       case "avizExpertiza": return renderAvizExpertForm(row);
+      case "avizProfil": return renderAvizProfile(row);
       default:
         /* no form: one sentence, then where the case goes — back (return) or on */
         return `
@@ -5755,10 +5761,15 @@ document.addEventListener("DOMContentLoaded", () => {
           ? `<button class="btn btn-badge btn-badge--primary btn-badge--msign btn-rounded" type="button" data-case-submit><span class="btn-badge__logo" aria-hidden="true"><img src="assets/logos/m-platforms/m-sign.svg" alt=""></span><span class="btn-badge__label">Semnează prin MSign</span></button>`
           : `<button class="btn ${["refuz", "digRespingere"].includes(caseDraft.form) ? "btn-destructive" : caseDraft.kind === "return" ? "btn-neutral" : "btn-primary"} btn-rounded" type="button" data-case-submit>${escapeHtml(caseDraft.submitLabel)}</button>`}
     `;
-    body.innerHTML = `
-      <div class="e-permits-case-form">
-        ${renderCaseForm(row)}
-        ${caseDraft.form && caseDraft.form !== "decizie" ? renderNextStep(caseDraft.next) : ""}
+    /* avz-437-v1 (US-437 AC-08): the Expert's aviz drawer = the aviz profile; „Note de plată” tab while a note exists */
+    const avzProfile = caseDraft.avz?.mode === "expert" ? avizFind(row, caseDraft.avz.id) : null;
+    const avzTabs = avzProfile ? avizTabsHtml(avzProfile) : "";
+    if (!avzTabs && caseDraft.avz) caseDraft.avz.tab = "detalii";
+    const onNotes = avzTabs && caseDraft.avz.tab === "note";
+    body.innerHTML = `${avzTabs}
+      <div class="e-permits-case-form"${avzTabs ? ' id="avz-tab-panel" role="tabpanel" aria-labelledby="avz-tab-' + (onNotes ? "note" : "detalii") + '"' : ""}>
+        ${onNotes ? renderAvizNotes(row) : renderCaseForm(row)}
+        ${!onNotes && caseDraft.form && caseDraft.form !== "decizie" ? renderNextStep(caseDraft.next) : ""}
       </div>
     `;
     if (caseInDrawer()) {
@@ -6581,7 +6592,11 @@ document.addEventListener("DOMContentLoaded", () => {
       estimare: "", preluatDe: "", preluatLa: "", rezultat: "", documenteAviz: [], motivRevocare: "", revocatLa: "", revocatDe: "", plata: null, finalizatLa: ""
     };
     const first = { ...base, id: `AV-${String(hash % 100000).padStart(5, "0")}`, tip: AVIZ_TYPES[hash % AVIZ_TYPES.length], termen: avizDue(sent, 10) };
-    if (row.alerte.includes("neavizatTermen")) return [{ ...first, status: "expirat" }];
+    /* avz-437-v1: an expired aviz was sent long enough ago for its term to have passed */
+    if (row.alerte.includes("neavizatTermen")) {
+      const old = dossierDb?.today ? toIsoDate(addDays(parseIsoDate(dossierDb.today), -(18 + (hash % 6)))) : sent;
+      return [{ ...first, solicitatLa: at(old, 0), termen: avizDue(old, 10), status: "expirat" }];
+    }
     if (row.alerte.includes("inAvizare")) {
       const mode = hash % 3;
       const taken = mode === 0 ? { status: "trimis" } : {
@@ -6709,21 +6724,16 @@ document.addEventListener("DOMContentLoaded", () => {
     if (key === "rezultat") return caseDraft.avz.files;
     return caseDraft.avz.items?.find((item) => item.uid === key)?.documente || null;
   };
-  const avizReadonlyText = (label, text, id) => `
-    <div class="e-permits-fo-field e-permits-user-create__field">
-      <label for="${id}">${escapeHtml(label)}</label>
-      <div class="e-permits-fo-textarea is-readonly"><textarea id="${id}" rows="4" readonly tabindex="-1">${escapeHtml(text || "—")}</textarea></div>
-    </div>`;
   /* read-only document rows (the dossier documents' stacked rows): the row opens the document (Descarcă in its
      footer, never on the row — PO rule); ⋮ = „Scanează” (US-132 AC-05) */
-  const avizDocRows = (title, row, aviz, files, kind, empty) => renderStackedList(title, [{ label: "", items: files.map((file, index) => ({
+  const avizDocRows = (title, row, aviz, files, kind, empty, { readonly = false } = {}) => renderStackedList(title, [{ label: "", items: files.map((file, index) => ({
     plainTitle: file.name,
     title: escapeHtml(file.name),
     leadHtml: '<img class="e-permits-fo-lib-item__icon" src="assets/icons/document-uploaded.svg" width="24" height="24" alt="">',
     badges: file.scanat ? [renderTag("Scanat · fără amenințări", "success")] : [],
     meta: [fileSizeLabel(file.kb), escapeHtml(kind === "rezultat" ? `încărcat de ${aviz.preluatDe || "expert"}` : `atașat de ${aviz.solicitatDe || "specialist"}`)],
     rowAttrs: `data-avz-doc="${escapeHtml(`${row.id}|${aviz.id}|${kind}|${index}`)}"`,
-    menu: kind === "solicitare" && !file.scanat ? [{ label: "Scanează", icon: "scan", attrs: `data-avz-scan="${escapeHtml(`${row.id}|${aviz.id}|${index}`)}"` }] : []
+    menu: kind === "solicitare" && !file.scanat && !readonly ? [{ label: "Scanează", icon: "scan", attrs: `data-avz-scan="${escapeHtml(`${row.id}|${aviz.id}|${index}`)}"` }] : []
   })) }], { empty, icon: "document" });
 
   /* ---------------------------------------------------------------- US-130 · the composer (case drawer) */
@@ -6943,17 +6953,65 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   /* ---------------------------------------------------------------- US-132 / US-133 · the Expert's drawer */
-  const avizIndex = () => (dossierDb?.runtimeRows || [])
+  /* avz-437-v1 demo ?avz-profil=1 (US-437): one aviz per profile status on dossier D-2026-004575 — finalizat with a
+     paid note (tab „Note de plată”) · finalizat by a colleague without a fee · expirat · revocat · în așteptarea plății ·
+     în proces after payment · finalizat of another subdivision (AC-02) */
+  let avizDemoProfileDone = false;
+  const avizDemoProfile = () => {
+    if (avizDemoProfileDone || !AVZ_PARAMS.get("avz-profil") || !dossierDb?.runtimeRows) return;
+    const row = dossierDb.runtimeRows.find((r) => r.id === "D-2026-004575" || r.nrDosar === "D-2026-004575");
+    if (!row) return;
+    avizDemoProfileDone = true;
+    const profile = buildDosarProfile(row);
+    const me = currentUserName();
+    const today = avizToday();
+    const day = (n) => toIsoDate(addDays(parseIsoDate(today), n));
+    const fees = avizFeeOptions(row).slice(0, 2);
+    const sum = fees.reduce((t, fee) => t + fee.suma, 0) || 300;
+    const iban = fees[0]?.iban || "MD24AG000225100013104168";
+    const base = {
+      autoritate: "Inspectoratul General pentru Situații de Urgență", authorityId: "igsu", subdiviziune: "Direcția SU Chișinău", implicit: true,
+      cuTermen: true, zile: "10", termenEditabil: false, tip: "Inițială", solicitatDe: row.specialist?.nume || "Elena Caragia", solicitatLa: `${day(-12)}T09:40:00`,
+      termen: avizDue(day(-12), 10), text: "Verifică respectarea normelor de securitate la incendiu în spațiul comercial și în depozit: căile de evacuare, stingătoarele și semnalizarea.",
+      documente: [{ name: "planul-incaperilor.pdf", kb: 840, scanat: true }, { name: "schema-cailor-de-evacuare.pdf", kb: 312 }],
+      estimare: "", preluatDe: "", preluatLa: "", rezultat: "", documenteAviz: [], motivRevocare: "", revocatLa: "", revocatDe: "", plata: null, finalizatLa: ""
+    };
+    const note = (nr, extra) => ({ nr, suma: sum, termen: day(-6), confirmatDe: me, la: `${day(-10)}T11:20:00`, iban, ...extra });
+    const paidFee = (nr) => ({ decis: "da", tarife: fees.map((fee) => fee.id), scutire: "", procent: "", nota: note(nr) });
+    const list = [
+      { ...base, id: "AV-43701", status: "finalizat", preluatDe: me, preluatLa: `${day(-11)}T10:05:00`, estimare: "Două zile lucrătoare: verificarea planului și o vizită la fața locului.",
+        plata: paidFee("MPAY-94371"), rezultat: "Aviz favorabil: încăperile respectă normele de securitate la incendiu. Stingătoarele din depozit se verifică până la 1 august.",
+        documenteAviz: [{ name: "aviz-securitate-incendiu.pdf", kb: 214 }, { name: "proces-verbal-vizita.pdf", kb: 168 }], finalizatLa: `${day(-3)}T15:10:00` },
+      { ...base, id: "AV-43702", tip: "Ordinară", status: "finalizat", preluatDe: "Ion Popescu", preluatLa: `${day(-11)}T12:30:00`, estimare: "O zi lucrătoare.", plata: { decis: "nu" },
+        rezultat: "Aviz favorabil fără condiții.", documenteAviz: [{ name: "aviz-ordinar.pdf", kb: 190 }], finalizatLa: `${day(-5)}T14:00:00`, documente: [] },
+      { ...base, id: "AV-43703", tip: "Hidraulică", zile: "5", termen: avizDue(day(-12), 5), status: "expirat", finalizatLa: `${avizDue(day(-12), 5)}T23:59:00` },
+      { ...base, id: "AV-43704", implicit: false, tip: "Extraordinară", status: "revocat", motivRevocare: "Depozitul nu mai face parte din obiectul cererii: solicitantul a retras spațiul din contractul de locațiune.", revocatLa: `${day(-8)}T13:20:00`, revocatDe: base.solicitatDe },
+      { ...base, id: "AV-43705", tip: "Internă", status: "asteaptaPlata", preluatDe: me, preluatLa: `${day(-2)}T10:00:00`, estimare: "Trei zile lucrătoare.", plata: { ...paidFee("MPAY-94375"), nota: note("MPAY-94375", { termen: day(5), la: `${day(-1)}T09:15:00` }) } },
+      { ...base, id: "AV-43706", tip: "De Clasificare", status: "inProces", preluatDe: me, preluatLa: `${day(-6)}T09:30:00`, estimare: "Două zile lucrătoare.", plata: paidFee("MPAY-94376") },
+      { ...base, id: "AV-43707", subdiviziune: "Direcția SU Bălți", status: "finalizat", preluatDe: "Vasile Rusu", preluatLa: `${day(-9)}T10:00:00`, plata: { decis: "nu" }, rezultat: "Aviz favorabil.", documenteAviz: [{ name: "aviz-balti.pdf", kb: 120 }], finalizatLa: `${day(-4)}T12:00:00` }
+    ];
+    profile.avize.push(...list);
+    [["MPAY-94371", "achitat", "AV-43701"], ["MPAY-94376", "achitat", "AV-43706"], ["MPAY-94375", "neachitat", "AV-43705"]].forEach(([id, status, aviz]) => profile.taxe.push({
+      id, denumire: "Taxă de avizare · Direcția SU Chișinău", suma: sum, status, emitere: day(-10), termen: status === "neachitat" ? day(5) : day(-6), achitare: status === "achitat" ? day(-9) : null, aviz
+    }));
+  };
+  const avizIndex = () => (avizDemoProfile(), dossierDb?.runtimeRows || [])
     .filter((row) => row.profil || (row.alerte || []).some((alert) => ["inAvizare", "neavizatTermen"].includes(alert)))
     .flatMap((row) => buildDosarProfile(row).avize.map((aviz) => ({ row, aviz })));
   const avizEntry = (id) => avizIndex().find((entry) => entry.aviz.id === id) || null;
   /* US-132 AC-01 / AC-02, US-133 AC-01: the Expert of the addressed subdivision; once taken, only the one who took it */
+  /* avz-437-v1 (US-437 AC-02 / AC-09): the read-only statuses open for every Expert of the subdivision */
+  const AVIZ_READONLY = ["asteaptaPlata", "finalizat", "expirat", "revocat"];
   const avizExpertMay = (aviz) => avizIsExpert() && aviz.subdiviziune === avizMySub() && aviz.status !== "schita"
-    && (!aviz.preluatDe || aviz.preluatDe === currentUserName() || ["revocat", "expirat"].includes(aviz.status));
+    && (!aviz.preluatDe || aviz.preluatDe === currentUserName() || AVIZ_READONLY.includes(aviz.status));
+  /* US-437 AC-06 / AC-07 / AC-09: Aviz trimis → the take-over (US-132), Aviz în proces → fee / expertise (US-133 / 136),
+     the rest → the read-only profile */
   const avizFormOf = (aviz) => (aviz.status === "trimis" ? "avizSolicitare"
-    : aviz.status === "asteaptaPlata" || (aviz.status === "inProces" && !aviz.plata?.decis) ? "avizTaxa"
-      : aviz.status === "inProces" ? "avizExpertiza" : "avizSolicitare");
-  const AVZ_TITLES = { avizSolicitare: "Solicitare de avizare", avizTaxa: "Plată suplimentară", avizExpertiza: "Expertiza avizului" };
+    : aviz.status === "inProces" && !aviz.plata?.decis ? "avizTaxa"
+      : aviz.status === "inProces" ? "avizExpertiza" : "avizProfil");
+  const AVZ_TITLES = { avizSolicitare: "Solicitare de avizare", avizTaxa: "Plată suplimentară", avizExpertiza: "Expertiza avizului", avizProfil: "Profilul avizului" };
+  /* US-437 AC-08: the „Note de plată” tab only when the aviz has a registered note */
+  const avizNotesOf = (aviz) => (aviz?.plata?.nota ? [aviz.plata.nota] : []);
   const avizTaxes = (row) => {
     const link = dosarPassportOf(row);
     const service = link?.service;
@@ -6994,11 +7052,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const { row, aviz } = entry;
     if (!avizExpertMay(aviz)) { openAvizDenied(AVZ_TITLES[avizFormOf(aviz)] || "Aviz", row.serviciu); return; }
     const chosen = form || avizFormOf(aviz);
+    /* US-437 AC-15: opening the profile (not a step change inside it) is in the dossier journal (Jurnalul de audit) */
+    const opening = caseDrawer.hidden || caseDraft?.avz?.id !== aviz.id;
+    if (opening) avizLog(row, "Profilul avizului consultat", `${aviz.id} · ${aviz.subdiviziune} · dosarul ${row.nrDosar} · persoana vizată: ${row.companie || row.numeSolicitant || "—"}.`, { aviz });
     const fees = aviz.plata?.tarife || (aviz.plata?.decis === "da" || avizAuto() ? avizFeeOptions(row).filter((fee) => fee.predefined).map((fee) => fee.id) : avizFeeOptions(row).filter((fee) => fee.predefined).map((fee) => fee.id));
     caseDraft = {
       rowId: row.id, actionId: chosen, kind: "operation", form: chosen, container: "drawer", long: true, title: AVZ_TITLES[chosen], subtitle: row.serviciu, next: "",
       values: { estimare: aviz.estimare || "", plata: avizAuto() ? "da" : aviz.plata?.decis || "nu", fees, scutire: aviz.plata?.scutire || "", procent: aviz.plata?.procent || "", rezultat: aviz.rezultat || "" },
-      errors: {}, avz: { mode: "expert", id: aviz.id, files: (aviz.documenteAviz || []).map((file) => ({ ...file })) }
+      errors: {}, avz: { mode: "expert", id: aviz.id, tab: "detalii", files: (aviz.documenteAviz || []).map((file) => ({ ...file })) }
     };
     if (!caseDrawer.hidden) { renderCaseModal(); caseDrawerBody.scrollTop = 0; caseDrawer.querySelector(".drawer")?.focus({ preventScroll: true }); return; }
     caseReturnFocus = document.activeElement;
@@ -7008,24 +7069,94 @@ document.addEventListener("DOMContentLoaded", () => {
     requestAnimationFrame(() => { caseDrawer.querySelector(".drawer")?.focus({ preventScroll: true }); caseDrawerBody.scrollTop = 0; });
   };
   const avizOfDraft = () => { const row = getDosarById(caseDraft.rowId); return { row, aviz: row && avizFind(row, caseDraft.avz.id) }; };
-  /* US-132 AC-03 / AC-04: the request, read-only */
-  const avizRequestFields = (row, aviz) => `
-    ${caseReadonly("Numărul dosarului", row.nrDosar)}
-    ${caseReadonly("Data solicitării", formatStamp(aviz.solicitatLa))}
-    ${caseReadonly("Autorul solicitării", aviz.solicitatDe)}
-    ${caseReadonly("Tipul expertizei", aviz.tip)}
-    ${caseReadonly("Cu termen", aviz.cuTermen ? "Da" : "Nu")}
-    ${caseReadonly("Termenul de avizare", aviz.cuTermen ? `${avizTermText(aviz)} · ${avizDays(aviz.zile)}` : "Fără termen")}`;
+  /* avz-437-v1 (US-437 AC-03 / AC-04 / AC-05 / AC-12): the aviz passport on top of every Expert form — read-only rows
+     (the passport block, as the Permisiuni drawer); the dossier number = the link to the read-only dossier profile */
+  const AVIZ_FINAL = ["finalizat", "expirat", "revocat"];
+  const avizEndOf = (aviz) => (aviz.status === "revocat" ? aviz.revocatLa : aviz.status === "expirat" ? (aviz.finalizatLa || (aviz.termen ? `${aviz.termen}T23:59:00` : "")) : aviz.finalizatLa);
+  const avizPassport = (row, aviz) => renderPassportBlock("Avizul", [
+    ["Numărul dosarului", `<a class="link link-primary link-sm" href="#dosar/${escapeHtml(row.id)}/general" data-avz-dosar="${escapeHtml(`${row.id}|${aviz.id}`)}" aria-label="${escapeHtml(`Deschide dosarul ${row.nrDosar}, doar pentru citire`)}">${escapeHtml(row.nrDosar)}</a>`],
+    ["Statut", avizTag(aviz)],
+    ["Autoritatea avizatoare", escapeHtml(`${aviz.subdiviziune} · ${aviz.autoritate}`)],
+    ["Solicitat de", escapeHtml(aviz.solicitatDe || "—")],
+    ["Data trimiterii în avizare", escapeHtml(aviz.solicitatLa ? formatStamp(aviz.solicitatLa) : "—")],
+    ["Tipul expertizei", escapeHtml(aviz.tip || "—")],
+    ["Cu termen", aviz.cuTermen ? "Da" : "Nu"],
+    ["Termenul de avizare (zile)", aviz.cuTermen ? escapeHtml(`${aviz.zile}${aviz.status === "asteaptaPlata" ? " · termen suspendat până la achitare" : aviz.termen ? ` · până la ${formatLongDate(aviz.termen)}` : ""}`) : '<span class="e-permits-workplace__dash">—</span>'],
+    ...(AVIZ_FINAL.includes(aviz.status) ? [["Data finalizării avizării", escapeHtml(avizEndOf(aviz) ? formatStamp(avizEndOf(aviz)) : "—")]] : []),
+    ["Textul solicitării", escapeHtml(aviz.text || "—")]
+  ]);
   const renderAvizRequestForm = (row) => {
     const aviz = avizFind(row, caseDraft.avz.id);
     const open = aviz.status === "trimis";
     return `<div>
-      ${aviz.status === "revocat" ? caseNotice(`Revocat de ${escapeHtml(aviz.revocatDe)}, ${escapeHtml(formatStamp(aviz.revocatLa))}. Motiv: ${escapeHtml(aviz.motivRevocare)}.`, "warning", { title: "Avizul a fost revocat de specialist" }) : ""}
-      ${aviz.status === "expirat" ? caseNotice("Termenul de avizare a expirat. Dosarul a revenit la specialist.", "error", { title: "Aviz expirat" }) : ""}
-      ${caseSection("Solicitarea", `${avizRequestFields(row, aviz)}${avizReadonlyText("Textul solicitării", aviz.text, "avz-text-ro")}`)}
+      ${avizPassport(row, aviz)}
       ${avizDocRows("Documentele solicitării", row, aviz, aviz.documente || [], "solicitare", "Specialistul nu a atașat documente la această solicitare.")}
       ${open ? caseSection("Estimare", caseTextarea("estimare", "Estimarea volumului de lucru", { hint: "Opțional. De ex. două zile: verificarea planului și o vizită la fața locului" })) : ""}
       ${open ? renderNextStep("Preiei solicitarea: avizul devine „Aviz în proces”, apoi decizi dacă cere taxă") : ""}
+    </div>`;
+  };
+  /* avz-437-v1 (US-437 AC-09…AC-13): Aviz în așteptarea plății / finalizat / expirat / revocat = read-only, no edit
+     buttons; documents open in the document dialog (Deschide = the row, Descarcă in its footer — PO rule) */
+  const renderAvizProfile = (row) => {
+    const aviz = avizFind(row, caseDraft.avz.id);
+    const note = aviz.plata?.nota;
+    const dash = '<span class="e-permits-workplace__dash">—</span>';
+    return `<div>
+      ${aviz.status === "asteaptaPlata" && note ? caseNotice(`Nota ${escapeHtml(note.nr)} așteaptă achitarea până la ${escapeHtml(formatLongDate(note.termen))}. Termenul dosarului și al avizului sunt suspendate.`, "info", { title: "Așteaptă plata" }) : ""}
+      ${aviz.status === "expirat" ? caseNotice("Termenul de avizare a expirat înainte de finalizare. Dosarul a revenit la specialist.", "error", { title: "Aviz expirat" }) : ""}
+      ${avizPassport(row, aviz)}
+      ${avizDocRows("Documentele solicitării", row, aviz, aviz.documente || [], "solicitare", "Specialistul nu a atașat documente la această solicitare.", { readonly: true })}
+      ${aviz.status === "revocat" ? renderPassportBlock("Revocarea", [
+        ["Motivul revocării", escapeHtml(aviz.motivRevocare || "—")],
+        ["Revocat de", aviz.revocatDe ? escapeHtml(aviz.revocatDe) : dash]
+      ]) : ""}
+      ${aviz.preluatDe && aviz.status !== "revocat" ? renderPassportBlock("Expertiza", [
+        ["Luat în lucru de", escapeHtml(`${aviz.preluatDe}${aviz.preluatLa ? ` · ${formatStamp(aviz.preluatLa)}` : ""}`)],
+        ["Estimarea volumului de lucru", aviz.estimare ? escapeHtml(aviz.estimare) : dash],
+        ...(aviz.status === "finalizat" ? [["Rezultat", escapeHtml(aviz.rezultat || "—")]] : [])
+      ]) : ""}
+      ${aviz.status === "finalizat" ? avizDocRows("Documentele avizului", row, aviz, aviz.documenteAviz || [], "rezultat", "Avizul nu are documente.", { readonly: true }) : ""}
+    </div>`;
+  };
+  /* avz-437-v1 (US-437 AC-08): each note = the „Nota de plată a avizului” model of US-133, read-only */
+  const renderAvizNotes = (row) => {
+    const aviz = avizFind(row, caseDraft.avz.id);
+    const options = avizFeeOptions(row);
+    const tax = buildDosarProfile(row).taxe;
+    const dash = '<span class="e-permits-workplace__dash">—</span>';
+    return `<div>${avizNotesOf(aviz).map((note) => {
+      const fees = options.filter((fee) => (aviz.plata?.tarife || []).includes(fee.id));
+      const paid = tax.find((t) => t.id === note.nr)?.status === "achitat";
+      return `
+      ${renderPassportBlock(`Nota de plată ${note.nr}`, [
+        ["Cerere/Dosar", escapeHtml(row.nrDosar)],
+        ["Statutul", avizTag(aviz)],
+        ["Subdiviziune de examinare", escapeHtml(aviz.subdiviziune)],
+        ["Plata Da/Nu?", "Da"],
+        ["Tarife efectiv aplicate", fees.length ? escapeHtml(fees.map((fee) => `${fee.denumire} · ${fee.suma} ${currencyLabel(fee.currency)}`).join("; ")) : dash],
+        ["Scutire aplicată", aviz.plata?.scutire && aviz.plata.scutire !== "Fără scutire" ? escapeHtml(aviz.plata.scutire) : "Fără scutire"],
+        ...(aviz.plata?.scutire === "Scutiri % la plata serviciilor" ? [["Procent scutire", escapeHtml(`${aviz.plata.procent || 0}%`)]] : []),
+        ["Sumă totală", escapeHtml(`${(Number(note.suma) || 0).toLocaleString("ro-MD")} lei`)],
+        ["Nr. notei de plată", renderCopyCode(note.nr, `Copiază ${note.nr}`)],
+        ["Rechizite bancare", escapeHtml(note.iban || fees[0]?.iban || "—")],
+        ["Termen de achitare", escapeHtml(formatLongDate(note.termen))],
+        ["Confirmat de", escapeHtml(`${note.confirmatDe}${note.la ? ` · ${formatStamp(note.la)}` : ""}`)]
+      ], { tagHtml: paid ? renderTag("Achitată", "success") : renderTag("Neachitată", "warning") })}`;
+    }).join("")}</div>`;
+  };
+  /* the drawer tab row (the tariff / request-type drawer tabs) — only while a note exists */
+  const avizTabsHtml = (aviz) => {
+    const notes = avizNotesOf(aviz);
+    if (!notes.length) return "";
+    const tabs = [["detalii", "Detalii", 0], ["note", "Note de plată", notes.length]];
+    return `
+    <div class="tabs tabs--sm e-permits-tariff__tabs" data-avz-tabs>
+      <div class="tab-buttons" role="tablist" aria-label="Profilul avizului">
+        ${tabs.map(([id, label, n]) => {
+          const on = id === (caseDraft.avz.tab || "detalii");
+          return `<button class="tab-button${on ? " active" : ""}" id="avz-tab-${id}" type="button" role="tab" aria-selected="${on}" aria-controls="avz-tab-panel" tabindex="${on ? "0" : "-1"}" data-avz-tab="${id}"><span>${label}</span>${n ? renderPageHeaderTabCount(n) : ""}</button>`;
+        }).join("")}
+      </div>
     </div>`;
   };
   /* US-133: „Plată suplimentară” */
@@ -7066,10 +7197,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     const chosen = options.filter((fee) => (d.values.fees || []).includes(fee.id));
     return `<div>
-      ${caseSection("Avizul", `
-        ${caseReadonly("Cerere/Dosar", row.nrDosar)}
-        ${caseReadonly("Statutul", (AVIZ_STATUS[aviz.status] || AVIZ_STATUS.trimis)[0])}
-        ${caseReadonly("Subdiviziune de examinare", aviz.subdiviziune, 12)}`)}
+      ${avizPassport(row, aviz)}
       <section class="e-permits-user-create__section">
         <h3 class="e-permits-user-create__section-title">Taxa de avizare</h3>
         <div class="e-permits-user-create__section-content">
@@ -7100,14 +7228,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const aviz = avizFind(row, caseDraft.avz.id);
     const note = aviz.plata?.nota;
     return `<div>
-      ${caseSection("Avizul", `
-        ${caseReadonly("Numărul dosarului", row.nrDosar)}
-        ${caseReadonly("Tipul expertizei", aviz.tip)}
-        ${caseReadonly("Termenul de avizare", aviz.cuTermen ? avizTermText(aviz) : "Fără termen")}
-        ${caseReadonly("Luat în lucru de", aviz.preluatDe)}
-        ${caseReadonly("Taxa de avizare", aviz.plata?.decis === "da" ? `Achitată · ${note?.nr || ""}` : "Fără taxă", 12)}
-        ${avizReadonlyText("Textul solicitării", aviz.text, "avz-text-ro")}
-        ${aviz.estimare ? avizReadonlyText("Estimarea volumului de lucru", aviz.estimare, "avz-est-ro") : ""}`)}
+      ${avizPassport(row, aviz)}
+      ${avizDocRows("Documentele solicitării", row, aviz, aviz.documente || [], "solicitare", "Specialistul nu a atașat documente la această solicitare.")}
+      ${renderPassportBlock("Preluarea", [
+        ["Luat în lucru de", escapeHtml(`${aviz.preluatDe}${aviz.preluatLa ? ` · ${formatStamp(aviz.preluatLa)}` : ""}`)],
+        ["Estimarea volumului de lucru", aviz.estimare ? escapeHtml(aviz.estimare) : '<span class="e-permits-workplace__dash">—</span>'],
+        ["Taxa de avizare", escapeHtml(aviz.plata?.decis === "da" ? `Achitată · ${note?.nr || ""}` : "Fără taxă")]
+      ])}
       ${caseSection("Rezultatul expertizei", `
         ${caseTextarea("rezultat", "Rezultat", { required: true, hint: "Concluziile expertului" })}
         ${avizFilesField("rezultat", caseDraft.avz.files, { label: "Documentele avizului", desc: "Avizul și documentele justificative; cel puțin un fișier.", required: true, error: caseDraft.errors.files || "" })}`)}
@@ -7123,8 +7250,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const { aviz } = avizOfDraft();
     if (!aviz) return close;
     if (d.form === "avizSolicitare") return aviz.status === "trimis" ? `${close}${btn("Salvează", "save-estimate", "btn-secondary")}${btn("Înainte", "take", "btn-primary")}` : close;
+    /* US-437 AC-09: read-only = only „Închide” (+ the demo stand-in for the applicant's MPay payment, US-135) */
+    if (d.form === "avizProfil") return aviz.status === "asteaptaPlata" ? `${close}${btn("Simulează achitarea (MPay)", "pay", "btn-secondary")}` : close;
     if (d.form === "avizTaxa") {
-      if (aviz.status === "asteaptaPlata") return `${close}${btn("Simulează achitarea (MPay)", "pay", "btn-secondary")}`;
       return `${btn("Înapoi", "back")}${btn("Salvează", "save-fee", "btn-secondary")}${btn("Înainte", "fee-next", "btn-primary")}`;
     }
     if (d.form === "avizExpertiza") return `${close}${btn("Salvează", "save-result", "btn-secondary")}${btn("Finalizează avizul", "finalize", "btn-primary")}`;
@@ -7250,7 +7378,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const errs = {};
       if (!String(v.rezultat || "").trim()) errs.rezultat = AVZ_FIELD_REQ;
       if (!caseDraft.avz.files.length) errs.files = "Adaugă cel puțin un fișier.";
-      if (Object.keys(errs).length) { caseDraft.errors = errs; renderCaseModal(); focusFormControl(caseFormBody().querySelector(".is-error textarea") || caseFormBody().querySelector('[data-avz-file-add="rezultat"]')); return; }
+      if (Object.keys(errs).length) { caseDraft.errors = errs; caseDraft.avz.tab = "detalii"; renderCaseModal(); focusFormControl(caseFormBody().querySelector(".is-error textarea") || caseFormBody().querySelector('[data-avz-file-add="rezultat"]')); return; }
       Object.assign(aviz, { rezultat: String(v.rezultat).trim(), documenteAviz: caseDraft.avz.files.map((file) => ({ ...file })), status: "finalizat", finalizatLa: avizStamp() });
       avizLog(row, "Aviz finalizat", `${aviz.id} · ${aviz.subdiviziune}: ${aviz.rezultat} (${plural(aviz.documenteAviz.length, "fișier", "fișiere")}).`, { aviz });
       avizNotify(profile, aviz.solicitatDe || row.specialist?.nume || "Specialist", `Aviz finalizat · dosarul ${row.nrDosar}`);
@@ -7266,7 +7394,9 @@ document.addEventListener("DOMContentLoaded", () => {
     avznoi: { title: "Solicitări de avizare", nav: "solicitari-avizare", test: (a) => a.status === "trimis", cols: ["dosar", "tip", "solicitat", "termen"], empty: ["Nu sunt solicitări de avizare noi.", "Avizele trimise subdiviziunii tale, nepreluate de niciun expert, apar aici."] },
     avzproces: { title: "Avize în proces", nav: "avize-in-proces", test: (a, me) => a.status === "inProces" && a.preluatDe === me, cols: ["dosar", "tip", "pas", "termen", "estimare"], empty: ["Nu ai avize în proces.", "Solicitările preluate de tine apar aici până la finalizare."] },
     avzplata: { title: "Avize spre achitare", nav: "avize-spre-achitare", test: (a, me) => a.status === "asteaptaPlata" && a.preluatDe === me, cols: ["dosar", "tip", "nota", "termenPlata"], empty: ["Nu ai avize spre achitare.", "Avizele cu nota de plată transmisă solicitantului apar aici până la achitare."] },
-    avzanulate: { title: "Avize anulate de specialist", nav: "avize-anulate", test: (a) => a.status === "revocat", cols: ["dosar", "tip", "revocat", "motiv"], empty: ["Nu sunt avize anulate.", "Avizele revocate de specialist înainte de preluare apar aici."] }
+    avzanulate: { title: "Avize anulate de specialist", nav: "avize-anulate", test: (a) => a.status === "revocat", cols: ["dosar", "tip", "revocat", "motiv"], empty: ["Nu sunt avize anulate.", "Avizele revocate de specialist înainte de preluare apar aici."] },
+    /* avz-437-v1 (US-437 Assumptions, US-70): the finished avize of the subdivision — they open read-only */
+    avzavizate: { title: "Dosare avizate", nav: "dosare-avizate", test: (a) => ["finalizat", "expirat"].includes(a.status), cols: ["dosar", "tip", "statut", "finalizat"], empty: ["Nu sunt dosare avizate.", "Avizele finalizate sau expirate ale subdiviziunii tale apar aici."] }
   };
   const avizRegRows = (kind) => {
     if (!avizIsExpert()) return [];
@@ -7277,7 +7407,8 @@ document.addEventListener("DOMContentLoaded", () => {
       id: aviz.id, rowId: row.id, nr: row.nrDosar, serviciu: row.serviciu, solicitant: row.companie || row.numeSolicitant, tip: aviz.tip || "—",
       solicitatLa: aviz.solicitatLa, solicitatDe: aviz.solicitatDe, termen: aviz.cuTermen ? aviz.termen : "", suspended: aviz.status === "asteaptaPlata",
       estimare: aviz.estimare, pas: aviz.plata?.decis ? "Expertiză" : "Decizia privind taxa", nota: aviz.plata?.nota?.nr || "", suma: aviz.plata?.nota?.suma || 0,
-      termenPlata: aviz.plata?.nota?.termen || "", revocatLa: aviz.revocatLa, revocatDe: aviz.revocatDe, motiv: aviz.motivRevocare
+      termenPlata: aviz.plata?.nota?.termen || "", revocatLa: aviz.revocatLa, revocatDe: aviz.revocatDe, motiv: aviz.motivRevocare,
+      status: aviz.status, finalLa: AVIZ_FINAL.includes(aviz.status) ? avizEndOf(aviz) : "", preluatDe: aviz.preluatDe
     }));
   };
   const avizSyncBadge = () => {
@@ -7290,8 +7421,8 @@ document.addEventListener("DOMContentLoaded", () => {
     return {
       kind,
       fieldCount: k.cols.length,
-      defaultSort: kind === "avzanulate" ? "revocat" : "termen",
-      defaultSortDirection: kind === "avzanulate" ? "desc" : "asc",
+      defaultSort: kind === "avzanulate" ? "revocat" : kind === "avzavizate" ? "finalizat" : "termen",
+      defaultSortDirection: ["avzanulate", "avzavizate"].includes(kind) ? "desc" : "asc",
       columns: {
         dosar: { label: "Dosar", width: 260, fill: true, sortable: true },
         tip: { label: "Tipul expertizei", width: 168, sortable: true },
@@ -7302,7 +7433,9 @@ document.addEventListener("DOMContentLoaded", () => {
         nota: { label: "Nota de plată", width: 176, sortable: true },
         termenPlata: { label: "Termen de achitare", width: 176, sortable: true },
         revocat: { label: "Revocat", width: 200, sortable: true },
-        motiv: { label: "Motivul revocării", width: 280, fill: true }
+        motiv: { label: "Motivul revocării", width: 280, fill: true },
+        statut: { label: "Statut", width: 176, sortable: true },
+        finalizat: { label: "Data finalizării avizării", width: 220, sortable: true }
       },
       views: {
         [kind]: {
@@ -7326,7 +7459,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.GEAPShellRegistries[kind] = {
       build: () => avizRegistryDb(kind),
       searchText: (row) => [row.nr, row.serviciu, row.solicitant, row.tip].join(" "),
-      sortValue: (row, key) => ({ dosar: row.nr, solicitat: row.solicitatLa, termen: row.termen || "9999-12-31", termenPlata: row.termenPlata, revocat: row.revocatLa, nota: row.nota, pas: row.pas }[key]),
+      sortValue: (row, key) => ({ dosar: row.nr, solicitat: row.solicitatLa, termen: row.termen || "9999-12-31", termenPlata: row.termenPlata, revocat: row.revocatLa, nota: row.nota, pas: row.pas, statut: row.status, finalizat: row.finalLa }[key]),
       renderCell: (row, key) => {
         switch (key) {
           case "dosar": return `
@@ -7343,12 +7476,14 @@ document.addEventListener("DOMContentLoaded", () => {
           case "termenPlata": return avizDateCell(row.termenPlata, renderDeadlineMeta(row.termenPlata).replace(/<[^>]*>/g, "").trim());
           case "revocat": return renderDateTime(row.revocatLa, row.revocatDe);
           case "motiv": return row.motiv ? `<span data-cell-tooltip="${escapeHtml(row.motiv)}">${escapeHtml(row.motiv)}</span>` : avizDash;
+          case "statut": return avizTag(row);
+          case "finalizat": return renderDateTime(row.finalLa, row.status === "finalizat" ? row.preluatDe : "");
           default: return escapeHtml(String(row[key] ?? "—"));
         }
       },
       /* the row is the action (no-continue-btn-v1) */
       openRow: (id) => openAvizCase(id),
-      rowLabel: (row) => `${row.nr}, ${row.serviciu}, ${row.tip} — ${kind === "avznoi" ? "deschide solicitarea" : kind === "avzanulate" ? "vezi avizul revocat" : "deschide avizul"}`,
+      rowLabel: (row) => `${row.nr}, ${row.serviciu}, ${row.tip} — ${kind === "avznoi" ? "deschide solicitarea" : kind === "avzanulate" ? "vezi avizul revocat" : kind === "avzavizate" ? "vezi profilul avizului" : "deschide avizul"}`,
       rowClass: () => "",
       emptyHtml: ({ query, filtered }) => {
         const E = window.GEAPEmptyState;
@@ -7391,6 +7526,27 @@ document.addEventListener("DOMContentLoaded", () => {
     return false;
   });
 
+  /* avz-437-v1 (US-437 AC-05 / AC-15): the dossier profile opened from the aviz — read-only (no header actions, no
+     step caption), the back chevron returns to the aviz profile; the consultation is in the dossier journal */
+  const openAvizDosar = (row, aviz) => {
+    avizLog(row, "Profilul dosarului consultat din aviz", `Dosarul ${row.nrDosar} deschis din avizul ${aviz.id} (${aviz.subdiviziune}) · persoana vizată: ${row.companie || row.numeSolicitant || "—"}.`, { aviz });
+    Object.assign(dosarProfilState, { returnTo: "aviz", returnAviz: aviz.id, returnKind: activeRegistry, readOnly: true });
+    closeFoSelect();
+    caseDraft = null;
+    caseDrawer.hidden = true;
+    document.body.classList.remove("is-drawer-open");
+    if ((!workplaceDb?.statuses || !workplaceDb?.decisions) && dossierDb) workplaceDb = dossierDb;
+    openDosarProfil(row);
+    requestAnimationFrame(() => dosarProfilTitleRow?.querySelector("h1, [data-dosar-profil-crumb-back]")?.focus?.({ preventScroll: true }));
+  };
+  const closeAvizDosar = () => {
+    const { returnAviz: id, returnKind: kind } = dosarProfilState;
+    Object.assign(dosarProfilState, { returnTo: "dossiers", returnAviz: "", returnKind: "", readOnly: false });
+    if (kind && AVZ_KINDS[kind]) showServiceRegistry(kind, AVZ_KINDS[kind].title);
+    else if (workplacePanel) { workplacePanel.hidden = false; renderWorkplace(); }
+    if (id) setTimeout(() => openAvizCase(id), 0);
+  };
+
   /* ---------------------------------------------------------------- events */
   const avizReadFiles = (input) => {
     const target = avizFilesOf(input.dataset.avzFileInput);
@@ -7426,6 +7582,19 @@ document.addEventListener("DOMContentLoaded", () => {
     const doc = t.closest("[data-avz-doc]");
     if (doc && !t.closest("[data-stack-menu-trigger], [data-stack-menu]")) { const [rowId, avizId, kind, index] = doc.dataset.avzDoc.split("|"); openDosarDetail("avizdoc", `${avizId}|${kind}|${index}`, getDosarById(rowId)); return; }
     if (!caseDraft?.avz) return;
+    /* avz-437-v1 (US-437 AC-08): Detalii · Note de plată */
+    const tab = t.closest("[data-avz-tab]");
+    if (tab) { caseDraft.avz.tab = tab.dataset.avzTab; renderCaseModal(); caseFormBody().querySelector(`[data-avz-tab="${caseDraft.avz.tab}"]`)?.focus(); return; }
+    /* US-437 AC-05: the dossier number → the dossier profile, read-only, no actions */
+    const dosarLink = t.closest("[data-avz-dosar]");
+    if (dosarLink) {
+      event.preventDefault();
+      const [rowId, avizId] = dosarLink.dataset.avzDosar.split("|");
+      const row = getDosarById(rowId);
+      const aviz = row && avizFind(row, avizId);
+      if (row && aviz) openAvizDosar(row, aviz);
+      return;
+    }
     const act = t.closest("[data-avz-act]");
     if (act) {
       const a = act.dataset.avzAct;
@@ -7542,6 +7711,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const tabs = getDosarProfileTabs(row);
     const activeTab = tabs.some((tab) => tab.id === requestedTab) ? requestedTab : "general";
+    if (dosarProfilState.returnTo !== "aviz") dosarProfilState.readOnly = false;
 
     dosarProfilState.rowId = row.id;
     dosarProfilState.tabKey = activeTab;
@@ -7577,6 +7747,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     shell.classList.remove("is-dosar-profile-open");
     restorePageHash();
+
+    if (dosarProfilState.returnTo === "aviz") { closeAvizDosar(); return; }
 
     if (dosarProfilState.returnTo === "sarcini") {
       dosarProfilState.returnTo = "dossiers";

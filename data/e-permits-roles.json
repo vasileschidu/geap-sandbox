@@ -115,7 +115,8 @@
             { "id": "solicitari-avizare", "label": "Solicitări de avizare", "icon": "share-android", "shellView": "avznoi-registry", "badge": 0 },
             { "id": "avize-in-proces", "label": "Avize în proces", "icon": "clock", "shellView": "avzproces-registry" },
             { "id": "avize-spre-achitare", "label": "Avize spre achitare", "icon": "receipt-bill", "shellView": "avzplata-registry" },
-            { "id": "avize-anulate", "label": "Avize anulate de specialist", "icon": "circle-error", "shellView": "avzanulate-registry" }
+            { "id": "avize-anulate", "label": "Avize anulate de specialist", "icon": "circle-error", "shellView": "avzanulate-registry" },
+            { "id": "dosare-avizate", "label": "Dosare avizate", "icon": "stamp", "shellView": "avzavizate-registry" }
           ]
         }
       ]

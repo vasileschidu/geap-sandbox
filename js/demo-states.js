@@ -7572,6 +7572,8 @@
     const mixt = { "avize-demo": "mixt" };
     const sent = { "avize-demo": "trimise" };
     const toFee = seq(openRow, act("take"));
+    const P437 = { "avz-profil": "1" };
+    const prof = (id, run = null, as = EXP) => ({ flow: "back-office", as, hash: `#aviz/${id}`, params: P437, ready: `${DRW} .drawer__body > *`, delay: 900, run });
 
     return {
       /* ---- US-130 Inițierea avizării (Specialist) */
@@ -7620,7 +7622,27 @@
       "avz-133-10": reg("solicitari-avizare", seq(toFee, act("fee-next"), act("finalize"))),
       "avz-133-11": reg("solicitari-avizare", seq(toFee, act("fee-next"), fill(`${DRW} textarea[data-case-field="rezultat"]`, "Aviz favorabil: încăperile respectă normele de securitate la incendiu."), files("rezultat", ["aviz-securitate-incendiu.pdf"]), act("finalize"), toast)),
       "avz-133-12": reg("solicitari-avizare", seq(toFee, feeDa, fee, act("fee-next"), confirm, toast), { "avz-eroare": "confirmare" }),
-      "avz-133-13": reg("solicitari-avizare", seq(toFee, feeDa, fee, act("fee-next"), confirm, click('[data-nav-id="avize-spre-achitare"]'), openRow, act("pay"), toast))
+      "avz-133-13": reg("solicitari-avizare", seq(toFee, feeDa, fee, act("fee-next"), confirm, click('[data-nav-id="avize-spre-achitare"]'), openRow, act("pay"), toast)),
+
+      /* ---- US-437 Profilul avizului (avz-437-v1, ?avz-profil=1 seeds one aviz per status on D-2026-004575): 01 Dosare
+         avizate · 02 finalizat (AC-10/12) · 03 tab Note de plată (AC-08) · 04 document dialog (AC-13) · 05 finalizat fără
+         taxă, alt expert · 06 expirat · 07 revocat (AC-11) · 08 în așteptarea plății (AC-09) · 09 în proces → expertiză
+         (AC-07) · 10 trimis → preluare (AC-06) · 11 profilul dosarului doar citire (AC-05) · 11b înapoi în aviz · 12 altă subdiviziune (AC-02) ·
+         13 fără permisiune (AC-01) */
+      "avz-437-01": reg("dosare-avizate", null, P437),
+      "avz-437-02": prof("AV-43701"),
+      "avz-437-03": prof("AV-43701", click(`${DRW} [data-avz-tab="note"]`)),
+      "avz-437-04": prof("AV-43701", async (h) => { await h.click(`${DRW} [data-avz-doc*="|rezultat|0"]`); await h.find("#dosar-detail-modal.is-active, #dosar-detail-modal[aria-hidden=false]"); await h.wait(500); }),
+      "avz-437-05": prof("AV-43702"),
+      "avz-437-06": prof("AV-43703"),
+      "avz-437-07": prof("AV-43704"),
+      "avz-437-08": prof("AV-43705"),
+      "avz-437-09": prof("AV-43706"),
+      "avz-437-10": reg("solicitari-avizare", openRow, P437),
+      "avz-437-11": prof("AV-43701", async (h) => { await h.click(`${DRW} [data-avz-dosar]`); await h.find(PROFILE); await h.wait(700); }),
+      "avz-437-11b": prof("AV-43701", async (h) => { await h.click(`${DRW} [data-avz-dosar]`); await h.find(PROFILE); await h.wait(600); await h.click("[data-topbar-back]"); await h.find(DRW); await h.wait(700); }),
+      "avz-437-12": prof("AV-43707"),
+      "avz-437-13": prof("AV-43701", null, SPEC)
     };
   }
 
