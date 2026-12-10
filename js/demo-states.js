@@ -1423,7 +1423,8 @@
     /* 04 celelalte tab-uri */
     "dos-04": dos(SPEC, "inExaminare", "solicitare"),
     "dos-04a": dos(SPEC, "inExaminare", "avize"),
-    "dos-04b": dos(SPEC, "inExaminare", "avize"),
+    /* the aviz details modal (Figma GEAP 2.0 9727:13723), opened from the first Avize row */
+    "dos-04b": dos(SPEC, "inExaminare", "avize", {}, async (h) => { await h.click("[data-dosar-detail-row^=\"avize|\"]"); await h.find("#dosar-detail-modal.is-active"); await h.wait(400); }),
     "dos-04c": dos(SPEC, "semnat", "decizie"),
     "dos-04d": dos(SPEC, "semnat", "documente"),
     "dos-04e": dos(SPEC, "semnat", "documente", {}, async (h) => { await docEye("Extras MPower", "documente")(h); }),
@@ -5151,6 +5152,8 @@
     /* ---- bulk-v1: the shared bulk action for dossiers (US-400, US-424…430) — bulk-<US>-01 bar · 02 dialog · 03 not eligible ·
        04 validation / none eligible · 05 done (toast) · 06 partial result · 07 no right */
     ...bulkDemoStates(),
+    /* ---- avz-119-v1: interinstitutional avizare (US-130…133) — avz-130 composer · 131 revocation · 132 Expert list · 133 fee + expertise */
+    ...avzDemoStates(),
     ...conDemoStates(),
     ...digDemoStates(),
 
@@ -7522,6 +7525,105 @@
      Dosare) · bulk-427 / bulk-429 confirmarea lor (Sarcinile mele) · bulk-430 transfer administrativ (Registru Dosare).
      Per story: 01 bar · 02 dialog · 03 not eligible (warning) · 04 validation / none eligible · 05 all done (toast) ·
      06 partial result · 07 no right (direct address = „Acces interzis”) */
+  /* avz-119-v1: interinstitutional avizare (US-119 / US-130…133, section „Avizare interinstituțională” in
+     js/e-permits-shell.js) — avz-130 the Specialist's composer · avz-131 revocation · avz-132 the Expert's list ·
+     avz-133 the avizare fee + expertise; dossier D-2026-004575 (service 003000207: IGSU + AM default avize) */
+  function avzDemoStates() {
+    const SPEC = "ansp-specialist-chisinau", SUP = "ansp-supervisor-chisinau", EXP = "igsu-expert-chisinau";
+    const DOSAR = "D-2026-004575";
+    const DRW = "[data-case-drawer]:not([hidden])";
+    const PROFILE = ".e-permits-trajectory, .e-permits-dosar-profil__section";
+    const tabOf = (as, params, run, tab = "avize") => ({ flow: "back-office", as, params: { stare: "inExaminare", ...params }, hash: `#dosar/${DOSAR}/${tab}`, ready: PROFILE, delay: 600, run });
+    const reg = (nav, run, params, as = EXP) => ({ flow: "back-office", as, hash: `#${nav}`, params, ready: "[data-registry-kind] tr[data-workplace-row], [data-registry-kind] .e-permits-empty, [data-reg-page]:not([hidden]) .e-permits-empty", delay: 700, run });
+    const seq = (...steps) => async (h) => { for (const step of steps) await step(h); };
+    const click = (sel, text) => async (h) => { await h.click(sel, text); await h.wait(450); };
+    const ask = click("[data-avz-request]");
+    const act = (a) => click(`${DRW} [data-avz-act="${a}"], #case-action-modal.is-active [data-avz-act="${a}"]`);
+    const fill = (sel, text) => async (h) => { await h.fill(sel, text, { leave: false }); await h.wait(150); };
+    const pick = (sel, label) => async (h) => { await h.choose(sel, label); await h.wait(300); };
+    const files = (key, names) => async (h) => {
+      const input = document.querySelector(key ? `${DRW} [data-avz-file-input="${key}"]` : `${DRW} [data-avz-file-input]`);
+      const list = new DataTransfer();
+      names.forEach((n) => list.items.add(new File([new Uint8Array(180000)], n, { type: "application/pdf" })));
+      input.files = list.files;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+      await h.wait(400);
+    };
+    const fillDefaults = async (h) => {
+      const tips = [...document.querySelectorAll(`${DRW} [data-case-select^="tip-"]`)];
+      for (const [i, s] of tips.entries()) { s.value = ["Ordinară", "Inițială"][i % 2]; s.dispatchEvent(new Event("change", { bubbles: true })); await h.wait(200); }
+      const texts = [...document.querySelectorAll(`${DRW} textarea[data-case-field^="text-"]`)];
+      const say = ["Verifică respectarea normelor de securitate la incendiu în spațiul comercial și în depozit.", "Evaluează impactul asupra mediului al depozitării ambalajelor."];
+      for (const [i, t] of texts.entries()) { t.value = say[i % 2]; t.dispatchEvent(new Event("input", { bubbles: true })); }
+      await h.wait(200);
+    };
+    const addAviz = seq(click(`${DRW} [data-avz-add]`), async (h) => {
+      const auth = [...document.querySelectorAll(`${DRW} [data-case-select^="auth-"]`)].pop();
+      auth.value = auth.options[1].value; auth.dispatchEvent(new Event("change", { bubbles: true })); await h.wait(350);
+      const sub = [...document.querySelectorAll(`${DRW} [data-case-select^="sub-"]`)].pop();
+      sub.value = sub.options[1]?.value || ""; sub.dispatchEvent(new Event("change", { bubbles: true })); await h.wait(300);
+    });
+    const toast = async (h) => { await h.find(".toast"); await h.wait(300); };
+    const openRow = async (h) => { await h.click("[data-registry-kind] tr[data-workplace-row]"); await h.find(DRW); await h.wait(500); };
+    const confirm = click("[data-service-confirm-ok]");
+    const reason = fill(`${DRW} textarea, #case-action-modal.is-active textarea`, "Avizul de mediu nu mai este necesar: solicitantul a renunțat la depozitul de ambalaje.");
+    const feeDa = seq(click(`${DRW} [data-avz-plata="da"]`));
+    const fee = click(`${DRW} [data-avz-fee]:not(:disabled)`);
+    const mixt = { "avize-demo": "mixt" };
+    const sent = { "avize-demo": "trimise" };
+    const toFee = seq(openRow, act("take"));
+
+    return {
+      /* ---- US-130 Inițierea avizării (Specialist) */
+      "avz-130-01": tabOf(SPEC, {}, null),
+      "avz-130-02": tabOf(SPEC, {}, ask),
+      "avz-130-03": tabOf(SPEC, {}, seq(ask, act("send"))),
+      "avz-130-04": tabOf(SPEC, {}, seq(ask, fillDefaults, addAviz)),
+      "avz-130-05": tabOf(SPEC, {}, seq(ask, fillDefaults, files("", ["planul-incaperilor.pdf", "schema-evacuare.pdf"]))),
+      "avz-130-06": tabOf(SPEC, { "avz-fara-implicite": "1" }, ask),
+      "avz-130-07": tabOf(SPEC, {}, seq(ask, fillDefaults, act("save"), toast)),
+      "avz-130-08": tabOf(SPEC, { "avize-demo": "schita" }, null),
+      "avz-130-09": tabOf(SPEC, {}, seq(ask, fillDefaults, act("send"), toast)),
+      "avz-130-10": tabOf(SPEC, sent, click(".e-permits-case-actions__trigger")),
+      "avz-130-11": tabOf(SPEC, { "avz-eroare": "trimitere" }, seq(ask, fillDefaults, act("send"), toast)),
+      "avz-130-12": { flow: "back-office", as: SUP, params: { stare: "inExaminare" }, hash: `#dosar/${DOSAR}/avize/solicitare`, ready: PROFILE, delay: 900 },
+      "avz-130-13": tabOf(SPEC, sent, null, "jurnal"),
+      /* ---- US-131 Revocarea avizelor */
+      "avz-131-01": tabOf(SPEC, sent, click(".e-permits-stack-section [data-stack-menu-trigger]")),
+      "avz-131-02": tabOf(SPEC, sent, click("[data-avz-revoke-all]")),
+      "avz-131-03": tabOf(SPEC, sent, seq(click("[data-avz-revoke-all]"), act("revoke"))),
+      "avz-131-04": tabOf(SPEC, sent, seq(click("[data-avz-revoke-all]"), reason, act("revoke"), toast)),
+      "avz-131-05": tabOf(SPEC, { ...sent, "avz-eroare": "revocare" }, seq(click("[data-avz-revoke-all]"), reason, act("revoke"), toast)),
+      "avz-131-06": tabOf(SPEC, { "avize-demo": "finale" }, null),
+      "avz-131-07": tabOf(SPEC, mixt, null),
+      "avz-131-08": reg("avize-anulate", null, { stare: "inExaminare", "avize-demo": "finale" }),
+      /* ---- US-132 Expertul: solicitările de avizare */
+      "avz-132-01": reg("solicitari-avizare", null),
+      "avz-132-02": reg("solicitari-avizare", openRow),
+      "avz-132-03": reg("solicitari-avizare", seq(openRow, fill(`${DRW} textarea[data-case-field="estimare"]`, "Două zile: verificarea planului și o vizită la fața locului."), act("save-estimate"), toast)),
+      "avz-132-04": reg("solicitari-avizare", seq(toFee, toast)),
+      "avz-132-05": reg("avize-in-proces", null),
+      "avz-132-06": reg("solicitari-avizare", null, { "avz-gol": "1" }),
+      "avz-132-07": reg("solicitari-avizare", null, undefined, SPEC),
+      "avz-132-08": reg("solicitari-avizare", seq(openRow, act("take"), toast), { "avz-eroare": "preluare" }),
+      "avz-132-09": reg("solicitari-avizare", seq(openRow, click(`${DRW} [data-avz-doc]`))),
+      /* ---- US-133 Taxa de avizare + expertiza */
+      "avz-133-01": reg("solicitari-avizare", toFee),
+      "avz-133-02": reg("solicitari-avizare", seq(toFee, feeDa)),
+      "avz-133-03": reg("solicitari-avizare", seq(toFee, feeDa, act("fee-next"), async (h) => { await h.scroll(`${DRW} .is-error, ${DRW} .message--error`); })),
+      "avz-133-04": reg("solicitari-avizare", seq(toFee, feeDa, fee, act("fee-next"))),
+      "avz-133-05": reg("solicitari-avizare", seq(toFee, feeDa, fee, act("fee-next"), confirm, toast)),
+      "avz-133-06": reg("solicitari-avizare", seq(toFee, feeDa, fee, act("fee-next"), confirm, click('[data-nav-id="avize-spre-achitare"]'))),
+      "avz-133-07": tabOf(SPEC, mixt, null, "general"),
+      "avz-133-08": reg("solicitari-avizare", toFee, { "avz-taxa": "automata" }),
+      "avz-133-09": reg("solicitari-avizare", seq(toFee, act("fee-next"))),
+      "avz-133-10": reg("solicitari-avizare", seq(toFee, act("fee-next"), act("finalize"))),
+      "avz-133-11": reg("solicitari-avizare", seq(toFee, act("fee-next"), fill(`${DRW} textarea[data-case-field="rezultat"]`, "Aviz favorabil: încăperile respectă normele de securitate la incendiu."), files("rezultat", ["aviz-securitate-incendiu.pdf"]), act("finalize"), toast)),
+      "avz-133-12": reg("solicitari-avizare", seq(toFee, feeDa, fee, act("fee-next"), confirm, toast), { "avz-eroare": "confirmare" }),
+      "avz-133-13": reg("solicitari-avizare", seq(toFee, feeDa, fee, act("fee-next"), confirm, click('[data-nav-id="avize-spre-achitare"]'), openRow, act("pay"), toast))
+    };
+  }
+
   function bulkDemoStates() {
     const ADMIN = "ansp-central-admin", SPEC = "ansp-specialist-chisinau", SUP = "ansp-supervisor-chisinau", DIR = "ansp-director-chisinau";
     const LIST = "[data-registry-kind='reg-dosare'] tr[data-workplace-row], [data-registry-kind='reg-dosare'] .e-permits-empty";

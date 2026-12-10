@@ -667,3 +667,38 @@
     width: auto;
   }
 }
+
+/* avz-119-v1: menu icons of the Expert's „Avizare” group (US-132; menus.expert in data/e-permits-roles.json) */
+.e-permits-shell__nav--specialist [data-nav-id="solicitari-avizare"] .e-permits-shell__nav-icon::before {
+  mask-image: url("../assets/icons/share-android.svg");
+  mask-size: 20px 20px;
+  -webkit-mask-image: url("../assets/icons/share-android.svg");
+  -webkit-mask-size: 20px 20px;
+}
+
+.e-permits-shell__nav--specialist [data-nav-id="avize-in-proces"] .e-permits-shell__nav-icon::before {
+  mask-image: url("../assets/icons/clock.svg");
+  mask-size: 20px 20px;
+  -webkit-mask-image: url("../assets/icons/clock.svg");
+  -webkit-mask-size: 20px 20px;
+}
+
+.e-permits-shell__nav--specialist [data-nav-id="avize-spre-achitare"] .e-permits-shell__nav-icon::before {
+  mask-image: url("../assets/icons/receipt-bill.svg");
+  mask-size: 20px 20px;
+  -webkit-mask-image: url("../assets/icons/receipt-bill.svg");
+  -webkit-mask-size: 20px 20px;
+}
+
+.e-permits-shell__nav--specialist [data-nav-id="avize-anulate"] .e-permits-shell__nav-icon::before {
+  mask-image: url("../assets/icons/circle-error.svg");
+  mask-size: 20px 20px;
+  -webkit-mask-image: url("../assets/icons/circle-error.svg");
+  -webkit-mask-size: 20px 20px;
+}
+
+/* avz-119-v1: the detail modal also opens from inside the case drawer (the Expert's request documents, US-132 AC-05) —
+   above the drawer (1200), under the shared confirmation (1300) */
+.modal-overlay#dosar-detail-modal {
+  z-index: 1250;
+}

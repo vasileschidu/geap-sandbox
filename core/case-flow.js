@@ -70,7 +70,7 @@
           /* §6 — operations: they do not move the case */
           operations: [
             { id: "taxaExaminare", label: "Taxă de examinare", us: "US-117", category: "adaugTaxe", form: "taxa", icon: "receipt-bill" },
-            { id: "aviz", label: "Avize interinstituționale", us: "US-119", category: "avizare", form: "aviz", icon: "share-android" }
+            { id: "aviz", label: "Solicită avizare", us: "US-130", category: "avizare", form: "aviz", icon: "share-android" }
           ]
         },
         node8: {

@@ -19759,7 +19759,19 @@ a.e-permits-fo-lib-item__title:is(:hover, :focus) {
 }
 
 .e-permits-case-form__fee--pick {
+  border-radius: var(--border-radius-8, 8px);
   cursor: pointer;
+  margin: 0 calc(var(--spacing-8, 8px) * -1);
+  padding-inline: var(--spacing-8, 8px);
+}
+
+/* hover everywhere (avz-119-v1): the picked row = the grey list hover; a locked (predefined) row has none */
+.e-permits-case-form__fee--pick:not(.is-disabled):hover {
+  background: var(--color-background-base-tertiary, #f1f1f1);
+}
+
+.e-permits-case-form__fee--pick.is-disabled {
+  cursor: default;
 }
 
 .e-permits-case-form__fee-copy {

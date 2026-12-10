@@ -1398,7 +1398,15 @@
               "value": 10,
               "unit": "zile lucrătoare"
             },
-            "actions": {}
+            "actions": {},
+            "_avizare": "avz-119-v1 (US-130 AC-03 / AC-10 / AC-11): two default avize — IGSU with a fixed term, Agenția de Mediu with a term the specialist may change",
+            "avizare": {
+              "needs": true,
+              "items": [
+                { "authority": "igsu", "subdivision": "Direcția SU Chișinău", "implicit": true, "withTerm": true, "days": "10", "editable": false },
+                { "authority": "am", "subdivision": "Inspecția de mediu Centru", "implicit": true, "withTerm": true, "days": "15", "editable": true }
+              ]
+            }
           }
         ],
         "forms": [],
@@ -1423,7 +1431,46 @@
           }
         ],
         "notificationTemplates": [],
-        "taxes": []
+        "taxes": [
+          {
+            "id": "tax-207-aviz-1",
+            "tariffId": "tf-deplasare-300",
+            "requestType": "Emitere primară",
+            "moment": "La avizare",
+            "generation": "Manual",
+            "condition": null,
+            "calc": { "mode": "tarif" },
+            "term": 5,
+            "exemptions": ["Solicitarea nu necesită plată", "Scutiri % la plata serviciilor"],
+            "removable": false,
+            "recurring": null,
+            "version": 1,
+            "state": "Publicat",
+            "active": true,
+            "usage": 6,
+            "modifiedAt": "2026-11-28T10:15:00",
+            "modifiedBy": "Anastasia Cojocaru"
+          },
+          {
+            "id": "tax-207-aviz-2",
+            "tariffId": "tf-examinare-120",
+            "requestType": "Emitere primară",
+            "moment": "La avizare",
+            "generation": "Manual",
+            "condition": null,
+            "calc": { "mode": "tarif" },
+            "term": 5,
+            "exemptions": ["Solicitarea nu necesită plată", "Scutiri % la plata serviciilor"],
+            "removable": true,
+            "recurring": null,
+            "version": 1,
+            "state": "Publicat",
+            "active": true,
+            "usage": 4,
+            "modifiedAt": "2026-11-28T10:15:00",
+            "modifiedBy": "Anastasia Cojocaru"
+          }
+        ]
       },
       "syncSources": [
         "RSSP",

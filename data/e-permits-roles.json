@@ -85,9 +85,41 @@
           "iconAsset": "assets/icons/sidebar-folder-shared.svg"
         }
       ]
+    },
+    {
+      "id": "igsu",
+      "label": "Inspectoratul General pentru Situații de Urgență (IGSU)",
+      "_note": "avz-119-v1 (US-132 / US-133): the Expert of an avizare subdivision (Subdiviziune de avizare, data/autoritati.json sub-igsu-ch)",
+      "assignments": [
+        {
+          "id": "igsu-expert-chisinau",
+          "roleId": "expert",
+          "roleLabel": "Expert",
+          "instanceLabel": "Direcția SU Chișinău",
+          "headerMeta": "Expert • Direcția SU Chișinău",
+          "menuProfile": "expert",
+          "icon": "stamp"
+        }
+      ]
     }
   ],
   "menus": {
+    "expert": {
+      "ariaLabel": "Locul de muncă expert",
+      "defaultItemId": "solicitari-avizare",
+      "_note": "avz-119-v1: the Expert's compartments (US-70 / US-132 AC-01, US-131 AC-09, US-133 AC-16) — BO registries of js/e-permits-shell.js „Avizare interinstituțională”",
+      "groups": [
+        {
+          "label": "Avizare",
+          "items": [
+            { "id": "solicitari-avizare", "label": "Solicitări de avizare", "icon": "share-android", "shellView": "avznoi-registry", "badge": 0 },
+            { "id": "avize-in-proces", "label": "Avize în proces", "icon": "clock", "shellView": "avzproces-registry" },
+            { "id": "avize-spre-achitare", "label": "Avize spre achitare", "icon": "receipt-bill", "shellView": "avzplata-registry" },
+            { "id": "avize-anulate", "label": "Avize anulate de specialist", "icon": "circle-error", "shellView": "avzanulate-registry" }
+          ]
+        }
+      ]
+    },
     "specialist": {
       "ariaLabel": "Locul de muncă specialist",
       "defaultItemId": "my-cases",
