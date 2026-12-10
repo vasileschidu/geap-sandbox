@@ -7352,9 +7352,9 @@ document.addEventListener("DOMContentLoaded", () => {
       rowClass: () => "",
       emptyHtml: ({ query, filtered }) => {
         const E = window.GEAPEmptyState;
-        if (!avizIsExpert()) return E?.render({ title: "Acces interzis", text: AVZ_DENIED, icon: "lock", bare: true });
-        if (query || filtered) return E?.noResults?.("Nicio înregistrare nu corespunde criteriului de căutare", { text: "Caută după numărul dosarului, serviciu sau solicitant.", bare: true });
-        return E?.render({ title: AVZ_KINDS[kind].empty[0], text: AVZ_KINDS[kind].empty[1], icon: "stamp", bare: true });
+        if (!avizIsExpert()) return E?.render({ title: "Acces interzis", text: AVZ_DENIED, icon: "lock" });
+        if (query || filtered) return E?.noResults?.("Nicio înregistrare nu corespunde criteriului de căutare", { text: "Caută după numărul dosarului, serviciu sau solicitant." });
+        return E?.render({ title: AVZ_KINDS[kind].empty[0], text: AVZ_KINDS[kind].empty[1], icon: "stamp" });
       }
     };
   });
