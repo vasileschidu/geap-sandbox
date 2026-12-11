@@ -7632,7 +7632,7 @@
       "avz-437-01": reg("dosare-avizate", null, P437),
       "avz-437-02": prof("AV-43701"),
       "avz-437-03": prof("AV-43701", click(`${DRW} [data-avz-tab="note"]`)),
-      "avz-437-04": prof("AV-43701", async (h) => { await h.click(`${DRW} [data-avz-doc*="|rezultat|0"]`); await h.find("#dosar-detail-modal.is-active, #dosar-detail-modal[aria-hidden=false]"); await h.wait(500); }),
+      "avz-437-04": prof("AV-43701", async (h) => { await h.click(`${DRW} [data-avz-doc*="|rezultat|0"]`); await h.find("#dosar-detail-modal[aria-hidden=false] [data-doc-viewer-tabs]"); await h.wait(500); }),
       "avz-437-05": prof("AV-43702"),
       "avz-437-06": prof("AV-43703"),
       "avz-437-07": prof("AV-43704"),

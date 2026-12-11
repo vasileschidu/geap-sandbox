@@ -4395,15 +4395,26 @@ document.addEventListener("DOMContentLoaded", () => {
       const a = profile.avize.find((x) => x.id === avizId);
       const f = a && (which === "rezultat" ? a.documenteAviz : a.documente)?.[Number(index)]; if (!f) return;
       title = "Document"; subtitle = which === "rezultat" ? "Documentele avizului" : "Documentele solicitării";
+      /* avz-437-v3: the standard docked document viewer (Previzualizare · Detalii, „Descarcă” in the footer), never a centred modal */
+      const by = which === "rezultat" ? a.preluatDe : a.solicitatDe;
+      const stamp = which === "rezultat" ? a.preluatLa : a.solicitatLa;
+      const d = { tip: which === "rezultat" ? "Document aviz" : "Anexă la solicitare", fisier: f.name, kb: f.kb, at: stamp };
       rows = [
         ["Fișier", escapeHtml(f.name)],
         ["Dimensiune", escapeHtml(fileSizeLabel(f.kb))],
         ["Format", docFormat(f.name)],
-        [which === "rezultat" ? "Încărcat de" : "Atașat de", escapeHtml(which === "rezultat" ? a.preluatDe : a.solicitatDe)],
+        [which === "rezultat" ? "Încărcat de" : "Atașat de", escapeHtml(by)],
         ["Scanare antivirus", f.scanat ? renderTag("Fără amenințări", "success") : "Nescanat"],
         ["Aviz", escapeHtml(`${a.id} · ${a.subdiviziune}`)],
         ["Număr dosar", escapeHtml(row.nrDosar)]
       ];
+      metaGroups = [
+        { title: "Date generale", rows: [["Tip document", escapeHtml(d.tip)], ["Fișier", escapeHtml(f.name)], ["Dimensiune", escapeHtml(fileSizeLabel(f.kb))], ["Format", docFormat(f.name)], ["Scanare antivirus", f.scanat ? renderTag("Fără amenințări", "success") : "Nescanat"]] },
+        { title: "Origine", rows: [[which === "rezultat" ? "Încărcat de" : "Atașat de", escapeHtml(by || "")], [which === "rezultat" ? "Încărcat la" : "Atașat la", stamp ? escapeHtml(formatStamp(stamp)) : ""], ["Aviz", escapeHtml(`${a.id} · ${a.subdiviziune}`)]] },
+        dosarMetaGroup(row)
+      ];
+      preview = renderDosarDocPreview(d, row, profile);
+      viewFile = f.name; generated = true; viewMode = "both";
       file = f.name.replace(/\.[a-z0-9]+$/i, "");
     } else if (["insotitoare", "documente", "acte"].includes(kind)) {
       /* one document modal for every dossier document (însoțitoare, generate, act/decizie):
