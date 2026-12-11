@@ -4610,8 +4610,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     dosarProfilPanelBody.id = `dosar-panel-${dosarProfilState.tabKey}`;
-    dosarProfilPanelBody.setAttribute("role", "tabpanel");
-    dosarProfilPanelBody.setAttribute("aria-labelledby", `dosar-tab-${dosarProfilState.tabKey}`);
+    /* avz-437-v2: no tab bar (single tab) → plain region, not a tabpanel pointing at a hidden tab */
+    if (getDosarProfileTabs(row).length < 2) {
+      dosarProfilPanelBody.removeAttribute("role");
+      dosarProfilPanelBody.removeAttribute("aria-labelledby");
+    } else {
+      dosarProfilPanelBody.setAttribute("role", "tabpanel");
+      dosarProfilPanelBody.setAttribute("aria-labelledby", `dosar-tab-${dosarProfilState.tabKey}`);
+    }
     dosarProfilPanelBody.innerHTML = renderDosarProfilSection(row);
   };
 
@@ -7699,6 +7705,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (dosarProfilTabs) {
       dosarProfilTabs.innerHTML = renderDosarProfilTabs(row);
+      /* avz-437-v2: a single tab (Expert read-only dossier = only „Avize”) → no tab bar, the section heading carries the name */
+      dosarProfilTabs.closest(".tabs").hidden = visibleTabs.length < 2;
     }
 
     renderDosarProfilPanelBody(row);
