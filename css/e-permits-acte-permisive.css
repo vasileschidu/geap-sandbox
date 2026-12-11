@@ -17475,6 +17475,23 @@ a.e-permits-fo-lib-item__title:is(:hover, :focus) {
   min-width: 0;
 }
 
+/* hdr-align-v1: the title lines up with the action button, not with the button + „Responsabil” caption
+   (centring against the whole aside pushed the title ~12px down). Desktop only — phones stack (≤760). */
+@media (min-width: 761px) {
+  .e-permits-page-header__top:has(> .e-permits-page-header__aside) {
+    align-items: flex-start;
+  }
+
+  .e-permits-page-header__top:has(> .e-permits-page-header__aside) > .e-permits-page-header__heading {
+    justify-content: center;
+    min-height: var(--spacing-40, 40px);
+  }
+
+  .e-permits-page-header__top:has(> .e-permits-page-header__aside .e-permits-page-header__actions > .btn-sm) > .e-permits-page-header__heading {
+    min-height: var(--spacing-32, 32px);
+  }
+}
+
 .e-permits-page-header__title {
   color: var(--color-text-base-secondary, #383838);
   font-family: var(--font-family-primary-font, Onest), sans-serif;
