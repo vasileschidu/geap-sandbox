@@ -640,7 +640,7 @@
 }
 @font-face {
   font-family: "Onest";
-  src: url("../assets/fonts/Onest/OnestMedium1602-hint.woff") format("woff"), url("../assets/fonts/Onest/OnestMedium1602-hint.ttf") format("truetype");
+  src: url("../assets/fonts/Onest/Onest-Variable.ttf") format("truetype");  /* SemiBold 600 = Figma (fdbo-font-600-v1; was the Medium file) */
   font-weight: 600;
   font-style: normal;
   font-display: swap;
@@ -11851,11 +11851,12 @@ p {
   animation: spin 1s linear infinite;
 }
 .btn-primary:disabled {
-  background-color: var(--gray-250, #D9D9D9);
-  color: var(--gray-500, #616161);
-  border-color: var(--gray-250, #D9D9D9);
+  /* fdbo-btn-v1: Figma State=Disabled = background/disabled/default + text/disabled/on-disabled, full opacity */
+  background-color: var(--color-background-disabled-default, #F1F1F1);
+  color: var(--color-text-disabled-on-disabled, #B2B2B2);
+  border-color: transparent;
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 1;
 }
 
 .btn-secondary {
@@ -11892,11 +11893,12 @@ p {
   animation: spin 1s linear infinite;
 }
 .btn-secondary:disabled {
-  background-color: var(--gray-250, #D9D9D9);
-  color: var(--gray-500, #616161);
-  border-color: var(--gray-250, #D9D9D9);
+  /* fdbo-btn-v1: Figma State=Disabled = background/disabled/default + text/disabled/on-disabled, full opacity */
+  background-color: var(--color-background-disabled-default, #F1F1F1);
+  color: var(--color-text-disabled-on-disabled, #B2B2B2);
+  border-color: transparent;
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 1;
 }
 
 .btn-strict {
@@ -11933,18 +11935,20 @@ p {
   animation: spin 1s linear infinite;
 }
 .btn-strict:disabled {
-  background-color: var(--gray-250, #D9D9D9);
-  color: var(--gray-500, #616161);
-  border-color: var(--gray-250, #D9D9D9);
+  /* fdbo-btn-v1: Figma State=Disabled = background/disabled/default + text/disabled/on-disabled, full opacity */
+  background-color: var(--color-background-disabled-default, #F1F1F1);
+  color: var(--color-text-disabled-on-disabled, #B2B2B2);
+  border-color: transparent;
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 1;
 }
 
 /* fill only: the 1px border stays (so heights hold) but is transparent in
    every state — a grey border showed as a lighter ring on hover */
 .btn-neutral {
-  background-color: var(--gray-100, #F5F5F5);
-  color: var(--black, #000000);
+  /* fdbo-btn-v1: Figma Neutral = background/base/tertiary #f1f1f1, label text/base/default (was gray-100 #f5f5f5) */
+  background-color: var(--color-background-base-tertiary, #F1F1F1);
+  color: var(--color-text-base-default, #121212);
   border: 1px solid transparent;
   position: relative;
   box-sizing: border-box;
@@ -11976,11 +11980,12 @@ p {
   animation: spin 1s linear infinite;
 }
 .btn-neutral:disabled {
-  background-color: var(--gray-250, #D9D9D9);
-  color: var(--gray-500, #616161);
-  border-color: var(--gray-250, #D9D9D9);
+  /* fdbo-btn-v1: Figma State=Disabled = background/disabled/default + text/disabled/on-disabled, full opacity */
+  background-color: var(--color-background-disabled-default, #F1F1F1);
+  color: var(--color-text-disabled-on-disabled, #B2B2B2);
+  border-color: transparent;
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 1;
 }
 
 .btn-destructive {
@@ -12017,11 +12022,12 @@ p {
   animation: spin 1s linear infinite;
 }
 .btn-destructive:disabled {
-  background-color: var(--gray-250, #D9D9D9);
-  color: var(--gray-500, #616161);
-  border-color: var(--gray-250, #D9D9D9);
+  /* fdbo-btn-v1: Figma State=Disabled = background/disabled/default + text/disabled/on-disabled, full opacity */
+  background-color: var(--color-background-disabled-default, #F1F1F1);
+  color: var(--color-text-disabled-on-disabled, #B2B2B2);
+  border-color: transparent;
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 1;
 }
 
 .btn-outline-primary {
@@ -13435,11 +13441,11 @@ p {
   transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 .btn:disabled {
-  background-color: var(--gray-200);
-  color: var(--gray-300);
-  border-color: var(--gray-200);
+  background-color: var(--color-background-disabled-default, #F1F1F1);
+  color: var(--color-text-disabled-on-disabled, #B2B2B2);
+  border-color: transparent;
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 1;
 }
 /* Figma focus (button-filled-rectangular, State=Focus): 2px white gap + 5px
    blue-sky-500 ring, keyboard only. aria-disabled = disabled that stays focusable
@@ -13447,11 +13453,12 @@ p {
 .btn[aria-disabled="true"],
 .btn[aria-disabled="true"]:hover,
 .btn[aria-disabled="true"]:active {
-  background-color: var(--gray-250, #D9D9D9);
-  border-color: var(--gray-250, #D9D9D9);
-  color: var(--gray-500, #616161);
+  /* fdbo-btn-v1: = Figma State=Disabled (was #d9d9d9 / #616161 at 0.6) */
+  background-color: var(--color-background-disabled-default, #F1F1F1);
+  border-color: transparent;
+  color: var(--color-text-disabled-on-disabled, #B2B2B2);
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 1;
 }
 
 .btn-filled {
